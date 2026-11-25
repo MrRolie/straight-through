@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+*.key
+secrets/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.worktrees/
+.n8n/
+data/runtime/
+.DS_Store
