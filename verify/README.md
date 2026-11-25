@@ -8,8 +8,8 @@ It is written from that plan text and the published figures below only, and shar
 it measures. Its expected amounts are the reference a labelled test set is scored against, so where the plan is
 ambiguous it implements one stated reading (below) rather than guessing silently.
 
-Run the hand-worked cases: `python3 -I verify/test_oracle.py -v` (standard library only; pytest also collects
-the file).
+Run the hand-worked cases: `python3 -I verify/test_oracle.py -v`, or
+`python3 -I -m unittest discover -s verify -p test_oracle.py` (standard library only).
 
 ## Figures supplied
 
@@ -23,8 +23,10 @@ Canada Revenue Agency figures, read from canada.ca on 2026-11-25:
 | 2027 | 76,700 | 4,043.33 |
 
 **Supported retirement years: 2027 only.** A pension starting in year Y needs the YMPE for Y-3, Y-2 and Y-1
-(2.5) and the defined benefit limit for Y (4.2). Only Y = 2027 has all four. Any other year raises
-`UnsupportedYear`, a refusal and not a case outcome: the oracle never fills a figure it was not given.
+(2.5) and the defined benefit limit for Y (4.2). Only Y = 2027 has all four. For any other year, a case that
+reaches the amount calculation raises `UnsupportedYear`, a refusal and not a case outcome: the oracle never
+fills a figure it was not given. Cases stopped earlier by a gate that needs no figure (not the 1st, on or before
+joining, under 55, postponed; see "No amount") return normally in any year.
 
 ## Interface
 
