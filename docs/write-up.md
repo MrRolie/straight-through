@@ -7,8 +7,8 @@ not actuarial or legal advice.
 **How it was made.** It was built with Claude Code (an AI coding agent) under the author's direction. The author
 chose the process, set the requirements, and judged the pension rules: the plan text, the worked examples and
 every ruling cited below are the author's. No person reviewed the code line by line. What validates it are the
-checks described in section 5, each of which can fail; where a claim rests only on reading the code, this page
-says so. Agent reviewers with fresh context reviewed the product twice (section 6).
+checks described in section 5, each of which can fail. A behaviour that no test, drill step or run has been seen
+to exercise is marked *(by reading)*: the code says so, but nothing has yet shown it. Agent reviewers with fresh context reviewed the product twice (section 6).
 
 Contents:
 1. The process as it was
@@ -121,7 +121,7 @@ lessons that shaped the product:
 1. **Intake (n8n).** The mail trigger and the web form turn each arrival into a desk case.
    - An email's own Message-ID is its key; without one, the key is a fingerprint of its content.
    - The form's fields are mapped directly. Only its comment box goes to the model.
-   - The form answers "received" only after the desk has recorded the case.
+   - The form answers "received" only after the desk has recorded the case *(by reading)*.
 2. **Process case (n8n).** It asks the desk for the case's next step and starts there, so any case can resume
    after an outage, a restart or a reviewer's wait. The steps:
    - read the free text: the AI step, through the gateway;
@@ -171,9 +171,11 @@ Each item is one design choice and the reason for it.
     request, so two installations cannot share one.
   - The robot refuses a dossier under that reference that shows another member or amount.
   - The statement is mailed only after the desk records that mailing began. Re-sending from that state needs an
-    explicit "resend".
+    explicit "resend" *(by reading)*.
 - **A lost case is found, not assumed away.**
-  - Every message in the desk's mailbox must map to exactly one case, or the mailbox reconciliation fails.
+  - Every message in the desk's mailbox must map to exactly one case, or the mailbox reconciliation fails. Each
+    message is recorded with the mailbox's UIDVALIDITY, so a recreated mailbox is not mistaken for the old one
+    *(by reading)*.
   - Every case in review must have a waiting n8n run, and every waiting run a case.
   - A case with no step for ten minutes, and no live lease, is marked failed.
 - **An outage is not an answer.** If the robot cannot read the screens, the lookup is refused. n8n then retries
@@ -200,7 +202,7 @@ Each item is one design choice and the reason for it.
   - The caps are 5 USD per run and 25 USD per month.
 - **Nothing leaves the machine but model calls.**
   - Every listener binds loopback, or one address set outside the repository, and a check fails on any port open
-    on all interfaces.
+    on all interfaces (it has run green on every start; its failing case is *by reading*).
   - An egress check probes each service with a TCP connection by address. It fails when a probe did not run.
 - **The published surface is the reviewer's screens only.**
   - They sit behind a sign-in with a generated local password, and each action carries a per-case token.
@@ -237,7 +239,7 @@ Each item is one design choice and the reason for it.
   - the three reconciliations;
   - the model cost.
 
-  It exits non-zero unless the run can be trusted.
+  It exits non-zero unless the run can be trusted *(by reading: every cited run was trusted)*.
 - **A broken-plan run** (`harness/mutated.py`). On the real plan every legal check passes with a wide margin, so
   agreement on a pass says nothing about a failure. This run changes plan 5.3 on both sides at once and requires
   both sides to fail and to agree:
@@ -371,12 +373,15 @@ Two reviews were done by agents with fresh context, reading the code and the liv
   - The legal comparison never saw a failure. The broken-plan run now requires both sides to fail and agree.
   - The stall sweep could mark a slow live pass failed. It now leaves a case with a live lease alone.
   - The cited split's members recurred from earlier splits. `heldout7` uses members no split had seen.
-  - The reviewer's screens had no sign-in. They now sit behind one.
+  - The reviewer's screens had no sign-in. They now sit behind one (the drill shows 401 without it; that they
+    were open before is *by reading*).
   - Only `.gitignore` kept the CIA workbook out of a commit, and the calculator did not check the workbook's
     fingerprint. Both are fixed.
   - The default project name was the first build's. It is now distinct, and `up.sh` refuses a name another
     checkout uses.
   - The comparison skipped a field missing on one side. That is now a difference.
+- **Not yet reviewed.** The version 1.1 fixes are checked by the unit tests, the drill and the runs above, and
+  have had no fresh review yet.
 - **What the review noted for the author** (`docs/legal-checks.md`, "Premises"):
   - the premise of which mortality table is promulgated;
   - why SOP 3530.06 is not applied to s. 72;
@@ -405,7 +410,8 @@ Two reviews were done by agents with fresh context, reading the code and the liv
   - backups of the desk's database and of n8n's;
   - a runbook for re-driving failed cases.
 - **The termination request type.** It is not built. It needs commuted values (s. 60), transfers (s. 98) and
-  their limits, and the same basis questions on deferred pensions (where SOP 3530.06 does apply).
+  their limits, and the same basis questions on deferred pensions (where, per `docs/legal-checks.md`, SOP 3530.06
+  matters again).
 - **The legal premises of the value basis.** Three premises in `docs/legal-checks.md` rest on reading, not on a
   primary source:
   - that the table promulgated on 9 June 2015 is CPM2014 with CPM-B (the Actuarial Standards Board's own notice was

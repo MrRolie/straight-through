@@ -141,7 +141,7 @@ a pass.**
 
 The CIA workbook is found by the `cpm_path` argument, then the `CPM2014_XLSX` environment variable, then
 `data/runtime/sources/cia/cpm2014-tables1.xlsx` under this directory or any ancestor. It is read on each run and
-validated (ages 18 to 115 with q(115) = 1, scale years 2000 to 2030 for both sexes); none of its values is stored
+validated: its sha256 must be the one in `rules/sources.json`, or the check refuses; then ages 18 to 115 with q(115) = 1, scale years 2000 to 2030 for both sexes; none of its values is stored
 in this repository.
 
 ### Readings taken for the legal checks
