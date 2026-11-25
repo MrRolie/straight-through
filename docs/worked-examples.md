@@ -26,6 +26,10 @@ spike's first two cases; the desk's statements gave the same monthly amounts (5,
    the request must come through the form or from the address on record. Too strict, too loose?
 5. **The formula itself**: step rate 1.3% / 2.0% around the three-year average YMPE, final average earnings over the
    three calendar years before retirement, unreduced at 62 or 85 points, a subsidised 60% joint and survivor form.
+6. **The calculator's other readings.** `verify/README.md` lists each place the plan text left a choice and the
+   reading taken: a 29 February birthday's anniversary, "the month following" a birthday on the 1st, points still
+   accruing after retirement (two a month), the s. 8504 cap applied before the early reduction, rounding once to the
+   cent. Confirm or correct each.
 
 ### A: unreduced by 85 points, earnings above the YMPE, spouse
 
