@@ -1,0 +1,10 @@
+{
+ "_note": "Files this project reads at run time and never commits. Terms and the decision to fetch: docs/data-licences.md.",
+ "cpm2014_tables1": {
+  "title": "Canadian Institute of Actuaries, Canadian Pensioners' Mortality 2014 - Tables 1: CPM 2014 Rates (workbook)",
+  "page": "https://www.cia-ica.ca/publications/214013t1e/",
+  "url": "https://www.cia-ica.ca/app/themes/wicket/custom/dl_file.php?p=36359&fid=13822",
+  "sha256": "b17211796d710891517f964d98685911dfdb76e5869fc5c7bd751ee14b9e4f4d",
+  "default_path": "data/runtime/sources/cia/cpm2014-tables1.xlsx"
+ }
+}

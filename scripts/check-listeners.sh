@@ -3,6 +3,8 @@
 # by Docker's own record and by the host's socket table.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+command -v ss >/dev/null || { echo "listener check FAILED: ss is not installed, the host half cannot run" >&2; exit 1; }
+grep -q '^COMPOSE_PROJECT_NAME=.' .env 2>/dev/null || { echo "listener check FAILED: no .env with COMPOSE_PROJECT_NAME" >&2; exit 1; }
 pubs=$(docker compose ps --format json | python3 -I scripts/published_ports.py)
 [ -n "$pubs" ] || { echo "listener check FAILED: nothing published, nothing to check" >&2; exit 1; }
 bad=0

@@ -27,6 +27,7 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   GET  /report/cases                every case, for the measurement harness
 """
 import hashlib
+import hmac
 import html
 import imaplib
 import json
@@ -50,9 +51,18 @@ PUBLIC = os.environ.get("DESK_PUBLIC_URL", "")
 SELF = os.environ.get("DESK_INTERNAL_URL", "http://desk:8080")
 MAIL_HOST, MAIL_PORT = os.environ.get("MAIL_HOST", "mail"), int(os.environ.get("MAIL_IMAP_PORT", "3143"))
 DESK_MAILBOX = os.environ.get("DESK_MAILBOX", "desk@valbrume.example.test")
+STALL_MINUTES = int(os.environ.get("STALL_MINUTES", "10"))
 PG = dict(host=os.environ.get("PG_HOST", "postgres"), dbname="n8n", user="n8n",
           password_file=os.environ.get("PG_PASSWORD_FILE", "/run/secrets/pg_password"))
+UI_PORT = int(os.environ.get("UI_PORT", "8090"))
+WEBHOOK_TOKEN_FILE = os.environ.get("WEBHOOK_TOKEN_FILE", "/run/secrets/webhook_token")
+LEASE_SECONDS = int(os.environ.get("LEASE_SECONDS", "900"))
+CSRF_SECRET = os.urandom(32)
 LOCK = threading.RLock()
+# Each step may only be recorded from the state it follows (compare-and-set): a second pass over the same
+# case, or a late retry, is refused instead of writing over the first.
+EXPECT = {"read": {"received"}, "member": {"read"}, "assess": {"looked_up"}, "queue": {"assessed"},
+          "entered": {"assessed", "approved"}, "mailing": {"entered"}, "sent": {"mailing"}}
 ORDER = ["received", "read", "looked_up", "assessed", "in_review", "approved", "entered", "sent"]
 DONE = {"sent", "closed"}
 
@@ -79,7 +89,29 @@ def init():
     CREATE TABLE IF NOT EXISTS events (case_id INTEGER, ts TEXT, kind TEXT, detail TEXT);
     CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT);
     """)
+    for table, col in (("cases", "lease_exec TEXT"), ("cases", "lease_until REAL"), ("cases", "ref TEXT"),
+                       ("messages", "uidvalidity INTEGER")):
+        try:
+            con.execute(f"ALTER TABLE {table} ADD COLUMN {col}")
+        except sqlite3.OperationalError:
+            pass                                  # already there
+    for r in con.execute("SELECT id, request_id FROM cases WHERE ref IS NULL").fetchall():
+        con.execute("UPDATE cases SET ref=? WHERE id=?", (reference(r["request_id"]), r["id"]))
     con.commit()
+
+
+def reference(request_id):
+    """The case's reference in the old system: derived from the request itself, so it is unique across
+    desk resets and never collides with a dossier entered for another request."""
+    return "ST-" + hashlib.sha256(request_id.encode()).hexdigest()[:16].upper()
+
+
+def csrf(cid):
+    return hmac.new(CSRF_SECRET, str(cid).encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def lease_live(c):
+    return bool(c.get("lease_exec")) and (c.get("lease_until") or 0) > time.time()
 
 
 def event(con, cid, kind, detail=""):
@@ -106,6 +138,8 @@ def next_step(c):
         return "done"
     if s == "in_review":
         return "wait"
+    if s == "mailing":
+        return "hold"          # the statement may already be out: a person decides before it is sent again
     return {"received": "read", "read": "lookup", "looked_up": "assess",
             "assessed": "enter" if c["route"] == "clean" else "queue",
             "approved": "enter", "entered": "send"}.get(s, "done")
@@ -136,8 +170,10 @@ def current_run():
 
 
 def hook(cid):
+    with open(WEBHOOK_TOKEN_FILE) as f:
+        token = f.read().strip()
     req = urllib.request.Request(N8N + PROCESS_HOOK, data=json.dumps({"case_id": cid}).encode(),
-                                 headers={"Content-Type": "application/json"})
+                                 headers={"Content-Type": "application/json", "X-Desk-Token": token})
     urllib.request.urlopen(req, timeout=30).read()
 
 
@@ -159,19 +195,54 @@ def form_to_fields(f):
 def reconcile_mailbox():
     m = imaplib.IMAP4(MAIL_HOST, MAIL_PORT)
     m.login(DESK_MAILBOX, "local-test")
+    validity = uidvalidity(m)
     m.select("INBOX", readonly=True)
     _, data = m.uid("search", None, "ALL")
     uids = {int(u) for u in data[0].split()}
     m.logout()
     con = db()
-    known = {r["mailbox_uid"]: r["case_id"] for r in con.execute("SELECT mailbox_uid, case_id FROM messages")}
-    email_cases = {r["id"] for r in con.execute("SELECT id FROM cases WHERE source='email'")}
+    # Rows recorded before the desk stored UIDVALIDITY belong to the mailbox as it was then: give them the
+    # current value once (the mail server keeps one value until it is recreated).
+    con.execute("UPDATE messages SET uidvalidity=? WHERE uidvalidity IS NULL", (validity,))
+    con.commit()
+    known = {r["mailbox_uid"]: r["case_id"] for r in
+             con.execute("SELECT mailbox_uid, case_id FROM messages WHERE uidvalidity=?", (validity,))}
+    email_cases = {r["case_id"] for r in con.execute("SELECT DISTINCT case_id FROM messages WHERE uidvalidity=?", (validity,))}
+    email_cases |= {r["id"] for r in con.execute(
+        "SELECT id FROM cases WHERE source='email' AND id NOT IN (SELECT case_id FROM messages)")}
     missing = sorted(uids - set(known))                         # a message with no case: a request lost
     unknown = sorted(set(known) - uids)                          # a case pointing at no message
     caseless = sorted(email_cases - set(known.values()))         # an email case with no message
     ok = not (missing or unknown or caseless)
     return ok, {"messages": len(uids), "mapped": len(set(known) & uids), "cases": len(email_cases),
                 "messages_without_case": missing, "uids_not_in_mailbox": unknown, "email_cases_without_message": caseless}
+
+
+def uidvalidity(m=None):
+    own = m is None
+    if own:
+        m = imaplib.IMAP4(MAIL_HOST, MAIL_PORT)
+        m.login(DESK_MAILBOX, "local-test")
+    _, data = m.status("INBOX", "(UIDVALIDITY)")
+    if own:
+        m.logout()
+    return int(re.search(rb"UIDVALIDITY (\d+)", data[0]).group(1))
+
+
+def reconcile_stalled(minutes):
+    """A case that is not done, not failed and not waiting for the reviewer, with no step recorded for
+    `minutes`, has stalled somewhere nothing reported: mark it failed so it is seen and can be re-driven."""
+    cutoff = datetime.fromtimestamp(time.time() - minutes * 60, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with LOCK:
+        con = db()
+        rows = con.execute("SELECT id, state FROM cases WHERE state NOT IN ('sent','closed','in_review') AND failed=0 "
+                           "AND updated < ?", (cutoff,)).fetchall()
+        for r in rows:
+            con.execute("UPDATE cases SET failed=1, last_error=?, lease_exec=NULL, updated=? WHERE id=?",
+                        (f"stalled at '{r['state']}': no step for {minutes} minutes", now(), r["id"]))
+            event(con, r["id"], "stalled", r["state"])
+        con.commit()
+    return not rows, {"stalled": [r["id"] for r in rows]}
 
 
 def reconcile_queue():
@@ -199,8 +270,9 @@ def reconcile_queue_at_start():
     for _ in range(60):
         try:
             ok, rep = reconcile_queue()
+            ok2, rep2 = reconcile_stalled(STALL_MINUTES)
             con = db()
-            event(con, 0, "queue_reconciled_at_start", rep)
+            event(con, 0, "reconciled_at_start", {"queue": rep, "stalled": rep2})
             con.commit()
             return
         except Exception:
@@ -254,6 +326,18 @@ def statement(c):
         (t("Rente mensuelle", "Monthly pension"), f"<b>{money(k['monthly'])}</b>"),
         (t("Forme (6)", "Form (6)"), form),
     ]
+    if k.get("s8503"):
+        rows.append((t("Règlement de l'impôt sur le revenu, art. 8503(3)c)(ii)", "Income Tax Regulations s. 8503(3)(c)(ii)"),
+                     t(f"respecté : plafond {money(k['s8503']['limit_annual'])} ({k['s8503']['y_months']} mois)",
+                       f"met: limit {money(k['s8503']['limit_annual'])} ({k['s8503']['y_months']} months)")
+                     if k["s8503"]["pass"] else t("non respecté", "not met")))
+    if k.get("s72"):
+        rows.append((t("Loi RCR, art. 72 (valeur de la rente anticipée)", "SPP Act s. 72 (value of the early pension)"),
+                     (t("respecté", "met") if k["s72"]["pass"] else t("non respecté", "not met"))
+                     + t(f" aux quatre coins des écarts ; taux de {k['s72']['rates_month']} (Statistique Canada, tableau 10-10-0122-01) ; "
+                         "mortalité CPM2014, échelle CPM-B (ICA)",
+                         f" at the four spread corners; rates of {k['s72']['rates_month']} (Statistics Canada table 10-10-0122-01); "
+                         "mortality CPM2014, scale CPM-B (CIA)")))
     body = (f"<h1>{t('Relevé de rente de retraite', 'Retirement pension statement')}</h1>"
             f"<p>{t('Régime de retraite des employés salariés de Ferronnerie Val-Brume inc. (FICTIF)', 'Pension Plan for the Salaried Employees of Ferronnerie Val-Brume inc. (FICTIONAL)')}</p>"
             "<table>" + "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in rows) + "</table>"
@@ -298,7 +382,10 @@ class H(BaseHTTPRequestHandler):
             body = ("<h1>Desk: all cases</h1><p><a href='/queue'>Reviewer's queue</a></p><div class='wrap'><table><tr><th>#</th>"
                     "<th>source</th><th>from</th><th>state</th><th>route</th><th>old system</th><th>run</th><th>updated</th></tr>")
             for r in rs:
-                st = f"<span class='failed'>failed at {r['state']}</span> <form method='post' action='/cases/{r['id']}/redrive' style='display:inline'><button>re-drive</button></form>" if r["failed"] else r["state"]
+                resend = "<input type='hidden' name='resend' value='1'>" if r["state"] == "mailing" else ""
+                st = (f"<span class='failed'>failed at {r['state']}</span> <form method='post' action='/cases/{r['id']}/redrive' "
+                      f"style='display:inline'><input type='hidden' name='csrf' value='{csrf(r['id'])}'>{resend}<button>"
+                      f"{'re-send statement' if resend else 're-drive'}</button></form>") if r["failed"] else r["state"]
                 body += (f"<tr><td><a href='/queue/{r['id']}'>{r['id']}</a></td><td>{r['source']}</td><td>{html.escape(r['sender'] or '')}</td>"
                          f"<td>{st}</td><td><span class='tag {r['route'] or ''}'>{r['route'] or ''}</span></td>"
                          f"<td>{r['legacy_no'] or ''}</td><td>{html.escape(r['run_id'] or '')}</td><td>{r['updated']}</td></tr>")
@@ -314,9 +401,10 @@ class H(BaseHTTPRequestHandler):
             c = get(int(parts[1]))
             if not c:
                 return self.html(404, "Not found", "<p>No such case.</p>")
-            act = ("<form method='post' action='/queue/{0}/decide'><p>Note: <input name='note' size='50'></p>"
+            act = ("<form method='post' action='/queue/{0}/decide'><input type='hidden' name='csrf' value='{1}'>"
+                   "<p>Note: <input name='note' size='50'></p>"
                    "<button name='decision' value='approve'>Approve: enter and send</button> "
-                   "<button name='decision' value='reject'>Reject: answer by hand</button></form>").format(c["id"]) \
+                   "<button name='decision' value='reject'>Reject: answer by hand</button></form>").format(c["id"], csrf(c["id"])) \
                 if c["state"] == "in_review" else f"<p>State: {c['state']}{' (failed: ' + html.escape(c['last_error'] or '') + ')' if c['failed'] else ''}</p>"
             stm = f"<p><a href='/cases/{c['id']}/statement'>Statement as it would be sent</a></p>" if c["calc"] else ""
             body = (f"<h1>Case #{c['id']}</h1><p><a href='/queue'>Queue</a> · <a href='/'>All cases</a></p>"
@@ -361,6 +449,9 @@ class H(BaseHTTPRequestHandler):
         if p == "/reconcile/mailbox":
             ok, rep = reconcile_mailbox()
             return self.out(200 if ok else 409, {"ok": ok, **rep})
+        if p == "/reconcile/stalled":
+            ok, rep = reconcile_stalled(STALL_MINUTES if b.get("minutes") is None else int(b["minutes"]))
+            return self.out(200 if ok else 409, {"ok": ok, **rep})
         if p == "/reconcile/queue":
             ok, rep = reconcile_queue()
             return self.out(200 if ok else 409, {"ok": ok, **rep})
@@ -369,14 +460,24 @@ class H(BaseHTTPRequestHandler):
         if len(parts) != 3 or parts[0] != "cases" or not parts[1].isdigit():
             return self.out(404, {"error": "not found"})
         cid, step = int(parts[1]), parts[2]
-        c = get(cid)
-        if not c:
-            return self.out(404, {"error": "no such case"})
+        if step == "redrive":
+            c = get(cid)
+            return self.redrive(c, force=bool(b.get("resend"))) if c else self.out(404, {"error": "no such case"})
         with LOCK:
+            c = get(cid)
+            if not c:
+                return self.out(404, {"error": "no such case"})
             if step == "start":
-                con = update(cid, execution_id=str(b.get("execution_id")))
-                event(con, cid, "pass_started", {"execution": b.get("execution_id"), "from": c["next_step"]})
-            elif step == "read":
+                return self.start(c, str(b.get("execution_id")))
+            if step not in EXPECT:
+                return self.out(404, {"error": "unknown step"})
+            if c["state"] not in EXPECT[step] or c["failed"]:
+                con = db()
+                event(con, cid, "step_refused", {"step": step, "state": c["state"], "failed": c["failed"]})
+                con.commit()
+                return self.out(409, {"error": "state", "step": step, "expected": sorted(EXPECT[step]),
+                                      "found": c["state"], "failed": bool(c["failed"])})
+            if step == "read":
                 if b.get("fields"):     # the model sometimes writes "null" as a string; a string is not a fact
                     b["fields"] = {k: (None if isinstance(v, str) and v.strip().lower() in ("", "null", "none", "n/a") else v)
                                    for k, v in b["fields"].items()}
@@ -384,33 +485,76 @@ class H(BaseHTTPRequestHandler):
                 if c["source"] == "form" and b.get("fields"):        # the model read the comment box only
                     fields["member_questions"] = b["fields"].get("member_questions")
                     fields["notes"] = b["fields"].get("notes")
-                con = update(cid, extracted=fields, state="read", failed=0)
+                con = update(cid, extracted=fields, state="read")
                 event(con, cid, "read", {"by": "model" if b.get("fields") else "form"})
             elif step == "member":
-                member = b.get("body") if int(b.get("status") or 0) == 200 else None
-                con = update(cid, member=member, state="looked_up", failed=0)
-                event(con, cid, "looked_up", {"status": b.get("status")})
+                status = int(b.get("status") or 0)
+                if status not in (200, 404):
+                    # The robot could not read the screens (old system down, login refused, busy): that is an
+                    # outage, not an answer. Refuse, so n8n retries and then takes the error path.
+                    con = db()
+                    event(con, cid, "lookup_unavailable", {"status": status, "body": b.get("body")})
+                    con.commit()
+                    return self.out(503, {"error": "old system unavailable", "robot_status": status})
+                member = b.get("body") if status == 200 else None
+                con = update(cid, member=member, state="looked_up")
+                event(con, cid, "looked_up", {"status": status})
             elif step == "assess":
+                no = (c["member"] or {}).get("member_no") or (c["extracted"] or {}).get("member_no")
+                others = [dict(r) for r in db().execute(
+                    "SELECT id, state FROM cases WHERE id != ? AND state != 'closed' AND "
+                    "(json_extract(member, '$.member_no') = ? OR json_extract(extracted, '$.member_no') = ?)",
+                    (cid, no, no))] if no else []
                 route, reasons, k = calc.assess(c["extracted"], c["member"], date.fromisoformat(c["received"][:10]),
                                                 c["source"], c["sender"],
-                                                c["model_text"] if c["source"] == "email" else None)
-                con = update(cid, route=route, reasons=reasons, calc=k, state="assessed", failed=0)
+                                                c["model_text"] if c["source"] == "email" else None, others,
+                                                c["text"])
+                con = update(cid, route=route, reasons=reasons, calc=k, state="assessed")
                 event(con, cid, "assessed", route)
             elif step == "queue":
-                con = update(cid, resume_url=b["resume_url"], state="in_review", failed=0, last_error=None)
+                if c["route"] != "review":
+                    return self.out(409, {"error": "state", "detail": "a clean case is not queued"})
+                con = update(cid, resume_url=b["resume_url"], state="in_review", last_error=None, lease_exec=None)
                 event(con, cid, "queued")
             elif step == "entered":
-                con = update(cid, legacy_no=b.get("legacy_no"), state="entered", failed=0)
+                if c["state"] == "assessed" and c["route"] != "clean":
+                    return self.out(409, {"error": "state", "detail": "a flagged case is entered only after approval"})
+                con = update(cid, legacy_no=b.get("legacy_no"), state="entered")
                 event(con, cid, "entered", b)
+            elif step == "mailing":
+                con = update(cid, state="mailing")
+                event(con, cid, "mailing")
+                con.commit()
+                return self.out(200, self.mail(get(cid)))
             elif step == "sent":
-                con = update(cid, state="sent", failed=0)
+                con = update(cid, state="sent", lease_exec=None)
                 event(con, cid, "sent", b)
-            elif step == "redrive":
-                return self.redrive(c)
-            else:
-                return self.out(404, {"error": "unknown step"})
             con.commit()
         return self.out(200, get(cid))
+
+    def mail(self, c):
+        fr = c["member"].get("lang") == "fr"
+        return {"case_id": c["id"], "to": c["member"]["email"], "filename": f"statement-{c['id']}.pdf",
+                "statement_url": f"{SELF}/cases/{c['id']}/statement",
+                "subject": "Votre relevé de rente de retraite" if fr else "Your retirement pension statement",
+                "text": ("Bonjour,\n\nVous trouverez ci-joint votre relevé de rente de retraite.\n\nRégime FICTIF, démonstration logicielle."
+                         if fr else "Hello,\n\nYour retirement pension statement is attached.\n\nFICTIONAL plan, software demonstration.")}
+
+    def start(self, c, ex):
+        """A pass may start only when the case has a step to take and no other pass holds it."""
+        con = db()
+        if c["next_step"] in ("wait", "done", "hold"):
+            event(con, c["id"], "pass_not_needed", {"execution": ex, "next_step": c["next_step"]})
+            con.commit()
+            return self.out(200, c)
+        if c["failed"] or (lease_live(c) and c["lease_exec"] != ex):
+            event(con, c["id"], "pass_refused", {"execution": ex, "holder": c["lease_exec"], "failed": c["failed"]})
+            con.commit()
+            return self.out(200, {**c, "next_step": "busy"})
+        con = update(c["id"], execution_id=ex, lease_exec=ex, lease_until=time.time() + LEASE_SECONDS)
+        event(con, c["id"], "pass_started", {"execution": ex, "from": c["next_step"]})
+        con.commit()
+        return self.out(200, get(c["id"]))
 
     def intake(self, b):
         source = b.get("source") or "email"
@@ -418,27 +562,39 @@ class H(BaseHTTPRequestHandler):
         rid = (b.get("message_id") or "").strip() or fingerprint(source, sender, b.get("subject"),
                                                                   b.get("text") or json.dumps(b.get("form_fields"), sort_keys=True))
         uid = b.get("mailbox_uid")
+        validity = None
+        if uid is not None:
+            try:
+                validity = uidvalidity()
+            except OSError:
+                validity = None
         with LOCK:
             con = db()
-            r = con.execute("SELECT id, state, failed FROM cases WHERE request_id=?", (rid,)).fetchone()
+            r = con.execute("SELECT * FROM cases WHERE request_id=?", (rid,)).fetchone()
             if r:
-                cid = r["id"]
+                c = dict(r)
+                cid = c["id"]
                 if uid is not None:
-                    con.execute("INSERT OR IGNORE INTO messages VALUES (?,?,?,?)", (int(uid), cid, rid, now()))
-                # A duplicate stops only a case that is past intake and not failed; a stalled one is resumed.
-                stalled = r["state"] == "received" or r["failed"]
-                event(con, cid, "duplicate_received", {"resumed": bool(stalled), "uid": uid})
+                    con.execute("INSERT OR IGNORE INTO messages VALUES (?,?,?,?,?)", (int(uid), cid, rid, now(), validity))
+                # A duplicate resumes a case only when it has failed (and is not mid-mailing), or when it is still at
+                # intake and nothing has touched it for a full lease. Anything else is in hand: stop.
+                age = time.time() - datetime.strptime(c["updated"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
+                resume = (c["failed"] and c["state"] != "mailing") or \
+                         (c["state"] == "received" and not lease_live(c) and age > LEASE_SECONDS)
+                if resume:
+                    con.execute("UPDATE cases SET failed=0, last_error=NULL, updated=? WHERE id=?", (now(), cid))
+                event(con, cid, "duplicate_received", {"resumed": bool(resume), "uid": uid})
                 con.commit()
-                return self.out(200, {"case_id": cid, "action": "process" if stalled else "stop", "duplicate": True})
+                return self.out(200, {"case_id": cid, "action": "process" if resume else "stop", "duplicate": True})
             cur = con.execute(
-                "INSERT INTO cases (request_id, run_id, source, sender, subject, text, form_fields, received, state, created, updated)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                (rid, current_run(), source, sender, b.get("subject"), b.get("text"),
+                "INSERT INTO cases (request_id, ref, run_id, source, sender, subject, text, form_fields, received, state, created, updated)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                (rid, reference(rid), current_run(), source, sender, b.get("subject"), b.get("text"),
                  json.dumps(b.get("form_fields"), ensure_ascii=False) if b.get("form_fields") else None,
                  date.today().isoformat(), "received", now(), now()))
             cid = cur.lastrowid
             if uid is not None:
-                con.execute("INSERT OR IGNORE INTO messages VALUES (?,?,?,?)", (int(uid), cid, rid, now()))
+                con.execute("INSERT OR IGNORE INTO messages VALUES (?,?,?,?,?)", (int(uid), cid, rid, now(), validity))
             event(con, cid, "received", source)
             con.commit()
         return self.out(201, {"case_id": cid, "action": "process", "duplicate": False})
@@ -447,46 +603,93 @@ class H(BaseHTTPRequestHandler):
         ex = str(b.get("execution_id") or "")
         with LOCK:
             con = db()
-            r = con.execute("SELECT id FROM cases WHERE execution_id=? AND execution_id != ''", (ex,)).fetchone()
+            r = con.execute("SELECT id FROM cases WHERE (execution_id=? OR lease_exec=?) AND ? != ''", (ex, ex, ex)).fetchone()
             msg = f"{b.get('node')}: {b.get('message')}"
             if r:
-                con.execute("UPDATE cases SET failed=1, last_error=?, updated=? WHERE id=?", (msg, now(), r["id"]))
+                con.execute("UPDATE cases SET failed=1, last_error=?, lease_exec=NULL, updated=? WHERE id=?", (msg, now(), r["id"]))
             event(con, r["id"] if r else 0, "failed", b)
             con.commit()
         return self.out(200, {"case_id": r["id"] if r else None, "marked_failed": bool(r)})
 
-    def redrive(self, c):
-        if c["state"] in DONE:
-            return self.out(409, {"error": f"case {c['id']} is {c['state']}"})
-        if c["state"] == "in_review" and not c["failed"]:
-            return self.out(409, {"error": "waiting for the reviewer; nothing to re-drive"})
-        con = update(c["id"], failed=0, last_error=None,
-                     state="assessed" if c["state"] == "in_review" else c["state"])   # an orphaned review is queued again
-        event(con, c["id"], "redriven", {"from": c["state"]})
-        con.commit()
+    def redrive(self, c, force=False):
+        with LOCK:
+            c = get(c["id"])
+            if c["state"] in DONE:
+                return self.reply(409, c, f"case {c['id']} is {c['state']}")
+            if c["state"] == "in_review" and not c["failed"]:
+                return self.reply(409, c, "waiting for the reviewer; nothing to re-drive")
+            if not c["failed"] and (c["state"] != "received" or lease_live(c)):
+                return self.reply(409, c, "a pass is in hand; only a failed or stalled case is re-driven")
+            if c["state"] == "mailing" and not force:
+                return self.reply(409, c, "the statement may already have been sent; check the mail and re-drive with resend")
+            state = {"in_review": "assessed", "mailing": "entered"}.get(c["state"], c["state"])
+            con = update(c["id"], failed=0, last_error=None, lease_exec=None, state=state)
+            event(con, c["id"], "redriven", {"from": c["state"], "resend": force})
+            con.commit()
         hook(c["id"])
+        return self.reply(202, c, f"re-driven from '{c['state']}'")
+
+    def reply(self, status, c, text):
         if "json" in (self.headers.get("Accept") or "") or "json" in (self.headers.get("Content-Type") or ""):
-            return self.out(202, {"case_id": c["id"], "redriven": True})
-        return self.html(200, "Re-driven", f"<p>Case #{c['id']} re-driven from '{c['state']}'. <a href='/'>All cases</a></p>")
+            return self.out(status, {"case_id": c["id"], "status": status, "detail": text})
+        return self.html(status, "Re-drive", f"<p>Case #{c['id']}: {html.escape(text)}. <a href='/'>All cases</a></p>")
 
     def decide(self, cid, b):
-        c = get(cid)
-        if not c or c["state"] != "in_review":
-            return self.html(409, "Not waiting", f"<p>Case #{cid} is not waiting for a decision.</p>")
-        decision = {"decision": b.get("decision"), "note": b.get("note", ""), "at": now()}
-        approved = decision["decision"] == "approve"
-        if approved and not c["calc"]:
-            return self.html(409, "Cannot approve", "<p>This case has no calculation; it can only be answered by hand.</p>")
-        con = update(cid, decision=decision, state="approved" if approved else "closed")
-        event(con, cid, "decided", decision)
-        con.commit()
-        path = c["resume_url"].split("/", 3)[3]
-        urllib.request.urlopen(urllib.request.Request(f"{N8N}/{path}", data=json.dumps(decision).encode(),
-                                                      headers={"Content-Type": "application/json"}), timeout=30).read()
+        with LOCK:                                         # one decision per case, even on a double submit
+            c = get(cid)
+            if not c or c["state"] != "in_review":
+                return self.html(409, "Not waiting", f"<p>Case #{cid} is not waiting for a decision.</p>")
+            decision = {"decision": b.get("decision"), "note": b.get("note", ""), "at": now()}
+            approved = decision["decision"] == "approve"
+            if approved and not c["calc"]:
+                return self.html(409, "Cannot approve", "<p>This case has no calculation; it can only be answered by hand.</p>")
+            # Record the decision first, so the resumed run reads it; if the resume fails, the case is marked
+            # failed and can be re-driven from the decision (approved -> enter), never left silent.
+            con = update(cid, decision=decision, state="approved" if approved else "closed")
+            event(con, cid, "decided", decision)
+            con.commit()
+            try:
+                path = c["resume_url"].split("/", 3)[3]
+                urllib.request.urlopen(urllib.request.Request(f"{N8N}/{path}", data=json.dumps(decision).encode(),
+                                                              headers={"Content-Type": "application/json"}), timeout=30).read()
+            except Exception as e:
+                con = update(cid, failed=1 if approved else 0, last_error=f"resume failed: {e}")
+                event(con, cid, "resume_failed", str(e))
+                con.commit()
+                return self.html(502, "Resume failed", f"<p>Case #{cid}: decision recorded, but n8n did not resume it "
+                                 f"({html.escape(str(e))}). It is marked failed; re-drive it from the desk.</p>")
         return self.html(200, "Decided", f"<p>Case #{cid}: {html.escape(decision['decision'])}. <a href='/queue'>Queue</a></p>")
+
+
+class UI(H):
+    """The reviewer's screens, the only part of the desk published outside the internal network.
+    Read-only pages, plus the two actions a reviewer takes, each with a per-case token."""
+    GETS = (re.compile(r"^/$"), re.compile(r"^/queue$"), re.compile(r"^/queue/\d+$"), re.compile(r"^/cases/\d+/statement$"))
+    POSTS = (re.compile(r"^/queue/(\d+)/decide$"), re.compile(r"^/cases/(\d+)/redrive$"))
+
+    def do_GET(self):
+        p = urlparse(self.path).path.rstrip("/") or "/"
+        if not any(g.match(p) for g in self.GETS):
+            return self.html(404, "Not found", "<p>Not found.</p>")
+        return H.do_GET(self)
+
+    def do_POST(self):
+        p = urlparse(self.path).path.rstrip("/")
+        m = next((x.match(p) for x in self.POSTS if x.match(p)), None)
+        if not m:
+            return self.html(404, "Not found", "<p>Not found.</p>")
+        raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        b = {k: v[0] for k, v in parse_qs(raw.decode()).items()}
+        if not hmac.compare_digest(b.get("csrf", ""), csrf(m.group(1))):
+            return self.html(403, "Refused", "<p>This form is stale or did not come from the desk's own page.</p>")
+        if p.endswith("/decide"):
+            return self.decide(int(m.group(1)), b)
+        c = get(int(m.group(1)))
+        return self.redrive(c, force=b.get("resend") == "1") if c else self.html(404, "Not found", "<p>No such case.</p>")
 
 
 if __name__ == "__main__":
     init()
     threading.Thread(target=reconcile_queue_at_start, daemon=True).start()
+    threading.Thread(target=ThreadingHTTPServer(("0.0.0.0", UI_PORT), UI).serve_forever, daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "8080"))), H).serve_forever()

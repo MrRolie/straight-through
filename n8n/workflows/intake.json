@@ -102,9 +102,16 @@
       }
      ]
     },
+    "responseMode": "lastNode",
     "options": {
      "path": "retirement-request",
-     "appendAttribution": false
+     "appendAttribution": false,
+     "respondWithOptions": {
+      "values": {
+       "respondWith": "text",
+       "formSubmittedText": "Request received / Demande reçue"
+      }
+     }
     }
    },
    "name": "Form in",
@@ -247,7 +254,9 @@
     "sendBody": true,
     "contentType": "json",
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({case_id: $json.case_id}) }}"
+    "jsonBody": "={{ JSON.stringify({case_id: $json.case_id}) }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth"
    },
    "name": "Start processing",
    "type": "n8n-nodes-base.httpRequest",
@@ -258,7 +267,13 @@
    ],
    "retryOnFail": true,
    "maxTries": 3,
-   "waitBetweenTries": 3000
+   "waitBetweenTries": 3000,
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "StLocalHook00001",
+     "name": "local desk webhook token"
+    }
+   }
   }
  ],
  "connections": {

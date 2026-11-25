@@ -7,6 +7,7 @@
     "httpMethod": "POST",
     "path": "process-case",
     "responseMode": "onReceived",
+    "authentication": "headerAuth",
     "options": {}
    },
    "name": "Case to process",
@@ -16,7 +17,13 @@
     0,
     300
    ],
-   "webhookId": "3f9a2c71-5b0e-4d6a-8c13-6e7f0a9b2d54"
+   "webhookId": "3f9a2c71-5b0e-4d6a-8c13-6e7f0a9b2d54",
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "StLocalHook00001",
+     "name": "local desk webhook token"
+    }
+   }
   },
   {
    "parameters": {
@@ -504,7 +511,7 @@
     "sendBody": true,
     "contentType": "json",
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({member_no: $json.member.member_no, type: 'R', retirement_date: $json.calc.retirement_date, form: $json.calc.form, monthly: $json.calc.monthly, ref: 'ST-' + $json.id}) }}"
+    "jsonBody": "={{ JSON.stringify({member_no: $json.member.member_no, type: 'R', retirement_date: $json.calc.retirement_date, form: $json.calc.form, monthly: $json.calc.monthly, ref: $json.ref}) }}"
    },
    "name": "Enter in the old system (screens)",
    "type": "n8n-nodes-base.httpRequest",
@@ -542,11 +549,15 @@
   },
   {
    "parameters": {
-    "method": "GET",
-    "url": "=http://desk:8080/cases/{{ $json.id }}/mail",
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $json.id }}/mailing",
     "options": {
      "timeout": 60000
-    }
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({}) }}"
    },
    "name": "Prepare mail",
    "type": "n8n-nodes-base.httpRequest",

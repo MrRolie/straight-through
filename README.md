@@ -9,26 +9,27 @@ that go from arrival to statement with no human touch.
 
 **Everything here is invented: the plan, its sponsor, its members and their requests.** The public rules and
 figures it applies are real and cited (`docs/data-licences.md`). The calculations illustrate an automation; they
-are not actuarial or legal advice. The plan's rules are an unreviewed draft (`plan/plan-text.md`).
+are not actuarial or legal advice. The plan's rules (`plan/plan-text.md`) were reviewed by the author on 2026-11-25 (`docs/worked-examples.md`).
 
 ## Run it
 
-Needs Docker with Compose, Python 3, and a file holding your own OpenAI API key on one line.
+Needs Docker with Compose, Python 3, `curl`, `sha256sum` and `ss`, and a file holding your own OpenAI API key on one line.
 
 ```
 MODEL_KEY_FILE=/path/to/your.key scripts/up.sh
 ```
 
 This generates local secrets (in `~/.config/straight-through/`, mode 700), builds and starts the services, loads
-the workflows, then runs two checks that can fail: no port listens on all interfaces, and nothing but the gateway
-can reach the internet. It prints the addresses: the request form, the desk and its reviewer's queue, the old
-system's screens, and the n8n editor (owner account with a generated local password). Everything binds
-`127.0.0.1` unless you set `BIND_ADDR`.
+the workflows, then runs two checks that can fail: no port listens on all interfaces, and no service but the
+gateway can open a connection out (the edge forwarder is the one other container with a route out; see below).
+It prints the addresses: the request form, the reviewer's screens, the old system's screens, and the n8n editor
+(owner account with a generated local password). Everything binds `127.0.0.1` unless you set `BIND_ADDR`. The
+Compose project name and the cost ledger's folder come from `.env` (`.env.example`).
 
 Then:
 
 ```
-docker compose run --rm tools python -I harness/run.py --split heldout2 --n 60   # measure
+docker compose run --rm tools python -I harness/run.py --split heldout6 --n 60   # measure
 scripts/drill.sh                                                                  # failure drill
 ```
 
@@ -40,14 +41,31 @@ scripts/drill.sh                                                                
   credential.
 - **The gateway** holds the model key (a mounted file), prices every call, keeps the ledger
   (`data/costs/ledger.jsonl`), and refuses a call past 5 USD for a run or 25 USD for a month, or for a model it
-  cannot price.
+  cannot price. Before each call it reserves the call's worst case (the input plus the output limit it sets), so
+  calls in flight count against the caps. It prices by the model the answer names; an answer with no usage or
+  from a model it cannot price is booked at the worst case and stops every later call until a person looks.
 - **The desk** owns each case's state, so a case can resume from where it stood after an outage, a restart or a
-  reviewer's wait. It decides what is clean (plan 8.3: member number, surname and date of birth match the record;
-  the request came by the form or from the address on record), calculates, writes the statement, and runs the
-  reviewer's queue.
+  reviewer's wait. Each step is accepted only from the state it expects, and a pass holds a lease on its case,
+  so a message delivered twice is processed once. It decides what is clean (plan 8.3: member number, surname and
+  date of birth match the record; the request came by the form or from the address on record; no question, no
+  second open request for the same member), calculates, runs two legal checks (below), writes the statement, and
+  runs the reviewer's queue.
+- **Legal checks** (`docs/legal-checks.md`, `services/desk/statutes.py`): Income Tax Regulations s. 8503(3)(c)(ii)
+  on the early pension, and Supplemental Pension Plans Act s. 72, which compares the value of the early pension
+  with that of the normal pension, on the basis its regulation names: the Canadian Institute of Actuaries'
+  CPM2014 mortality table with scale CPM-B, and Government of Canada bond yields from Statistics Canada, at the
+  four corners of the spreads that are not public. A check that fails or cannot run sends the case to a person
+  with the rule cited. The CIA's workbook is not redistributed: `scripts/up.sh` fetches it on first run and
+  refuses a file whose sha256 differs from `rules/sources.json`.
 - **The old system** (SAGIR-R, invented) has only screens: login, cryptic field codes, DDMMYYYY dates, a confirm
-  step, and occasional "system busy" errors. **The robot** (Playwright) operates it like a clerk would.
-- **The network**: every service is on a Docker network with no route out; only the gateway can reach the model.
+  step, and occasional "system busy" errors. **The robot** (Playwright) operates it like a clerk would. It
+  refuses to treat a dossier found under the case's reference as already entered unless it is the same member
+  and amount.
+- **The network**: every service is on a Docker network with no route out, with two exceptions. The gateway
+  reaches the model. The edge forwarder publishes the screens on one address, and Docker gives a container that
+  publishes ports a network with a route out; its code opens no outbound connection. Edge serves the reviewer's
+  screens only (approve and re-drive carry a per-case token), not the desk's API; n8n's process webhook needs a
+  token.
 
 Read it in the order of `docs/reading-path.md`.
 
@@ -61,37 +79,53 @@ Read it in the order of `docs/reading-path.md`.
   figures, sharing no code with the desk.
 - **The harness** (`harness/run.py`) sends the requests as they would arrive and reports, with counts, the
   straight-through rate, the error of each extracted field, the share sent to review and how many needed it, the
-  clean cases that were wrong, amount differences against the calculator, and the model cost per hundred cases
-  (`docs/measurements/`).
-- **A failure drill** (`scripts/drill.sh`): robot outage, re-drive, duplicate message, reviewer approval, a
-  message the trigger skipped (the mailbox reconciliation must refuse), queue reconciliation.
+  clean cases that were wrong, amount differences against the calculator, the legal checks, and the model cost
+  per hundred cases (`docs/measurements/`).
+- **A failure drill** (`scripts/drill.sh`), each step failing the drill if what it guards does not hold: robot
+  outage and old-system outage (the case fails and is re-driven to sent); one message delivered twice in the same
+  second (one case, one model call, one statement); the same message after the case is sent (stopped); the
+  request sent again under a new message id (to review as a possible duplicate); a dossier under the case's
+  reference for another member (the robot refuses); a stalled case (the sweep marks it failed); the published
+  screens and the webhook refusing requests without their token; a reviewer's approval and a double submit; a
+  message the trigger skipped (the mailbox reconciliation refuses); queue reconciliation. Last run:
+  `docs/measurements/drill-20261125T221731Z.md`, every step held.
+- **The egress check** (`scripts/check-egress.sh`): every service but the gateway and edge must be attached to
+  the internal network only, and a connection to the model host's address, resolved by the gateway, is tried
+  from every service. It must connect from the gateway and be blocked from the others; a probe that did not run
+  fails the check.
 - **Before every commit** (`tools/check_secrets.py`): key-shaped strings, private addresses and paths, and workflow
   files carrying credentials, pinned data or instance identifiers are refused.
-- **Unit tests**: `python3 -I tests/test_calc.py`, `python3 -I tests/test_gateway.py`,
-  `python3 -I verify/test_oracle.py`.
+- **Unit tests**: `python3 -I tests/test_calc.py`, `python3 -I tests/test_statutes.py`,
+  `python3 -I tests/test_gateway.py`, `python3 -I tests/test_harness.py`, `python3 -I verify/test_oracle.py`.
 
 ## Measured
 
-From `docs/measurements/eval-heldout2-20261125T210009Z.md` (held-out split `heldout2`, 54 requests, 2026-11-25,
-model gpt-5-nano with minimal reasoning). No reviewer acted during the run.
+From `docs/measurements/eval-heldout6-20261125T220228Z.md`: held-out split `heldout6` (seed 707, never used
+before), 60 requests, 53 by email and 7 by the web form, run on a stack reset from empty, 2026-11-25, model
+gpt-5-nano with minimal reasoning. No reviewer acted during the run. Every reconciliation passed.
 
 | Measure | Result |
 |---|---|
-| Straight-through: statement sent with no human touch | 22 / 54 (40.7%) |
-| Sent to the reviewer | 32 / 54; the label says all 32 needed it |
+| Straight-through: statement sent with no human touch | 22 / 60 (36.7%): email 19 / 53, form 3 / 7 |
+| Sent to the reviewer | 38 / 60; the label says all 38 needed it |
 | Needed review but went out clean | 0 |
-| Failed or lost | 0 / 0; mailbox reconciliation: every message maps to one case |
-| Extraction errors, by field | request type, member number, surname, retirement date, spouse, question: 0; date of birth 1 / 54; language 8 / 54 |
-| Clean statements whose amount differs from the separate calculator | 8 / 22, every one on an open rule question (below); 0 otherwise |
-| Model cost | 0.0034 USD for the run, about 0.006 USD per hundred requests |
+| Failed, lost or stalled | 0 / 0 / 0; every mailbox message maps to one case; 38 cases in review, 38 waiting n8n runs |
+| Extraction errors, by field | member number, surname, date of birth, retirement date, spouse, question: 0; request type 1 / 60; language 11 / 60 |
+| Clean statements whose amount differs from the separate calculator | 0 / 22 (22 compared, 0 unverified) |
+| Legal checks run by the desk | s. 8503: 54 cases, all passed; s. 72 at four spread corners: 53 cases, all passed (rates of October 2026); 0 could not run |
+| Legal checks against the separate calculator | 22 of 22 clean cases agree on s. 8503 and on s. 72: pass or fail, dates, rates, amounts and values to the cent |
+| Model cost | 0.0035 USD for the run, about 0.0059 USD per hundred requests |
 
-Read these with their limits. The set is generated, so it is only as varied as the generator; the share sent to
-review is high by design, because about half the requests carry a fault. The amount differences all fall on one
-reading of plan section 5.3 that the author has not yet ruled on (`docs/worked-examples.md`, question 1): when the
-date that ends the early-retirement reduction falls part-way through a month, the desk counts that part month and
-the calculator does not. The model's reading of the message's language is unreliable (8 / 54), so statements use
-the language on the member's record instead. Every run, including the ones whose results changed the desk, is in
-`docs/measurements/` and `docs/prompt-log.md`.
+Read these with their limits. The set is generated, so it is only as varied as the generator, and 60 requests
+give wide margins. The share sent to review is high by design, because more than half of these requests carry a
+fault. Plan section 5.3 counts complete months of reduction, as the author ruled. The legal checks are expected
+to pass for this plan (its reduction is milder than s. 8503's and than an actuarial one); they are there to catch
+a plan change that breaks a rule, and the value check uses the reading the author ruled (both lives reach the
+normal retirement date), which can only make the normal pension's value larger. Only clean requests carry
+expected figures in the labelled set, so the comparison with the calculator covers those 22. Agreement to the cent shows that both sides compute the same readings of the specification; the desk took four of them from the calculator's documented readings after its first version (one is the author's ruling), and several are marked unverified there: agreement is not an actuary's check. The model's reading
+of the message's language is unreliable (11 / 60), so statements use the language on the member's record. Every
+run, including the ones whose results changed the desk, is in `docs/measurements/` and `docs/prompt-log.md`; the
+failure drill's last run is `docs/measurements/drill-20261125T221731Z.md`.
 
 ## How it was made
 

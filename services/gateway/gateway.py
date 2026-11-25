@@ -5,16 +5,24 @@ gateway reads the key from a mounted secret file at the moment of the call,
 calls the model, prices the call from the published price table, appends a row
 to the cost ledger, and returns the fields.
 
-Before every call it refuses:
+Before every call, under one lock, it reserves the call's worst-case cost (its input at a
+conservative token count plus MAX_OUTPUT_TOKENS of output) and refuses:
 - a model that is not in the price table (it could not be counted);
-- a run whose measured spend, retries included, has reached RUN_CAP_USD;
-- a calendar month whose spend has reached MONTH_CAP_USD.
+- a call that could take the run's spend, retries and calls in flight included, past RUN_CAP_USD;
+- a call that could take the calendar month's spend past MONTH_CAP_USD;
+- any call at all once the gateway is halted (below), until a person clears it.
+After the call the reservation is settled with the measured cost. The call is priced by the
+model the response names. A response with no usage, or naming a model with no price, is recorded
+at its worst-case cost and halts the gateway: a cost that cannot be counted stops the spending.
+A call whose answer was lost after it was sent (timeout, reset, unreadable body) is recorded at
+its worst-case cost, since it may have been billed.
 
 A run is one evaluation run (its id is given by the harness) or one intake day
 (`intake-YYYY-MM-DD`, UTC). The desk decides which and passes it.
 
 Standard library only. The gateway is the only service with a route to the internet.
 """
+import http.client
 import json
 import os
 import time
@@ -33,7 +41,10 @@ LEDGER = os.environ.get("COST_LEDGER", "/ledger/ledger.jsonl")
 RUN_CAP = float(os.environ.get("RUN_CAP_USD", "5"))
 MONTH_CAP = float(os.environ.get("MONTH_CAP_USD", "25"))
 TRIES = int(os.environ.get("MODEL_TRIES", "3"))
+MAX_OUT = int(os.environ.get("MAX_OUTPUT_TOKENS", "2000"))
+HALT = os.path.join(os.path.dirname(LEDGER), "GATEWAY_HALTED")
 LOCK = Lock()
+RESERVED = {}      # call id -> (run_id, usd) for calls in flight
 
 FIELDS = {
     "request_type": {"type": "string", "enum": ["retirement", "termination", "other"]},
@@ -77,20 +88,40 @@ def rows():
 def spent(run_id):
     month = now().strftime("%Y-%m")
     rs = rows()
-    return (sum(r["usd"] for r in rs if r.get("run_id") == run_id),
-            sum(r["usd"] for r in rs if r["ts"].startswith(month)))
+    inflight_run = sum(u for r, u in RESERVED.values() if r == run_id)
+    inflight = sum(u for _, u in RESERVED.values())
+    return (sum(r["usd"] for r in rs if r.get("run_id") == run_id) + inflight_run,
+            sum(r["usd"] for r in rs if r["ts"].startswith(month)) + inflight)
 
 
-def price(usage):
+def price_key(model_name):
+    """The price row for a model name as the response gives it (e.g. a dated snapshot): longest prefix."""
+    keys = [k for k in PRICES["models"] if model_name == k or model_name.startswith(k + "-")]
+    return max(keys, key=len) if keys else None
+
+
+def worst_case(text):
     p = PRICES["models"][MODEL]
+    tokens_in = (len(SYSTEM) + len(text)) // 2 + 200          # well above any tokenizer's count
+    return (tokens_in * p["input"] + MAX_OUT * p["output"]) / 1_000_000
+
+
+def halt(reason):
+    with open(HALT, "w", encoding="utf-8") as f:
+        f.write(f"{now().isoformat()} {reason}\nDelete this file to let the gateway call the model again.\n")
+
+
+def price(usage, model_name=None):
+    p = PRICES["models"][price_key(model_name) if model_name else MODEL]
     cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0
     fresh = usage.get("prompt_tokens", 0) - cached
     out = usage.get("completion_tokens", 0)  # reasoning tokens are billed as output
     return (fresh * p["input"] + cached * p["cached_input"] + out * p["output"]) / 1_000_000
 
 
-def record(run_id, case_id, usage, usd, t0, outcome):
-    row = {"ts": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "run_id": run_id, "case_id": case_id, "model": MODEL,
+def record(run_id, case_id, usage, usd, t0, outcome, model_named=None):
+    row = {"ts": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "run_id": run_id, "case_id": case_id,
+           "model": model_named or MODEL,
            "outcome": outcome, "usd": round(usd, 8), "in": usage.get("prompt_tokens", 0),
            "out": usage.get("completion_tokens", 0), "seconds": round(time.time() - t0, 2)}
     with LOCK, open(LEDGER, "a", encoding="utf-8") as f:
@@ -104,6 +135,7 @@ def call(text):
                                 "json_schema": {"name": "desk_request", "strict": True, "schema": SCHEMA}}}
     if EFFORT:
         body["reasoning_effort"] = EFFORT
+    body["max_completion_tokens"] = MAX_OUT
     with open(KEY_FILE, encoding="utf-8") as f:
         req = urllib.request.Request(f"{BASE_URL}/chat/completions", data=json.dumps(body).encode(),
                                      headers={"Authorization": "Bearer " + f.read().strip(),
@@ -112,14 +144,16 @@ def call(text):
         return json.loads(r.read())
 
 
-def refusal(run_id):
+def refusal(run_id, reserve=0.0):
+    if os.path.exists(HALT):
+        return {"error": "halted", "detail": open(HALT, encoding="utf-8").read().strip()}
     if MODEL not in PRICES["models"]:
         return {"error": "unpriced_model", "detail": f"{MODEL} is not in the price table; it would not be counted"}
     run, mon = spent(run_id)
-    if run >= RUN_CAP:
-        return {"error": "run_cap", "detail": f"run {run_id} has spent {run:.6f} USD, cap {RUN_CAP}"}
-    if mon >= MONTH_CAP:
-        return {"error": "month_cap", "detail": f"this month has spent {mon:.6f} USD, cap {MONTH_CAP}"}
+    if run + reserve > RUN_CAP:
+        return {"error": "run_cap", "detail": f"run {run_id}: {run:.6f} USD spent or in flight, cap {RUN_CAP}"}
+    if mon + reserve > MONTH_CAP:
+        return {"error": "month_cap", "detail": f"this month: {mon:.6f} USD spent or in flight, cap {MONTH_CAP}"}
     return None
 
 
@@ -147,31 +181,57 @@ class H(BaseHTTPRequestHandler):
         run_id = req.get("run_id") or "intake-" + now().strftime("%Y-%m-%d")
         case_id, text = req.get("case_id"), req.get("text") or ""
         for attempt in range(1, TRIES + 1):
+            cid = object()
             with LOCK:
-                refused = refusal(run_id)
-            if refused:
-                return self.reply(429, refused)       # refused before the call: no ledger row
+                cap = worst_case(text) if MODEL in PRICES["models"] else 0.0
+                refused = refusal(run_id, cap)
+                if refused:
+                    return self.reply(429, refused)       # refused before the call: no ledger row
+                RESERVED[cid] = (run_id, cap)
             t0 = time.time()
             try:
-                resp = call(text)
-            except urllib.error.HTTPError as e:
-                record(run_id, case_id, {}, 0.0, t0, f"http_{e.code}")
-                if e.code == 429 or e.code >= 500:
+                try:
+                    resp = call(text)
+                except urllib.error.HTTPError as e:
+                    record(run_id, case_id, {}, 0.0, t0, f"http_{e.code}")   # refused by the provider: not billed
+                    if e.code == 429 or e.code >= 500:
+                        time.sleep(2 ** attempt)
+                        continue
+                    return self.reply(400, {"error": "model_http", "status": e.code})
+                except urllib.error.URLError as e:
+                    if isinstance(e.reason, TimeoutError):
+                        record(run_id, case_id, {}, cap, t0, "timeout_worst_case")
+                    else:
+                        record(run_id, case_id, {}, 0.0, t0, "no_connection")
                     time.sleep(2 ** attempt)
                     continue
-                return self.reply(400, {"error": "model_http", "status": e.code})
-            except (urllib.error.URLError, TimeoutError) as e:
-                record(run_id, case_id, {}, 0.0, t0, "network")
-                time.sleep(2 ** attempt)
-                continue
-            usage = resp.get("usage") or {}
-            usd = price(usage)
-            record(run_id, case_id, usage, usd, t0, "ok")
-            msg = resp["choices"][0]["message"]
-            if msg.get("refusal"):
-                return self.reply(200, {"fields": None, "refusal": msg["refusal"], "usd": usd})
-            return self.reply(200, {"fields": json.loads(msg["content"]), "usd": usd, "model": MODEL,
-                                    "run_id": run_id, "attempts": attempt})
+                except (TimeoutError, ConnectionError, ValueError, http.client.HTTPException) as e:   # sent, answer lost
+                    record(run_id, case_id, {}, cap, t0, f"answer_lost_worst_case:{e.__class__.__name__}")
+                    time.sleep(2 ** attempt)
+                    continue
+                usage = resp.get("usage") or {}
+                named = resp.get("model") or ""
+                if not usage.get("prompt_tokens") or not usage.get("completion_tokens"):
+                    record(run_id, case_id, usage, cap, t0, "no_usage_worst_case")
+                    halt(f"a response from {named or 'the model'} carried no usage; its cost could not be counted")
+                    return self.reply(502, {"error": "unpriced_response", "detail": "no usage in the response; gateway halted"})
+                if not price_key(named):
+                    record(run_id, case_id, usage, cap, t0, f"unpriced_response_model:{named}")
+                    halt(f"the response names model '{named}', which has no price")
+                    return self.reply(502, {"error": "unpriced_response", "detail": f"no price for {named}; gateway halted"})
+                usd = price(usage, named)
+                record(run_id, case_id, usage, usd, t0, "ok", named)
+            finally:
+                with LOCK:
+                    RESERVED.pop(cid, None)
+            try:
+                msg = resp["choices"][0]["message"]
+                if msg.get("refusal"):
+                    return self.reply(200, {"fields": None, "refusal": msg["refusal"], "usd": usd})
+                fields = json.loads(msg["content"])
+            except (KeyError, IndexError, TypeError, ValueError):
+                return self.reply(502, {"error": "model_answer_unreadable", "usd": usd})
+            return self.reply(200, {"fields": fields, "usd": usd, "model": named, "run_id": run_id, "attempts": attempt})
         return self.reply(502, {"error": "model_unavailable", "detail": f"no answer after {TRIES} tries"})
 
 
