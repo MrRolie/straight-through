@@ -1,0 +1,45 @@
+{
+ "_source": {
+  "title": "Financial market statistics, last Wednesday unless otherwise stated, Bank of Canada (table 10-10-0122-01)",
+  "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010012201",
+  "fetched": "2026-11-25",
+  "via": "Statistics Canada Web Data Service, getDataFromVectorsAndLatestNPeriods",
+  "notice": "Source: Statistics Canada, Table 10-10-0122-01, reference months below. Reproduced and distributed on an \"as is\" basis with the permission of Statistics Canada."
+ },
+ "units": "percent, as reported (semi-annual bond yields; annualize before use, CIA SOP 3540.05)",
+ "series": {
+  "v122542": {
+   "label": "i7: Government of Canada benchmark bond yield, 7 year",
+   "values": {
+    "2026-05": 3.27,
+    "2026-06": 3.13,
+    "2026-07": 3.33,
+    "2026-08": 3.4,
+    "2026-09": 3.77,
+    "2026-10": 3.7
+   }
+  },
+  "v122544": {
+   "label": "iL: Government of Canada benchmark bond yield, long term",
+   "values": {
+    "2026-05": 3.83,
+    "2026-06": 3.76,
+    "2026-07": 3.99,
+    "2026-08": 4.09,
+    "2026-09": 4.3,
+    "2026-10": 4.15
+   }
+  },
+  "v122553": {
+   "label": "rL: Real return bonds, long term",
+   "values": {
+    "2026-05": 1.77,
+    "2026-06": 1.72,
+    "2026-07": 1.91,
+    "2026-08": 1.94,
+    "2026-09": 1.98,
+    "2026-10": 1.9
+   }
+  }
+ }
+}
