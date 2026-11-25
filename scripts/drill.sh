@@ -7,6 +7,8 @@
 #   finished duplicate  the same message after the case is sent: stopped
 #   resend, new id      the member sends the request again: a second case, to review as a possible duplicate
 #   foreign reference   a dossier under our reference for another member: the robot refuses
+#   lease               a second pass over a case another pass holds is refused (busy); a step from the wrong
+#                       state is refused (409) and changes nothing
 #   stalled             a case nothing moves on is found by the sweep and marked failed
 #   guards              the published desk refuses an approval without its token and serves no API; the
 #                       process-case webhook refuses a missing or wrong token
@@ -26,6 +28,7 @@ t same-second
 t duplicate-finished
 t resend-new-id
 t foreign-ref
+t lease
 t stalled
 t guards
 t approve

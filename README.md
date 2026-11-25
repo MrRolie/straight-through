@@ -13,7 +13,7 @@ are not actuarial or legal advice. The plan's rules (`plan/plan-text.md`) were r
 
 ## Run it
 
-Needs Docker with Compose, Python 3, and a file holding your own OpenAI API key on one line.
+Needs Docker with Compose, Python 3, `curl`, `sha256sum` and `ss`, and a file holding your own OpenAI API key on one line.
 
 ```
 MODEL_KEY_FILE=/path/to/your.key scripts/up.sh
@@ -88,7 +88,7 @@ Read it in the order of `docs/reading-path.md`.
   reference for another member (the robot refuses); a stalled case (the sweep marks it failed); the published
   screens and the webhook refusing requests without their token; a reviewer's approval and a double submit; a
   message the trigger skipped (the mailbox reconciliation refuses); queue reconciliation. Last run:
-  `docs/measurements/drill-20261125T221002Z.md`, every step held.
+  `docs/measurements/drill-20261125T221731Z.md`, every step held.
 - **The egress check** (`scripts/check-egress.sh`): every service but the gateway and edge must be attached to
   the internal network only, and a connection to the model host's address, resolved by the gateway, is tried
   from every service. It must connect from the gateway and be blocked from the others; a probe that did not run
@@ -122,10 +122,10 @@ fault. Plan section 5.3 counts complete months of reduction, as the author ruled
 to pass for this plan (its reduction is milder than s. 8503's and than an actuarial one); they are there to catch
 a plan change that breaks a rule, and the value check uses the reading the author ruled (both lives reach the
 normal retirement date), which can only make the normal pension's value larger. Only clean requests carry
-expected figures in the labelled set, so the comparison with the calculator covers those 22. The model's reading
+expected figures in the labelled set, so the comparison with the calculator covers those 22. Agreement to the cent shows that both sides compute the same readings of the specification; the desk took four of them from the calculator's documented readings after its first version (one is the author's ruling), and several are marked unverified there: agreement is not an actuary's check. The model's reading
 of the message's language is unreliable (11 / 60), so statements use the language on the member's record. Every
 run, including the ones whose results changed the desk, is in `docs/measurements/` and `docs/prompt-log.md`; the
-failure drill's last run is `docs/measurements/drill-20261125T221002Z.md`.
+failure drill's last run is `docs/measurements/drill-20261125T221731Z.md`.
 
 ## How it was made
 

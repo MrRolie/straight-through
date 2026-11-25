@@ -33,7 +33,8 @@ if [ ! -f .env ]; then
         -e "s|^DESK_PORT=.*|DESK_PORT=${DESK_PORT:-8867}|" \
         -e "s|^LEGACY_PORT=.*|LEGACY_PORT=${LEGACY_PORT:-8868}|" \
         -e "s|^COMPOSE_PROJECT_NAME=.*|COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-straight-through}|" \
-        -e "s|^COST_LEDGER_DIR=.*|COST_LEDGER_DIR=${COST_LEDGER_DIR:-}|" .env.example > .env )
+        -e "s|^COST_LEDGER_DIR=.*|COST_LEDGER_DIR=${COST_LEDGER_DIR:-}|" \
+        -e "s|^CPM_WORKBOOK=.*|CPM_WORKBOOK=${CPM_WORKBOOK:-}|" .env.example > .env )
 fi
 
 # The tools container writes reports into this checkout as its owner.

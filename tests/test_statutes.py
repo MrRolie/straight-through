@@ -57,10 +57,16 @@ class Annuity(unittest.TestCase):
 
 class Rates(unittest.TestCase):
     def test_month_before_else_latest(self):
-        self.assertEqual(legal.rates_month(date(2027, 3, 1))[0], "2026-10")
-        self.assertEqual(legal.rates_month(date(2026, 8, 1))[0], "2026-07")
+        series = {v: {"values": {"2026-05": 3.0, "2026-06": 3.1, "2026-07": 3.2, "2026-10": 3.7}}
+                  for v in ("v122542", "v122544")}
+        self.assertEqual(legal.rates_month(date(2027, 3, 1), series)[0], "2026-10")
+        self.assertEqual(legal.rates_month(date(2026, 8, 1), series)[0], "2026-07")
+        self.assertEqual(legal.rates_month(date(2026, 10, 1), series)[0], "2026-07")    # September not held
         with self.assertRaises(legal.Unavailable):
-            legal.rates_month(date(2026, 5, 1))
+            legal.rates_month(date(2026, 5, 1), series)
+
+    def test_the_rates_file_is_read(self):
+        self.assertRegex(legal.rates_month(date(2027, 3, 1))[0], r"^2026-\d\d$")
 
     def test_annualized_floored_rounded(self):
         r1, r2 = legal.interest(Decimal("3.70"), Decimal("4.15"), Decimal(0), Decimal(0))

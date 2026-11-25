@@ -164,10 +164,12 @@ def table():
     return _TABLE
 
 
-def rates_month(start):
+def rates_month(start, series=None):
     """SOP 3540.02: the month before the valuation date; if it is not yet published, the latest published month."""
-    with open(os.path.join(RULES, "rates-statcan.json")) as f:
-        r = json.load(f)["series"]
+    if series is None:
+        with open(os.path.join(RULES, "rates-statcan.json")) as f:
+            series = json.load(f)["series"]
+    r = series
     i7, il = r["v122542"]["values"], r["v122544"]["values"]
     before = f"{start.year - (start.month == 1)}-{(start.month - 2) % 12 + 1:02d}"
     months = sorted(m for m in set(i7) & set(il) if m <= before)

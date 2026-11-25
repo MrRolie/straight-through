@@ -167,6 +167,19 @@ def main():
                                                 "type": "R", "retirement_date": sent["calc"]["retirement_date"], "form": "G060",
                                                 "monthly": 1.0, "ref": sent["ref"]})
         return check(st == 422, "robot answered", st, body)
+    if step == "lease":                       # a second pass over a held case is refused; a step out of order is refused
+        st, body = call("POST", f"{DESK}/intake", {"source": "form", "sender": "nobody@members.example.test",
+                                                    "form_fields": {"drill": "lease", "nonce": uuid.uuid4().hex}})
+        cid = body["case_id"]
+        _, a = call("POST", f"{DESK}/cases/{cid}/start", {"execution_id": "drill-a"})
+        _, b = call("POST", f"{DESK}/cases/{cid}/start", {"execution_id": "drill-b"})
+        st_e, _ = call("POST", f"{DESK}/cases/{cid}/entered", {"legacy_no": "R-DRILL"})
+        st_r, _ = call("POST", f"{DESK}/cases/{state()['sent_case']}/read", {"fields": {}})
+        c = call("GET", f"{DESK}/cases/{cid}")[1]
+        ok = a.get("lease_exec") == "drill-a" and b.get("next_step") == "busy" and st_e == 409 and st_r == 409 \
+            and c["state"] == "received" and not c["legacy_no"]
+        return check(ok, f"first pass holds {a.get('lease_exec')}, second pass {b.get('next_step')}; entered from "
+                         f"'received' {st_e}; read on a sent case {st_r}; case {cid} still {c['state']}")
     if step == "stalled":                     # a case nothing moves on is found and marked failed
         st, body = call("POST", f"{DESK}/intake", {"source": "form", "sender": "nobody@members.example.test",
                                                     "form_fields": {"drill": "a case no workflow picks up", "nonce": uuid.uuid4().hex}})
