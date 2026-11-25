@@ -1,0 +1,923 @@
+{
+ "id": "StProcessCase001",
+ "name": "Desk: process case",
+ "nodes": [
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "process-case",
+    "responseMode": "onReceived",
+    "options": {}
+   },
+   "name": "Case to process",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    300
+   ],
+   "webhookId": "3f9a2c71-5b0e-4d6a-8c13-6e7f0a9b2d54"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $json.body.case_id }}/start",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({execution_id: $execution.id}) }}"
+   },
+   "name": "Start",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    300
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "Next step-read",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "read",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "read"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "Next step-lookup",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "lookup",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "lookup"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "Next step-assess",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "assess",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "assess"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "Next step-queue",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "queue",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "queue"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "Next step-enter",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "enter",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "enter"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "Next step-send",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "send",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "send"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "name": "Next step",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    440,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "Free text to read?",
+       "leftValue": "={{ String($json.needs_model) }}",
+       "rightValue": "true",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "name": "Free text to read?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    700,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://gateway:8080/extract",
+    "options": {
+     "timeout": 180000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({run_id: $('Start').item.json.run_id, case_id: $('Start').item.json.id, text: $('Start').item.json.model_text}) }}"
+   },
+   "name": "Read with the model",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    920,
+    -60
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/read",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({fields: $json.fields}) }}"
+   },
+   "name": "Save reading",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1140,
+    -60
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/read",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({}) }}"
+   },
+   "name": "Save form fields",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1140,
+    60
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "=http://bot:8080/member/{{ $json.extracted?.member_no || 'NONE' }}",
+    "options": {
+     "timeout": 180000,
+     "response": {
+      "response": {
+       "neverError": true,
+       "fullResponse": true
+      }
+     }
+    }
+   },
+   "name": "Read the record (screens)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1360,
+    160
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/member",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({status: $json.statusCode, body: $json.body}) }}"
+   },
+   "name": "Save the record",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1580,
+    160
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/assess",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({}) }}"
+   },
+   "name": "Check and calculate",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1800,
+    300
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "Clean?",
+       "leftValue": "={{ $json.route }}",
+       "rightValue": "clean",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "name": "Clean?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2020,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/queue",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({resume_url: $execution.resumeUrl}) }}"
+   },
+   "name": "Queue for the reviewer",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2240,
+    520
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "resume": "webhook",
+    "httpMethod": "POST",
+    "options": {}
+   },
+   "name": "Wait for the reviewer",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    2460,
+    520
+   ],
+   "webhookId": "a4d81f3e-6c29-4b70-9e5d-2b8c1f7a0e63"
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}",
+    "options": {
+     "timeout": 60000
+    }
+   },
+   "name": "Reload case",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2680,
+    520
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "Approved?",
+       "leftValue": "={{ $json.state }}",
+       "rightValue": "approved",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "name": "Approved?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2900,
+    520
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://bot:8080/case",
+    "options": {
+     "timeout": 180000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({member_no: $json.member.member_no, type: 'R', retirement_date: $json.calc.retirement_date, form: $json.calc.form, monthly: $json.calc.monthly, ref: 'ST-' + $json.id}) }}"
+   },
+   "name": "Enter in the old system (screens)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3120,
+    300
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/entered",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({legacy_no: $json.legacy_no, created: $json.created}) }}"
+   },
+   "name": "Save entry",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3340,
+    300
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "=http://desk:8080/cases/{{ $json.id }}/mail",
+    "options": {
+     "timeout": 60000
+    }
+   },
+   "name": "Prepare mail",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3560,
+    300
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://bot:8080/pdf",
+    "options": {
+     "timeout": 120000,
+     "response": {
+      "response": {
+       "responseFormat": "file",
+       "outputPropertyName": "data"
+      }
+     }
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({url: $json.statement_url, filename: $json.filename}) }}"
+   },
+   "name": "Print statement",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3780,
+    300
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "fromEmail": "desk@valbrume.example.test",
+    "toEmail": "={{ $('Prepare mail').item.json.to }}",
+    "subject": "={{ $('Prepare mail').item.json.subject }}",
+    "emailFormat": "text",
+    "text": "={{ $('Prepare mail').item.json.text }}",
+    "options": {
+     "attachments": "data",
+     "appendAttribution": false
+    }
+   },
+   "name": "Mail statement",
+   "type": "n8n-nodes-base.emailSend",
+   "typeVersion": 2.1,
+   "position": [
+    4000,
+    300
+   ],
+   "credentials": {
+    "smtp": {
+     "id": "StLocalSmtp00001",
+     "name": "local mail catcher (SMTP)"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $('Prepare mail').item.json.case_id }}/sent",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({to: $('Prepare mail').item.json.to}) }}"
+   },
+   "name": "Save sent",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    4220,
+    300
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  }
+ ],
+ "connections": {
+  "Case to process": {
+   "main": [
+    [
+     {
+      "node": "Start",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Start": {
+   "main": [
+    [
+     {
+      "node": "Next step",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Next step": {
+   "main": [
+    [
+     {
+      "node": "Free text to read?",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Read the record (screens)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Check and calculate",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Queue for the reviewer",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Enter in the old system (screens)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Prepare mail",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Free text to read?": {
+   "main": [
+    [
+     {
+      "node": "Read with the model",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Save form fields",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read with the model": {
+   "main": [
+    [
+     {
+      "node": "Save reading",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Save reading": {
+   "main": [
+    [
+     {
+      "node": "Read the record (screens)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Save form fields": {
+   "main": [
+    [
+     {
+      "node": "Read the record (screens)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read the record (screens)": {
+   "main": [
+    [
+     {
+      "node": "Save the record",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Save the record": {
+   "main": [
+    [
+     {
+      "node": "Check and calculate",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Check and calculate": {
+   "main": [
+    [
+     {
+      "node": "Clean?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Clean?": {
+   "main": [
+    [
+     {
+      "node": "Enter in the old system (screens)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Queue for the reviewer",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Queue for the reviewer": {
+   "main": [
+    [
+     {
+      "node": "Wait for the reviewer",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Wait for the reviewer": {
+   "main": [
+    [
+     {
+      "node": "Reload case",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Reload case": {
+   "main": [
+    [
+     {
+      "node": "Approved?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Approved?": {
+   "main": [
+    [
+     {
+      "node": "Enter in the old system (screens)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Enter in the old system (screens)": {
+   "main": [
+    [
+     {
+      "node": "Save entry",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Save entry": {
+   "main": [
+    [
+     {
+      "node": "Prepare mail",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Prepare mail": {
+   "main": [
+    [
+     {
+      "node": "Print statement",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Print statement": {
+   "main": [
+    [
+     {
+      "node": "Mail statement",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mail statement": {
+   "main": [
+    [
+     {
+      "node": "Save sent",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "all",
+  "saveDataErrorExecution": "all",
+  "errorWorkflow": "StDeskErrors0001"
+ },
+ "pinData": {}
+}

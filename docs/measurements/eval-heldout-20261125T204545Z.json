@@ -1,0 +1,1309 @@
+{
+ "run": "eval-heldout-20261125T204545Z",
+ "split": "heldout",
+ "requests": 60,
+ "seconds": 59,
+ "straight_through": 30,
+ "to_review": 30,
+ "review_needed": 30,
+ "review_not_needed": 0,
+ "clean": 30,
+ "clean_but_wrong": 9,
+ "missed_review": 1,
+ "failed": 0,
+ "lost": 0,
+ "field_errors": {
+  "request_type": [
+   0,
+   60
+  ],
+  "member_no": [
+   0,
+   60
+  ],
+  "surname": [
+   0,
+   60
+  ],
+  "date_of_birth": [
+   1,
+   60
+  ],
+  "requested_retirement_date": [
+   1,
+   51
+  ],
+  "has_spouse": [
+   0,
+   51
+  ],
+  "has_question": [
+   0,
+   51
+  ],
+  "language": [
+   11,
+   60
+  ]
+ },
+ "field_error_examples": {
+  "language": [
+   {
+    "id": "0002",
+    "kind": "spouse_unstated",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0006",
+    "kind": "clean",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0012",
+    "kind": "wrong_sender",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0016",
+    "kind": "other_request",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0018",
+    "kind": "clean",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0019",
+    "kind": "clean",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0021",
+    "kind": "clean",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0023",
+    "kind": "question",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0032",
+    "kind": "termination",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0046",
+    "kind": "clean",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0056",
+    "kind": "other_request",
+    "want": "en",
+    "got": "fr"
+   }
+  ],
+  "requested_retirement_date": [
+   {
+    "id": "0037",
+    "kind": "mid_month",
+    "want": "2027-07-15",
+    "got": "2027-07-01"
+   }
+  ],
+  "date_of_birth": [
+   {
+    "id": "0041",
+    "kind": "spouse_unstated",
+    "want": "1970-10-04",
+    "got": "1970-04-10"
+   }
+  ]
+ },
+ "amounts_compared": 51,
+ "amount_mismatches": 17,
+ "amount_mismatches_mid_month": 17,
+ "amount_mismatches_other": 0,
+ "mailbox_reconciliation": {
+  "ok": true,
+  "messages": 57,
+  "mapped": 57,
+  "cases": 55,
+  "messages_without_case": [],
+  "uids_not_in_mailbox": [],
+  "email_cases_without_message": []
+ },
+ "queue_reconciliation": {
+  "ok": false,
+  "in_review": 34,
+  "waiting_runs": 35,
+  "cases_without_run": [],
+  "runs_without_case": [
+   "17"
+  ]
+ },
+ "model_calls": 52,
+ "model_calls_ok": 52,
+ "usd": 0.003256,
+ "usd_per_100_cases": 0.005427,
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "month_only",
+   "truth_route": "clean",
+   "case": 11,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1271.84",
+    "oracle": "1275.25",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 28,
+    "oracle_reduction_months": 27
+   }
+  },
+  {
+   "id": "0002",
+   "kind": "spouse_unstated",
+   "truth_route": "review",
+   "case": 13,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "5326.98",
+    "oracle": "5326.98",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0003",
+   "kind": "spouse_unstated",
+   "truth_route": "review",
+   "case": 15,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "5991.19",
+    "oracle": "5991.19",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0004",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 12,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3518.71",
+    "oracle": "3527.78",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 12,
+    "oracle_reduction_months": 11
+   }
+  },
+  {
+   "id": "0005",
+   "kind": "month_only",
+   "truth_route": "clean",
+   "case": 16,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1294.62",
+    "oracle": "1298.62",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 76,
+    "oracle_reduction_months": 75
+   }
+  },
+  {
+   "id": "0006",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 14,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4712.60",
+    "oracle": "4712.60",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0007",
+   "kind": "clean_form",
+   "truth_route": "clean",
+   "case": 9,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1377.30",
+    "oracle": "1377.30",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0008",
+   "kind": "clean_form",
+   "truth_route": "clean",
+   "case": 10,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5929.63",
+    "oracle": "5929.63",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0009",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 17,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "6054.40",
+    "oracle": "6054.40",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0010",
+   "kind": "termination",
+   "truth_route": "review",
+   "case": 18,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'termination')",
+    "the member asks: Quelles sont mes options pour ma rente ?",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0011",
+   "kind": "question",
+   "truth_route": "review",
+   "case": 26,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Can I buy back years of service before I retire?"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "1453.56",
+    "oracle": "1458.14",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 83,
+    "oracle_reduction_months": 82
+   }
+  },
+  {
+   "id": "0012",
+   "kind": "wrong_sender",
+   "truth_route": "review",
+   "case": 25,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "1661.46",
+    "oracle": "1665.71",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 9,
+    "oracle_reduction_months": 8
+   }
+  },
+  {
+   "id": "0013",
+   "kind": "question_form",
+   "truth_route": "review",
+   "case": 19,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Est-ce que je peux racheter des années de service avant ma retraite ?"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "3755.69",
+    "oracle": "3755.69",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0014",
+   "kind": "surname_typo",
+   "truth_route": "review",
+   "case": 28,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Lvaoie' does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "4529.75",
+    "oracle": "4541.25",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 6,
+    "oracle_reduction_months": 5
+   }
+  },
+  {
+   "id": "0015",
+   "kind": "clean_form",
+   "truth_route": "clean",
+   "case": 20,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1256.54",
+    "oracle": "1256.54",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0016",
+   "kind": "other_request",
+   "truth_route": "review",
+   "case": 27,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0017",
+   "kind": "termination",
+   "truth_route": "review",
+   "case": 35,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'termination')",
+    "the member asks: What are my options for my pension?",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0018",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 29,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3996.93",
+    "oracle": "3996.93",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0019",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 30,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5907.89",
+    "oracle": "5907.89",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0020",
+   "kind": "clean_form",
+   "truth_route": "clean",
+   "case": 21,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2302.58",
+    "oracle": "2302.58",
+    "match": true,
+    "mid_month": false,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0021",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 31,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1617.48",
+    "oracle": "1621.74",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 20,
+    "oracle_reduction_months": 19
+   }
+  },
+  {
+   "id": "0022",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 32,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3878.19",
+    "oracle": "3878.19",
+    "match": true,
+    "mid_month": false,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0023",
+   "kind": "question",
+   "truth_route": "review",
+   "case": 50,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Can I buy back years of service before I retire?",
+    "spouse's date of birth does not match the record (plan 6)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "3791.16",
+    "oracle": "3801.21",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 23,
+    "oracle_reduction_months": 22
+   }
+  },
+  {
+   "id": "0024",
+   "kind": "termination",
+   "truth_route": "review",
+   "case": 49,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'termination')",
+    "the member asks: Quelles sont mes options pour ma rente ?",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0025",
+   "kind": "clean_form",
+   "truth_route": "clean",
+   "case": 22,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1985.54",
+    "oracle": "1985.54",
+    "match": true,
+    "mid_month": false,
+    "desk_reduction_months": 15,
+    "oracle_reduction_months": 15
+   }
+  },
+  {
+   "id": "0026",
+   "kind": "wrong_dob",
+   "truth_route": "review",
+   "case": 48,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "date of birth 1962-07-04 does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "5118.42",
+    "oracle": "5118.42",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0027",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 47,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3916.78",
+    "oracle": "3928.23",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 58,
+    "oracle_reduction_months": 57
+   }
+  },
+  {
+   "id": "0028",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 36,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5045.62",
+    "oracle": "5045.62",
+    "match": true,
+    "mid_month": false,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0029",
+   "kind": "termination",
+   "truth_route": "review",
+   "case": 33,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'termination')",
+    "the member asks: Quelles sont mes options pour ma rente ?",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0030",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 37,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4649.95",
+    "oracle": "4649.95",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 20,
+    "oracle_reduction_months": 20
+   }
+  },
+  {
+   "id": "0031",
+   "kind": "surname_typo",
+   "truth_route": "review",
+   "case": 34,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Bléanger' does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "810.09",
+    "oracle": "812.58",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 75,
+    "oracle_reduction_months": 74
+   }
+  },
+  {
+   "id": "0032",
+   "kind": "termination",
+   "truth_route": "review",
+   "case": 38,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'termination')",
+    "the member asks: What are my options for my pension?",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0033",
+   "kind": "termination",
+   "truth_route": "review",
+   "case": 39,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'termination')",
+    "the member asks: Quelles sont mes options pour ma rente ?",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0034",
+   "kind": "spouse_unstated",
+   "truth_route": "review",
+   "case": 51,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "2553.51",
+    "oracle": "2560.23",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 20,
+    "oracle_reduction_months": 19
+   }
+  },
+  {
+   "id": "0035",
+   "kind": "question_form",
+   "truth_route": "review",
+   "case": 23,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Could you also send me an estimate for retiring at 65?"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "2475.21",
+    "oracle": "2475.21",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0036",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 42,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5844.39",
+    "oracle": "5844.39",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0037",
+   "kind": "mid_month",
+   "truth_route": "review",
+   "case": 40,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3405.70",
+    "oracle": "3405.70",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0038",
+   "kind": "no_dob",
+   "truth_route": "review",
+   "case": 41,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "2902.63",
+    "oracle": "2911.43",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 70,
+    "oracle_reduction_months": 69
+   }
+  },
+  {
+   "id": "0039",
+   "kind": "spouse_contradicts",
+   "truth_route": "review",
+   "case": 43,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "says spouse 'yes', the record says none (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "1721.09",
+    "oracle": "1725.58",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 17,
+    "oracle_reduction_months": 16
+   }
+  },
+  {
+   "id": "0040",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 44,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1925.07",
+    "oracle": "1925.07",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0041",
+   "kind": "spouse_unstated",
+   "truth_route": "review",
+   "case": 45,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "date of birth 1970-04-10 does not match the record (plan 8.3)",
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "5115.10",
+    "oracle": "5115.10",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0042",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 46,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2784.10",
+    "oracle": "2791.37",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 17,
+    "oracle_reduction_months": 16
+   }
+  },
+  {
+   "id": "0043",
+   "kind": "no_dob",
+   "truth_route": "review",
+   "case": 55,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "4528.78",
+    "oracle": "4528.78",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 13,
+    "oracle_reduction_months": 13
+   }
+  },
+  {
+   "id": "0044",
+   "kind": "question_form",
+   "truth_route": "review",
+   "case": 24,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Est-ce que je peux racheter des années de service avant ma retraite ?"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "6027.72",
+    "oracle": "6027.72",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0045",
+   "kind": "wrong_dob",
+   "truth_route": "review",
+   "case": 54,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "date of birth 1961-05-21 does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "4055.39",
+    "oracle": "4055.39",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0046",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 52,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3056.20",
+    "oracle": "3056.20",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0047",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 53,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "6306.15",
+    "oracle": "6306.15",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0048",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 56,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3012.32",
+    "oracle": "3012.32",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 52,
+    "oracle_reduction_months": 52
+   }
+  },
+  {
+   "id": "0049",
+   "kind": "no_dob",
+   "truth_route": "review",
+   "case": 62,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "3063.01",
+    "oracle": "3071.94",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 57,
+    "oracle_reduction_months": 56
+   }
+  },
+  {
+   "id": "0050",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 61,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3944.53",
+    "oracle": "3944.53",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0051",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 63,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5265.29",
+    "oracle": "5278.56",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 3,
+    "oracle_reduction_months": 2
+   }
+  },
+  {
+   "id": "0052",
+   "kind": "month_only",
+   "truth_route": "clean",
+   "case": 64,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1205.86",
+    "oracle": "1209.15",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 33,
+    "oracle_reduction_months": 32
+   }
+  },
+  {
+   "id": "0053",
+   "kind": "question_form",
+   "truth_route": "review",
+   "case": 57,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Ma rente sera-t-elle indexée ?"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "2490.20",
+    "oracle": "2490.20",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0054",
+   "kind": "surname_typo",
+   "truth_route": "review",
+   "case": 65,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Leblnac' does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "4294.24",
+    "oracle": "4294.24",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0055",
+   "kind": "clean_form",
+   "truth_route": "clean",
+   "case": 58,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5517.96",
+    "oracle": "5517.96",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0056",
+   "kind": "other_request",
+   "truth_route": "review",
+   "case": 66,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0057",
+   "kind": "clean_form",
+   "truth_route": "clean",
+   "case": 59,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "6672.15",
+    "oracle": "6672.15",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0058",
+   "kind": "clean_form",
+   "truth_route": "clean",
+   "case": 60,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4264.36",
+    "oracle": "4264.36",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0059",
+   "kind": "termination",
+   "truth_route": "review",
+   "case": 67,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'termination')",
+    "the member asks: Quelles sont mes options pour ma rente ?",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0060",
+   "kind": "mid_month",
+   "truth_route": "review",
+   "case": 68,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-01-15 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "5603.57",
+    "oracle": "5603.57",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  }
+ ]
+}

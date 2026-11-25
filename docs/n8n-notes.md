@@ -78,3 +78,10 @@ Each line was read on n8n's public pages on the date above. Re-read a page befor
   nodes. Wait node resumes On Webhook Call (`$execution.resumeUrl`) or On Form Submitted, with no outside service.
 - Execution data is saved in the database by default (`EXECUTIONS_DATA_SAVE_ON_SUCCESS=all`), which is why no
   secret may pass through a node's data.
+
+## Observed: an outbound call the switches do not cover (2026-11-25)
+
+With every switch above off, n8n 2.49.6 still tried to fetch `https://api.n8n.io/api/mcp-servers` at start
+("Error fetching from Strapi API"). On this project's internal network the lookup failed (`EAI_AGAIN`), and n8n
+logged "A system task run failed" and carried on. This is why the claim that nothing leaves the machine rests on
+the network (`scripts/check-egress.sh`), not on settings.
