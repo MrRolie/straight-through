@@ -58,7 +58,9 @@ def first_of_next_month(d):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=20261125)
-    ap.add_argument("--members", type=int, default=200)
+    # 300: the first 200 are the members every split up to heldout6 drew from (the generator draws them in
+    # order, so they are unchanged); 201-300 were added for heldout7, whose members no earlier split has seen.
+    ap.add_argument("--members", type=int, default=300)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     rng = random.Random(a.seed)

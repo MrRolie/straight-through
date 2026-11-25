@@ -35,7 +35,7 @@ import oracle  # noqa: E402  (the separate calculator; shares no code with the d
 
 DESK, N8N = "http://desk:8080", "http://n8n:5678"
 LEDGER = os.environ.get("LEDGER", "/ledger/ledger.jsonl")
-SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5", "heldout6"]
+SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5", "heldout6", "heldout7"]
 FIELDS = ["request_type", "member_no", "surname", "date_of_birth", "requested_retirement_date", "has_spouse",
           "has_question", "language"]
 FORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "retirement_date", "spouse", "spouse_name",
@@ -126,6 +126,14 @@ def _same(kind, x, y):
     return money_eq(x, y)
 
 
+def differ(kind, d, f, o, g):
+    """A field absent (or null) on one side only is a difference, never skipped."""
+    a, b = d.get(f), o.get(g)
+    if a is None or b is None:
+        return (a is None) != (b is None)
+    return not _same(kind, a, b)
+
+
 def compare_legal(desk_calc, o):
     """The desk's s. 8503 and s. 72 results against the oracle's, per check. "not compared" while the oracle
     gives none (never a match); "agree" when pass/fail and every mapped value are equal; else "disagree: <what>"."""
@@ -136,8 +144,7 @@ def compare_legal(desk_calc, o):
     elif not isinstance(d8, dict):
         out["s8503"] = "disagree: the desk did not run it"
     else:
-        bad = (["pass"] if d8["pass"] != o8["pass"] else []) + \
-              [f for f, g, kind in S8503_FIELDS if f in d8 and g in o8 and o8[g] is not None and not _same(kind, d8[f], o8[g])]
+        bad = (["pass"] if d8["pass"] != o8["pass"] else []) + [f for f, g, kind in S8503_FIELDS if differ(kind, d8, f, o8, g)]
         out["s8503"] = "agree" if not bad else "disagree: " + ", ".join(bad)
     d72, o72 = (desk_calc or {}).get("s72"), (o or {}).get("s72")
     if not isinstance(o72, dict) or "pass" not in o72:
@@ -157,8 +164,8 @@ def compare_legal(desk_calc, o):
             if oc is None:
                 bad.append(f"corner {c['s1']}/{c['s2']} missing")
                 continue
-            bad += [f"{f} at {c['s1']}/{c['s2']}" for f, g, kind in S72_CORNER_FIELDS if not _same(kind, c[f], oc[g])]
-            if c["pass"] != oc["pass"]:
+            bad += [f"{f} at {c['s1']}/{c['s2']}" for f, g, kind in S72_CORNER_FIELDS if differ(kind, c, f, oc, g)]
+            if c.get("pass") != oc.get("pass"):
                 bad.append(f"pass at {c['s1']}/{c['s2']}")
         out["s72"] = "agree" if not bad else "disagree: " + ", ".join(bad)
     return out

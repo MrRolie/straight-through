@@ -56,6 +56,8 @@ secrets:
     file: ${ST_CONFIG}/pg_password
   webhook_token:
     file: ${ST_CONFIG}/webhook_token
+  reviewer_password:
+    file: ${ST_CONFIG}/reviewer_password
 
 networks:
   internal:
@@ -196,7 +198,7 @@ services:
     networks: [internal]
     depends_on:
       postgres: {condition: service_healthy}
-    secrets: [pg_password, webhook_token]
+    secrets: [pg_password, webhook_token, reviewer_password]
     environment:
       FIGURES: /rules/figures.json
       RULES: /rules
@@ -245,6 +247,7 @@ services:
     restart: "no"
     profiles: [tools]
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"     # writes reports into the checkout: as its owner, never root
+    secrets: [reviewer_password]                      # the drill signs in to the reviewer's screens
     working_dir: /repo
     environment:
       PYTHONDONTWRITEBYTECODE: "1"

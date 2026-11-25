@@ -16,7 +16,9 @@ author's two rulings (complete months in plan 5.3; the s. 8503 and s. 72 checks)
 not from a split's results. Comparing the desk's legal checks with the separate calculator's on the members
 of `heldout5` (and of earlier splits) found a rounding fault in an unmeasured change to the desk's s. 8503
 check, so `heldout5` is spent;
-`heldout6` (seed 707) measures the fixed desk. Each change and the split behind it is in docs/prompt-log.md.
+`heldout6` (seed 707) measured the fixed desk; its members all recur from earlier splits. `heldout7` (seed 808)
+draws only from members 201-300, whom no earlier split has used, so its legal-check comparison is held out on
+the member as well as the request. Each change and the split behind it is in docs/prompt-log.md.
 
 Retirement dates are in 2027: the published figures cover a 2027 start only.
 """
@@ -25,7 +27,9 @@ import json
 import random
 from datetime import date
 
-SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707}
+SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808}
+# Which members a split may draw from, by member number: every split before heldout7 used the first 200.
+POOLS = {"heldout7": (201, 300)}
 MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
              "novembre", "décembre"]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
@@ -195,7 +199,10 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     rng = random.Random(SEEDS[a.split])
-    members = json.load(open(a.members, encoding="utf-8"))["members"]
+    lo, hi = POOLS.get(a.split, (1, 200))
+    members = [m for m in json.load(open(a.members, encoding="utf-8"))["members"] if lo <= int(m["member_no"][2:]) - 100000 <= hi]
+    if len(members) != hi - lo + 1:
+        raise SystemExit(f"the members file holds {len(members)} of members {lo}-{hi}: regenerate it (members/generate.py)")
     used, out = set(), []
     while len(out) < a.n:
         kind = rng.choice(KINDS)

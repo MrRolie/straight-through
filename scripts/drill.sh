@@ -10,8 +10,10 @@
 #   lease               a second pass over a case another pass holds is refused (busy); a step from the wrong
 #                       state is refused (409) and changes nothing
 #   stalled             a case nothing moves on is found by the sweep and marked failed
-#   guards              the published desk refuses an approval without its token and serves no API; the
-#                       process-case webhook refuses a missing or wrong token
+#   stalled (cont.)     a case held by a live lease is not swept
+#   guards              the reviewer's screens answer 401 without the reviewer's sign-in; signed in, an approval
+#                       without its token is refused and no API is served; the process-case webhook refuses a
+#                       missing or wrong token
 #   approve             a reviewer approves: n8n resumes it and it is sent; a second submit is refused
 #   lost message        a message the trigger skipped makes the mailbox reconciliation refuse, until taken
 #   reconcile           mailbox and reviewer's queue match the desk

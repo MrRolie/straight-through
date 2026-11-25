@@ -26,6 +26,7 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /reconcile/queue             every case in review has a waiting n8n run, and back
   GET  /report/cases                every case, for the measurement harness
 """
+import base64
 import hashlib
 import hmac
 import html
@@ -56,6 +57,8 @@ PG = dict(host=os.environ.get("PG_HOST", "postgres"), dbname="n8n", user="n8n",
           password_file=os.environ.get("PG_PASSWORD_FILE", "/run/secrets/pg_password"))
 UI_PORT = int(os.environ.get("UI_PORT", "8090"))
 WEBHOOK_TOKEN_FILE = os.environ.get("WEBHOOK_TOKEN_FILE", "/run/secrets/webhook_token")
+REVIEWER_USER = "reviewer"
+REVIEWER_PASSWORD_FILE = os.environ.get("REVIEWER_PASSWORD_FILE", "/run/secrets/reviewer_password")
 LEASE_SECONDS = int(os.environ.get("LEASE_SECONDS", "900"))
 CSRF_SECRET = os.urandom(32)
 LOCK = threading.RLock()
@@ -235,8 +238,10 @@ def reconcile_stalled(minutes):
     cutoff = datetime.fromtimestamp(time.time() - minutes * 60, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     with LOCK:
         con = db()
-        rows = con.execute("SELECT id, state FROM cases WHERE state NOT IN ('sent','closed','in_review') AND failed=0 "
-                           "AND updated < ?", (cutoff,)).fetchall()
+        rows = con.execute("SELECT id, state, lease_exec, lease_until FROM cases WHERE state NOT IN "
+                           "('sent','closed','in_review') AND failed=0 AND updated < ?", (cutoff,)).fetchall()
+        # A pass that holds a live lease is still working (a step can take several slow tries): not stalled.
+        rows = [r for r in rows if not lease_live(dict(r))]
         for r in rows:
             con.execute("UPDATE cases SET failed=1, last_error=?, lease_exec=NULL, updated=? WHERE id=?",
                         (f"stalled at '{r['state']}': no step for {minutes} minutes", now(), r["id"]))
@@ -662,19 +667,48 @@ class H(BaseHTTPRequestHandler):
 
 
 class UI(H):
-    """The reviewer's screens, the only part of the desk published outside the internal network.
-    Read-only pages, plus the two actions a reviewer takes, each with a per-case token."""
+    """The reviewer's screens, the only part of the desk published outside the internal network. Behind a
+    sign-in; read-only pages, plus the two actions a reviewer takes, each with a per-case token."""
     GETS = (re.compile(r"^/$"), re.compile(r"^/queue$"), re.compile(r"^/queue/\d+$"), re.compile(r"^/cases/\d+/statement$"))
     POSTS = (re.compile(r"^/queue/(\d+)/decide$"), re.compile(r"^/cases/(\d+)/redrive$"))
 
+    def signed_in(self):
+        """HTTP Basic sign-in as the reviewer, with the local password scripts/up.sh generates. Without it the
+        screens answer 401 and show nothing, so a device that can reach the address cannot read or act."""
+        try:
+            with open(REVIEWER_PASSWORD_FILE) as f:
+                want = f.read().strip()
+        except OSError:
+            want = ""
+        got = self.headers.get("Authorization") or ""
+        try:
+            user, _, pw = base64.b64decode(got[6:]).decode().partition(":") if got.startswith("Basic ") else ("", "", "")
+        except ValueError:
+            user, pw = "", ""
+        ok = bool(want) and hmac.compare_digest(user.encode(), REVIEWER_USER.encode()) \
+            & hmac.compare_digest(pw.encode(), want.encode())
+        if not ok:
+            data = b"<p>Sign in as the reviewer.</p>"
+            self.send_response(401)
+            self.send_header("WWW-Authenticate", 'Basic realm="desk reviewer", charset="UTF-8"')
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        return ok
+
     def do_GET(self):
         p = urlparse(self.path).path.rstrip("/") or "/"
+        if not self.signed_in():
+            return
         if not any(g.match(p) for g in self.GETS):
             return self.html(404, "Not found", "<p>Not found.</p>")
         return H.do_GET(self)
 
     def do_POST(self):
         p = urlparse(self.path).path.rstrip("/")
+        if not self.signed_in():
+            return
         m = next((x.match(p) for x in self.POSTS if x.match(p)), None)
         if not m:
             return self.html(404, "Not found", "<p>Not found.</p>")

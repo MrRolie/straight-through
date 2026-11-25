@@ -14,6 +14,7 @@ Python standard library only.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import zipfile
@@ -220,8 +221,20 @@ def _num(x):
         return None
 
 
+SOURCES_PATH = HERE.parent / "rules" / "sources.json"
+
+
+def check_cpm_sha256(path: Path) -> None:
+    """The workbook must be the one recorded in rules/sources.json (the file read on 2026-11-25)."""
+    want = json.loads(SOURCES_PATH.read_text())["cpm2014_tables1"]["sha256"]
+    got = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    if got != want:
+        raise CheckRefused(f"CPM2014 workbook sha256 {got[:12]}... is not the one in rules/sources.json")
+
+
 def load_cpm(path: Path) -> Mortality:
     """Read CPM2014 (composite; columns A to C only) and CPM-B (two-dimensional scale) and validate."""
+    check_cpm_sha256(path)
     with zipfile.ZipFile(path) as z:
         strings = []
         if "xl/sharedStrings.xml" in z.namelist():

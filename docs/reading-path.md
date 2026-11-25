@@ -1,11 +1,15 @@
 # Reading path
 
 The order to read this repository in, and for each stop what it does and why it is shaped that way.
+**`docs/write-up.md`** tells the whole story once, from the process as it was to what production would still
+need; this page is the map for reading the code behind it.
 
 1. **`docs/problem.md`**: the process and what a first, throwaway version taught. Everything after it is
    built from it; each design choice below answers one of its findings.
-2. **`plan/plan-text.md`**: the invented plan's rules (an unreviewed draft). Every calculation and check cites a
-   section of it. **`docs/worked-examples.md`**: four cases with every intermediate number, and the open questions.
+2. **`plan/plan-text.md`**: the invented plan's rules, approved by the author on 2026-11-25. Every calculation and
+   check cites a section of it. **`docs/worked-examples.md`**: four cases with every intermediate number, and the
+   author's choices on the questions they raised. **`docs/legal-checks.md`**: the specification of the two legal
+   checks and the premises they rest on.
 3. **`docs/data-licences.md`**, **`rules/figures.json`**: which public sources are used, what their reuse terms
    allow, and the published figures (YMPE, defined benefit limit) with their attribution.
 4. **`compose.yaml`**: the whole system on one page. Every service sits on a network with no route out; only the
@@ -13,7 +17,8 @@ The order to read this repository in, and for each stop what it does and why it 
    network with a route out to publish ports, and its code opens none). The desk's screens are served on their
    own port, so the edge never reaches the desk's API. n8n runs as a main process and a worker joined by Redis
    (queue mode), each with an external task runner. The project name and the ledger's folder come from `.env`,
-   so two checkouts never act on each other's stack or keep two ledgers.
+   so two checkouts never act on each other's stack or keep two ledgers; `up.sh` refuses a project name another
+   checkout's stack already uses.
 5. **`services/gateway/gateway.py`**: the only holder of the model key and the one cost counter. It refuses
    before the call (unpriced model, run cap, month cap), so a refusal costs nothing and leaves no ledger row. The
    call's worst case is reserved under the lock first, so calls in flight count against the caps; an answer it
@@ -26,18 +31,22 @@ The order to read this repository in, and for each stop what it does and why it 
    written by the builder and imported by `scripts/up.sh`. The statement is mailed only after the desk records
    that mailing began, so a re-drive cannot mail twice without saying so.
 7. **`services/desk/desk.py`**: the case register. It owns each case's state, and each step is accepted only
-   from the state it expects (a 409 otherwise), with a per-case lease taken in `/start`: two passes over one case
-   cannot both act. It decides what "duplicate" means (a message's own id, else a fingerprint of its content; a
+   from the state it expects (a 409 otherwise), so no step is recorded twice, and a per-case lease taken in
+   `/start` refuses a second pass (steps do not yet check which pass holds the lease). It decides what "duplicate" means (a message's own id, else a fingerprint of its content; a
    failed case is resumed, a case in hand or finished is not), and reconciles the mailbox (by UIDVALIDITY and
    uid), the reviewer's queue (against n8n's waiting runs) and stalled cases against itself, so a lost case is
-   found. A robot status other than found or not found is an outage, never "member not found".
+   found; a case whose lease is live is still being worked and is never called stalled. A robot status other than
+   found or not found is an outage, never "member not found". Its reviewer's screens (class `UI`) are served on
+   their own port, behind a sign-in with a generated local password, and each action carries a per-case token.
 8. **`services/desk/calc.py`**: the rules. *What is clean* (plan 8.3) is checked against the old system's record,
    never against the model's confidence; every date the model read must be written in the request; a question
    mark in the member's text, or a second open request for the same member, sends the case to a person. The
    Income Tax Regulations s. 8504 limit applies to the unreduced pension, before the early-retirement
    reduction. Plan 5.3 counts complete months to the earlier of the 62nd birthday and the 85-point date (the
    author's ruling); both dates are computed, then counted.
-   **`services/desk/statutes.py`**: the two legal checks of `docs/legal-checks.md`, written from that page alone.
+   **`services/desk/statutes.py`**: the two legal checks of `docs/legal-checks.md`, written from that page; the
+   readings the page leaves open are the same as the calculator's, whose documented readings its author read
+   before finishing it (the README says what that means for the comparison).
    Income Tax Regulations s. 8503(3)(c)(ii) caps the early pension; Act s. 72 compares the value of the early
    pension with the value of the normal pension at the start date, at the four corners of the unknown spreads,
    with the CIA's mortality table read at run time (its sha256 checked, its layout checked, none of its values
@@ -48,14 +57,21 @@ The order to read this repository in, and for each stop what it does and why it 
    and the robot that reads and writes through those screens. The robot searches by the external reference
    before entering a case, so a rerun never enters it twice, and refuses a dossier under that reference whose
    member or amount differ.
-10. **`verify/`**: the separate calculator that gives the expected amounts. It shares no code with the desk.
+10. **`verify/`**: the separate calculator that gives the expected amounts and its own legal checks. It shares
+    no code with the desk, and refuses a CIA workbook whose sha256 differs from `rules/sources.json`.
 11. **`labelled/generate.py`**, **`harness/run.py`**, **`docs/measurements/`**: the labelled requests with their
     truth, the harness that scores a run, and the reports. The harness gives the calculator the label's member
     and start date, never the desk's; a difference in amount is a difference, and the
     calculator refusing is counted as unverified, never as a match; the desk's legal checks are counted, and
     compared with the calculator's once it gives them, "not compared" until then (`tests/test_harness.py`); it
-    prints every reconciliation and exits non-zero unless the run can be trusted. **`docs/prompt-log.md`**: each change to the reading
-    prompt or the desk prompted by a measurement, and which split it spent.
+    prints every reconciliation and exits non-zero unless the run can be trusted; a field present on one side
+    only is a difference. **`harness/mutated.py`**: the same members and dates on a deliberately broken plan
+    (no reduction; 1% a month), where both sides must fail the targeted check and agree, because on the real plan
+    every case passes and agreement on a pass says nothing about a failure. **`members/generate.py`**: 300
+    invented members; held-out splits up to `heldout6` drew from the first 200, `heldout7` only from the other
+    100. **`docs/prompt-log.md`**: each change to the reading prompt or the desk prompted by a measurement, and
+    which split it spent.
 12. **`scripts/`**: `up.sh` (one command), `check-listeners.sh`, `check-egress.sh` (structure, then a TCP probe
     by address from each service; a probe that did not run fails), `drill.sh` (failure drill, with
-    `harness/drill.py`); **`tools/check_secrets.py`**: the pre-commit secret check.
+    `harness/drill.py`); **`tools/check_secrets.py`**: the pre-commit secret check, which also refuses any
+    spreadsheet and any file with the CIA workbook's sha256.

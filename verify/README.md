@@ -141,7 +141,7 @@ a pass.**
 
 The CIA workbook is found by the `cpm_path` argument, then the `CPM2014_XLSX` environment variable, then
 `data/runtime/sources/cia/cpm2014-tables1.xlsx` under this directory or any ancestor. It is read on each run and
-validated (ages 18 to 115 with q(115) = 1, scale years 2000 to 2030 for both sexes); none of its values is stored
+validated: its sha256 must be the one in `rules/sources.json`, or the check refuses; then ages 18 to 115 with q(115) = 1, scale years 2000 to 2030 for both sexes; none of its values is stored
 in this repository.
 
 ### Readings taken for the legal checks
@@ -180,7 +180,7 @@ None of these has been checked by an actuary; the ones marked *unverified* rest 
 22. **Values compared.** Early: the annual pension as calculated (after cap and reduction, unrounded) / 12,
     monthly in advance from the start date. Normal: the capped section-4 pension, unreduced, / 12, monthly in
     advance from the normal retirement date.
-23. **Survival to the normal retirement date: the bounding reading** (ruled 2026-11-25). The normal pension's
+23. **Survival to the normal retirement date: the bounding reading** (the project's reading, not a ruling of the author's). The normal pension's
     value takes the member, and the spouse, to survive to the normal retirement date with certainty: before
     that date the only discount is interest; mortality applies from that date on. This value is at least as
     large as under any reading that values a pre-retirement death benefit, so the early pension passing

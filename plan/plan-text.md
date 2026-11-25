@@ -3,7 +3,7 @@
 **FICTIONAL.** This plan, its sponsor and its members are invented for a software demonstration. They resemble no
 real plan or employer. Nothing here is actuarial or legal advice.
 
-Reviewed by the author on 2026-11-25 (see `docs/worked-examples.md` for the rulings). In 5.3, "each complete month" counts whole months only.
+Approved by the author on 2026-11-25 (see `docs/worked-examples.md` for the choices made). In 5.3, "each complete month" counts whole months only.
 
 ## 1. Registration and governing law
 1.1 The plan is a defined benefit plan registered in Québec under the Supplemental Pension Plans Act (CQLR c

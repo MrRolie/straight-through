@@ -40,7 +40,8 @@ Actuarial Standards Board promulgated on 9 June 2015, sex-specific):
   `iL + 0.5 × (iL − i7) + s2`, floored at 0, rounded to the nearest 0.10%.
 - **Spreads.** s1 and s2 come from FTSE Canada bond indexes, which are not public. Each is floored at 0 and capped at
   1.5% (SOP 3540.07, .08). The check runs at the four corners (s1, s2) ∈ {0, 1.5%}² and passes only if it passes at
-  all four. A pass therefore holds whatever the spreads are; a fail at any corner sends the case to review.
+  all four. A pass at all four holds whatever the spreads are (the argument is under Premises); a fail at any
+  corner sends the case to review.
 - **Month of rates.** SOP 3540.02 uses the month before the valuation date. For a start date whose preceding month
   is not yet published, the latest published month is used, and the statement says which month.
 
@@ -58,5 +59,16 @@ Expected: passes with a wide margin for this plan, whose reduction (3% a year) i
   at the highest-value age). Section 72 compares, at the start date, an early pension the member has elected with the
   normal pension; no retirement age is being assumed. This is the project's reading; it matters again for the
   termination work, where deferred pensions are valued.
-- **The four corners suffice.** A pass at zero spreads implies a pass everywhere in the spread box. The smallest
-  dollar margin printed in a report is therefore not a distance to failing.
+- **The four corners suffice (an argument, not a run).** Let D be the early pension's value minus the normal
+  pension's, both at the start date. Every term of D before the normal retirement date is at least 0 and every term
+  from it on is at most 0, and a later payment is at least as sensitive to the discount rate as an earlier one. So
+  wherever D = 0, raising either rate cannot lower D: D cannot turn negative as a rate rises from a pass. A pass at
+  zero spreads therefore implies a pass everywhere in the spread box, and the four corners include it.
+- **The margin a report prints.** The smallest dollar margin in a report is the smallest over the four corners.
+  Higher rates shrink both values, so it is usually found at another corner than zero spreads; it is a dollar
+  figure, not a distance to failing.
+- **Survival to the normal retirement date (the project's reading, bounding).** The normal pension is valued with
+  the member and the spouse surviving to the normal retirement date with certainty: before that date the only
+  discount is interest. This value is at least as large as under any reading that values a pre-retirement death
+  benefit (SOP 3520.05), so a pass under it holds under all of them. It is the project's reading, not a ruling of
+  the author's.
