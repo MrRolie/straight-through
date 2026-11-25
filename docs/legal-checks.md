@@ -45,3 +45,18 @@ Actuarial Standards Board promulgated on 9 June 2015, sex-specific):
   is not yet published, the latest published month is used, and the statement says which month.
 
 Expected: passes with a wide margin for this plan, whose reduction (3% a year) is smaller than an actuarial one.
+
+## Premises and readings recorded after review (2026-11-25)
+
+- **Which table.** Regulation r. 6 s. 67.4 names "the mortality table promulgated by the Actuarial Standards Board of
+  the Institute on 9 June 2015, whose date of coming into force is 1 October 2015"; the CIA's April 2026 standard
+  names no table. This project takes that table to be CPM2014 projected with improvement scale CPM-B. Basis: secondary
+  sources describing CPM2014 with CPM-B as the commuted-value table from 1 October 2015, with Québec, Ontario and New
+  Brunswick needing a regulation amendment to adopt it (s. 67.4 was amended in 2015). The ASB's own promulgation
+  notice has not been read.
+- **SOP 3530.06 is not applied.** It sets how to value a deferred pension that carries a right to retire early (50%
+  at the highest-value age). Section 72 compares, at the start date, an early pension the member has elected with the
+  normal pension; no retirement age is being assumed. This is the project's reading; it matters again for the
+  termination work, where deferred pensions are valued.
+- **The four corners suffice.** A pass at zero spreads implies a pass everywhere in the spread box. The smallest
+  dollar margin printed in a report is therefore not a distance to failing.
