@@ -249,6 +249,8 @@ services:
     environment:
       PYTHONDONTWRITEBYTECODE: "1"
       LEDGER: /ledger/ledger.jsonl
+      CPM2014_XLSX: /sources/cpm2014-tables1.xlsx       # the separate calculator's s. 72 reads the same workbook
     volumes:
       - ./:/repo
       - ${COST_LEDGER_DIR:-./data/costs}:/ledger:ro
+      - ${CPM_WORKBOOK:-./data/runtime/sources/cia/cpm2014-tables1.xlsx}:/sources/cpm2014-tables1.xlsx:ro
