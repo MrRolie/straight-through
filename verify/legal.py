@@ -316,14 +316,19 @@ def value_early(monthly: float, form: str, pm: list, ps: list | None, v: list) -
 
 
 def value_normal(monthly: float, d: int, form: str, pm: list, ps: list | None, v: list) -> float:
-    """Deferred to month d (the normal retirement date); nothing is paid on death before d. JS60: the
-    survivor share is paid only after a member death after d. G060: the guarantee runs from d."""
+    """Deferred to month d (the normal retirement date), on the BOUNDING reading (README 23): both lives
+    survive to d with certainty, so the only discount before d is interest; mortality applies from d on
+    (survival from d to k = p[k] / p[d]). JS60: member's amount while alive after d, then 60% while the
+    spouse lives. G060: the first 60 payments from d are certain."""
+    if pm[d] <= 0 or (form == "JS60" and ps[d] <= 0):
+        raise CheckRefused("no life survives to the normal retirement date in the table")
     total = 0.0
     for k in range(d, len(v)):
+        m = pm[k] / pm[d]
         if form == "JS60":
-            w = pm[k] + SURVIVOR_SHARE * (pm[d] - pm[k]) * ps[k]
+            w = m + SURVIVOR_SHARE * (1 - m) * (ps[k] / ps[d])
         else:
-            w = pm[d] if k < d + GUARANTEE_MONTHS else pm[k]
+            w = 1.0 if k < d + GUARANTEE_MONTHS else m
         total += v[k] * w
     return monthly * total
 

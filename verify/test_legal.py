@@ -158,17 +158,28 @@ class Valuation(unittest.TestCase):
         self.assertAlmostEqual(v[130], 1.12 ** (-10 / 12), places=15)
 
     def test_guarantee_from_normal_retirement_date(self):
-        # d = 2; payments k = 2..61 weighted by survival to d (0.8), then survival itself.
+        # d = 2; survival to d is taken as certain (bounding reading): payments k = 2..61 are certain, then
+        # survival from d: k = 62: 0.3 / 0.8 = 0.375, k = 63: 0.1 / 0.8 = 0.125. Total 60.5.
         pm = [1, 0.9, 0.8] + [0.7] * 59 + [0.3, 0.1]  # k = 0..63
         v = [1.0] * 64
-        self.assertAlmostEqual(legal.value_normal(1.0, 2, "G060", pm, None, v), 60 * 0.8 + 0.3 + 0.1)
+        self.assertAlmostEqual(legal.value_normal(1.0, 2, "G060", pm, None, v), 60.5)
 
     def test_survivor_term(self):
         pm, ps, v = [1, 0.5, 0], [1, 1, 0.5], [1.0, 1.0, 1.0]
         # early: 1 + (0.5 + 0.6 x 0.5 x 1) + (0 + 0.6 x 1 x 0.5) = 2.1
         self.assertAlmostEqual(legal.value_early(1.0, "JS60", pm, ps, v), 2.1)
-        # normal from d = 1: (0.5 + 0) + (0 + 0.6 x (0.5 - 0) x 0.5) = 0.65
-        self.assertAlmostEqual(legal.value_normal(1.0, 1, "JS60", pm, ps, v), 0.65)
+        # normal from d = 1, both lives certain to d: member from d 1, 0; spouse from d 1, 0.5.
+        # k = 1: 1 + 0 = 1; k = 2: 0 + 0.6 x (1 - 0) x 0.5 = 0.3. Total 1.3.
+        self.assertAlmostEqual(legal.value_normal(1.0, 1, "JS60", pm, ps, v), 1.3)
+
+    def test_interest_only_before_normal_retirement_date(self):
+        # Heavy mortality before d changes nothing: only interest discounts to d. d = 12, i = 10%,
+        # q = 0 after d: G060 value = sum_{k=12..} 1.1^(-k/12) over the 60 certain + life payments.
+        pm = [0.5 ** k for k in range(13)] + [0.5 ** 12] * 48  # dies heavily before d, none after
+        v = legal.discounts(0.10, 0.10, 60)
+        w = 1.1 ** (-1 / 12)
+        expected_value = sum(w ** k for k in range(12, 61))
+        self.assertAlmostEqual(legal.value_normal(1.0, 12, "G060", pm, None, v), expected_value, places=12)
 
     def test_generational_factor_past_2030(self):
         mort = synthetic({60: 0.01}, scale_rate=0.01)

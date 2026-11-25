@@ -180,9 +180,11 @@ None of these has been checked by an actuary; the ones marked *unverified* rest 
 22. **Values compared.** Early: the annual pension as calculated (after cap and reduction, unrounded) / 12,
     monthly in advance from the start date. Normal: the capped section-4 pension, unreduced, / 12, monthly in
     advance from the normal retirement date.
-23. **Death before the normal retirement date** gives no value in the normal pension (the plan text provides no
-    pre-retirement death benefit). This makes the normal value SMALLER than a reading that valued a death
-    benefit, so it makes the check easier to pass. *Unverified;* the author may want the stricter reading.
+23. **Survival to the normal retirement date: the bounding reading** (ruled 2026-11-25). The normal pension's
+    value takes the member, and the spouse, to survive to the normal retirement date with certainty: before
+    that date the only discount is interest; mortality applies from that date on. This value is at least as
+    large as under any reading that values a pre-retirement death benefit, so the early pension passing
+    against it passes under all of them.
 24. **Form in the deferred value.** The 60-month guarantee and the survivor's 60% run from the normal retirement
     date: the survivor is paid only after a member death after that date.
 25. **The spouse at the start date** is assumed to be the spouse at the normal retirement date in the deferred
