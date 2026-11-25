@@ -149,7 +149,9 @@ in this repository.
 None of these has been checked by an actuary; the ones marked *unverified* rest on no text at all.
 
 12. **Y of s. 8503 counts complete months** from the start date to the earliest of A, B and C (the
-    specification's stated reading). A date already passed gives Y = 0.
+    specification's stated reading). A date already passed gives Y = 0. C is searched from the start date
+    only, so a C already met shows the start date itself; with Y = 0 the clause named is then only one of the
+    clauses already met, earliest by date, ties A before B before C.
 13. **Age "in years including any fraction" (clause C)** = completed years + days since the last birthday /
     days from the last to the next birthday (month-end reading for 29 February). Service is the plan's credited
     service, complete months / 12, assumed to continue. Day-by-day search in exact fractions; a sum equal to 80
