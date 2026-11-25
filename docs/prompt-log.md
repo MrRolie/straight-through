@@ -48,8 +48,8 @@ split; the `heldout` split is never used to change it.
   question" category.
 - 2026-11-25, `eval-heldout5-20261125T215536Z` (seed 606, 52 emails and 8 forms): the desk with both rulings;
   the separate calculator did not yet give legal checks, so none were compared. The calculator then gained them
-  with the author's ruling on the value of the normal pension (both lives reach the normal retirement date).
-  Aligning the desk to that ruling, and comparing the two on the members of `heldout5` and earlier splits
+  with the project's bounding reading of the value of the normal pension (both lives reach the normal retirement
+  date; first recorded as the author's ruling, which it was not). Aligning the desk to that reading, and comparing the two on the members of `heldout5` and earlier splits
   offline, found a rounding fault in that unmeasured change (an unreduced pension failed s. 8503 by a fraction
   of a cent); it was fixed before any run (`tests/test_statutes.py`). `heldout5` is spent by that comparison.
 - 2026-11-25, `eval-heldout6-20261125T220228Z` (seed 707, never used before, 53 emails and 7 forms, on a stack

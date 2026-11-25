@@ -34,9 +34,9 @@ READINGS = [
     "date (Y = 0), where s. 72 does not apply.",
     "s. 72: the comparator is the section-4 pension accrued at the start date, after the s. 8504 cap, unreduced, "
     "starting at the normal retirement date; no further accrual is projected.",
-    "s. 72: the normal pension is valued on the bounding reading the author ruled (2026-11-25): the member and "
-    "the spouse survive to the normal retirement date with certainty, so before it the only discount is "
-    "interest; the 60-month guarantee and the survivor's 60% run from each pension's own start.",
+    "s. 72: the normal pension is valued on the project's bounding reading (not a ruling of the author's): "
+    "the member and the spouse survive to the normal retirement date with certainty, so before it the only "
+    "discount is interest; the 60-month guarantee and the survivor's 60% run from each pension's own start.",
     "s. 72: mortality q for an integer age and calendar year is CPM2014 at that age times the product of "
     "(1 - CPM-B) for the years 2015 to that year, the 2030 rate applying to every later year; within a year of "
     "age the force of mortality is constant, so a month's survival is (1 - q) ** (1/12), with the age and year "

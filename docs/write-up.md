@@ -8,7 +8,7 @@ not actuarial or legal advice.
 chose the process, set the requirements, and judged the pension rules: the plan text, the worked examples and
 every ruling cited below are the author's. No person reviewed the code line by line. What validates it are the
 checks described in section 5, each of which can fail. A behaviour that no test, drill step or run has been seen
-to exercise is marked *(by reading)*: the code says so, but nothing has yet shown it. Agent reviewers with fresh context reviewed the product twice (section 6).
+to exercise is marked *(by reading)*: the code says so, but nothing has yet shown it. Agent reviewers with fresh context reviewed the product three times (section 6).
 
 Contents:
 1. The process as it was
@@ -50,8 +50,9 @@ The plan is invented: the Pension Plan for the Salaried Employees of Ferronnerie
 - **Forms.** With a spouse, the pension is a subsidised 60% joint and survivor pension. Without one, it is a life
   pension guaranteed for 60 months.
 
-The author reviewed the plan text and the four worked examples (`docs/worked-examples.md`) on 2026-11-25 and
-ruled on the questions they raised.
+The author approved the plan text and the four worked examples (`docs/worked-examples.md`) on 2026-11-25 by
+choosing among stated options: plan 5.3 counts complete months; the two legal checks are built; section 8.3
+stands as drafted; the rest is accepted as drafted.
 
 ## 2. Discovery: what was read, the first build, what it taught
 
@@ -66,8 +67,8 @@ ruled on the questions they raised.
   - the Canadian Institute of Actuaries' Standards of Practice (ss. 3530, 3540);
   - the CIA's CPM2014 mortality table.
 
-  A source whose terms do not allow copying is cited and never copied. The Québec act and the CIA standards fall
-  in that group. The CIA workbook is read at run time and never committed.
+  A source whose terms are unread or do not allow copying is cited and never copied. The Québec act (its
+  copyright page did not answer) and the CIA standards fall in that group. The CIA workbook is read at run time and never committed.
 - **n8n's own documentation and its licence** (`docs/n8n-notes.md`):
   - which features the free edition has (queue mode, yes; external secrets and Git integration, no);
   - how to set the owner account from the environment;
@@ -111,7 +112,7 @@ lessons that shaped the product:
 `compose.yaml` holds the whole system on one page. It starts with one command (`scripts/up.sh`).
 
 ```
- mail (GreenMail, local) ──┐                              ┌── gateway ── model API (the only route out)
+ mail (GreenMail, local) ──┐                              ┌── gateway ── model API (the only outbound call)
  web form (n8n) ───────────┼── n8n: intake ── process case ┤
                            │      (main + worker, Redis)   ├── desk: case state, rules, legal checks, statement
                            │                               ├── robot (Playwright) ── old system's screens
@@ -162,13 +163,16 @@ Each item is one design choice and the reason for it.
   The model's reading of the message's language proved unreliable, so statements use the language on the
   member's record.
 - **The desk, not n8n, owns the state.** Each step is accepted only from the state it expects; otherwise it is
-  refused with 409. A pass takes a lease on its case, so two passes over one case cannot both act.
+  refused with 409, so no step is recorded twice. A pass takes a lease on its case, and a second pass is refused
+  at its start. Steps do not yet check which pass holds the lease *(by reading)*.
   - This was observed, not hypothetical: the same message delivered twice within a second once ran twice in
     parallel.
-  - A duplicate resumes a case only when the case has failed.
+  - A duplicate resumes a case only when the case has failed, or when it is still at intake and nothing has
+    touched it for a full lease period.
 - **A rerun never acts twice.**
   - The robot searches the old system by the case's reference before entering. The reference is derived from the
-    request, so two installations cannot share one.
+    request itself, so a rerun of the same request finds its own dossier, and a desk whose case numbers restart
+    cannot reuse another request's reference.
   - The robot refuses a dossier under that reference that shows another member or amount.
   - The statement is mailed only after the desk records that mailing began. Re-sending from that state needs an
     explicit "resend" *(by reading)*.
@@ -185,14 +189,16 @@ Each item is one design choice and the reason for it.
 - **The two legal checks** (`docs/legal-checks.md`, `services/desk/statutes.py`):
   - **Income Tax Regulations s. 8503(3)(c)(ii)** caps an early pension at X(1 − 0.0025 Y).
   - **The Act's s. 72** requires the early pension to be worth at least the normal pension, valued at the start
-    date. The value uses the basis its regulation names: CPM2014 mortality with improvement scale CPM-B, and
-    Government of Canada bond yields from Statistics Canada.
+    date. The value uses the basis its regulation names: the mortality table the Actuarial Standards Board
+    promulgated on 9 June 2015, which this project takes to be CPM2014 with improvement scale CPM-B (a premise
+    resting on secondary sources: `docs/legal-checks.md`), and Government of Canada bond yields from Statistics
+    Canada.
   - The bond spreads the CIA standard needs are not public. The check therefore runs at the four corners of their
-    allowed range and passes only if it passes at all four; a pass at the corners implies a pass everywhere in
-    between.
-  - The normal pension is valued as if both lives reach the normal retirement date. This is the author's ruling;
-    it can only make the normal pension worth more, so a pass under it is a pass under any reading that values a
-    death benefit.
+    allowed range and passes only if it passes at all four. That a pass at the corners implies a pass everywhere
+    in between is an argument, not a run *(by argument, `docs/legal-checks.md`)*.
+  - The normal pension is valued as if both lives reach the normal retirement date: the project's reading (bounding), not a ruling of the author's. It
+    can only make the normal pension worth more, so a pass under it would be a pass under any reading that values
+    a death benefit *(by argument)*.
   - A check that fails, or cannot run, sends the case to a person with the rule cited.
 - **The model is a swappable part, and spend is capped before the call.**
   - The gateway reserves each call's worst case under a lock, so calls in flight count against the caps. It also
@@ -264,11 +270,11 @@ All of them are in `docs/measurements/`; the reason each one led to the next is 
 
 | Run | Requests | Straight-through | To review (needed) | Needed review, went clean | Amounts vs calculator | Cost USD |
 |---|---|---|---|---|---|---|
-| [tune 204150Z](measurements/eval-tune-20261125T204150Z.md) | 6 | 2 | 4 (4) | 0 | not yet compared | 0.000361 |
-| [heldout 204545Z](measurements/eval-heldout-20261125T204545Z.md) | 60 | 30 | 30 (30) | 1 | not yet compared | 0.003256 |
-| [heldout2 204754Z](measurements/eval-heldout2-20261125T204754Z.md) | 60 | 26 | 34 (34) | 1 (a labelling error) | not yet compared | 0.003568 |
+| [tune 204150Z](measurements/eval-tune-20261125T204150Z.md) | 6 | 2 | 4 (4) | 0 | 4 on the desk's inputs, older harness: 2 one month apart, 0 other | 0.000361 |
+| [heldout 204545Z](measurements/eval-heldout-20261125T204545Z.md) | 60 | 30 | 30 (30) | 1 | 51 on the desk's inputs, older harness: 17 one month apart, 0 other | 0.003256 |
+| [heldout2 204754Z](measurements/eval-heldout2-20261125T204754Z.md) | 60 | 26 | 34 (34) | 1 (a labelling error) | 52 on the desk's inputs, older harness: 17 one month apart, 0 other | 0.003568 |
 | [heldout2 204928Z](measurements/eval-heldout2-20261125T204928Z.md) | 54, email | 22 | 32 (32) | 0 | 14 match, 8 one month apart | 0.003390 |
-| [heldout2 210009Z](measurements/eval-heldout2-20261125T210009Z.md) | 54, email | 22 | 32 (32) | 0 | not yet compared | 0.003410 |
+| [heldout2 210009Z](measurements/eval-heldout2-20261125T210009Z.md) | 54, email | 22 | 32 (32) | 0 | 46 on the desk's inputs, older harness: 15 one month apart, 0 other | 0.003410 |
 | [heldout3 213307Z](measurements/eval-heldout3-20261125T213307Z.md) | 60: 50 email, 10 form | 23 | 37 (37) | 1 | 16 match, 6 one month apart | 0.003357 |
 | [heldout4 213843Z](measurements/eval-heldout4-20261125T213843Z.md) | 60: 51 email, 9 form | 31 | 29 (28) | 0 | 22 match, 10 one month apart | 0.003327 |
 | [heldout5 215536Z](measurements/eval-heldout5-20261125T215536Z.md) | 60: 52 email, 8 form | 26 | 34 (34) | 0 | 26 match | 0.003262 |
@@ -276,6 +282,10 @@ All of them are in `docs/measurements/`; the reason each one led to the next is 
 | [heldout7 224005Z](measurements/eval-heldout7-20261125T224005Z.md) | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003412 |
 
 How to read the table:
+- **The amounts column changed method.** The four runs marked "desk's inputs, older harness" compared every case
+  that had a calculation, feeding the calculator the desk's own retirement date and the member as the desk read
+  it. From 204928Z on, the harness feeds it the label's member and start date and compares clean cases only. The
+  two kinds of count are not comparable.
 - **The first heldout run** missed one case: the model rewrote a stated 15 July as 1 July. That led to the date
   grounding rule, and the split was retired.
 - **heldout2 204754Z**'s miss was the generator's fault: a surname "typo" that changed nothing.
@@ -287,7 +297,8 @@ How to read the table:
 - **heldout3** missed a question in a form's comment box. That led to the question-mark rule, and the split was
   retired.
 - **The "one month apart" amounts** were the open question on plan 5.3. The author ruled for complete months.
-  Recomputed with the ruling, heldout4's 10 became matches.
+  Recomputed offline with the ruling, heldout4's 10 became matches; that recompute is recorded in
+  `docs/prompt-log.md`, not as a tracked run.
 - **heldout5** came before the calculator had legal checks. Comparing the two on its members found a rounding
   fault in a desk change before that change was measured, so heldout5 was retired.
 
@@ -331,7 +342,7 @@ The drill on that stack, [drill-20261125T224059Z](measurements/drill-20261125T22
 
 ## 6. What the reviews found and what changed
 
-Two reviews were done by agents with fresh context, reading the code and the live stack.
+Three reviews were done by agents with fresh context, reading the code and the live stack.
 
 ### The first review: 1 blocking, 9 important, 8 minor
 
@@ -380,12 +391,25 @@ Two reviews were done by agents with fresh context, reading the code and the liv
   - The default project name was the first build's. It is now distinct, and `up.sh` refuses a name another
     checkout uses.
   - The comparison skipped a field missing on one side. That is now a difference.
-- **Not yet reviewed.** The version 1.1 fixes are checked by the unit tests, the drill and the runs above, and
-  have had no fresh review yet.
 - **What the review noted for the author** (`docs/legal-checks.md`, "Premises"):
   - the premise of which mortality table is promulgated;
   - why SOP 3530.06 is not applied to s. 72;
   - why the four spread corners suffice.
+
+### The third review: version 1.1, merge after three fixes
+
+- It found the minor findings done, apart from the second half of the lease fix (steps still accept a write
+  from any pass). It checked every number on this page against the run files and the cost ledger.
+- **The three fixes, made:**
+  - the table premise was stated as a fact; it is now stated as the project's premise;
+  - this page said the oldest runs had not compared amounts; they had, by an older method, and the table now
+    shows those counts with that caveat;
+  - the bounding reading for s. 72 was called the author's ruling; it is the project's reading, and it is now
+    listed among the premises below.
+- **Wording, also corrected:** what resumes a duplicate; what the request-derived reference guarantees; that the
+  corner sufficiency is an argument; that the edge has a route out; that the Québec act's terms are unread;
+  where heldout4's recompute is recorded; that "approved" (a choice among stated options), not "reviewed",
+  describes the author's part in the plan text.
 
 ## 7. What a production run would still need
 
@@ -412,14 +436,19 @@ Two reviews were done by agents with fresh context, reading the code and the liv
 - **The termination request type.** It is not built. It needs commuted values (s. 60), transfers (s. 98) and
   their limits, and the same basis questions on deferred pensions (where, per `docs/legal-checks.md`, SOP 3530.06
   matters again).
-- **The legal premises of the value basis.** Three premises in `docs/legal-checks.md` rest on reading, not on a
-  primary source:
+- **The legal premises of the value basis.** Four premises in `docs/legal-checks.md` rest on reading, not on a
+  primary source or a ruling:
   - that the table promulgated on 9 June 2015 is CPM2014 with CPM-B (the Actuarial Standards Board's own notice was
     not read);
   - that SOP 3530.06 does not apply to s. 72;
+  - that the normal pension may be valued with both lives reaching the normal retirement date (the project's
+    bounding reading);
   - several unverified readings of how the table and the interest rates are applied.
 
   Each needs a primary source or a ruling.
+- **Transport security.** The reviewer's sign-in is HTTP basic authentication over plain HTTP. That is fine on
+  loopback or a private tailnet address, and not on a shared LAN address without TLS. Production needs TLS and
+  the organisation's own sign-in.
 - **An actuary's review.** No actuary has reviewed the plan, the readings or the checks. A real plan's
   calculations would be the plan actuary's to certify.
 - **Real data obligations.** Real members' personal information brings obligations this demonstration never

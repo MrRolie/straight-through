@@ -9,7 +9,7 @@ that go from arrival to statement with no human touch.
 
 **Everything here is invented: the plan, its sponsor, its members and their requests.** The public rules and
 figures it applies are real and cited (`docs/data-licences.md`). The calculations illustrate an automation; they
-are not actuarial or legal advice. The plan's rules (`plan/plan-text.md`) were reviewed by the author on 2026-11-25 (`docs/worked-examples.md`).
+are not actuarial or legal advice. The plan's rules (`plan/plan-text.md`) were approved by the author on 2026-11-25 (`docs/worked-examples.md`).
 
 ## Run it
 
@@ -26,6 +26,8 @@ It prints the addresses: the request form, the reviewer's screens (sign in as `r
 password), the old system's screens, and the n8n editor (owner account with a generated local password).
 Everything binds `127.0.0.1` unless you set `BIND_ADDR`. The Compose project name and the cost ledger's folder
 come from `.env` (`.env.example`); `up.sh` refuses a project name that another checkout's stack already uses.
+The reviewer's sign-in is HTTP basic authentication over plain HTTP: fine on loopback or a tailnet address, not
+on a shared LAN address without TLS.
 
 Then:
 
@@ -54,9 +56,10 @@ scripts/drill.sh                                                                
   runs the reviewer's queue.
 - **Legal checks** (`docs/legal-checks.md`, `services/desk/statutes.py`): Income Tax Regulations s. 8503(3)(c)(ii)
   on the early pension, and Supplemental Pension Plans Act s. 72, which compares the value of the early pension
-  with that of the normal pension, on the basis its regulation names: the Canadian Institute of Actuaries'
-  CPM2014 mortality table with scale CPM-B, and Government of Canada bond yields from Statistics Canada, at the
-  four corners of the spreads that are not public. A check that fails or cannot run sends the case to a person
+  with that of the normal pension, on the basis its regulation names: the mortality table the Actuarial
+  Standards Board promulgated on 9 June 2015, which this project takes to be the Canadian Institute of Actuaries'
+  CPM2014 table with scale CPM-B (a premise resting on secondary sources: `docs/legal-checks.md`), and Government
+  of Canada bond yields from Statistics Canada, at the four corners of the spreads that are not public. A check that fails or cannot run sends the case to a person
   with the rule cited. The CIA's workbook is not redistributed: `scripts/up.sh` fetches it on first run and
   refuses a file whose sha256 differs from `rules/sources.json`.
 - **The old system** (SAGIR-R, invented) has only screens: login, cryptic field codes, DDMMYYYY dates, a confirm
@@ -128,8 +131,9 @@ Read these with their limits. The set is generated, so it is only as varied as t
 give wide margins. The share sent to review is high by design, because about half of these requests carry a
 fault. Plan section 5.3 counts complete months of reduction, as the author ruled. The legal checks are expected
 to pass for this plan (its reduction is milder than s. 8503's and than an actuarial one); they are there to catch
-a plan change that breaks a rule, and the value check takes a bounding reading (both lives reach the normal
-retirement date), which can only make the normal pension's value larger. Only clean requests carry expected
+a plan change that breaks a rule, and the value check takes the project's bounding reading (both lives reach the
+normal retirement date; a reading, not a ruling of the author's: `docs/legal-checks.md`), which can only make the
+normal pension's value larger. Only clean requests carry expected
 figures in the labelled set, so the comparison with the calculator covers those 27.
 
 What that agreement can and cannot show. Both sides run the same readings of the specification: every reading

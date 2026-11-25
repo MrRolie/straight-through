@@ -40,7 +40,7 @@ class Annuity(unittest.TestCase):
         self.assertAlmostEqual(legal.annuity(v, px, None, 0), sum(v[:60]), places=9)
 
     def test_deferred_value_ignores_deaths_before_the_deferred_start(self):
-        # the bounding reading (author's ruling): lives are taken to reach the normal retirement date
+        # the project's bounding reading: lives are taken to reach the normal retirement date
         v = legal.discount(Decimal("0.04"), Decimal("0.04"), 200)
         after = [0.99 ** t for t in range(150)]
         alive = [1.0] * 51 + after

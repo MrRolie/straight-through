@@ -6,9 +6,9 @@ need; this page is the map for reading the code behind it.
 
 1. **`docs/problem.md`**: the process and what a first, throwaway version taught. Everything after it is
    built from it; each design choice below answers one of its findings.
-2. **`plan/plan-text.md`**: the invented plan's rules, reviewed by the author on 2026-11-25. Every calculation and
+2. **`plan/plan-text.md`**: the invented plan's rules, approved by the author on 2026-11-25. Every calculation and
    check cites a section of it. **`docs/worked-examples.md`**: four cases with every intermediate number, and the
-   author's rulings on the questions they raised. **`docs/legal-checks.md`**: the specification of the two legal
+   author's choices on the questions they raised. **`docs/legal-checks.md`**: the specification of the two legal
    checks and the premises they rest on.
 3. **`docs/data-licences.md`**, **`rules/figures.json`**: which public sources are used, what their reuse terms
    allow, and the published figures (YMPE, defined benefit limit) with their attribution.
@@ -31,8 +31,8 @@ need; this page is the map for reading the code behind it.
    written by the builder and imported by `scripts/up.sh`. The statement is mailed only after the desk records
    that mailing began, so a re-drive cannot mail twice without saying so.
 7. **`services/desk/desk.py`**: the case register. It owns each case's state, and each step is accepted only
-   from the state it expects (a 409 otherwise), with a per-case lease taken in `/start`: two passes over one case
-   cannot both act. It decides what "duplicate" means (a message's own id, else a fingerprint of its content; a
+   from the state it expects (a 409 otherwise), so no step is recorded twice, and a per-case lease taken in
+   `/start` refuses a second pass (steps do not yet check which pass holds the lease). It decides what "duplicate" means (a message's own id, else a fingerprint of its content; a
    failed case is resumed, a case in hand or finished is not), and reconciles the mailbox (by UIDVALIDITY and
    uid), the reviewer's queue (against n8n's waiting runs) and stalled cases against itself, so a lost case is
    found; a case whose lease is live is still being worked and is never called stalled. A robot status other than
