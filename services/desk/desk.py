@@ -326,6 +326,18 @@ def statement(c):
         (t("Rente mensuelle", "Monthly pension"), f"<b>{money(k['monthly'])}</b>"),
         (t("Forme (6)", "Form (6)"), form),
     ]
+    if k.get("s8503"):
+        rows.append((t("Règlement de l'impôt sur le revenu, art. 8503(3)c)(ii)", "Income Tax Regulations s. 8503(3)(c)(ii)"),
+                     t(f"respecté : plafond {money(k['s8503']['limit_annual'])} ({k['s8503']['y_months']} mois)",
+                       f"met: limit {money(k['s8503']['limit_annual'])} ({k['s8503']['y_months']} months)")
+                     if k["s8503"]["pass"] else t("non respecté", "not met")))
+    if k.get("s72"):
+        rows.append((t("Loi RCR, art. 72 (valeur de la rente anticipée)", "SPP Act s. 72 (value of the early pension)"),
+                     (t("respecté", "met") if k["s72"]["pass"] else t("non respecté", "not met"))
+                     + t(f" aux quatre coins des écarts ; taux de {k['s72']['rates_month']} (Statistique Canada, tableau 10-10-0122-01) ; "
+                         "mortalité CPM2014, échelle CPM-B (ICA)",
+                         f" at the four spread corners; rates of {k['s72']['rates_month']} (Statistics Canada table 10-10-0122-01); "
+                         "mortality CPM2014, scale CPM-B (CIA)")))
     body = (f"<h1>{t('Relevé de rente de retraite', 'Retirement pension statement')}</h1>"
             f"<p>{t('Régime de retraite des employés salariés de Ferronnerie Val-Brume inc. (FICTIF)', 'Pension Plan for the Salaried Employees of Ferronnerie Val-Brume inc. (FICTIONAL)')}</p>"
             "<table>" + "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in rows) + "</table>"

@@ -199,12 +199,17 @@ services:
     secrets: [pg_password, webhook_token]
     environment:
       FIGURES: /rules/figures.json
+      RULES: /rules
+      CPM_WORKBOOK: /sources/cpm2014-tables1.xlsx
       UI_PORT: "8090"
       DESK_PUBLIC_URL: http://${BIND_ADDR}:${DESK_PORT}
     volumes:
       - ./services/desk:/app:ro
       - ./rules:/rules:ro
       - ./data/runtime/desk:/data
+      # the CIA's mortality workbook, read at run time and never committed or built into an image;
+      # scripts/up.sh fetches it if absent and refuses one whose sha256 differs from rules/sources.json
+      - ${CPM_WORKBOOK:-./data/runtime/sources/cia/cpm2014-tables1.xlsx}:/sources/cpm2014-tables1.xlsx:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8080/health')"]
       interval: 5s

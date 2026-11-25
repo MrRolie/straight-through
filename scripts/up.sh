@@ -36,6 +36,28 @@ if [ ! -f .env ]; then
         -e "s|^COST_LEDGER_DIR=.*|COST_LEDGER_DIR=${COST_LEDGER_DIR:-}|" .env.example > .env )
 fi
 
+# The tools container writes reports into this checkout as its owner.
+for kv in "HOST_UID=$(id -u)" "HOST_GID=$(id -g)"; do
+  grep -q "^${kv%%=*}=." .env || ( umask 077; grep -v "^${kv%%=*}=" .env > .env.tmp; echo "$kv" >> .env.tmp; mv .env.tmp .env )
+done
+
+# The CIA's mortality workbook for the s. 72 check: read at run time, never committed. Fetched if absent; a file
+# whose sha256 differs from rules/sources.json is refused (checked before Docker mounts it).
+wb="${CPM_WORKBOOK:-$(grep '^CPM_WORKBOOK=' .env | cut -d= -f2- || true)}"
+wb="${wb:-data/runtime/sources/cia/cpm2014-tables1.xlsx}"
+read -r src_url want < <(python3 -I -c 'import json; s = json.load(open("rules/sources.json"))["cpm2014_tables1"]; print(s["url"], s["sha256"])')
+if [ ! -f "$wb" ]; then
+  url="${CPM_WORKBOOK_URL:-$src_url}"
+  echo "fetching the CIA's CPM2014 workbook into $wb (not committed; terms in docs/data-licences.md)"
+  mkdir -p "$(dirname "$wb")"
+  curl -fsSL --max-time 60 -o "$wb.part" "$url" || { echo "could not fetch $url: place the workbook at $wb by hand" >&2; exit 1; }
+  got=$(sha256sum "$wb.part" | cut -d' ' -f1)
+  [ "$got" = "$want" ] || { echo "the fetched workbook has sha256 $got, not $want (rules/sources.json): refused, left at $wb.part" >&2; exit 1; }
+  mv "$wb.part" "$wb"
+fi
+got=$(sha256sum "$wb" | cut -d' ' -f1)
+[ "$got" = "$want" ] || { echo "$wb has sha256 $got, not $want (rules/sources.json): refused" >&2; exit 1; }
+
 mkdir -p data/runtime/{seed,legacy,desk,shots} data/costs
 grep -q '^COMPOSE_PROJECT_NAME=.' .env || { echo ".env has no COMPOSE_PROJECT_NAME" >&2; exit 1; }
 [ -s data/runtime/seed/members.json ] || python3 -I members/generate.py --out data/runtime/seed/members.json

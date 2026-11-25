@@ -35,7 +35,7 @@ import oracle  # noqa: E402  (the separate calculator; shares no code with the d
 
 DESK, N8N = "http://desk:8080", "http://n8n:5678"
 LEDGER = os.environ.get("LEDGER", "/ledger/ledger.jsonl")
-SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4"]
+SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5"]
 FIELDS = ["request_type", "member_no", "surname", "date_of_birth", "requested_retirement_date", "has_spouse",
           "has_question", "language"]
 FORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "retirement_date", "spouse", "spouse_name",
@@ -105,22 +105,30 @@ def cents(x):
     return Decimal(x).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-def classify(o, desk_monthly):
-    """An amount difference is put down to the open question (plan 5.3, part month) only when BOTH hold:
-    the oracle's own figures with one more month of reduction give the desk's amount to the cent, and the
-    date that ends the reduction (the earlier of the 62nd birthday and the 85-point date) is mid-month.
-    Anything else is reported as another difference."""
-    if o.get("reduction_months") is None or o.get("normal_annual") is None:
-        return "other"
-    base = Decimal(o["normal_annual"])
-    if o.get("s8504_limit") is not None:
-        base = min(base, Decimal(o["s8504_limit"]))
-    alt = cents(base * (1 - Decimal("0.0025") * (o["reduction_months"] + 1)) / 12)
-    ends = [e for e in (o.get("birthday_62"), o.get("points_85_date")) if e]
-    end = min(ends) if ends else None
-    if alt == Decimal(desk_monthly) and end and not end.endswith("-01"):
-        return "open_question"
-    return "other"
+def same_value(x, y):
+    """Money and counts to the cent; anything that is not a number (a date, a month) as text."""
+    try:
+        return cents(str(x)) == cents(str(y))
+    except Exception:
+        return str(x) == str(y)
+
+
+def compare_legal(desk_calc, o):
+    """The desk's s. 8503 and s. 72 results against the oracle's, per check: "not compared" while the oracle
+    gives none (it is never a match), else "agree" when pass/fail and every value both report are equal (money
+    to the cent), else "disagree"."""
+    out = {}
+    for k in ("s8503", "s72"):
+        d, v = (desk_calc or {}).get(k), (o or {}).get(k)
+        if not isinstance(d, dict):
+            out[k] = "desk did not run it"
+        elif not isinstance(v, dict) or "pass" not in v:
+            out[k] = "not compared"
+        else:
+            same = d["pass"] == v["pass"] and all(same_value(x, v[f]) for f, x in d.items()
+                                                    if f in v and f != "pass" and not isinstance(x, (dict, list)))
+            out[k] = "agree" if same else "disagree"
+    return out
 
 
 def collect(run, reqs, skipped):
@@ -175,10 +183,17 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
                 elif a["desk"] == o["monthly"] and c["calc"]["retirement_date"] == r["pension_start"]:
                     a["verdict"] = "match"
                 else:
-                    a["verdict"] = classify(o, a["desk"]) if c["calc"]["retirement_date"] == r["pension_start"] else "other"
+                    a["verdict"] = "differs"
                 row["amount"] = a
+                row["legal_vs_oracle"] = compare_legal(c["calc"], o)
             except Exception as e:  # the oracle refuses what it was not given: unverified, never a match
                 row["amount"] = {"verdict": "unverified", "oracle_refused": f"{e.__class__.__name__}: {e}"}
+        if c.get("calc"):                     # the desk's own legal checks, as it recorded them
+            k = c["calc"]
+            row["legal"] = {x: ({"pass": k[x]["pass"], **({"min_margin": k[x]["min_margin"], "rates_month": k[x]["rates_month"]}
+                                                          if x == "s72" else {"y_months": k[x]["y_months"]})}
+                                if isinstance(k.get(x), dict) else None) for x in ("s8503", "s72")}
+            row["legal"]["could_not_run"] = any("could not run" in y for y in (c.get("reasons") or []))
         rows.append(row)
 
     n = len(rows)
@@ -191,10 +206,18 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
     amounts = [x["amount"] for x in rows if "amount" in x]
     verdicts = Counter(a["verdict"] for a in amounts)
     clean_wrong = [x for x in clean if x["truth_route"] == "review"
-                   or x.get("amount", {}).get("verdict") in ("open_question", "other")
+                   or x.get("amount", {}).get("verdict") == "differs"
                    or x.get("amount", {}).get("oracle_referrals")]
-    clean_wrong_open = [x for x in clean_wrong if x["truth_route"] == "clean"
-                        and x.get("amount", {}).get("verdict") == "open_question" and not x["amount"].get("oracle_referrals")]
+    legal = [x["legal"] for x in rows if "legal" in x]
+    legal_counts = {}
+    for k in ("s8503", "s72"):
+        ran = [g[k] for g in legal if g[k]]
+        legal_counts[k] = {"checked": len(ran), "passed": sum(1 for g in ran if g["pass"]),
+                           "failed": sum(1 for g in ran if not g["pass"]),
+                           "vs_oracle": dict(Counter(x["legal_vs_oracle"][k] for x in rows if "legal_vs_oracle" in x))}
+    legal_counts["s72"]["min_margin"] = min((g["s72"]["min_margin"] for g in legal if g["s72"]), default=None)
+    legal_counts["s72"]["rates_months"] = sorted({g["s72"]["rates_month"] for g in legal if g["s72"]})
+    legal_counts["could_not_run"] = sum(1 for g in legal if g["could_not_run"])
     missed = by(lambda x: x["truth_route"] == "review" and x.get("route") == "clean")
     over = [x for x in review if x["truth_route"] == "clean"]
     channels = {}
@@ -210,12 +233,12 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
     ledger = [json.loads(x) for x in open(LEDGER, encoding="utf-8") if x.strip()]
     spend = [x for x in ledger if x.get("run_id") == run]
     usd = sum(x["usd"] for x in spend)
-    trusted = st_m == 200 and st_q == 200 and st_s == 200 and not lost and not failed
+    trusted = st_m == 200 and st_q == 200 and st_s == 200 and not lost and not failed and not legal_counts["could_not_run"]
     res = {"run": run, "split": split, "requests": n, "skipped_duplicate_forms": sorted(skipped), "seconds": elapsed,
            "note": note, "trusted": trusted, "channels": channels,
            "straight_through": len(stp), "to_review": len(review), "review_needed": len(review_needed),
            "review_not_needed": len(over), "clean": len(clean), "clean_but_wrong": len(clean_wrong),
-           "clean_but_wrong_open_question_only": len(clean_wrong_open), "missed_review": len(missed),
+           "missed_review": len(missed), "legal_checks": legal_counts,
            "failed": len(failed), "lost": len(lost),
            "field_errors": {k: [field_err[k], field_n[k]] for k in FIELDS}, "field_error_examples": field_examples,
            "amounts_compared": len(amounts), "amount_verdicts": dict(verdicts),
@@ -226,6 +249,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
     with open(f"docs/measurements/{run}.json", "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
     pct = lambda k, d: f"{k}/{d} ({100 * k / d:.1f}%)" if d else f"{k}/0"
+    fmt = lambda c: ", ".join(f"{v} {k}" for k, v in sorted(c.items())) or "none"
     ok = lambda st: "ok" if st == 200 else "FAILED"
     lines = [f"# Measurement {run}", "",
              f"Split `{split}`, {n} requests" + (f" ({len(skipped)} web forms skipped as already submitted)" if skipped else "")
@@ -245,11 +269,17 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
               f"| Clean by the label but sent to review | {len(over)} |",
               f"| Needed review by the label but went clean (missed) | {len(missed)} |",
               f"| Clean but wrong (missed review, oracle referral, or amount differs) | {pct(len(clean_wrong), len(clean))} |",
-              f"| &nbsp; of which only the open question on plan 5.3 | {len(clean_wrong_open)} |",
               f"| Failed / lost | {len(failed)} / {len(lost)} |",
               f"| Amounts compared with the oracle (label's member and start date) | {len(amounts)} |",
-              f"| &nbsp; match / open question / other / unverified | {verdicts['match']} / {verdicts['open_question']} / "
-              f"{verdicts['other']} / {verdicts['unverified']} |",
+              f"| &nbsp; match / differs / unverified | {verdicts['match']} / {verdicts['differs']} / {verdicts['unverified']} |",
+              f"| ITR s. 8503(3)(c)(ii), desk: checked / passed / failed | {legal_counts['s8503']['checked']} / "
+              f"{legal_counts['s8503']['passed']} / {legal_counts['s8503']['failed']} |",
+              f"| Act s. 72 at the four spread corners, desk: checked / passed / failed | {legal_counts['s72']['checked']} / "
+              f"{legal_counts['s72']['passed']} / {legal_counts['s72']['failed']}; smallest margin "
+              f"{legal_counts['s72']['min_margin']}; rates of {', '.join(legal_counts['s72']['rates_months']) or '-'} |",
+              f"| Legal checks that could not run | {legal_counts['could_not_run']} |",
+              f"| Legal checks against the oracle (s. 8503; s. 72) | {fmt(legal_counts['s8503']['vs_oracle'])}; "
+              f"{fmt(legal_counts['s72']['vs_oracle'])} |",
               f"| Mailbox reconciliation | {ok(st_m)}: {mail.get('messages')} messages, {mail.get('mapped')} mapped |",
               f"| Queue reconciliation | {ok(st_q)}: {queue.get('in_review')} in review, {queue.get('waiting_runs')} waiting runs, "
               f"strays {queue.get('runs_without_case')}, orphans {queue.get('cases_without_run')} |",
@@ -263,9 +293,6 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
         lines.append(f"- {x['id']} ({x['kind']}, {x['channel']}): label {x['truth_route']}, desk {x.get('route')}"
                      f"{'; ' + '; '.join(x.get('reasons') or []) if x.get('reasons') else ''}"
                      f"{'; failed: ' + str(x.get('last_error')) if x.get('failed') else ''}")
-    lines += ["", "An amount difference counts as the open question on plan 5.3 only when the oracle's figures with one "
-              "more month of reduction give the desk's amount to the cent and the reduction's end date is mid-month. "
-              "Neither side's reading is changed until the author rules."]
     with open(f"docs/measurements/{run}.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines[:30]))

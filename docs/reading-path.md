@@ -35,7 +35,15 @@ The order to read this repository in, and for each stop what it does and why it 
    never against the model's confidence; every date the model read must be written in the request; a question
    mark in the member's text, or a second open request for the same member, sends the case to a person. The
    Income Tax Regulations s. 8504 limit applies to the unreduced pension, before the early-retirement
-   reduction.
+   reduction. Plan 5.3 counts complete months to the earlier of the 62nd birthday and the 85-point date (the
+   author's ruling); both dates are computed, then counted.
+   **`services/desk/legal.py`**: the two legal checks of `docs/legal-checks.md`, written from that page alone.
+   Income Tax Regulations s. 8503(3)(c)(ii) caps the early pension; Act s. 72 compares the value of the early
+   pension with the value of the normal pension at the start date, at the four corners of the unknown spreads,
+   with the CIA's mortality table read at run time (its sha256 checked, its layout checked, none of its values
+   kept here) and Statistics Canada's bond yields (`rules/rates-statcan.json`). A check that fails, or cannot
+   run, sends the case to a person with the rule cited; the statement names the month of rates used. Every
+   reading the page leaves open is listed in `READINGS`. `tests/test_legal.py` uses synthetic tables.
 9. **`services/legacy/legacy.py`** and **`services/bot/bot.py`**: the old system, which has screens and no API,
    and the robot that reads and writes through those screens. The robot searches by the external reference
    before entering a case, so a rerun never enters it twice, and refuses a dossier under that reference whose
@@ -43,9 +51,10 @@ The order to read this repository in, and for each stop what it does and why it 
 10. **`verify/`**: the separate calculator that gives the expected amounts. It shares no code with the desk.
 11. **`labelled/generate.py`**, **`harness/run.py`**, **`docs/measurements/`**: the labelled requests with their
     truth, the harness that scores a run, and the reports. The harness gives the calculator the label's member
-    and start date, never the desk's; it calls an amount difference the open question only when the
-    calculator's own figures with one more month of reduction give the desk's amount (`tests/test_harness.py`);
-    it prints every reconciliation and exits non-zero unless the run can be trusted. **`docs/prompt-log.md`**: each change to the reading
+    and start date, never the desk's; a difference in amount is a difference, and the
+    calculator refusing is counted as unverified, never as a match; the desk's legal checks are counted, and
+    compared with the calculator's once it gives them, "not compared" until then (`tests/test_harness.py`); it
+    prints every reconciliation and exits non-zero unless the run can be trusted. **`docs/prompt-log.md`**: each change to the reading
     prompt or the desk prompted by a measurement, and which split it spent.
 12. **`scripts/`**: `up.sh` (one command), `check-listeners.sh`, `check-egress.sh` (structure, then a TCP probe
     by address from each service; a probe that did not run fails), `drill.sh` (failure drill, with
