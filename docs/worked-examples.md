@@ -4,14 +4,20 @@
 once approved. Every plan, member and number here is fictional; the YMPE and the defined benefit limit are the
 Canada Revenue Agency's published figures (see `rules/figures.json` and `docs/data-licences.md`).
 
-Computed from `plan/plan-text.md` by a script written separately from the desk's calculation code. A and B are the
+Computed from `plan/plan-text.md` by a script written separately from the desk's calculation code, and again by the
+separate calculator in `verify/` (written from the plan text alone): A and D agree to the cent; B and C differ by one
+month of reduction, which is question 1. A and B are the
 spike's first two cases; the desk's statements gave the same monthly amounts (5,888.78 and 5,143.21).
 
 ## Questions for the reviewer
 
-1. **The 85-point date in 5.3.** Points grow by two each month, so the date the member reaches 85 points can fall
-   half-way through a month (example B: 6.5 months away). The draft counts the reduction up to 7 months; a reading of
-   "complete months" would give 6. Which?
+1. **Counting the months of reduction in 5.3.** The reduction runs to the earlier of the 62nd birthday and the
+   date 85 points is reached, and either date can fall mid-month. Two readings, and they give different amounts:
+   - *count up a part month* (the desk in the spike): B 7 months, 5,143.21; C 32 months, 795.08;
+   - *complete months only*, as 5.3 is worded (the separate calculator, `verify/`): B 6 months, 5,156.29;
+     C 31 months, 797.24.
+   A and D are unreduced and the same either way. The tables below show the count-up reading. Until this is ruled
+   on, the two implementations disagree on every reduced case whose end date falls mid-month. Which reading?
 2. **Section 72 of the Act.** 5.4 claims a 0.25%-per-month reduction is smaller than an actuarial reduction, so the
    early pension's value is never below the normal pension's. Accept the claim as plan design, or require a check?
 3. **Income Tax Regulations.** Only the defined benefit limit of s. 8504 is checked (never binding in these
