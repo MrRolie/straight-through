@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuse a commit carrying a key-shaped string, a private address or path, or a
+# workflow export with stored credentials, pinned data or an instance identifier.
+exec python3 -I tools/check_secrets.py
