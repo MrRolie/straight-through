@@ -120,9 +120,9 @@ Read these with their limits. The set is generated, so it is only as varied as t
 give wide margins. The share sent to review is high by design, because more than half of these requests carry a
 fault. Plan section 5.3 counts complete months of reduction, as the author ruled. The legal checks are expected
 to pass for this plan (its reduction is milder than s. 8503's and than an actuarial one); they are there to catch
-a plan change that breaks a rule, and the value check uses the reading the author ruled (both lives reach the
-normal retirement date), which can only make the normal pension's value larger. Only clean requests carry
-expected figures in the labelled set, so the comparison with the calculator covers those 22. Agreement to the cent shows that both sides compute the same readings of the specification; the desk took four of them from the calculator's documented readings after its first version (one is the author's ruling), and several are marked unverified there: agreement is not an actuary's check. The model's reading
+a plan change that breaks a rule, and the value check takes a bounding reading (both lives reach the normal
+retirement date), which can only make the normal pension's value larger. Only clean requests carry
+expected figures in the labelled set, so the comparison with the calculator covers those 22. What that agreement can and cannot show. Both sides run the same readings of the specification: every reading the specification left open is shared, and the desk's author read the calculator's documented readings before finishing the desk's legal checks, so the two are not independent on those readings. Several readings are marked unverified, and none has been checked by an actuary. Every case passes with a wide margin, so no case near a legal limit has been compared; failures are exercised only by tests on deliberately altered plans and synthetic tables. The comparison allows one cent of difference. The 22 clean members of this held-out set also appear in earlier sets (21 of the 22 member and start-date pairs are new), so it is weakly held out for the legal checks. Agreement shows the two code paths compute the same readings, not that the readings are right. The model's reading
 of the message's language is unreliable (11 / 60), so statements use the language on the member's record. Every
 run, including the ones whose results changed the desk, is in `docs/measurements/` and `docs/prompt-log.md`; the
 failure drill's last run is `docs/measurements/drill-20261125T221731Z.md`.
