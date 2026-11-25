@@ -133,7 +133,7 @@ service, C: age plus service reaches 80; null when C is not reached before A or 
 `y_months`, `limit` = x x (1 - 0.0025 x Y), `annual`, `pass` (annual <= limit). Exact decimals as strings.
 
 **`s72`**: `applicable` (false when the start date is the normal retirement date), `rates_month`, `i7_annual`,
-`iL_annual`, `deferral_months`, `spouse_table`, `corners` (one per spread corner and member table:
+`iL_annual`, `deferral_months`, `spouse_table`, `member_sex`, `corners` (one per spread corner and member table:
 `member_table`, `s1`, `s2`, `i_first_10`, `i_after_10`, `early_value`, `normal_value`, `margin`, `ratio`,
 `pass`) and `pass`. `pass` is null, with a `refused` reason, when the check cannot be computed: the CIA workbook
 absent, the spouse's date of birth not on record, or the rates month older than the series held. **Null is not
@@ -158,8 +158,9 @@ None of these has been checked by an actuary; the ones marked *unverified* rest 
     counts as reached. *Unverified.*
 14. **X and the pension compared (s. 8503):** X is the capped section-4 pension; the pension compared is the
     unrounded annual pension after the plan's reduction.
-15. **Member sex.** The record key `sex` with values M/F (or male/female). **When absent, s. 72 runs under both
-    the male and the female table and passes only if both pass.** Any other value raises.
+15. **Member sex.** The record key `sex`, value `"M"` or `"F"` (the member generator's values). **When the key
+    is absent, s. 72 runs under both the male and the female table, passes only if both pass, and says so in
+    `member_sex`.** Any other value, null included, raises.
 16. **Spouse mortality** blends the RATES 50% male and 50% female (SOP 3530.01 "blended mortality rates"), not
     the values. The spouse's date of birth is `spouse.dob`.
 17. **Generational mortality.** q(age, year) = CPM2014 q(age) x product over years 2015 to the payment's calendar

@@ -178,10 +178,17 @@ class Valuation(unittest.TestCase):
         self.assertAlmostEqual(mort.q("blended", 60, 2014), 0.01, places=15)
 
     def test_member_sex_parsing(self):
-        self.assertEqual(legal.parse_sex(None), ["male", "female"])
+        self.assertEqual(legal.parse_sex(), ["male", "female"])  # key absent
         self.assertEqual(legal.parse_sex("F"), ["female"])
+        self.assertEqual(legal.parse_sex("M"), ["male"])
+        for bad in ("unknown", None, "f", "male", ""):
+            with self.assertRaises(ValueError):
+                legal.parse_sex(bad)
+
+    def test_null_sex_raises_in_oracle(self):
+        m = {"dob": "1972-03-01", "joined": "2017-03-01", "earnings": LOW, "spouse": None, "sex": None}
         with self.assertRaises(ValueError):
-            legal.parse_sex("unknown")
+            expected(m, "2027-03-01")
 
 
 class S72Refusal(unittest.TestCase):
@@ -235,6 +242,7 @@ class S72WithCiaTable(unittest.TestCase):
         m = {"dob": "1972-03-01", "joined": "2017-03-01", "earnings": LOW, "spouse": None}
         r = expected(m, "2027-03-01")
         self.assertEqual({c["member_table"] for c in r["s72"]["corners"]}, {"male", "female"})
+        self.assertEqual(r["s72"]["member_sex"], "absent from the record: both tables run")
         self.assertTrue(r["s72"]["pass"])
         self.assertEqual(r["referrals"], [])
 
@@ -254,6 +262,8 @@ class S72WithCiaTable(unittest.TestCase):
         r = expected(m, "2027-03-01")
         self.assertEqual(r["s72"]["spouse_table"], "blended 50% male 50% female")
         self.assertEqual(len(r["s72"]["corners"]), 4)
+        self.assertEqual({c["member_table"] for c in r["s72"]["corners"]}, {"male"})
+        self.assertEqual(r["s72"]["member_sex"], "M")
         self.assertTrue(r["s72"]["pass"])
 
 

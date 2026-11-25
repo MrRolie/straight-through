@@ -334,14 +334,17 @@ def horizon(start: date, dobs: list) -> int:
     return 117 * 12 - complete_months(youngest, start) + GUARANTEE_MONTHS
 
 
-def parse_sex(value) -> list:
-    """Member sex as recorded -> the tables to run. Absent: both, and the check passes only if both pass."""
-    if value is None:
+ABSENT = object()
+
+
+def parse_sex(value=ABSENT) -> list:
+    """Member record "sex" ("M" or "F") -> the tables to run. Key absent: both tables, and the check passes
+    only if both pass. Any other value, null included, raises."""
+    if value is ABSENT:
         return ["male", "female"]
-    v = str(value).strip().lower()
-    if v in ("m", "male"):
+    if value == "M":
         return ["male"]
-    if v in ("f", "female"):
+    if value == "F":
         return ["female"]
     raise ValueError(f"unrecognized member sex {value!r}")
 
@@ -406,7 +409,8 @@ def s72_for_case(member: dict, early_annual: Decimal, normal_annual: Decimal, st
                  form: str, cpm_path: str | None = None) -> dict:
     """Refusal is reported as pass None with a reason, never as a pass."""
     try:
-        sexes = parse_sex(member.get("sex"))
+        sex_absent = "sex" not in member
+        sexes = parse_sex() if sex_absent else parse_sex(member["sex"])
         spouse_dob = None
         if form == "JS60":
             sp = member.get("spouse") or {}
@@ -415,8 +419,10 @@ def s72_for_case(member: dict, early_annual: Decimal, normal_annual: Decimal, st
             spouse_dob = date.fromisoformat(sp["dob"])
         if start >= nrd:
             return {"applicable": False, "pass": True, "corners": []}
-        return s72_check(early_annual, normal_annual, start, nrd, date.fromisoformat(member["dob"]), sexes,
-                         form, spouse_dob, mortality(cpm_path), load_rates())
+        out = s72_check(early_annual, normal_annual, start, nrd, date.fromisoformat(member["dob"]), sexes,
+                        form, spouse_dob, mortality(cpm_path), load_rates())
+        out["member_sex"] = "absent from the record: both tables run" if sex_absent else member["sex"]
+        return out
     except CheckRefused as e:
         return {"applicable": True, "pass": None, "refused": str(e), "corners": []}
 
