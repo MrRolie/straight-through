@@ -7,8 +7,10 @@ The truth comes from this generator, never from the automation under test:
 - `kind`: the variation applied, so errors can be read by kind.
 Expected amounts are not here: they come from verify/oracle.py, written separately.
 
-Splits are by seed: `tune` (seed 101) may be used to adjust the reading prompt; `heldout`
-(seed 202) never is. The prompt in services/gateway was written before either was generated.
+Splits are by seed: `tune` (seed 101) may be used to adjust the reading prompt; a held-out split
+never is. `heldout` (seed 202) was measured once and its errors then changed the desk (date grounding,
+statement language), so it is spent; `heldout2` (seed 303) measures the changed desk. Each change and
+the split behind it is in docs/prompt-log.md.
 
 Retirement dates are in 2027: the published figures cover a 2027 start only.
 """
@@ -17,7 +19,7 @@ import json
 import random
 from datetime import date
 
-SEEDS = {"tune": 101, "heldout": 202}
+SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303}
 MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
              "novembre", "décembre"]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
@@ -51,7 +53,10 @@ def say_date(d, lang, rng, style=None):
 
 def typo(s, rng):
     i = rng.randrange(1, len(s) - 1)
-    return s[:i] + s[i + 1] + s[i] + s[i + 2:]
+    t = s[:i] + s[i + 1] + s[i] + s[i + 2:]
+    if t == s:                     # two identical letters swapped: drop one instead (no extra draw)
+        t = s[:i] + s[i + 1:]
+    return t
 
 
 def eligible_dates(m):

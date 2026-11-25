@@ -234,8 +234,8 @@ def money(x):
 
 
 def statement(c):
-    m, k, x = c["member"], c["calc"], c["extracted"] or {}
-    fr = (x.get("language") or m.get("lang")) == "fr"
+    m, k = c["member"], c["calc"]
+    fr = m.get("lang") == "fr"          # the language on record; the model's guess of it proved unreliable
 
     def t(f, e):
         return f if fr else e
@@ -333,7 +333,7 @@ class H(BaseHTTPRequestHandler):
             return self.out(200, statement(c), "text/html")
         if len(parts) == 3 and parts[0] == "cases" and parts[2] == "mail":
             c = get(int(parts[1]))
-            fr = ((c["extracted"] or {}).get("language") or c["member"].get("lang")) == "fr"
+            fr = c["member"].get("lang") == "fr"
             return self.out(200, {
                 "case_id": c["id"], "to": c["member"]["email"], "filename": f"statement-{c['id']}.pdf",
                 "statement_url": f"{SELF}/cases/{c['id']}/statement",
@@ -392,7 +392,8 @@ class H(BaseHTTPRequestHandler):
                 event(con, cid, "looked_up", {"status": b.get("status")})
             elif step == "assess":
                 route, reasons, k = calc.assess(c["extracted"], c["member"], date.fromisoformat(c["received"][:10]),
-                                                c["source"], c["sender"])
+                                                c["source"], c["sender"],
+                                                c["model_text"] if c["source"] == "email" else None)
                 con = update(cid, route=route, reasons=reasons, calc=k, state="assessed", failed=0)
                 event(con, cid, "assessed", route)
             elif step == "queue":

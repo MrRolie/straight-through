@@ -2,7 +2,8 @@
 # One command: generate local secrets if missing, build and start every service, load the
 # workflows, then check that no port is open on all interfaces and nothing but the gateway
 # can reach outside.
-#   MODEL_KEY_FILE=/path/to/key scripts/up.sh          (first run; BIND_ADDR defaults to 127.0.0.1)
+#   MODEL_KEY_FILE=/path/to/key scripts/up.sh   (first run; BIND_ADDR defaults to 127.0.0.1;
+#   N8N_PORT, DESK_PORT, LEGACY_PORT default to 8866-8868)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 N8N_IMAGE=n8nio/n8n:2.49.6@sha256:a1a9955a4a9e5dd9fa65a62f59e0751351b45b9e5cd2c17e6e330a8d0026cad8
@@ -26,7 +27,10 @@ if [ ! -f .env ]; then
         -e "s|^MODEL_KEY_FILE=.*|MODEL_KEY_FILE=${MODEL_KEY_FILE}|" \
         -e "s|^ST_CONFIG=.*|ST_CONFIG=${ST_CONFIG}|" \
         -e "s|^N8N_OWNER_PASSWORD_HASH=.*|N8N_OWNER_PASSWORD_HASH='${hash}'|" \
-        -e "s|^RUNNERS_TOKEN=.*|RUNNERS_TOKEN=${token}|" .env.example > .env )
+        -e "s|^RUNNERS_TOKEN=.*|RUNNERS_TOKEN=${token}|" \
+        -e "s|^N8N_PORT=.*|N8N_PORT=${N8N_PORT:-8866}|" \
+        -e "s|^DESK_PORT=.*|DESK_PORT=${DESK_PORT:-8867}|" \
+        -e "s|^LEGACY_PORT=.*|LEGACY_PORT=${LEGACY_PORT:-8868}|" .env.example > .env )
   [ -z "${COMPOSE_PROJECT_NAME:-}" ] || echo "COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}" >> .env
 fi
 

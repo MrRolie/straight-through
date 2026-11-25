@@ -37,6 +37,32 @@ def norm(s):
     return " ".join(s.upper().replace("-", " ").replace("'", " ").split())
 
 
+MONTHS = {"fr": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+                  "novembre", "décembre"],
+          "en": ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+                 "november", "december"]}
+
+
+def written(text, iso_date):
+    """Is this date written in the request, in any common form? The model's reading of a date is used
+    only when the date can be found in the text; a date it produced on its own sends the case to review."""
+    if not text or not iso_date:
+        return False
+    dt = d(iso_date)
+    if not dt:
+        return False
+    t = " ".join(text.lower().replace(",", " ").split())
+    forms = {dt.isoformat(), f"{dt.day:02d}/{dt.month:02d}/{dt.year}", f"{dt.day}/{dt.month}/{dt.year}",
+             f"{dt.day:02d}-{dt.month:02d}-{dt.year}"}
+    for lang, names in MONTHS.items():
+        mo = names[dt.month - 1]
+        forms |= {f"{dt.day} {mo} {dt.year}", f"{mo} {dt.day} {dt.year}", f"{mo} {dt.day}th {dt.year}",
+                  f"{mo} {dt.day}st {dt.year}"}
+        if dt.day == 1:
+            forms |= {f"1er {mo} {dt.year}", f"{mo} {dt.year}", f"{mo} 1st {dt.year}"}
+    return any(f in t for f in forms)
+
+
 def calculate(member, ret):
     dob, joined = d(member["dob"]), d(member["joined"])
     years = [ret.year - 3, ret.year - 2, ret.year - 1]                         # plan 2.4
@@ -73,10 +99,14 @@ def calculate(member, ret):
     }, []
 
 
-def assess(fields, member, received, source, sender):
+def assess(fields, member, received, source, sender, text=None):
     """fields: what the request states. member: the record read from the old system's screens (or None).
-    Returns (route, reasons, calc)."""
+    text: the free text the model read (email), or None for the form. Returns (route, reasons, calc)."""
     reasons = []
+    if text is not None and fields:
+        for k, what in (("requested_retirement_date", "retirement date"), ("date_of_birth", "date of birth")):
+            if fields.get(k) and not written(text, fields[k]):
+                reasons.append(f"the {what} read ({fields[k]}) is not written in the request as such")
     x = fields or {}
     if not fields:
         return "review", ["the request could not be read"], None

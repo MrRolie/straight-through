@@ -84,7 +84,7 @@ def mid_month(o):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", choices=["tune", "heldout"], required=True)
+    ap.add_argument("--split", choices=["tune", "heldout", "heldout2"], required=True)
     ap.add_argument("--n", type=int, default=30)
     ap.add_argument("--timeout", type=int, default=900)
     a = ap.parse_args()
@@ -92,6 +92,23 @@ def main():
     reqs = data["requests"][:a.n]
     members = {m["member_no"]: m for m in json.load(open("data/runtime/seed/members.json", encoding="utf-8"))["members"]}
     run = f"eval-{a.split}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    # A web form identical to one submitted in an earlier run is, rightly, a duplicate to the desk: it
+    # would create no case. Such requests are skipped and counted, never forced through.
+    def form_key(fields, text):
+        return json.dumps({k: (v or None) for k, v in fields.items()}, sort_keys=True, ensure_ascii=False), (text or "").strip()
+    seen_forms = {form_key(c["form_fields"], c["text"]) for c in call("GET", f"{DESK}/report/cases")[1]
+                  if c["source"] == "form" and c["form_fields"]}
+    skipped = []
+    keep = []
+    for r in reqs:
+        if r["message"]["channel"] == "form":
+            f = dict(r["message"]["fields"])
+            comments = f.pop("comments", "")
+            if form_key(f, comments) in seen_forms:
+                skipped.append(r["id"])
+                continue
+        keep.append(r)
+    reqs = keep
     call("POST", f"{DESK}/runs/current", {"run_id": run})
     t0 = time.time()
     try:
@@ -181,7 +198,7 @@ def main():
     usd = sum(x["usd"] for x in spend)
     calls_ok = sum(1 for x in spend if x["outcome"] == "ok")
 
-    res = {"run": run, "split": a.split, "requests": n, "seconds": round(elapsed),
+    res = {"run": run, "split": a.split, "requests": n, "skipped_duplicate_forms": skipped, "seconds": round(elapsed),
            "straight_through": len(stp), "to_review": len(review), "review_needed": len(review_needed),
            "review_not_needed": len(over_review), "clean": len(clean), "clean_but_wrong": len(clean_wrong),
            "missed_review": len(missed_review), "failed": len(failed), "lost": len(lost),
@@ -197,7 +214,8 @@ def main():
         json.dump(res, f, ensure_ascii=False, indent=1)
     pct = lambda k, d: f"{k}/{d} ({100 * k / d:.1f}%)" if d else f"{k}/0"
     lines = [f"# Measurement {run}", "",
-             f"Split `{a.split}`, {n} requests (first {n} of `labelled/{a.split}.json`), {round(elapsed)} s. "
+             f"Split `{a.split}`, {n} requests (first {a.n} of `labelled/{a.split}.json`"
+             f"{', less ' + str(len(skipped)) + ' web forms already submitted in an earlier run' if skipped else ''}), {round(elapsed)} s. "
              "No reviewer acted during the run. Every number below is counted from this run's cases, "
              f"`docs/measurements/{run}.json`, and the cost ledger.", "",
              "| Measure | Result |", "|---|---|",
