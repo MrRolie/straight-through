@@ -169,7 +169,7 @@ def main():
         return check(st == 422, "robot answered", st, body)
     if step == "stalled":                     # a case nothing moves on is found and marked failed
         st, body = call("POST", f"{DESK}/intake", {"source": "form", "sender": "nobody@members.example.test",
-                                                    "form_fields": {"drill": "a case no workflow picks up"}})
+                                                    "form_fields": {"drill": "a case no workflow picks up", "nonce": uuid.uuid4().hex}})
         cid = body["case_id"]
         time.sleep(2)
         st2, sweep = call("POST", f"{DESK}/reconcile/stalled", {"minutes": 0})
@@ -211,6 +211,14 @@ def main():
         for uid in data[0].split():
             m.uid("store", uid, "-FLAGS", "(\\Seen)")
         m.logout()
+        # The trigger fetches unseen mail when new mail arrives; clearing a flag is not an arrival. One new
+        # message makes it fetch again, and it then takes the skipped one too (a second case, to review).
+        nudge = EmailMessage()
+        nudge["From"], nudge["To"], nudge["Subject"] = "drill@members.example.test", "desk@valbrume.example.test", "drill"
+        nudge["Message-ID"] = f"<drill-nudge-{uuid.uuid4().hex[:8]}@harness.example.test>"
+        nudge.set_content("A new message, so the mailbox is read again.")
+        with smtplib.SMTP("mail", 3025) as smtp:
+            smtp.send_message(nudge)
         t = time.time()
         while time.time() - t < 180:
             st, body = call("POST", f"{DESK}/reconcile/mailbox")

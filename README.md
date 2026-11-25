@@ -9,7 +9,7 @@ that go from arrival to statement with no human touch.
 
 **Everything here is invented: the plan, its sponsor, its members and their requests.** The public rules and
 figures it applies are real and cited (`docs/data-licences.md`). The calculations illustrate an automation; they
-are not actuarial or legal advice. The plan's rules are an unreviewed draft (`plan/plan-text.md`).
+are not actuarial or legal advice. The plan's rules (`plan/plan-text.md`) were reviewed by the author on 2026-11-25 (`docs/worked-examples.md`).
 
 ## Run it
 
@@ -29,7 +29,7 @@ Compose project name and the cost ledger's folder come from `.env` (`.env.exampl
 Then:
 
 ```
-docker compose run --rm tools python -I harness/run.py --split heldout5 --n 60   # measure
+docker compose run --rm tools python -I harness/run.py --split heldout6 --n 60   # measure
 scripts/drill.sh                                                                  # failure drill
 ```
 
@@ -88,7 +88,7 @@ Read it in the order of `docs/reading-path.md`.
   reference for another member (the robot refuses); a stalled case (the sweep marks it failed); the published
   screens and the webhook refusing requests without their token; a reviewer's approval and a double submit; a
   message the trigger skipped (the mailbox reconciliation refuses); queue reconciliation. Last run:
-  `docs/measurements/drill-20261125T214250Z.md`, every step held.
+  `docs/measurements/drill-20261125T221002Z.md`, every step held.
 - **The egress check** (`scripts/check-egress.sh`): every service but the gateway and edge must be attached to
   the internal network only, and a connection to the model host's address, resolved by the gateway, is tried
   from every service. It must connect from the gateway and be blocked from the others; a probe that did not run
@@ -100,30 +100,32 @@ Read it in the order of `docs/reading-path.md`.
 
 ## Measured
 
-From `docs/measurements/eval-heldout5-20261125T215536Z.md`: held-out split `heldout5` (seed 606, never used
-before), 60 requests, 52 by email and 8 by the web form, run on a stack reset from empty, 2026-11-25, model
+From `docs/measurements/eval-heldout6-20261125T220228Z.md`: held-out split `heldout6` (seed 707, never used
+before), 60 requests, 53 by email and 7 by the web form, run on a stack reset from empty, 2026-11-25, model
 gpt-5-nano with minimal reasoning. No reviewer acted during the run. Every reconciliation passed.
 
 | Measure | Result |
 |---|---|
-| Straight-through: statement sent with no human touch | 26 / 60 (43.3%): email 18 / 52, form 8 / 8 |
-| Sent to the reviewer | 34 / 60; the label says all 34 needed it |
+| Straight-through: statement sent with no human touch | 22 / 60 (36.7%): email 19 / 53, form 3 / 7 |
+| Sent to the reviewer | 38 / 60; the label says all 38 needed it |
 | Needed review but went out clean | 0 |
-| Failed, lost or stalled | 0 / 0 / 0; every mailbox message maps to one case; 34 cases in review, 34 waiting n8n runs |
-| Extraction errors, by field | request type, member number, surname, retirement date, spouse, question: 0; date of birth 1 / 60; language 6 / 60 |
-| Clean statements whose amount differs from the separate calculator | 0 / 26 (26 compared, 0 unverified) |
-| Legal checks run by the desk (s. 8503, s. 72 at four spread corners) | 51 cases each, all passed; rates of October 2026; 0 could not run |
-| Legal checks compared with the separate calculator | none yet: it does not give them, so they are reported as not compared |
-| Model cost | 0.0033 USD for the run, about 0.0054 USD per hundred requests |
+| Failed, lost or stalled | 0 / 0 / 0; every mailbox message maps to one case; 38 cases in review, 38 waiting n8n runs |
+| Extraction errors, by field | member number, surname, date of birth, retirement date, spouse, question: 0; request type 1 / 60; language 11 / 60 |
+| Clean statements whose amount differs from the separate calculator | 0 / 22 (22 compared, 0 unverified) |
+| Legal checks run by the desk | s. 8503: 54 cases, all passed; s. 72 at four spread corners: 53 cases, all passed (rates of October 2026); 0 could not run |
+| Legal checks against the separate calculator | 22 of 22 clean cases agree on s. 8503 and on s. 72: pass or fail, dates, rates, amounts and values to the cent |
+| Model cost | 0.0035 USD for the run, about 0.0059 USD per hundred requests |
 
 Read these with their limits. The set is generated, so it is only as varied as the generator, and 60 requests
-give wide margins. The share sent to review is high by design, because about half the requests carry a fault.
-Plan section 5.3 counts complete months of reduction, as the author ruled; on that reading the desk and the
-calculator agree on every clean statement. The legal checks are expected to pass for this plan (its reduction is
-milder than s. 8503's and than an actuarial one); they are there to catch a plan change that breaks a rule. The
-model's reading of the message's language is unreliable (6 / 60), so statements use the language on the
-member's record. Every run, including the ones whose results changed the desk, is in `docs/measurements/` and
-`docs/prompt-log.md`; the failure drill's last run is `docs/measurements/drill-20261125T214250Z.md`.
+give wide margins. The share sent to review is high by design, because more than half of these requests carry a
+fault. Plan section 5.3 counts complete months of reduction, as the author ruled. The legal checks are expected
+to pass for this plan (its reduction is milder than s. 8503's and than an actuarial one); they are there to catch
+a plan change that breaks a rule, and the value check uses the reading the author ruled (both lives reach the
+normal retirement date), which can only make the normal pension's value larger. Only clean requests carry
+expected figures in the labelled set, so the comparison with the calculator covers those 22. The model's reading
+of the message's language is unreliable (11 / 60), so statements use the language on the member's record. Every
+run, including the ones whose results changed the desk, is in `docs/measurements/` and `docs/prompt-log.md`; the
+failure drill's last run is `docs/measurements/drill-20261125T221002Z.md`.
 
 ## How it was made
 
