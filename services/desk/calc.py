@@ -99,10 +99,12 @@ def calculate(member, ret):
     }, []
 
 
-def assess(fields, member, received, source, sender, text=None):
+def assess(fields, member, received, source, sender, text=None, others=(), free_text=None):
     """fields: what the request states. member: the record read from the old system's screens (or None).
     text: the free text the model read (email), or None for the form. Returns (route, reasons, calc)."""
     reasons = []
+    for o in others:                       # one member, one retirement: a second open request is never sent untouched
+        reasons.append(f"possible duplicate of case #{o['id']} ({o['state']}) for the same member")
     if text is not None and fields:
         for k, what in (("requested_retirement_date", "retirement date"), ("date_of_birth", "date of birth")):
             if fields.get(k) and not written(text, fields[k]):
@@ -114,6 +116,10 @@ def assess(fields, member, received, source, sender, text=None):
         reasons.append(f"not a retirement request (read as '{x.get('request_type')}')")
     if x.get("member_questions"):
         reasons.append(f"the member asks: {x['member_questions']}")
+    elif free_text and "?" in free_text:
+        # The model can miss a question (held-out run eval-heldout3-20261125T213307Z): a question mark in
+        # anything the member wrote sends the case to a person, whatever the model read.
+        reasons.append("the member's message contains a question (a question mark), not read as one by the model")
     if not x.get("member_no"):
         reasons.append("no member number stated (plan 8.3)")
         return "review", reasons, None

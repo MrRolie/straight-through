@@ -1,0 +1,1042 @@
+{
+ "run": "eval-heldout2-20261125T204928Z",
+ "split": "heldout2",
+ "requests": 54,
+ "skipped_duplicate_forms": [
+  "0043",
+  "0044",
+  "0045",
+  "0052",
+  "0053",
+  "0055"
+ ],
+ "seconds": null,
+ "note": "Written afterwards from the desk's records and the ledger (rescore, nothing sent). This pass was stopped by hand while the harness waited for 6 web forms that never became cases: they were identical to forms submitted in the previous pass, which the desk rightly treated as duplicates. The harness then gained the skip of already-submitted forms (logged in docs/prompt-log.md). Scored with the harness as of the review fixes, including its stricter amount classifier; the reconciliation lines are the stack's state when this report was written, after the stray run 17 was cancelled by hand (docs/prompt-log.md).",
+ "trusted": true,
+ "channels": {
+  "email": {
+   "requests": 54,
+   "straight_through": 22,
+   "to_review": 32,
+   "missed_review": 0,
+   "lost": 0,
+   "failed": 0
+  },
+  "form": {
+   "requests": 0,
+   "straight_through": 0,
+   "to_review": 0,
+   "missed_review": 0,
+   "lost": 0,
+   "failed": 0
+  }
+ },
+ "straight_through": 22,
+ "to_review": 32,
+ "review_needed": 32,
+ "review_not_needed": 0,
+ "clean": 22,
+ "clean_but_wrong": 8,
+ "clean_but_wrong_open_question_only": 8,
+ "missed_review": 0,
+ "failed": 0,
+ "lost": 0,
+ "field_errors": {
+  "request_type": [
+   0,
+   54
+  ],
+  "member_no": [
+   0,
+   54
+  ],
+  "surname": [
+   0,
+   54
+  ],
+  "date_of_birth": [
+   1,
+   54
+  ],
+  "requested_retirement_date": [
+   0,
+   48
+  ],
+  "has_spouse": [
+   0,
+   48
+  ],
+  "has_question": [
+   0,
+   48
+  ],
+  "language": [
+   6,
+   54
+  ]
+ },
+ "field_error_examples": {
+  "language": [
+   {
+    "id": "0023",
+    "kind": "surname_typo",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0035",
+    "kind": "termination",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0039",
+    "kind": "month_only",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0042",
+    "kind": "clean",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0047",
+    "kind": "mid_month",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0056",
+    "kind": "surname_typo",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   }
+  ],
+  "date_of_birth": [
+   {
+    "id": "0060",
+    "kind": "mid_month",
+    "channel": "email",
+    "want": "1971-10-02",
+    "got": "1971-02-10"
+   }
+  ]
+ },
+ "amounts_compared": 22,
+ "amount_verdicts": {
+  "match": 14,
+  "open_question": 8
+ },
+ "mailbox_reconciliation": {
+  "ok": true,
+  "messages": 219,
+  "mapped": 219,
+  "cases": 217,
+  "messages_without_case": [],
+  "uids_not_in_mailbox": [],
+  "email_cases_without_message": []
+ },
+ "queue_reconciliation": {
+  "ok": true,
+  "in_review": 132,
+  "waiting_runs": 132,
+  "cases_without_run": [],
+  "runs_without_case": []
+ },
+ "stalled_sweep": {
+  "ok": true,
+  "stalled": []
+ },
+ "model_calls": 54,
+ "model_calls_ok": 54,
+ "usd": 0.00339,
+ "usd_per_100_cases": 0.006277,
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 129,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4692.33",
+    "oracle": "4692.33",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0002",
+   "kind": "month_only",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 131,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1215.48",
+    "oracle": "1218.78",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "open_question"
+   }
+  },
+  {
+   "id": "0003",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 132,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "6847.36",
+    "oracle": "6847.36",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0004",
+   "kind": "mid_month",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 130,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-12-15 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0005",
+   "kind": "termination",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 134,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'termination')",
+    "the member asks: Quelles sont mes options pour ma rente ?",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0006",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 135,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1396.88",
+    "oracle": "1401.06",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "open_question"
+   }
+  },
+  {
+   "id": "0007",
+   "kind": "question",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 136,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Could you also send me an estimate for retiring at 65?"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0008",
+   "kind": "spouse_unstated",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 133,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0009",
+   "kind": "question",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 148,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Can I buy back years of service before I retire?"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0010",
+   "kind": "spouse_unstated",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 147,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0011",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 146,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1287.89",
+    "oracle": "1291.79",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "open_question"
+   }
+  },
+  {
+   "id": "0012",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 145,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3970.51",
+    "oracle": "3970.51",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0013",
+   "kind": "surname_typo",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 149,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Pelletire' does not match the record (plan 8.3)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0014",
+   "kind": "month_only",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 138,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "7168.10",
+    "oracle": "7168.10",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0015",
+   "kind": "no_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 137,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0016",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 141,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2510.50",
+    "oracle": "2510.50",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0017",
+   "kind": "month_only",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 139,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "6227.08",
+    "oracle": "6242.84",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "open_question"
+   }
+  },
+  {
+   "id": "0018",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 140,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5531.68",
+    "oracle": "5531.68",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0019",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 143,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0020",
+   "kind": "surname_typo",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 144,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Gauhtier' does not match the record (plan 8.3)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0021",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 142,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3130.28",
+    "oracle": "3139.33",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "open_question"
+   }
+  },
+  {
+   "id": "0022",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 150,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1338.82",
+    "oracle": "1338.82",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0023",
+   "kind": "surname_typo",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 151,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Buochard' does not match the record (plan 8.3)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0024",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 153,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3370.62",
+    "oracle": "3370.62",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0025",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 152,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3386.83",
+    "oracle": "3386.83",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0026",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 154,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0027",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 155,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1452.60",
+    "oracle": "1456.45",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "open_question"
+   }
+  },
+  {
+   "id": "0028",
+   "kind": "spouse_unstated",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 156,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0029",
+   "kind": "under_55",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 162,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0030",
+   "kind": "surname_typo",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 160,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Ryo' does not match the record (plan 8.3)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0031",
+   "kind": "wrong_sender",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 161,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0032",
+   "kind": "termination",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 159,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'termination')",
+    "the member asks: Quelles sont mes options pour ma rente ?",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0033",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 158,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3971.57",
+    "oracle": "3971.57",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0034",
+   "kind": "wrong_sender",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 157,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0035",
+   "kind": "termination",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 163,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'termination')",
+    "the member asks: What are my options for my pension?",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0036",
+   "kind": "surname_typo",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 164,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Ctôé' does not match the record (plan 8.3)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0037",
+   "kind": "mid_month",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 165,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-12-15 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0038",
+   "kind": "surname_typo",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 166,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Muray' does not match the record (plan 8.3)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0039",
+   "kind": "month_only",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 167,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5413.45",
+    "oracle": "5413.45",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0040",
+   "kind": "wrong_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 169,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "date of birth 1965-08-08 does not match the record (plan 8.3)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0041",
+   "kind": "month_only",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 168,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5619.18",
+    "oracle": "5619.18",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0042",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 170,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "6805.78",
+    "oracle": "6805.78",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0046",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 171,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1882.20",
+    "oracle": "1887.44",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "open_question"
+   }
+  },
+  {
+   "id": "0047",
+   "kind": "mid_month",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 182,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-11-15 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0048",
+   "kind": "under_55",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 178,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0049",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 181,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1235.12",
+    "oracle": "1238.50",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "open_question"
+   }
+  },
+  {
+   "id": "0050",
+   "kind": "termination",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 179,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'termination')",
+    "the member asks: Quelles sont mes options pour ma rente ?",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0051",
+   "kind": "spouse_contradicts",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 180,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "says spouse 'yes', the record says none (plan 6; Act s. 87)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0054",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 177,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2490.20",
+    "oracle": "2490.20",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   }
+  },
+  {
+   "id": "0056",
+   "kind": "surname_typo",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 176,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Trebmlay' does not match the record (plan 8.3)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0057",
+   "kind": "surname_typo",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 175,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Gangon' does not match the record (plan 8.3)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0058",
+   "kind": "question",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 174,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Ma rente sera-t-elle indexée ?"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0059",
+   "kind": "mid_month",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 172,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-01-15 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0060",
+   "kind": "mid_month",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 173,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the date of birth read (1971-02-10) is not written in the request as such",
+    "date of birth 1971-02-10 does not match the record (plan 8.3)",
+    "retirement date 2027-02-15 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null
+  }
+ ]
+}

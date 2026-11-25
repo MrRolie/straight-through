@@ -20,15 +20,16 @@ MODEL_KEY_FILE=/path/to/your.key scripts/up.sh
 ```
 
 This generates local secrets (in `~/.config/straight-through/`, mode 700), builds and starts the services, loads
-the workflows, then runs two checks that can fail: no port listens on all interfaces, and nothing but the gateway
-can reach the internet. It prints the addresses: the request form, the desk and its reviewer's queue, the old
-system's screens, and the n8n editor (owner account with a generated local password). Everything binds
-`127.0.0.1` unless you set `BIND_ADDR`.
+the workflows, then runs two checks that can fail: no port listens on all interfaces, and no service but the
+gateway can open a connection out (the edge forwarder is the one other container with a route out; see below).
+It prints the addresses: the request form, the reviewer's screens, the old system's screens, and the n8n editor
+(owner account with a generated local password). Everything binds `127.0.0.1` unless you set `BIND_ADDR`. The
+Compose project name and the cost ledger's folder come from `.env` (`.env.example`).
 
 Then:
 
 ```
-docker compose run --rm tools python -I harness/run.py --split heldout2 --n 60   # measure
+docker compose run --rm tools python -I harness/run.py --split heldout4 --n 60   # measure
 scripts/drill.sh                                                                  # failure drill
 ```
 
@@ -40,14 +41,23 @@ scripts/drill.sh                                                                
   credential.
 - **The gateway** holds the model key (a mounted file), prices every call, keeps the ledger
   (`data/costs/ledger.jsonl`), and refuses a call past 5 USD for a run or 25 USD for a month, or for a model it
-  cannot price.
+  cannot price. Before each call it reserves the call's worst case (the input plus the output limit it sets), so
+  calls in flight count against the caps. It prices by the model the answer names; an answer with no usage or
+  from a model it cannot price is booked at the worst case and stops every later call until a person looks.
 - **The desk** owns each case's state, so a case can resume from where it stood after an outage, a restart or a
-  reviewer's wait. It decides what is clean (plan 8.3: member number, surname and date of birth match the record;
-  the request came by the form or from the address on record), calculates, writes the statement, and runs the
-  reviewer's queue.
+  reviewer's wait. Each step is accepted only from the state it expects, and a pass holds a lease on its case,
+  so a message delivered twice is processed once. It decides what is clean (plan 8.3: member number, surname and
+  date of birth match the record; the request came by the form or from the address on record; no question, no
+  second open request for the same member), calculates, writes the statement, and runs the reviewer's queue.
 - **The old system** (SAGIR-R, invented) has only screens: login, cryptic field codes, DDMMYYYY dates, a confirm
-  step, and occasional "system busy" errors. **The robot** (Playwright) operates it like a clerk would.
-- **The network**: every service is on a Docker network with no route out; only the gateway can reach the model.
+  step, and occasional "system busy" errors. **The robot** (Playwright) operates it like a clerk would. It
+  refuses to treat a dossier found under the case's reference as already entered unless it is the same member
+  and amount.
+- **The network**: every service is on a Docker network with no route out, with two exceptions. The gateway
+  reaches the model. The edge forwarder publishes the screens on one address, and Docker gives a container that
+  publishes ports a network with a route out; its code opens no outbound connection. Edge serves the reviewer's
+  screens only (approve and re-drive carry a per-case token), not the desk's API; n8n's process webhook needs a
+  token.
 
 Read it in the order of `docs/reading-path.md`.
 
@@ -63,35 +73,49 @@ Read it in the order of `docs/reading-path.md`.
   straight-through rate, the error of each extracted field, the share sent to review and how many needed it, the
   clean cases that were wrong, amount differences against the calculator, and the model cost per hundred cases
   (`docs/measurements/`).
-- **A failure drill** (`scripts/drill.sh`): robot outage, re-drive, duplicate message, reviewer approval, a
-  message the trigger skipped (the mailbox reconciliation must refuse), queue reconciliation.
+- **A failure drill** (`scripts/drill.sh`), each step failing the drill if what it guards does not hold: robot
+  outage and old-system outage (the case fails and is re-driven to sent); one message delivered twice in the same
+  second (one case, one model call, one statement); the same message after the case is sent (stopped); the
+  request sent again under a new message id (to review as a possible duplicate); a dossier under the case's
+  reference for another member (the robot refuses); a stalled case (the sweep marks it failed); the published
+  screens and the webhook refusing requests without their token; a reviewer's approval and a double submit; a
+  message the trigger skipped (the mailbox reconciliation refuses); queue reconciliation. Last run:
+  `docs/measurements/drill-20261125T214250Z.md`, every step held.
+- **The egress check** (`scripts/check-egress.sh`): every service but the gateway and edge must be attached to
+  the internal network only, and a connection to the model host's address, resolved by the gateway, is tried
+  from every service. It must connect from the gateway and be blocked from the others; a probe that did not run
+  fails the check.
 - **Before every commit** (`tools/check_secrets.py`): key-shaped strings, private addresses and paths, and workflow
   files carrying credentials, pinned data or instance identifiers are refused.
 - **Unit tests**: `python3 -I tests/test_calc.py`, `python3 -I tests/test_gateway.py`,
-  `python3 -I verify/test_oracle.py`.
+  `python3 -I tests/test_harness.py`, `python3 -I verify/test_oracle.py`.
 
 ## Measured
 
-From `docs/measurements/eval-heldout2-20261125T210009Z.md` (held-out split `heldout2`, 54 requests, 2026-11-25,
-model gpt-5-nano with minimal reasoning). No reviewer acted during the run.
+From `docs/measurements/eval-heldout4-20261125T213843Z.md`: held-out split `heldout4` (seed 505, never used
+before), 60 requests, 51 by email and 9 by the web form, run on a stack reset from empty, 2026-11-25, model
+gpt-5-nano with minimal reasoning. No reviewer acted during the run. Every reconciliation passed.
 
 | Measure | Result |
 |---|---|
-| Straight-through: statement sent with no human touch | 22 / 54 (40.7%) |
-| Sent to the reviewer | 32 / 54; the label says all 32 needed it |
+| Straight-through: statement sent with no human touch | 31 / 60 (51.7%): email 24 / 51, form 7 / 9 |
+| Sent to the reviewer | 29 / 60; the label says 28 of them needed it |
 | Needed review but went out clean | 0 |
-| Failed or lost | 0 / 0; mailbox reconciliation: every message maps to one case |
-| Extraction errors, by field | request type, member number, surname, retirement date, spouse, question: 0; date of birth 1 / 54; language 8 / 54 |
-| Clean statements whose amount differs from the separate calculator | 8 / 22, every one on an open rule question (below); 0 otherwise |
-| Model cost | 0.0034 USD for the run, about 0.006 USD per hundred requests |
+| Failed, lost or stalled | 0 / 0 / 0; every mailbox message maps to one case; 29 cases in review, 29 waiting n8n runs |
+| Extraction errors, by field | request type, member number, surname, retirement date, spouse: 0; date of birth 1 / 60; question 1 / 57; language 11 / 60 |
+| Amounts compared with the separate calculator | 32: 22 match, 10 on the open rule question (below), 0 other, 0 unverified |
+| Model cost | 0.0033 USD for the run, about 0.0055 USD per hundred requests |
 
-Read these with their limits. The set is generated, so it is only as varied as the generator; the share sent to
-review is high by design, because about half the requests carry a fault. The amount differences all fall on one
-reading of plan section 5.3 that the author has not yet ruled on (`docs/worked-examples.md`, question 1): when the
-date that ends the early-retirement reduction falls part-way through a month, the desk counts that part month and
-the calculator does not. The model's reading of the message's language is unreliable (8 / 54), so statements use
-the language on the member's record instead. Every run, including the ones whose results changed the desk, is in
-`docs/measurements/` and `docs/prompt-log.md`.
+Read these with their limits. The set is generated, so it is only as varied as the generator, and 60 requests
+give wide margins. The share sent to review is high by design, because about half the requests carry a fault.
+The one clean request sent to review had dates of birth the model misread; the desk's checks against the request's
+text and the record caught them. Ten clean statements differ from the calculator, and each is counted as the open question only because
+the calculator's own figures with one more month of reduction give the desk's amount to the cent and the date
+that ends the reduction falls mid-month: that is one reading of plan section 5.3 the author has not yet ruled on
+(`docs/worked-examples.md`, question 1). The desk counts the part month; the calculator does not. The model's
+reading of the message's language is unreliable (11 / 60), so statements use the language on the member's record.
+Every run, including the ones whose results changed the desk, is in `docs/measurements/` and
+`docs/prompt-log.md`.
 
 ## How it was made
 

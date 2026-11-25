@@ -9,25 +9,44 @@ The order to read this repository in, and for each stop what it does and why it 
 3. **`docs/data-licences.md`**, **`rules/figures.json`**: which public sources are used, what their reuse terms
    allow, and the published figures (YMPE, defined benefit limit) with their attribution.
 4. **`compose.yaml`**: the whole system on one page. Every service sits on a network with no route out; only the
-   gateway can reach the model; the edge forwarder publishes three screens on one address. n8n runs as a main
-   process and a worker joined by Redis (queue mode), each with an external task runner.
+   gateway can reach the model; the edge forwarder publishes three screens on one address (it must sit on a
+   network with a route out to publish ports, and its code opens none). The desk's screens are served on their
+   own port, so the edge never reaches the desk's API. n8n runs as a main process and a worker joined by Redis
+   (queue mode), each with an external task runner. The project name and the ledger's folder come from `.env`,
+   so two checkouts never act on each other's stack or keep two ledgers.
 5. **`services/gateway/gateway.py`**: the only holder of the model key and the one cost counter. It refuses
-   before the call (unpriced model, run cap, month cap), so a refusal costs nothing and leaves no ledger row.
+   before the call (unpriced model, run cap, month cap), so a refusal costs nothing and leaves no ledger row. The
+   call's worst case is reserved under the lock first, so calls in flight count against the caps; an answer it
+   cannot price (no usage, or a model it has no price for) is booked at the worst case and halts it, because a
+   cap that reads such an answer as free could never fire. `tests/test_gateway.py` drives it against a fake
+   provider.
 6. **`n8n/build_workflows.py`** and **`n8n/workflows/`**: the three workflows. *Intake* turns mail and form
    submissions into cases. *Process case* asks the desk for the case's next step and starts there, so any case
    can resume after an outage or a reviewer's wait. *Error path* marks the failed case. The workflow files are
-   written by the builder and imported by `scripts/up.sh`.
-7. **`services/desk/desk.py`**: the case register. It owns each case's state, decides what "duplicate" means (a
-   message's own id, else a fingerprint of its content; a stalled case is resumed, a finished one is not), and
-   reconciles the mailbox and the reviewer's queue against itself so a lost case is found.
+   written by the builder and imported by `scripts/up.sh`. The statement is mailed only after the desk records
+   that mailing began, so a re-drive cannot mail twice without saying so.
+7. **`services/desk/desk.py`**: the case register. It owns each case's state, and each step is accepted only
+   from the state it expects (a 409 otherwise), with a per-case lease taken in `/start`: two passes over one case
+   cannot both act. It decides what "duplicate" means (a message's own id, else a fingerprint of its content; a
+   failed case is resumed, a case in hand or finished is not), and reconciles the mailbox (by UIDVALIDITY and
+   uid), the reviewer's queue (against n8n's waiting runs) and stalled cases against itself, so a lost case is
+   found. A robot status other than found or not found is an outage, never "member not found".
 8. **`services/desk/calc.py`**: the rules. *What is clean* (plan 8.3) is checked against the old system's record,
-   never against the model's confidence; every date the model read must be written in the request.
+   never against the model's confidence; every date the model read must be written in the request; a question
+   mark in the member's text, or a second open request for the same member, sends the case to a person. The
+   Income Tax Regulations s. 8504 limit applies to the unreduced pension, before the early-retirement
+   reduction.
 9. **`services/legacy/legacy.py`** and **`services/bot/bot.py`**: the old system, which has screens and no API,
    and the robot that reads and writes through those screens. The robot searches by the external reference
-   before entering a case, so a rerun never enters it twice.
+   before entering a case, so a rerun never enters it twice, and refuses a dossier under that reference whose
+   member or amount differ.
 10. **`verify/`**: the separate calculator that gives the expected amounts. It shares no code with the desk.
 11. **`labelled/generate.py`**, **`harness/run.py`**, **`docs/measurements/`**: the labelled requests with their
-    truth, the harness that scores a run, and the reports. **`docs/prompt-log.md`**: each change to the reading
+    truth, the harness that scores a run, and the reports. The harness gives the calculator the label's member
+    and start date, never the desk's; it calls an amount difference the open question only when the
+    calculator's own figures with one more month of reduction give the desk's amount (`tests/test_harness.py`);
+    it prints every reconciliation and exits non-zero unless the run can be trusted. **`docs/prompt-log.md`**: each change to the reading
     prompt or the desk prompted by a measurement, and which split it spent.
-12. **`scripts/`**: `up.sh` (one command), `check-listeners.sh`, `check-egress.sh`, `drill.sh` (failure drill);
-    **`tools/check_secrets.py`**: the pre-commit secret check.
+12. **`scripts/`**: `up.sh` (one command), `check-listeners.sh`, `check-egress.sh` (structure, then a TCP probe
+    by address from each service; a probe that did not run fails), `drill.sh` (failure drill, with
+    `harness/drill.py`); **`tools/check_secrets.py`**: the pre-commit secret check.

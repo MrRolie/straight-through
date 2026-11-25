@@ -13,7 +13,7 @@ Each line was read on n8n's public pages on the date above. Re-read a page befor
   non-commercial or personal use. You may distribute the software or provide it to others only if you do so free
   of charge for non-commercial purposes."
 - Files with `.ee.` in the name or `.ee` in a directory name are under n8n's Enterprise licence, not this one.
-- What this project does with it: runs the unmodified official image for a personal, non-commercial showcase. The
+- What this project does with it: runs the unmodified official image for a personal, non-commercial demonstration. The
   repository holds its own workflow files and its own code, and a compose file that pulls n8n's image; it does not
   copy or redistribute n8n. This is a reading of the licence text, not legal advice.
 

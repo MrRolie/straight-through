@@ -78,18 +78,29 @@ def read_member(no):
 
 
 def find_case(ref):
+    """The dossier entered under this reference, as the search screen shows it: (number, screen text)."""
     goto(f"{LEGACY}/dos/find?REF={ref}")
     el = page.query_selector("#dosno")
-    return el.inner_text().strip() if el else None
+    if not el:
+        return None, None
+    return el.inner_text().strip(), page.query_selector("#result").inner_text()
+
+
+def amount_text(x):
+    return f"{x:,.2f}".replace(",", " ").replace(".", ",")
 
 
 def enter_case(c):
-    existing = find_case(c["ref"])
+    amount = amount_text(c["monthly"])
+    existing, shown = find_case(c["ref"])
     if existing:
+        # A rerun finds its own earlier entry. A dossier under this reference for another member or another
+        # amount is not ours: stop, never report it as entered.
+        if f"PARTICIPANT {c['member_no']}" not in shown or f"RENTE {amount}" not in " ".join(shown.split()):
+            raise ValueError(f"dossier {existing} already carries reference {c['ref']} but shows '{shown.strip()}'")
         return {"legacy_no": existing, "created": False}
     goto(f"{LEGACY}/dos/new")
     y, m, d = c["retirement_date"].split("-")
-    amount = f"{c['monthly']:,.2f}".replace(",", " ").replace(".", ",")
     for k, v in (("F01", c["member_no"]), ("F02", c.get("type", "R")), ("F03", f"{d}{m}{y}"),
                  ("F04", c["form"]), ("F05", amount), ("F06", c["ref"])):
         page.fill(f"input[name={k}]", v)

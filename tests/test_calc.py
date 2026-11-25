@@ -1,4 +1,5 @@
-"""Unit checks of the desk's grounding rule (dates read must be written in the request)."""
+"""Unit checks of the desk's grounding rule (dates read must be written in the request) and of the
+question-mark rule (a question the model did not read still sends the case to a person)."""
 import os
 import sys
 import unittest
@@ -18,6 +19,18 @@ class Written(unittest.TestCase):
     def test_invented_date_refused(self):
         self.assertFalse(calc.written("Please start paying my pension from 2027-07-15.", "2027-07-01"))
         self.assertFalse(calc.written("in July 2027", "2027-07-15"))
+
+
+class QuestionMark(unittest.TestCase):
+    F = {"request_type": "retirement", "member_questions": None}
+
+    def test_question_mark_the_model_missed_is_a_reason(self):
+        _, reasons, _ = calc.assess(dict(self.F), None, None, "form", None, None, (), "Can I start in May?")
+        self.assertTrue(any("question mark" in r for r in reasons), reasons)
+
+    def test_no_question_mark_no_reason(self):
+        _, reasons, _ = calc.assess(dict(self.F), None, None, "form", None, None, (), "Please start in May.")
+        self.assertFalse(any("question" in r for r in reasons), reasons)
 
 
 if __name__ == "__main__":

@@ -18,3 +18,26 @@ split; the `heldout` split is never used to change it.
   surname typo had swapped two identical letters (Murray stayed Murray), so the request was in fact clean. The
   generator now drops a letter in that case, without an extra random draw: regenerating `heldout2` changes that
   one request only. The desk and the prompt were not changed; `heldout2` was measured again.
+- 2026-11-25, `eval-heldout2-20261125T204928Z`: the run stalled when the harness submitted a form a second time
+  (a duplicate on purpose) and both submissions were processed. The harness was changed: a form already
+  submitted in the run is skipped and counted as skipped, never scored. The desk and the prompt were not changed;
+  `heldout2` was measured again as `eval-heldout2-20261125T210009Z`. The 204928Z report was written afterwards
+  from that run's recorded cases (`--rescore`), with a note saying so.
+- 2026-11-25, review of the first product version. Its findings changed the desk, the harness and the gateway,
+  not the prompt:
+  - one case could run in two passes at once (a message delivered twice within a second). Every desk step now
+    checks the state it expects and refuses otherwise, and a pass holds a lease on its case. One n8n run left
+    waiting by that race (execution 17 of the reviewed stack) was cancelled by hand so the queue matched again.
+    The queue reconciliation had failed on the reviewed runs and the harness did not report it; it now prints
+    the queue reconciliation and exits non-zero when any reconciliation fails.
+  - the harness labelled an amount difference "the open question" whenever either reduction end date was
+    mid-month, which held for almost every member. It now does so only when the calculator's figures with one
+    more month of reduction give the desk's amount to the cent and the date that ends the reduction is
+    mid-month (`tests/test_harness.py`). It also now gives the calculator the label's member and start date,
+    and counts a calculator refusal as unverified.
+- 2026-11-25, `eval-heldout3-20261125T213307Z` (seed 404, the first split run on the changed desk): one request
+  that needed review went out clean, a form whose comment box asked a question the model did not read as one.
+  The desk now sends any request whose free text holds a question mark to review, whatever the model read
+  (`tests/test_calc.py`). The prompt was not changed. `heldout3` is spent.
+- 2026-11-25, `eval-heldout4-20261125T213843Z` (seed 505, generated after that change, never used before, 51
+  emails and 9 forms, on a stack reset from empty): the run the README cites.

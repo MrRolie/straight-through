@@ -9,8 +9,10 @@ Expected amounts are not here: they come from verify/oracle.py, written separate
 
 Splits are by seed: `tune` (seed 101) may be used to adjust the reading prompt; a held-out split
 never is. `heldout` (seed 202) was measured once and its errors then changed the desk (date grounding,
-statement language), so it is spent; `heldout2` (seed 303) measures the changed desk. Each change and
-the split behind it is in docs/prompt-log.md.
+statement language), so it is spent; `heldout2` (seed 303) measured the changed desk. `heldout3` (seed 404)
+was run after the review fixes; its one miss changed the desk, so it is spent too; `heldout4` (seed 505)
+measures the desk after that change, on a reset stack. Each change and the split behind it
+is in docs/prompt-log.md.
 
 Retirement dates are in 2027: the published figures cover a 2027 start only.
 """
@@ -19,7 +21,7 @@ import json
 import random
 from datetime import date
 
-SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303}
+SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505}
 MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
              "novembre", "décembre"]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",

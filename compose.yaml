@@ -1,9 +1,11 @@
 # straight-through. Settings come from the untracked .env (see .env.example); scripts/up.sh writes it.
+# The compose project name is COMPOSE_PROJECT_NAME in .env: never fixed here, so two checkouts cannot
+# act on each other's containers.
 #
 # Networks: every service sits on `internal`, which has no route out of the machine. Only the gateway
 # (model calls) also sits on `egress`. Docker cannot publish a port from an internal-only container, so
 # the `edge` forwarder publishes the three screens, bound to ${BIND_ADDR} only, and relays them inward.
-name: straight-through
+# `edge` therefore also sits on a network with an outbound path; its code opens no outbound connection.
 
 x-py: &py
   image: python:3.12-slim@sha256:2f17fc044b579bab302c2e8054d3a686e2cb9a83de48e70534b94cd8ebbe06a9
@@ -52,6 +54,8 @@ secrets:
     file: ${ST_CONFIG}/n8n_encryption_key
   pg_password:
     file: ${ST_CONFIG}/pg_password
+  webhook_token:
+    file: ${ST_CONFIG}/webhook_token
 
 networks:
   internal:
@@ -164,7 +168,7 @@ services:
       COST_LEDGER: /ledger/ledger.jsonl
     volumes:
       - ./services/gateway:/app:ro
-      - ./data/costs:/ledger
+      - ${COST_LEDGER_DIR:-./data/costs}:/ledger
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8080/health')"]
       interval: 5s
@@ -192,9 +196,10 @@ services:
     networks: [internal]
     depends_on:
       postgres: {condition: service_healthy}
-    secrets: [pg_password]
+    secrets: [pg_password, webhook_token]
     environment:
       FIGURES: /rules/figures.json
+      UI_PORT: "8090"
       DESK_PUBLIC_URL: http://${BIND_ADDR}:${DESK_PORT}
     volumes:
       - ./services/desk:/app:ro
@@ -222,7 +227,7 @@ services:
     networks: [internal, front]
     command: ["python", "-u", "/app/edge.py"]
     environment:
-      ROUTES: "5678=n8n:5678,8080=desk:8080,8081=legacy:8080"
+      ROUTES: "5678=n8n:5678,8080=desk:8090,8081=legacy:8080"     # the desk's reviewer screens only
     volumes: [./services/edge:/app:ro]
     ports:
       - "${BIND_ADDR}:${N8N_PORT}:5678"
@@ -234,8 +239,11 @@ services:
     <<: *py
     restart: "no"
     profiles: [tools]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"     # writes reports into the checkout: as its owner, never root
     working_dir: /repo
     environment:
       PYTHONDONTWRITEBYTECODE: "1"
+      LEDGER: /ledger/ledger.jsonl
     volumes:
       - ./:/repo
+      - ${COST_LEDGER_DIR:-./data/costs}:/ledger:ro

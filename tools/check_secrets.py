@@ -73,9 +73,9 @@ def check_workflow(path, data, findings):
             if not isinstance(node, dict):
                 continue
             for ref in (node.get("credentials") or {}).values():
-                # The only credentials a workflow may name are the local mail catcher's, whose
-                # values are throwaway local test values. Anything else is refused.
-                if not (isinstance(ref, dict) and str(ref.get("name", "")).startswith("local mail catcher")
+                # A workflow may name only credentials whose names start with "local ": the mail catcher's
+                # throwaway values and the token scripts/up.sh generates. Anything else is refused.
+                if not (isinstance(ref, dict) and str(ref.get("name", "")).startswith("local ")
                         and set(ref) <= {"id", "name"}):
                     findings.append((path, f"n8n node '{node.get('name')}' references a stored credential"))
 

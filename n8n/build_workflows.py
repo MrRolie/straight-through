@@ -20,6 +20,8 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "workflows")
 ERRORS, INTAKE, PROCESS = "StDeskErrors0001", "StDeskIntake0001", "StProcessCase001"
 IMAP = {"imap": {"id": "StLocalImap00001", "name": "local mail catcher (IMAP)"}}
 SMTP = {"smtp": {"id": "StLocalSmtp00001", "name": "local mail catcher (SMTP)"}}
+# A token generated on this machine by scripts/up.sh; only its credential id is in these files.
+HOOK = {"httpHeaderAuth": {"id": "StLocalHook00001", "name": "local desk webhook token"}}
 
 
 def http(name, pos, method, url, body=None, retry=True, never_error=False, file=False, timeout=60000):
@@ -116,7 +118,10 @@ intake_nodes = [
     {"parameters": {"formTitle": "Retirement request / Demande de rente de retraite",
                     "formDescription": "Ferronnerie Val-Brume inc. pension plan. FICTIONAL plan, software demonstration.",
                     "formFields": {"values": [form_field(*f) for f in FORM]},
-                    "options": {"path": "retirement-request", "appendAttribution": False}},
+                    "responseMode": "lastNode",
+                    "options": {"path": "retirement-request", "appendAttribution": False,
+                                "respondWithOptions": {"values": {"respondWith": "text",
+                                    "formSubmittedText": "Request received / Demande reçue"}}}},
      "name": "Form in", "type": "n8n-nodes-base.formTrigger", "typeVersion": 2.2, "position": [0, 240],
      "webhookId": "7c1e0b6a-2f4d-4e8b-9a35-1d0c6e2b7f41"},
     {"parameters": {"assignments": {"assignments": [
@@ -134,6 +139,8 @@ intake_nodes = [
     http("Start processing", [960, 60], "POST", f"{N8N}/webhook/process-case",
          "={{ JSON.stringify({case_id: $json.case_id}) }}"),
 ]
+intake_nodes[-1]["parameters"].update({"authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth"})
+intake_nodes[-1]["credentials"] = HOOK
 intake = workflow(INTAKE, "Desk: intake", intake_nodes, [
     ("Mail in", "Mail to request", 0), ("Form in", "Form to request", 0),
     ("Mail to request", "Register with desk", 0), ("Form to request", "Register with desk", 0),
@@ -143,9 +150,10 @@ intake = workflow(INTAKE, "Desk: intake", intake_nodes, [
 ID = "$('Start').item.json.id"
 STEPS = ["read", "lookup", "assess", "queue", "enter", "send"]
 proc_nodes = [
-    {"parameters": {"httpMethod": "POST", "path": "process-case", "responseMode": "onReceived", "options": {}},
+    {"parameters": {"httpMethod": "POST", "path": "process-case", "responseMode": "onReceived",
+                    "authentication": "headerAuth", "options": {}},
      "name": "Case to process", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [0, 300],
-     "webhookId": "3f9a2c71-5b0e-4d6a-8c13-6e7f0a9b2d54"},
+     "webhookId": "3f9a2c71-5b0e-4d6a-8c13-6e7f0a9b2d54", "credentials": HOOK},
     http("Start", [220, 300], "POST", f"={DESK}/cases/{{{{ $json.body.case_id }}}}/start",
          "={{ JSON.stringify({execution_id: $execution.id}) }}"),
     switch("Next step", [440, 300], "={{ $json.next_step }}", STEPS),
@@ -176,11 +184,11 @@ proc_nodes = [
     # enter
     http("Enter in the old system (screens)", [3120, 300], "POST", f"{BOT}/case",
          "={{ JSON.stringify({member_no: $json.member.member_no, type: 'R', retirement_date: $json.calc.retirement_date, "
-         "form: $json.calc.form, monthly: $json.calc.monthly, ref: 'ST-' + $json.id}) }}", timeout=180000),
+         "form: $json.calc.form, monthly: $json.calc.monthly, ref: $json.ref}) }}", timeout=180000),
     http("Save entry", [3340, 300], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/entered",
          "={{ JSON.stringify({legacy_no: $json.legacy_no, created: $json.created}) }}"),
     # send
-    http("Prepare mail", [3560, 300], "GET", f"={DESK}/cases/{{{{ $json.id }}}}/mail"),
+    http("Prepare mail", [3560, 300], "POST", f"={DESK}/cases/{{{{ $json.id }}}}/mailing", "={{ JSON.stringify({}) }}"),
     http("Print statement", [3780, 300], "POST", f"{BOT}/pdf",
          "={{ JSON.stringify({url: $json.statement_url, filename: $json.filename}) }}", file=True, timeout=120000),
     {"parameters": {"fromEmail": "desk@valbrume.example.test", "toEmail": "={{ $('Prepare mail').item.json.to }}",
