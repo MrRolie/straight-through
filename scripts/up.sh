@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# One command: generate local secrets if missing, build and start every service, load the
+# workflows, then check that no port is open on all interfaces and nothing but the gateway
+# can reach outside.
+#   MODEL_KEY_FILE=/path/to/key scripts/up.sh          (first run; BIND_ADDR defaults to 127.0.0.1)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+N8N_IMAGE=n8nio/n8n:2.49.6@sha256:a1a9955a4a9e5dd9fa65a62f59e0751351b45b9e5cd2c17e6e330a8d0026cad8
+
+ST_CONFIG="${ST_CONFIG:-$HOME/.config/straight-through}"
+mkdir -p -m 700 "$ST_CONFIG"
+( umask 077
+  [ -s "$ST_CONFIG/n8n_encryption_key" ] || head -c 32 /dev/urandom | base64 | tr -d '\n' > "$ST_CONFIG/n8n_encryption_key"
+  [ -s "$ST_CONFIG/owner_password" ] || head -c 18 /dev/urandom | base64 | tr -d '/+=\n' > "$ST_CONFIG/owner_password"
+  [ -s "$ST_CONFIG/pg_password" ] || head -c 18 /dev/urandom | base64 | tr -d '/+=\n' > "$ST_CONFIG/pg_password" )
+chmod 644 "$ST_CONFIG/pg_password"   # read by the database's own user in its container; the folder stays 700
+
+if [ ! -f .env ]; then
+  [ -n "${MODEL_KEY_FILE:-}" ] && [ -r "$MODEL_KEY_FILE" ] || { echo "Set MODEL_KEY_FILE to a readable file holding your model key." >&2; exit 1; }
+  hash=$(docker run --rm -i --network none --entrypoint node "$N8N_IMAGE" -e \
+    "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(require('/usr/local/lib/node_modules/n8n/node_modules/bcryptjs').hashSync(s.trim(),10)))" \
+    < "$ST_CONFIG/owner_password")
+  token=$(head -c 24 /dev/urandom | base64 | tr -d '/+=\n')
+  ( umask 077
+    sed -e "s|^BIND_ADDR=.*|BIND_ADDR=${BIND_ADDR:-127.0.0.1}|" \
+        -e "s|^MODEL_KEY_FILE=.*|MODEL_KEY_FILE=${MODEL_KEY_FILE}|" \
+        -e "s|^ST_CONFIG=.*|ST_CONFIG=${ST_CONFIG}|" \
+        -e "s|^N8N_OWNER_PASSWORD_HASH=.*|N8N_OWNER_PASSWORD_HASH='${hash}'|" \
+        -e "s|^RUNNERS_TOKEN=.*|RUNNERS_TOKEN=${token}|" .env.example > .env )
+  [ -z "${COMPOSE_PROJECT_NAME:-}" ] || echo "COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME}" >> .env
+fi
+
+mkdir -p data/runtime/{seed,legacy,desk,shots} data/costs
+[ -s data/runtime/seed/members.json ] || python3 -I members/generate.py --out data/runtime/seed/members.json
+
+docker compose up -d --build --wait --wait-timeout 300
+
+docker compose exec -T n8n n8n import:credentials --input=/import/credentials/local-mail.json >/dev/null 2>&1
+docker compose exec -T n8n n8n import:workflow --separate --input=/import/workflows >/dev/null 2>&1
+for id in StDeskErrors0001 StProcessCase001 StDeskIntake0001; do
+  docker compose exec -T n8n n8n publish:workflow --id="$id" >/dev/null 2>&1
+done
+
+scripts/check-listeners.sh
+scripts/check-egress.sh
+set -a; . ./.env; set +a
+echo "n8n editor:   http://${BIND_ADDR}:${N8N_PORT}/   (owner ${N8N_OWNER_EMAIL}; password in ${ST_CONFIG}/owner_password)"
+echo "request form: http://${BIND_ADDR}:${N8N_PORT}/form/retirement-request"
+echo "desk:         http://${BIND_ADDR}:${DESK_PORT}/"
+echo "old system:   http://${BIND_ADDR}:${LEGACY_PORT}/"

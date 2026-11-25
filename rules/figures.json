@@ -1,0 +1,11 @@
+{
+  "_source": {
+    "title": "MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and the YAMPE",
+    "author": "Canada Revenue Agency",
+    "url": "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html",
+    "read": "2026-11-25",
+    "notice": "This is a copy of the version available at the URL above, reproduced for non-commercial purposes under the canada.ca terms; it is not an official version."
+  },
+  "ympe": {"2023": 66600, "2024": 68500, "2025": 71300, "2026": 74600, "2027": 76700},
+  "db_limit": {"2023": 3506.67, "2024": 3610.00, "2025": 3756.67, "2026": 3932.22, "2027": 4043.33}
+}

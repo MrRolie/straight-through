@@ -1,0 +1,214 @@
+{
+ "run": "eval-tune-20261125T204150Z",
+ "split": "tune",
+ "requests": 6,
+ "seconds": 23,
+ "straight_through": 2,
+ "to_review": 4,
+ "review_needed": 4,
+ "review_not_needed": 0,
+ "clean": 2,
+ "clean_but_wrong": 0,
+ "missed_review": 0,
+ "failed": 0,
+ "lost": 0,
+ "field_errors": {
+  "request_type": [
+   0,
+   6
+  ],
+  "member_no": [
+   0,
+   6
+  ],
+  "surname": [
+   0,
+   6
+  ],
+  "date_of_birth": [
+   0,
+   6
+  ],
+  "requested_retirement_date": [
+   0,
+   4
+  ],
+  "has_spouse": [
+   0,
+   4
+  ],
+  "has_question": [
+   1,
+   6
+  ],
+  "language": [
+   3,
+   6
+  ]
+ },
+ "field_error_examples": {
+  "language": [
+   {
+    "id": "0002",
+    "kind": "other_request",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0004",
+    "kind": "other_request",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0005",
+    "kind": "mid_month",
+    "want": "en",
+    "got": "fr"
+   }
+  ],
+  "has_question": [
+   {
+    "id": "0004",
+    "kind": "other_request",
+    "want": true,
+    "got": false
+   }
+  ]
+ },
+ "amounts_compared": 4,
+ "amount_mismatches": 2,
+ "amount_mismatches_mid_month": 2,
+ "amount_mismatches_other": 0,
+ "mailbox_reconciliation": {
+  "ok": true,
+  "messages": 5,
+  "mapped": 5,
+  "cases": 5,
+  "messages_without_case": [],
+  "uids_not_in_mailbox": [],
+  "email_cases_without_message": []
+ },
+ "queue_reconciliation": {
+  "ok": true,
+  "in_review": 4,
+  "waiting_runs": 4,
+  "cases_without_run": [],
+  "runs_without_case": []
+ },
+ "model_calls": 6,
+ "model_calls_ok": 6,
+ "usd": 0.000361,
+ "usd_per_100_cases": 0.006022,
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "question_form",
+   "truth_route": "review",
+   "case": 2,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Est-ce que je peux racheter des années de service avant ma retraite ?"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "4242.28",
+    "oracle": "4252.91",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 1,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0002",
+   "kind": "other_request",
+   "truth_route": "review",
+   "case": 1,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'other')",
+    "the member asks: null",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0003",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 3,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4029.80",
+    "oracle": "4029.80",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  },
+  {
+   "id": "0004",
+   "kind": "other_request",
+   "truth_route": "review",
+   "case": 6,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "not a retirement request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0005",
+   "kind": "mid_month",
+   "truth_route": "review",
+   "case": 4,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-08-15 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "3737.67",
+    "oracle": "3747.64",
+    "match": false,
+    "mid_month": true,
+    "desk_reduction_months": 25,
+    "oracle_reduction_months": 24
+   }
+  },
+  {
+   "id": "0006",
+   "kind": "clean",
+   "truth_route": "clean",
+   "case": 5,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1361.61",
+    "oracle": "1361.61",
+    "match": true,
+    "mid_month": true,
+    "desk_reduction_months": 0,
+    "oracle_reduction_months": 0
+   }
+  }
+ ]
+}

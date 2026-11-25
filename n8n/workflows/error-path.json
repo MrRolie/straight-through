@@ -1,0 +1,59 @@
+{
+ "id": "StDeskErrors0001",
+ "name": "Desk: error path",
+ "nodes": [
+  {
+   "parameters": {},
+   "name": "On failure",
+   "type": "n8n-nodes-base.errorTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://desk:8080/errors",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({execution_id: $json.execution.id, workflow: $json.workflow.name, node: $json.execution.lastNodeExecuted, message: $json.execution.error?.message}) }}"
+   },
+   "name": "Mark the case failed",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    240,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  }
+ ],
+ "connections": {
+  "On failure": {
+   "main": [
+    [
+     {
+      "node": "Mark the case failed",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "all",
+  "saveDataErrorExecution": "all"
+ },
+ "pinData": {}
+}

@@ -1,0 +1,340 @@
+{
+ "id": "StDeskIntake0001",
+ "name": "Desk: intake",
+ "nodes": [
+  {
+   "parameters": {
+    "mailbox": "INBOX",
+    "postProcessAction": "read",
+    "format": "simple",
+    "options": {}
+   },
+   "name": "Mail in",
+   "type": "n8n-nodes-base.emailReadImap",
+   "typeVersion": 2.1,
+   "position": [
+    0,
+    0
+   ],
+   "credentials": {
+    "imap": {
+     "id": "StLocalImap00001",
+     "name": "local mail catcher (IMAP)"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "formTitle": "Retirement request / Demande de rente de retraite",
+    "formDescription": "Ferronnerie Val-Brume inc. pension plan. FICTIONAL plan, software demonstration.",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "Member number / No de participant",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Given name / Prénom",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Surname / Nom",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Date of birth / Date de naissance",
+       "requiredField": true,
+       "fieldType": "date"
+      },
+      {
+       "fieldLabel": "Requested retirement date / Date de retraite demandée",
+       "requiredField": true,
+       "fieldType": "date"
+      },
+      {
+       "fieldLabel": "Spouse at retirement? / Conjoint à la retraite ?",
+       "requiredField": true,
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "yes / oui"
+         },
+         {
+          "option": "no / non"
+         }
+        ]
+       }
+      },
+      {
+       "fieldLabel": "Spouse's name / Nom du conjoint",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Spouse's date of birth / Date de naissance du conjoint",
+       "requiredField": false,
+       "fieldType": "date"
+      },
+      {
+       "fieldLabel": "Email / Courriel",
+       "requiredField": true,
+       "fieldType": "email"
+      },
+      {
+       "fieldLabel": "Language / Langue",
+       "requiredField": true,
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "English"
+         },
+         {
+          "option": "Français"
+         }
+        ]
+       }
+      },
+      {
+       "fieldLabel": "Questions or comments / Questions ou commentaires",
+       "requiredField": false,
+       "fieldType": "textarea"
+      }
+     ]
+    },
+    "options": {
+     "path": "retirement-request",
+     "appendAttribution": false
+    }
+   },
+   "name": "Form in",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.2,
+   "position": [
+    0,
+    240
+   ],
+   "webhookId": "7c1e0b6a-2f4d-4e8b-9a35-1d0c6e2b7f41"
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "source",
+       "name": "source",
+       "value": "email",
+       "type": "string"
+      },
+      {
+       "id": "message_id",
+       "name": "message_id",
+       "value": "={{ $json.metadata?.['message-id'] || '' }}",
+       "type": "string"
+      },
+      {
+       "id": "mailbox_uid",
+       "name": "mailbox_uid",
+       "value": "={{ $json.attributes?.uid }}",
+       "type": "number"
+      },
+      {
+       "id": "sender",
+       "name": "sender",
+       "value": "={{ $json.from }}",
+       "type": "string"
+      },
+      {
+       "id": "subject",
+       "name": "subject",
+       "value": "={{ $json.subject || '' }}",
+       "type": "string"
+      },
+      {
+       "id": "text",
+       "name": "text",
+       "value": "={{ $json.textPlain || '' }}",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "name": "Mail to request",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    240,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "const labels = {\"member_no\": \"Member number / No de participant\", \"given_name\": \"Given name / Prénom\", \"surname\": \"Surname / Nom\", \"date_of_birth\": \"Date of birth / Date de naissance\", \"retirement_date\": \"Requested retirement date / Date de retraite demandée\", \"spouse\": \"Spouse at retirement? / Conjoint à la retraite ?\", \"spouse_name\": \"Spouse's name / Nom du conjoint\", \"spouse_date_of_birth\": \"Spouse's date of birth / Date de naissance du conjoint\", \"email\": \"Email / Courriel\", \"language\": \"Language / Langue\", \"comments\": \"Questions or comments / Questions ou commentaires\"};\nreturn $input.all().map(item => {\n  const f = {};\n  for (const [k, lbl] of Object.entries(labels)) f[k] = item.json[lbl] ?? null;\n  const comments = (f.comments || '').trim();\n  delete f.comments;\n  return { json: { source: 'form', sender: f.email, subject: null, text: comments, form_fields: f } };\n});\n"
+   },
+   "name": "Form to request",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    240,
+    240
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://desk:8080/intake",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json) }}"
+   },
+   "name": "Register with desk",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    480,
+    120
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "Process it?",
+       "leftValue": "={{ $json.action }}",
+       "rightValue": "process",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "name": "Process it?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    720,
+    120
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://n8n:5678/webhook/process-case",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({case_id: $json.case_id}) }}"
+   },
+   "name": "Start processing",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    960,
+    60
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  }
+ ],
+ "connections": {
+  "Mail in": {
+   "main": [
+    [
+     {
+      "node": "Mail to request",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Form in": {
+   "main": [
+    [
+     {
+      "node": "Form to request",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mail to request": {
+   "main": [
+    [
+     {
+      "node": "Register with desk",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Form to request": {
+   "main": [
+    [
+     {
+      "node": "Register with desk",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Register with desk": {
+   "main": [
+    [
+     {
+      "node": "Process it?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Process it?": {
+   "main": [
+    [
+     {
+      "node": "Start processing",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "all",
+  "saveDataErrorExecution": "all",
+  "errorWorkflow": "StDeskErrors0001"
+ },
+ "pinData": {}
+}

@@ -1,0 +1,223 @@
+"""Write the n8n workflow files in n8n/workflows/ (imported by scripts/up.sh).
+
+Three workflows:
+- Desk: intake         mail (IMAP) and the web form in; registers each arrival with the desk and
+                       hands new or stalled cases to "process case".
+- Desk: process case   drives one case from its recorded state to the end: read, look up the
+                       record through the old system's screens, check and calculate, enter the
+                       case through the screens, print and mail the statement; a flagged case
+                       waits for the reviewer. It can start at any step, so a failed or stopped
+                       case resumes where it stood.
+- Desk: error path     marks the failed case on the desk.
+
+The model is reached only through the gateway (HTTP Request); no n8n credential holds a model key.
+"""
+import json
+import os
+
+DESK, GATEWAY, BOT, N8N = "http://desk:8080", "http://gateway:8080", "http://bot:8080", "http://n8n:5678"
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "workflows")
+ERRORS, INTAKE, PROCESS = "StDeskErrors0001", "StDeskIntake0001", "StProcessCase001"
+IMAP = {"imap": {"id": "StLocalImap00001", "name": "local mail catcher (IMAP)"}}
+SMTP = {"smtp": {"id": "StLocalSmtp00001", "name": "local mail catcher (SMTP)"}}
+
+
+def http(name, pos, method, url, body=None, retry=True, never_error=False, file=False, timeout=60000):
+    p = {"method": method, "url": url, "options": {"timeout": timeout}}
+    if body is not None:
+        p.update({"sendBody": True, "contentType": "json", "specifyBody": "json", "jsonBody": body})
+    resp = {}
+    if never_error:
+        resp.update({"neverError": True, "fullResponse": True})
+    if file:
+        resp.update({"responseFormat": "file", "outputPropertyName": "data"})
+    if resp:
+        p["options"]["response"] = {"response": resp}
+    n = {"parameters": p, "name": name, "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": pos}
+    if retry:
+        n.update({"retryOnFail": True, "maxTries": 3, "waitBetweenTries": 3000})
+    return n
+
+
+def cond(cid, left, right):
+    return {"options": {"caseSensitive": True, "leftValue": "", "typeValidation": "strict", "version": 2},
+            "conditions": [{"id": cid, "leftValue": left, "rightValue": right,
+                            "operator": {"type": "string", "operation": "equals"}}], "combinator": "and"}
+
+
+def if_node(name, pos, left, right):
+    return {"parameters": {"conditions": cond(name, left, right), "options": {}},
+            "name": name, "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": pos}
+
+
+def switch(name, pos, left, keys):
+    return {"parameters": {"rules": {"values": [
+        {"conditions": cond(f"{name}-{k}", left, k), "renameOutput": True, "outputKey": k} for k in keys]},
+        "options": {}}, "name": name, "type": "n8n-nodes-base.switch", "typeVersion": 3.2, "position": pos}
+
+
+def connect(edges):
+    out = {}
+    for a, b, o in edges:
+        outs = out.setdefault(a, {"main": []})["main"]
+        while len(outs) <= o:
+            outs.append([])
+        outs[o].append({"node": b, "type": "main", "index": 0})
+    return out
+
+
+def workflow(wid, name, nodes, edges, error=True):
+    settings = {"executionOrder": "v1", "saveDataSuccessExecution": "all", "saveDataErrorExecution": "all"}
+    if error:
+        settings["errorWorkflow"] = ERRORS
+    return {"id": wid, "name": name, "nodes": nodes, "connections": connect(edges), "active": False,
+            "settings": settings, "pinData": {}}
+
+
+# ---------- intake ----------
+FORM = [
+    ("member_no", "Member number / No de participant", "text", True),
+    ("given_name", "Given name / Prénom", "text", True),
+    ("surname", "Surname / Nom", "text", True),
+    ("date_of_birth", "Date of birth / Date de naissance", "date", True),
+    ("retirement_date", "Requested retirement date / Date de retraite demandée", "date", True),
+    ("spouse", "Spouse at retirement? / Conjoint à la retraite ?", "dropdown", True),
+    ("spouse_name", "Spouse's name / Nom du conjoint", "text", False),
+    ("spouse_date_of_birth", "Spouse's date of birth / Date de naissance du conjoint", "date", False),
+    ("email", "Email / Courriel", "email", True),
+    ("language", "Language / Langue", "dropdown", True),
+    ("comments", "Questions or comments / Questions ou commentaires", "textarea", False),
+]
+OPTIONS = {"spouse": ["yes / oui", "no / non"], "language": ["English", "Français"]}
+
+
+def form_field(key, label, kind, required):
+    f = {"fieldLabel": label, "requiredField": required}
+    if kind != "text":
+        f["fieldType"] = kind
+    if key in OPTIONS:
+        f["fieldOptions"] = {"values": [{"option": o} for o in OPTIONS[key]]}
+    return f
+
+
+FORM_CODE = ("const labels = " + json.dumps({k: lbl for k, lbl, _, _ in FORM}, ensure_ascii=False) + ";\n"
+             "return $input.all().map(item => {\n"
+             "  const f = {};\n"
+             "  for (const [k, lbl] of Object.entries(labels)) f[k] = item.json[lbl] ?? null;\n"
+             "  const comments = (f.comments || '').trim();\n"
+             "  delete f.comments;\n"
+             "  return { json: { source: 'form', sender: f.email, subject: null, text: comments, form_fields: f } };\n"
+             "});\n")
+
+intake_nodes = [
+    {"parameters": {"mailbox": "INBOX", "postProcessAction": "read", "format": "simple", "options": {}},
+     "name": "Mail in", "type": "n8n-nodes-base.emailReadImap", "typeVersion": 2.1, "position": [0, 0],
+     "credentials": IMAP},
+    {"parameters": {"formTitle": "Retirement request / Demande de rente de retraite",
+                    "formDescription": "Ferronnerie Val-Brume inc. pension plan. FICTIONAL plan, software demonstration.",
+                    "formFields": {"values": [form_field(*f) for f in FORM]},
+                    "options": {"path": "retirement-request", "appendAttribution": False}},
+     "name": "Form in", "type": "n8n-nodes-base.formTrigger", "typeVersion": 2.2, "position": [0, 240],
+     "webhookId": "7c1e0b6a-2f4d-4e8b-9a35-1d0c6e2b7f41"},
+    {"parameters": {"assignments": {"assignments": [
+        {"id": "source", "name": "source", "value": "email", "type": "string"},
+        {"id": "message_id", "name": "message_id", "value": "={{ $json.metadata?.['message-id'] || '' }}", "type": "string"},
+        {"id": "mailbox_uid", "name": "mailbox_uid", "value": "={{ $json.attributes?.uid }}", "type": "number"},
+        {"id": "sender", "name": "sender", "value": "={{ $json.from }}", "type": "string"},
+        {"id": "subject", "name": "subject", "value": "={{ $json.subject || '' }}", "type": "string"},
+        {"id": "text", "name": "text", "value": "={{ $json.textPlain || '' }}", "type": "string"}]}, "options": {}},
+     "name": "Mail to request", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [240, 0]},
+    {"parameters": {"mode": "runOnceForAllItems", "language": "javaScript", "jsCode": FORM_CODE},
+     "name": "Form to request", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [240, 240]},
+    http("Register with desk", [480, 120], "POST", f"{DESK}/intake", "={{ JSON.stringify($json) }}"),
+    if_node("Process it?", [720, 120], "={{ $json.action }}", "process"),
+    http("Start processing", [960, 60], "POST", f"{N8N}/webhook/process-case",
+         "={{ JSON.stringify({case_id: $json.case_id}) }}"),
+]
+intake = workflow(INTAKE, "Desk: intake", intake_nodes, [
+    ("Mail in", "Mail to request", 0), ("Form in", "Form to request", 0),
+    ("Mail to request", "Register with desk", 0), ("Form to request", "Register with desk", 0),
+    ("Register with desk", "Process it?", 0), ("Process it?", "Start processing", 0)])
+
+# ---------- process case ----------
+ID = "$('Start').item.json.id"
+STEPS = ["read", "lookup", "assess", "queue", "enter", "send"]
+proc_nodes = [
+    {"parameters": {"httpMethod": "POST", "path": "process-case", "responseMode": "onReceived", "options": {}},
+     "name": "Case to process", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [0, 300],
+     "webhookId": "3f9a2c71-5b0e-4d6a-8c13-6e7f0a9b2d54"},
+    http("Start", [220, 300], "POST", f"={DESK}/cases/{{{{ $json.body.case_id }}}}/start",
+         "={{ JSON.stringify({execution_id: $execution.id}) }}"),
+    switch("Next step", [440, 300], "={{ $json.next_step }}", STEPS),
+    # read
+    if_node("Free text to read?", [700, 0], "={{ String($json.needs_model) }}", "true"),
+    http("Read with the model", [920, -60], "POST", f"{GATEWAY}/extract",
+         f"={{{{ JSON.stringify({{run_id: {ID.replace('.id', '.run_id')}, case_id: {ID}, text: {ID.replace('.id', '.model_text')}}}) }}}}",
+         timeout=180000),
+    http("Save reading", [1140, -60], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/read",
+         "={{ JSON.stringify({fields: $json.fields}) }}"),
+    http("Save form fields", [1140, 60], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/read", "={{ JSON.stringify({}) }}"),
+    # lookup
+    http("Read the record (screens)", [1360, 160], "GET",
+         f"={BOT}/member/{{{{ $json.extracted?.member_no || 'NONE' }}}}", never_error=True, timeout=180000),
+    http("Save the record", [1580, 160], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/member",
+         "={{ JSON.stringify({status: $json.statusCode, body: $json.body}) }}"),
+    # assess
+    http("Check and calculate", [1800, 300], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/assess", "={{ JSON.stringify({}) }}"),
+    if_node("Clean?", [2020, 300], "={{ $json.route }}", "clean"),
+    # queue
+    http("Queue for the reviewer", [2240, 520], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/queue",
+         "={{ JSON.stringify({resume_url: $execution.resumeUrl}) }}"),
+    {"parameters": {"resume": "webhook", "httpMethod": "POST", "options": {}},
+     "name": "Wait for the reviewer", "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [2460, 520],
+     "webhookId": "a4d81f3e-6c29-4b70-9e5d-2b8c1f7a0e63"},
+    http("Reload case", [2680, 520], "GET", f"={DESK}/cases/{{{{ {ID} }}}}"),
+    if_node("Approved?", [2900, 520], "={{ $json.state }}", "approved"),
+    # enter
+    http("Enter in the old system (screens)", [3120, 300], "POST", f"{BOT}/case",
+         "={{ JSON.stringify({member_no: $json.member.member_no, type: 'R', retirement_date: $json.calc.retirement_date, "
+         "form: $json.calc.form, monthly: $json.calc.monthly, ref: 'ST-' + $json.id}) }}", timeout=180000),
+    http("Save entry", [3340, 300], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/entered",
+         "={{ JSON.stringify({legacy_no: $json.legacy_no, created: $json.created}) }}"),
+    # send
+    http("Prepare mail", [3560, 300], "GET", f"={DESK}/cases/{{{{ $json.id }}}}/mail"),
+    http("Print statement", [3780, 300], "POST", f"{BOT}/pdf",
+         "={{ JSON.stringify({url: $json.statement_url, filename: $json.filename}) }}", file=True, timeout=120000),
+    {"parameters": {"fromEmail": "desk@valbrume.example.test", "toEmail": "={{ $('Prepare mail').item.json.to }}",
+                    "subject": "={{ $('Prepare mail').item.json.subject }}", "emailFormat": "text",
+                    "text": "={{ $('Prepare mail').item.json.text }}",
+                    "options": {"attachments": "data", "appendAttribution": False}},
+     "name": "Mail statement", "type": "n8n-nodes-base.emailSend", "typeVersion": 2.1, "position": [4000, 300],
+     "credentials": SMTP, "retryOnFail": True, "maxTries": 3, "waitBetweenTries": 3000},
+    http("Save sent", [4220, 300], "POST", f"={DESK}/cases/{{{{ $('Prepare mail').item.json.case_id }}}}/sent",
+         "={{ JSON.stringify({to: $('Prepare mail').item.json.to}) }}"),
+]
+proc_edges = [("Case to process", "Start", 0), ("Start", "Next step", 0)]
+proc_edges += [("Next step", t, i) for i, t in enumerate(
+    ["Free text to read?", "Read the record (screens)", "Check and calculate", "Queue for the reviewer",
+     "Enter in the old system (screens)", "Prepare mail"])]
+proc_edges += [("Free text to read?", "Read with the model", 0), ("Free text to read?", "Save form fields", 1),
+               ("Read with the model", "Save reading", 0), ("Save reading", "Read the record (screens)", 0),
+               ("Save form fields", "Read the record (screens)", 0), ("Read the record (screens)", "Save the record", 0),
+               ("Save the record", "Check and calculate", 0), ("Check and calculate", "Clean?", 0),
+               ("Clean?", "Enter in the old system (screens)", 0), ("Clean?", "Queue for the reviewer", 1),
+               ("Queue for the reviewer", "Wait for the reviewer", 0), ("Wait for the reviewer", "Reload case", 0),
+               ("Reload case", "Approved?", 0), ("Approved?", "Enter in the old system (screens)", 0),
+               ("Enter in the old system (screens)", "Save entry", 0), ("Save entry", "Prepare mail", 0),
+               ("Prepare mail", "Print statement", 0), ("Print statement", "Mail statement", 0),
+               ("Mail statement", "Save sent", 0)]
+process = workflow(PROCESS, "Desk: process case", proc_nodes, proc_edges)
+
+errors = workflow(ERRORS, "Desk: error path", [
+    {"parameters": {}, "name": "On failure", "type": "n8n-nodes-base.errorTrigger", "typeVersion": 1, "position": [0, 0]},
+    http("Mark the case failed", [240, 0], "POST", f"{DESK}/errors",
+         "={{ JSON.stringify({execution_id: $json.execution.id, workflow: $json.workflow.name, "
+         "node: $json.execution.lastNodeExecuted, message: $json.execution.error?.message}) }}"),
+], [("On failure", "Mark the case failed", 0)], error=False)
+
+os.makedirs(OUT, exist_ok=True)
+for wf, fn in ((errors, "error-path.json"), (intake, "intake.json"), (process, "process-case.json")):
+    with open(os.path.join(OUT, fn), "w", encoding="utf-8") as f:
+        json.dump(wf, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+print("wrote 3 workflows")

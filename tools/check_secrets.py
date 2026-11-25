@@ -25,7 +25,7 @@ PATTERNS = [
     ("assigned secret", re.compile(
         r"(?i)(api[_-]?key|secret|password|token|encryption[_-]?key)\s*[:=]\s*[\"']?[A-Za-z0-9_\-\/+=]{24,}")),
     ("tailnet address", re.compile(r"\b100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b")),
-    ("home path", re.compile(r"/home/[a-z][a-z0-9_\-]*/")),
+    ("home path", re.compile(r"/home/(?!node/)[a-z][a-z0-9_\-]*/")),  # /home/node is the n8n image's own user
     ("secrets folder", re.compile(r"~/\.secrets|/\.secrets/")),
     ("private workspace", re.compile(r"ai_system")),
 ]
@@ -70,8 +70,14 @@ def check_workflow(path, data, findings):
         if isinstance(meta, dict) and meta.get("instanceId"):
             findings.append((path, "n8n workflow carries an instance identifier"))
         for node in wf.get("nodes", []):
-            if isinstance(node, dict) and node.get("credentials"):
-                findings.append((path, f"n8n node '{node.get('name')}' references a stored credential"))
+            if not isinstance(node, dict):
+                continue
+            for ref in (node.get("credentials") or {}).values():
+                # The only credentials a workflow may name are the local mail catcher's, whose
+                # values are throwaway local test values. Anything else is refused.
+                if not (isinstance(ref, dict) and str(ref.get("name", "")).startswith("local mail catcher")
+                        and set(ref) <= {"id", "name"}):
+                    findings.append((path, f"n8n node '{node.get('name')}' references a stored credential"))
 
 
 def main():
