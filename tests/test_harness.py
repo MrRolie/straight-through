@@ -44,6 +44,17 @@ class CompareLegal(unittest.TestCase):
         r = run.compare_legal(DESK, o)
         self.assertTrue(r["s8503"].startswith("disagree: pass") and r["s72"].startswith("disagree: rates_month"))
 
+    def test_a_field_absent_on_one_side_is_a_difference(self):
+        d = copy.deepcopy(DESK)
+        del d["s8503"]["limit_annual"]
+        self.assertEqual(run.compare_legal(d, ORACLE)["s8503"], "disagree: limit_annual")
+        o = copy.deepcopy(ORACLE)
+        del o["s8503"]["earliest_date"]
+        self.assertEqual(run.compare_legal(DESK, o)["s8503"], "disagree: end")
+        o = copy.deepcopy(ORACLE)
+        del o["s72"]["corners"][0]["normal_value"]
+        self.assertTrue(run.compare_legal(DESK, o)["s72"].startswith("disagree: value_normal"))
+
     def test_desk_without_the_check(self):
         self.assertTrue(run.compare_legal({}, ORACLE)["s8503"].startswith("disagree"))
         o = copy.deepcopy(ORACLE)

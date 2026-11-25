@@ -1,0 +1,1487 @@
+{
+ "_fictional": "Invented requests; no real person.",
+ "split": "heldout7",
+ "seed": 808,
+ "requests": [
+  {
+   "id": "0001",
+   "kind": "surname_typo",
+   "member_no": "VB100258",
+   "message": {
+    "channel": "email",
+    "from": "karen.tremblay.258@members.example.test",
+    "subject": "Retraite",
+    "body": "Madame, Monsieur,\n\nJe souhaite prendre ma retraite le 1er décembre 2027. No de participant : VB100258. Date de naissance : 22/10/1969. Je suis célibataire.\n\nMerci,\nKaren Trmeblay"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100258",
+    "surname": "Trmeblay",
+    "date_of_birth": "1969-10-22",
+    "requested_retirement_date": "2027-12-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0002",
+   "kind": "wrong_sender",
+   "member_no": "VB100224",
+   "message": {
+    "channel": "email",
+    "from": "karen.tremblay.perso@elsewhere.example.test",
+    "subject": "Retraite",
+    "body": "Madame, Monsieur,\n\nJe souhaite prendre ma retraite le 01/02/2027. No de participant : VB100224. Date de naissance : 1970-09-17. Je n'ai pas de conjoint.\n\nMerci,\nKaren Tremblay"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100224",
+    "surname": "Tremblay",
+    "date_of_birth": "1970-09-17",
+    "requested_retirement_date": "2027-02-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0003",
+   "kind": "question",
+   "member_no": "VB100218",
+   "message": {
+    "channel": "email",
+    "from": "sophie.boucher.218@members.example.test",
+    "subject": "Retraite",
+    "body": "Bonjour,\n\nJe souhaite prendre ma retraite le 2027-10-01. No de participant : VB100218. Date de naissance : 19 mars 1970. Je suis célibataire. Pouvez-vous m'envoyer aussi une estimation avec une retraite à 65 ans ?\n\nMerci,\nSophie Boucher"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100218",
+    "surname": "Boucher",
+    "date_of_birth": "1970-03-19",
+    "requested_retirement_date": "2027-10-01",
+    "has_spouse": "no",
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0004",
+   "kind": "clean",
+   "member_no": "VB100267",
+   "message": {
+    "channel": "email",
+    "from": "michel.wilson.267@members.example.test",
+    "subject": "My pension",
+    "body": "Dear plan administrator,\n\nPlease start paying my retirement pension from July 1, 2027. Member number: VB100267. Date of birth: 1963-09-26. I am single.\n\nThanks,\nMichel Wilson"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100267",
+    "surname": "Wilson",
+    "date_of_birth": "1963-09-26",
+    "requested_retirement_date": "2027-07-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-07-01"
+  },
+  {
+   "id": "0005",
+   "kind": "question_form",
+   "member_no": "VB100288",
+   "message": {
+    "channel": "form",
+    "fields": {
+     "member_no": "VB100288",
+     "given_name": "Julie",
+     "surname": "Bélanger",
+     "date_of_birth": "1967-04-03",
+     "retirement_date": "2027-06-01",
+     "spouse": "no / non",
+     "spouse_name": "",
+     "spouse_date_of_birth": "",
+     "email": "julie.belanger.288@members.example.test",
+     "language": "Français",
+     "comments": "Est-ce que je peux racheter des années de service avant ma retraite ?"
+    }
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100288",
+    "surname": "Bélanger",
+    "date_of_birth": "1967-04-03",
+    "requested_retirement_date": "2027-06-01",
+    "has_spouse": "no",
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0006",
+   "kind": "other_request",
+   "member_no": "VB100249",
+   "message": {
+    "channel": "email",
+    "from": "marc.leblanc.249@members.example.test",
+    "subject": "Changement d'adresse",
+    "body": "Madame, Monsieur,\n\nVeuillez noter mon changement d'adresse : 12 rue du Port, Saint-Héron QC. No de participant : VB100249. Date de naissance : 19 février 1962. Je suis marié(e) à Michel Paquette, né(e) le 5 mars 1966.\n\nCordialement,\nMarc Leblanc"
+   },
+   "expect_fields": {
+    "request_type": "other",
+    "member_no": "VB100249",
+    "surname": "Leblanc",
+    "date_of_birth": "1962-02-19",
+    "requested_retirement_date": null,
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0007",
+   "kind": "clean",
+   "member_no": "VB100273",
+   "message": {
+    "channel": "email",
+    "from": "annie.bouchard.273@members.example.test",
+    "subject": "Retirement request",
+    "body": "Dear plan administrator,\n\nI would like to retire on July 1, 2027. Member number: VB100273. Date of birth: 1967-07-14. I do not have a spouse.\n\nThanks,\nAnnie Bouchard"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100273",
+    "surname": "Bouchard",
+    "date_of_birth": "1967-07-14",
+    "requested_retirement_date": "2027-07-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-07-01"
+  },
+  {
+   "id": "0008",
+   "kind": "clean",
+   "member_no": "VB100210",
+   "message": {
+    "channel": "email",
+    "from": "alain.boucher.210@members.example.test",
+    "subject": "Ma rente",
+    "body": "Madame, Monsieur,\n\nVeuillez commencer le versement de ma rente de retraite : 01/05/2027. No de participant : VB100210. Date de naissance : 8 août 1964. Je n'ai pas de conjoint.\n\nMerci,\nAlain Boucher"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100210",
+    "surname": "Boucher",
+    "date_of_birth": "1964-08-08",
+    "requested_retirement_date": "2027-05-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-05-01"
+  },
+  {
+   "id": "0009",
+   "kind": "clean",
+   "member_no": "VB100283",
+   "message": {
+    "channel": "email",
+    "from": "robert.lavoie.283@members.example.test",
+    "subject": "Retraite",
+    "body": "Bonjour,\n\nJe souhaite prendre ma retraite le 1er septembre 2027. No de participant : VB100283. Date de naissance : 24 juin 1967. Je suis marié(e) à Alain Wilson, né(e) le 9 janvier 1967.\n\nCordialement,\nRobert Lavoie"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100283",
+    "surname": "Lavoie",
+    "date_of_birth": "1967-06-24",
+    "requested_retirement_date": "2027-09-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-09-01"
+  },
+  {
+   "id": "0010",
+   "kind": "question",
+   "member_no": "VB100228",
+   "message": {
+    "channel": "email",
+    "from": "michel.pelletier.228@members.example.test",
+    "subject": "Retirement",
+    "body": "Hello,\n\nPlease start paying my retirement pension from April 1, 2027. Member number: VB100228. Date of birth: 09/04/1969. I am married to Josée Wilson, born 10/10/1971. Could you also send me an estimate for retiring at 65?\n\nThanks,\nMichel Pelletier"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100228",
+    "surname": "Pelletier",
+    "date_of_birth": "1969-04-09",
+    "requested_retirement_date": "2027-04-01",
+    "has_spouse": "yes",
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0011",
+   "kind": "wrong_dob",
+   "member_no": "VB100252",
+   "message": {
+    "channel": "email",
+    "from": "daniel.girard.252@members.example.test",
+    "subject": "Retirement request",
+    "body": "Dear plan administrator,\n\nPlease start paying my retirement pension from 2027-09-01. Member number: VB100252. Date of birth: 1964-09-04. I am married to Karen Tremblay, born June 5, 1961.\n\nThanks,\nDaniel Girard"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100252",
+    "surname": "Girard",
+    "date_of_birth": "1964-09-04",
+    "requested_retirement_date": "2027-09-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0012",
+   "kind": "spouse_contradicts",
+   "member_no": "VB100234",
+   "message": {
+    "channel": "email",
+    "from": "kevin.boucher.234@members.example.test",
+    "subject": "Retraite",
+    "body": "Madame, Monsieur,\n\nJe souhaite prendre ma retraite le 01/04/2027. No de participant : VB100234. Date de naissance : 1963-04-08. Je suis célibataire.\n\nCordialement,\nKevin Boucher"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100234",
+    "surname": "Boucher",
+    "date_of_birth": "1963-04-08",
+    "requested_retirement_date": "2027-04-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0013",
+   "kind": "surname_typo",
+   "member_no": "VB100286",
+   "message": {
+    "channel": "email",
+    "from": "linda.gagne.286@members.example.test",
+    "subject": "Retirement request",
+    "body": "Hello,\n\nPlease start paying my retirement pension from 2027-11-01. Member number: VB100286. Date of birth: 21/07/1972. I am married to Karen Morin, born September 18, 1975.\n\nThanks,\nLinda Ggané"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100286",
+    "surname": "Ggané",
+    "date_of_birth": "1972-07-21",
+    "requested_retirement_date": "2027-11-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0014",
+   "kind": "clean",
+   "member_no": "VB100278",
+   "message": {
+    "channel": "email",
+    "from": "nathalie.gagne.278@members.example.test",
+    "subject": "Retraite",
+    "body": "Madame, Monsieur,\n\nJe souhaite prendre ma retraite le 1er décembre 2027. No de participant : VB100278. Date de naissance : 09/02/1968. Je suis marié(e) à Robert Lévesque, né(e) le 20/11/1966.\n\nCordialement,\nNathalie Gagné"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100278",
+    "surname": "Gagné",
+    "date_of_birth": "1968-02-09",
+    "requested_retirement_date": "2027-12-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-12-01"
+  },
+  {
+   "id": "0015",
+   "kind": "mid_month",
+   "member_no": "VB100204",
+   "message": {
+    "channel": "email",
+    "from": "nathalie.gauthier.204@members.example.test",
+    "subject": "Demande de retraite",
+    "body": "Bonjour,\n\nVeuillez commencer le versement de ma rente de retraite : 15/03/2027. No de participant : VB100204. Date de naissance : 1969-04-16. Je n'ai pas de conjoint.\n\nMerci,\nNathalie Gauthier"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100204",
+    "surname": "Gauthier",
+    "date_of_birth": "1969-04-16",
+    "requested_retirement_date": "2027-03-15",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0016",
+   "kind": "clean",
+   "member_no": "VB100246",
+   "message": {
+    "channel": "email",
+    "from": "karen.ouellet.246@members.example.test",
+    "subject": "Ma rente",
+    "body": "Bonjour,\n\nJe souhaite prendre ma retraite le 2027-04-01. No de participant : VB100246. Date de naissance : 14 février 1968. Je suis célibataire.\n\nMerci,\nKaren Ouellet"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100246",
+    "surname": "Ouellet",
+    "date_of_birth": "1968-02-14",
+    "requested_retirement_date": "2027-04-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-04-01"
+  },
+  {
+   "id": "0017",
+   "kind": "termination",
+   "member_no": "VB100241",
+   "message": {
+    "channel": "email",
+    "from": "julie.ouellet.241@members.example.test",
+    "subject": "Départ de l'entreprise",
+    "body": "Bonjour,\n\nJe quitte l'entreprise à la fin du mois. Quelles sont mes options pour ma rente ? No de participant : VB100241. Date de naissance : 1970-07-26. Je suis marié(e) à Karen Gagnon, né(e) le 18/12/1976.\n\nCordialement,\nJulie Ouellet"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB100241",
+    "surname": "Ouellet",
+    "date_of_birth": "1970-07-26",
+    "requested_retirement_date": null,
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0018",
+   "kind": "under_55",
+   "member_no": "VB100281",
+   "message": {
+    "channel": "email",
+    "from": "martine.ouellet.281@members.example.test",
+    "subject": "Ma rente",
+    "body": "Madame, Monsieur,\n\nJe souhaite prendre ma retraite le 1er avril 2027. No de participant : VB100281. Date de naissance : 7 décembre 1976. Je suis marié(e) à Isabelle Simard, né(e) le 06/04/1976.\n\nCordialement,\nMartine Ouellet"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100281",
+    "surname": "Ouellet",
+    "date_of_birth": "1976-12-07",
+    "requested_retirement_date": "2027-04-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0019",
+   "kind": "spouse_unstated",
+   "member_no": "VB100242",
+   "message": {
+    "channel": "email",
+    "from": "chantal.levesque.242@members.example.test",
+    "subject": "My pension",
+    "body": "Hello,\n\nPlease start paying my retirement pension from September 1, 2027. Member number: VB100242. Date of birth: 1966-07-28.\n\nRegards,\nChantal Lévesque"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100242",
+    "surname": "Lévesque",
+    "date_of_birth": "1966-07-28",
+    "requested_retirement_date": "2027-09-01",
+    "has_spouse": "unknown",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0020",
+   "kind": "question_form",
+   "member_no": "VB100243",
+   "message": {
+    "channel": "form",
+    "fields": {
+     "member_no": "VB100243",
+     "given_name": "Luc",
+     "surname": "Tremblay",
+     "date_of_birth": "1962-10-10",
+     "retirement_date": "2027-08-01",
+     "spouse": "yes / oui",
+     "spouse_name": "Chantal Bergeron",
+     "spouse_date_of_birth": "1958-12-21",
+     "email": "luc.tremblay.243@members.example.test",
+     "language": "Français",
+     "comments": "Ma rente sera-t-elle indexée ?"
+    }
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100243",
+    "surname": "Tremblay",
+    "date_of_birth": "1962-10-10",
+    "requested_retirement_date": "2027-08-01",
+    "has_spouse": "yes",
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0021",
+   "kind": "wrong_sender",
+   "member_no": "VB100282",
+   "message": {
+    "channel": "email",
+    "from": "michel.pelletier.perso@elsewhere.example.test",
+    "subject": "Ma rente",
+    "body": "Bonjour,\n\nVeuillez commencer le versement de ma rente de retraite : 01/06/2027. No de participant : VB100282. Date de naissance : 1967-09-06. Je suis marié(e) à Linda Campbell, né(e) le 28 octobre 1968.\n\nCordialement,\nMichel Pelletier"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100282",
+    "surname": "Pelletier",
+    "date_of_birth": "1967-09-06",
+    "requested_retirement_date": "2027-06-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0022",
+   "kind": "clean_form",
+   "member_no": "VB100263",
+   "message": {
+    "channel": "form",
+    "fields": {
+     "member_no": "VB100263",
+     "given_name": "Nathalie",
+     "surname": "Paquette",
+     "date_of_birth": "1967-05-03",
+     "retirement_date": "2027-12-01",
+     "spouse": "yes / oui",
+     "spouse_name": "Denis Lavoie",
+     "spouse_date_of_birth": "1964-11-20",
+     "email": "nathalie.paquette.263@members.example.test",
+     "language": "English",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100263",
+    "surname": "Paquette",
+    "date_of_birth": "1967-05-03",
+    "requested_retirement_date": "2027-12-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-12-01"
+  },
+  {
+   "id": "0023",
+   "kind": "clean",
+   "member_no": "VB100236",
+   "message": {
+    "channel": "email",
+    "from": "sophie.belanger.236@members.example.test",
+    "subject": "Demande de retraite",
+    "body": "Bonjour,\n\nVeuillez commencer le versement de ma rente de retraite : 2027-11-01. No de participant : VB100236. Date de naissance : 7 décembre 1966. Je suis marié(e) à Alain Roy, né(e) le 9 octobre 1960.\n\nCordialement,\nSophie Bélanger"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100236",
+    "surname": "Bélanger",
+    "date_of_birth": "1966-12-07",
+    "requested_retirement_date": "2027-11-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-11-01"
+  },
+  {
+   "id": "0024",
+   "kind": "clean",
+   "member_no": "VB100227",
+   "message": {
+    "channel": "email",
+    "from": "linda.gagnon.227@members.example.test",
+    "subject": "My pension",
+    "body": "Hello,\n\nPlease start paying my retirement pension from July 1, 2027. Member number: VB100227. Date of birth: September 11, 1969. I am married to Robert Gauthier, born January 1, 1965.\n\nThanks,\nLinda Gagnon"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100227",
+    "surname": "Gagnon",
+    "date_of_birth": "1969-09-11",
+    "requested_retirement_date": "2027-07-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-07-01"
+  },
+  {
+   "id": "0025",
+   "kind": "under_55",
+   "member_no": "VB100230",
+   "message": {
+    "channel": "email",
+    "from": "karen.pelletier.230@members.example.test",
+    "subject": "My pension",
+    "body": "Dear plan administrator,\n\nI would like to retire on May 1, 2027. Member number: VB100230. Date of birth: May 9, 1972. I am married to Patrick Murray, born 27/10/1972.\n\nRegards,\nKaren Pelletier"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100230",
+    "surname": "Pelletier",
+    "date_of_birth": "1972-05-09",
+    "requested_retirement_date": "2027-05-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0026",
+   "kind": "clean",
+   "member_no": "VB100284",
+   "message": {
+    "channel": "email",
+    "from": "michel.bouchard.284@members.example.test",
+    "subject": "Retirement request",
+    "body": "Hello,\n\nI would like to retire on 01/10/2027. Member number: VB100284. Date of birth: 1963-07-06. I am married to Chantal Leblanc, born June 13, 1968.\n\nRegards,\nMichel Bouchard"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100284",
+    "surname": "Bouchard",
+    "date_of_birth": "1963-07-06",
+    "requested_retirement_date": "2027-10-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-10-01"
+  },
+  {
+   "id": "0027",
+   "kind": "clean",
+   "member_no": "VB100274",
+   "message": {
+    "channel": "email",
+    "from": "karen.girard.274@members.example.test",
+    "subject": "Retraite",
+    "body": "Bonjour,\n\nVeuillez commencer le versement de ma rente de retraite : 1er octobre 2027. No de participant : VB100274. Date de naissance : 1971-04-11. Je suis marié(e) à Marc Girard, né(e) le 22 juillet 1969.\n\nMerci,\nKaren Girard"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100274",
+    "surname": "Girard",
+    "date_of_birth": "1971-04-11",
+    "requested_retirement_date": "2027-10-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-10-01"
+  },
+  {
+   "id": "0028",
+   "kind": "clean",
+   "member_no": "VB100254",
+   "message": {
+    "channel": "email",
+    "from": "annie.fortin.254@members.example.test",
+    "subject": "My pension",
+    "body": "Dear plan administrator,\n\nPlease start paying my retirement pension from May 1, 2027. Member number: VB100254. Date of birth: 1970-07-19. I am married to Robert Leblanc, born 1971-07-05.\n\nRegards,\nAnnie Fortin"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100254",
+    "surname": "Fortin",
+    "date_of_birth": "1970-07-19",
+    "requested_retirement_date": "2027-05-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-05-01"
+  },
+  {
+   "id": "0029",
+   "kind": "question_form",
+   "member_no": "VB100256",
+   "message": {
+    "channel": "form",
+    "fields": {
+     "member_no": "VB100256",
+     "given_name": "Karen",
+     "surname": "Girard",
+     "date_of_birth": "1962-02-14",
+     "retirement_date": "2027-01-01",
+     "spouse": "yes / oui",
+     "spouse_name": "Kevin Leblanc",
+     "spouse_date_of_birth": "1964-02-11",
+     "email": "karen.girard.256@members.example.test",
+     "language": "English",
+     "comments": "Could you also send me an estimate for retiring at 65?"
+    }
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100256",
+    "surname": "Girard",
+    "date_of_birth": "1962-02-14",
+    "requested_retirement_date": "2027-01-01",
+    "has_spouse": "yes",
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0030",
+   "kind": "spouse_unstated",
+   "member_no": "VB100216",
+   "message": {
+    "channel": "email",
+    "from": "marc.lavoie.216@members.example.test",
+    "subject": "Retraite",
+    "body": "Bonjour,\n\nVeuillez commencer le versement de ma rente de retraite : 2027-01-01. No de participant : VB100216. Date de naissance : 28 janvier 1962.\n\nCordialement,\nMarc Lavoie"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100216",
+    "surname": "Lavoie",
+    "date_of_birth": "1962-01-28",
+    "requested_retirement_date": "2027-01-01",
+    "has_spouse": "unknown",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0031",
+   "kind": "clean",
+   "member_no": "VB100289",
+   "message": {
+    "channel": "email",
+    "from": "luc.gagne.289@members.example.test",
+    "subject": "Retirement",
+    "body": "Hello,\n\nPlease start paying my retirement pension from December 1, 2027. Member number: VB100289. Date of birth: March 26, 1969. I am single.\n\nRegards,\nLuc Gagné"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100289",
+    "surname": "Gagné",
+    "date_of_birth": "1969-03-26",
+    "requested_retirement_date": "2027-12-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-12-01"
+  },
+  {
+   "id": "0032",
+   "kind": "clean",
+   "member_no": "VB100217",
+   "message": {
+    "channel": "email",
+    "from": "alain.campbell.217@members.example.test",
+    "subject": "My pension",
+    "body": "Hello,\n\nPlease start paying my retirement pension from December 1, 2027. Member number: VB100217. Date of birth: 1969-05-24. I am married to Nathalie Pelletier, born September 23, 1967.\n\nRegards,\nAlain Campbell"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100217",
+    "surname": "Campbell",
+    "date_of_birth": "1969-05-24",
+    "requested_retirement_date": "2027-12-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-12-01"
+  },
+  {
+   "id": "0033",
+   "kind": "clean_form",
+   "member_no": "VB100208",
+   "message": {
+    "channel": "form",
+    "fields": {
+     "member_no": "VB100208",
+     "given_name": "Nathalie",
+     "surname": "Gagné",
+     "date_of_birth": "1965-03-26",
+     "retirement_date": "2027-12-01",
+     "spouse": "yes / oui",
+     "spouse_name": "Kevin Gagnon",
+     "spouse_date_of_birth": "1961-05-18",
+     "email": "nathalie.gagne.208@members.example.test",
+     "language": "English",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100208",
+    "surname": "Gagné",
+    "date_of_birth": "1965-03-26",
+    "requested_retirement_date": "2027-12-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-12-01"
+  },
+  {
+   "id": "0034",
+   "kind": "clean",
+   "member_no": "VB100261",
+   "message": {
+    "channel": "email",
+    "from": "patrick.tremblay.261@members.example.test",
+    "subject": "Ma rente",
+    "body": "Bonjour,\n\nJe souhaite prendre ma retraite le 01/01/2027. No de participant : VB100261. Date de naissance : 24 juin 1964. Je suis célibataire.\n\nCordialement,\nPatrick Tremblay"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100261",
+    "surname": "Tremblay",
+    "date_of_birth": "1964-06-24",
+    "requested_retirement_date": "2027-01-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-01-01"
+  },
+  {
+   "id": "0035",
+   "kind": "no_dob",
+   "member_no": "VB100298",
+   "message": {
+    "channel": "email",
+    "from": "daniel.belanger.298@members.example.test",
+    "subject": "Demande de retraite",
+    "body": "Bonjour,\n\nVeuillez commencer le versement de ma rente de retraite : 1er octobre 2027. No de participant : VB100298. Je suis marié(e) à Chantal Leblanc, né(e) le 1966-06-19.\n\nMerci,\nDaniel Bélanger"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100298",
+    "surname": "Bélanger",
+    "date_of_birth": null,
+    "requested_retirement_date": "2027-10-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0036",
+   "kind": "clean",
+   "member_no": "VB100233",
+   "message": {
+    "channel": "email",
+    "from": "isabelle.simard.233@members.example.test",
+    "subject": "Demande de retraite",
+    "body": "Bonjour,\n\nVeuillez commencer le versement de ma rente de retraite : 1er octobre 2027. No de participant : VB100233. Date de naissance : 1966-06-20. Je n'ai pas de conjoint.\n\nMerci,\nIsabelle Simard"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100233",
+    "surname": "Simard",
+    "date_of_birth": "1966-06-20",
+    "requested_retirement_date": "2027-10-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-10-01"
+  },
+  {
+   "id": "0037",
+   "kind": "clean",
+   "member_no": "VB100221",
+   "message": {
+    "channel": "email",
+    "from": "josee.levesque.221@members.example.test",
+    "subject": "Demande de retraite",
+    "body": "Bonjour,\n\nVeuillez commencer le versement de ma rente de retraite : 2027-10-01. No de participant : VB100221. Date de naissance : 21/02/1967. Je suis marié(e) à Daniel Bélanger, né(e) le 19 février 1967.\n\nCordialement,\nJosée Lévesque"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100221",
+    "surname": "Lévesque",
+    "date_of_birth": "1967-02-21",
+    "requested_retirement_date": "2027-10-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-10-01"
+  },
+  {
+   "id": "0038",
+   "kind": "clean_form",
+   "member_no": "VB100202",
+   "message": {
+    "channel": "form",
+    "fields": {
+     "member_no": "VB100202",
+     "given_name": "Annie",
+     "surname": "Murray",
+     "date_of_birth": "1968-09-04",
+     "retirement_date": "2027-06-01",
+     "spouse": "yes / oui",
+     "spouse_name": "Luc Girard",
+     "spouse_date_of_birth": "1969-12-23",
+     "email": "annie.murray.202@members.example.test",
+     "language": "Français",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100202",
+    "surname": "Murray",
+    "date_of_birth": "1968-09-04",
+    "requested_retirement_date": "2027-06-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-06-01"
+  },
+  {
+   "id": "0039",
+   "kind": "clean",
+   "member_no": "VB100213",
+   "message": {
+    "channel": "email",
+    "from": "alain.pelletier.213@members.example.test",
+    "subject": "Demande de retraite",
+    "body": "Madame, Monsieur,\n\nJe souhaite prendre ma retraite le 01/11/2027. No de participant : VB100213. Date de naissance : 14/08/1972. Je n'ai pas de conjoint.\n\nMerci,\nAlain Pelletier"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100213",
+    "surname": "Pelletier",
+    "date_of_birth": "1972-08-14",
+    "requested_retirement_date": "2027-11-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-11-01"
+  },
+  {
+   "id": "0040",
+   "kind": "termination",
+   "member_no": "VB100285",
+   "message": {
+    "channel": "email",
+    "from": "alain.gagnon.285@members.example.test",
+    "subject": "Leaving the company",
+    "body": "Hello,\n\nI am leaving the company at the end of the month. What are my options for my pension? Member number: VB100285. Date of birth: November 13, 1964. I am married to Isabelle Wilson, born September 20, 1966.\n\nThanks,\nAlain Gagnon"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB100285",
+    "surname": "Gagnon",
+    "date_of_birth": "1964-11-13",
+    "requested_retirement_date": null,
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0041",
+   "kind": "wrong_sender",
+   "member_no": "VB100205",
+   "message": {
+    "channel": "email",
+    "from": "robert.bergeron.perso@elsewhere.example.test",
+    "subject": "Demande de retraite",
+    "body": "Bonjour,\n\nJe souhaite prendre ma retraite le 1er juillet 2027. No de participant : VB100205. Date de naissance : 6 mars 1965. Je suis marié(e) à Julie Morin, né(e) le 19 novembre 1962.\n\nMerci,\nRobert Bergeron"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100205",
+    "surname": "Bergeron",
+    "date_of_birth": "1965-03-06",
+    "requested_retirement_date": "2027-07-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0042",
+   "kind": "clean",
+   "member_no": "VB100299",
+   "message": {
+    "channel": "email",
+    "from": "chantal.gauthier.299@members.example.test",
+    "subject": "Demande de retraite",
+    "body": "Bonjour,\n\nJe souhaite prendre ma retraite le 1er septembre 2027. No de participant : VB100299. Date de naissance : 26 mai 1969. Je n'ai pas de conjoint.\n\nCordialement,\nChantal Gauthier"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100299",
+    "surname": "Gauthier",
+    "date_of_birth": "1969-05-26",
+    "requested_retirement_date": "2027-09-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-09-01"
+  },
+  {
+   "id": "0043",
+   "kind": "under_55",
+   "member_no": "VB100226",
+   "message": {
+    "channel": "email",
+    "from": "josee.tremblay.226@members.example.test",
+    "subject": "Demande de retraite",
+    "body": "Bonjour,\n\nVeuillez commencer le versement de ma rente de retraite : 2027-06-01. No de participant : VB100226. Date de naissance : 19 avril 1975. Je suis marié(e) à Denis Boucher, né(e) le 9 septembre 1978.\n\nCordialement,\nJosée Tremblay"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100226",
+    "surname": "Tremblay",
+    "date_of_birth": "1975-04-19",
+    "requested_retirement_date": "2027-06-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0044",
+   "kind": "clean",
+   "member_no": "VB100214",
+   "message": {
+    "channel": "email",
+    "from": "linda.belanger.214@members.example.test",
+    "subject": "Demande de retraite",
+    "body": "Madame, Monsieur,\n\nJe souhaite prendre ma retraite le 1er décembre 2027. No de participant : VB100214. Date de naissance : 05/01/1969. Je suis célibataire.\n\nCordialement,\nLinda Bélanger"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100214",
+    "surname": "Bélanger",
+    "date_of_birth": "1969-01-05",
+    "requested_retirement_date": "2027-12-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-12-01"
+  },
+  {
+   "id": "0045",
+   "kind": "surname_typo",
+   "member_no": "VB100290",
+   "message": {
+    "channel": "email",
+    "from": "michel.bergeron.290@members.example.test",
+    "subject": "Demande de retraite",
+    "body": "Madame, Monsieur,\n\nJe souhaite prendre ma retraite le 1er février 2027. No de participant : VB100290. Date de naissance : 1967-01-02. Je suis marié(e) à Nathalie Lévesque, né(e) le 1970-03-03.\n\nMerci,\nMichel Bregeron"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100290",
+    "surname": "Bregeron",
+    "date_of_birth": "1967-01-02",
+    "requested_retirement_date": "2027-02-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0046",
+   "kind": "under_55",
+   "member_no": "VB100251",
+   "message": {
+    "channel": "email",
+    "from": "luc.levesque.251@members.example.test",
+    "subject": "Ma rente",
+    "body": "Madame, Monsieur,\n\nVeuillez commencer le versement de ma rente de retraite : 01/08/2027. No de participant : VB100251. Date de naissance : 1973-06-03. Je suis marié(e) à Karen Gauthier, né(e) le 1967-11-15.\n\nCordialement,\nLuc Lévesque"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100251",
+    "surname": "Lévesque",
+    "date_of_birth": "1973-06-03",
+    "requested_retirement_date": "2027-08-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0047",
+   "kind": "mid_month",
+   "member_no": "VB100247",
+   "message": {
+    "channel": "email",
+    "from": "martine.cote.247@members.example.test",
+    "subject": "Retraite",
+    "body": "Madame, Monsieur,\n\nJe souhaite prendre ma retraite le 15 décembre 2027. No de participant : VB100247. Date de naissance : 18/06/1971. Je suis célibataire.\n\nCordialement,\nMartine Côté"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100247",
+    "surname": "Côté",
+    "date_of_birth": "1971-06-18",
+    "requested_retirement_date": "2027-12-15",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0048",
+   "kind": "clean",
+   "member_no": "VB100248",
+   "message": {
+    "channel": "email",
+    "from": "alain.levesque.248@members.example.test",
+    "subject": "Ma rente",
+    "body": "Madame, Monsieur,\n\nJe souhaite prendre ma retraite le 1er janvier 2027. No de participant : VB100248. Date de naissance : 1968-11-23. Je suis célibataire.\n\nMerci,\nAlain Lévesque"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100248",
+    "surname": "Lévesque",
+    "date_of_birth": "1968-11-23",
+    "requested_retirement_date": "2027-01-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-01-01"
+  },
+  {
+   "id": "0049",
+   "kind": "question_form",
+   "member_no": "VB100272",
+   "message": {
+    "channel": "form",
+    "fields": {
+     "member_no": "VB100272",
+     "given_name": "Stéphane",
+     "surname": "Lévesque",
+     "date_of_birth": "1969-01-19",
+     "retirement_date": "2027-11-01",
+     "spouse": "yes / oui",
+     "spouse_name": "Luc Bélanger",
+     "spouse_date_of_birth": "1971-11-26",
+     "email": "stephane.levesque.272@members.example.test",
+     "language": "Français",
+     "comments": "Est-ce que je peux racheter des années de service avant ma retraite ?"
+    }
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100272",
+    "surname": "Lévesque",
+    "date_of_birth": "1969-01-19",
+    "requested_retirement_date": "2027-11-01",
+    "has_spouse": "yes",
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0050",
+   "kind": "wrong_sender",
+   "member_no": "VB100229",
+   "message": {
+    "channel": "email",
+    "from": "kevin.leblanc.perso@elsewhere.example.test",
+    "subject": "Retraite",
+    "body": "Madame, Monsieur,\n\nVeuillez commencer le versement de ma rente de retraite : 1er avril 2027. No de participant : VB100229. Date de naissance : 16/01/1971. Je n'ai pas de conjoint.\n\nMerci,\nKevin Leblanc"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100229",
+    "surname": "Leblanc",
+    "date_of_birth": "1971-01-16",
+    "requested_retirement_date": "2027-04-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0051",
+   "kind": "spouse_unstated",
+   "member_no": "VB100225",
+   "message": {
+    "channel": "email",
+    "from": "marc.roy.225@members.example.test",
+    "subject": "Ma rente",
+    "body": "Bonjour,\n\nJe souhaite prendre ma retraite le 01/08/2027. No de participant : VB100225. Date de naissance : 18 mars 1970.\n\nMerci,\nMarc Roy"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100225",
+    "surname": "Roy",
+    "date_of_birth": "1970-03-18",
+    "requested_retirement_date": "2027-08-01",
+    "has_spouse": "unknown",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0052",
+   "kind": "under_55",
+   "member_no": "VB100235",
+   "message": {
+    "channel": "email",
+    "from": "linda.belanger.235@members.example.test",
+    "subject": "Ma rente",
+    "body": "Bonjour,\n\nJe souhaite prendre ma retraite le 01/08/2027. No de participant : VB100235. Date de naissance : 28 décembre 1973. Je n'ai pas de conjoint.\n\nMerci,\nLinda Bélanger"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100235",
+    "surname": "Bélanger",
+    "date_of_birth": "1973-12-28",
+    "requested_retirement_date": "2027-08-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0053",
+   "kind": "wrong_sender",
+   "member_no": "VB100293",
+   "message": {
+    "channel": "email",
+    "from": "denis.gauthier.perso@elsewhere.example.test",
+    "subject": "Demande de retraite",
+    "body": "Madame, Monsieur,\n\nJe souhaite prendre ma retraite le 2027-09-01. No de participant : VB100293. Date de naissance : 1967-03-22. Je suis marié(e) à Sophie Ouellet, né(e) le 18 août 1973.\n\nMerci,\nDenis Gauthier"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100293",
+    "surname": "Gauthier",
+    "date_of_birth": "1967-03-22",
+    "requested_retirement_date": "2027-09-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0054",
+   "kind": "month_only",
+   "member_no": "VB100270",
+   "message": {
+    "channel": "email",
+    "from": "marc.gauthier.270@members.example.test",
+    "subject": "Retirement request",
+    "body": "Hello,\n\nPlease start paying my retirement pension from in March 2027. Member number: VB100270. Date of birth: October 13, 1969. I do not have a spouse.\n\nThanks,\nMarc Gauthier"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100270",
+    "surname": "Gauthier",
+    "date_of_birth": "1969-10-13",
+    "requested_retirement_date": "2027-03-01",
+    "has_spouse": "no",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-03-01"
+  },
+  {
+   "id": "0055",
+   "kind": "clean_form",
+   "member_no": "VB100277",
+   "message": {
+    "channel": "form",
+    "fields": {
+     "member_no": "VB100277",
+     "given_name": "Martine",
+     "surname": "Fortin",
+     "date_of_birth": "1966-07-26",
+     "retirement_date": "2027-06-01",
+     "spouse": "yes / oui",
+     "spouse_name": "Patrick Morin",
+     "spouse_date_of_birth": "1965-04-21",
+     "email": "martine.fortin.277@members.example.test",
+     "language": "English",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100277",
+    "surname": "Fortin",
+    "date_of_birth": "1966-07-26",
+    "requested_retirement_date": "2027-06-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-06-01"
+  },
+  {
+   "id": "0056",
+   "kind": "clean_form",
+   "member_no": "VB100279",
+   "message": {
+    "channel": "form",
+    "fields": {
+     "member_no": "VB100279",
+     "given_name": "Nathalie",
+     "surname": "Murray",
+     "date_of_birth": "1963-02-26",
+     "retirement_date": "2027-04-01",
+     "spouse": "yes / oui",
+     "spouse_name": "Denis Roy",
+     "spouse_date_of_birth": "1963-08-14",
+     "email": "nathalie.murray.279@members.example.test",
+     "language": "Français",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100279",
+    "surname": "Murray",
+    "date_of_birth": "1963-02-26",
+    "requested_retirement_date": "2027-04-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-04-01"
+  },
+  {
+   "id": "0057",
+   "kind": "clean",
+   "member_no": "VB100260",
+   "message": {
+    "channel": "email",
+    "from": "annie.tremblay.260@members.example.test",
+    "subject": "Demande de retraite",
+    "body": "Bonjour,\n\nVeuillez commencer le versement de ma rente de retraite : 1er octobre 2027. No de participant : VB100260. Date de naissance : 15 décembre 1963. Je suis marié(e) à Marc Campbell, né(e) le 1968-08-17.\n\nCordialement,\nAnnie Tremblay"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100260",
+    "surname": "Tremblay",
+    "date_of_birth": "1963-12-15",
+    "requested_retirement_date": "2027-10-01",
+    "has_spouse": "yes",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "pension_start": "2027-10-01"
+  },
+  {
+   "id": "0058",
+   "kind": "question_form",
+   "member_no": "VB100269",
+   "message": {
+    "channel": "form",
+    "fields": {
+     "member_no": "VB100269",
+     "given_name": "Martine",
+     "surname": "Lévesque",
+     "date_of_birth": "1971-05-27",
+     "retirement_date": "2027-04-01",
+     "spouse": "yes / oui",
+     "spouse_name": "Nathalie Simard",
+     "spouse_date_of_birth": "1969-05-12",
+     "email": "martine.levesque.269@members.example.test",
+     "language": "Français",
+     "comments": "Pouvez-vous m'envoyer aussi une estimation avec une retraite à 65 ans ?"
+    }
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100269",
+    "surname": "Lévesque",
+    "date_of_birth": "1971-05-27",
+    "requested_retirement_date": "2027-04-01",
+    "has_spouse": "yes",
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0059",
+   "kind": "question",
+   "member_no": "VB100259",
+   "message": {
+    "channel": "email",
+    "from": "marc.tremblay.259@members.example.test",
+    "subject": "Retirement request",
+    "body": "Hello,\n\nPlease start paying my retirement pension from 01/11/2027. Member number: VB100259. Date of birth: October 27, 1972. I do not have a spouse. Could you also send me an estimate for retiring at 65?\n\nRegards,\nMarc Tremblay"
+   },
+   "expect_fields": {
+    "request_type": "retirement",
+    "member_no": "VB100259",
+    "surname": "Tremblay",
+    "date_of_birth": "1972-10-27",
+    "requested_retirement_date": "2027-11-01",
+    "has_spouse": "no",
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  },
+  {
+   "id": "0060",
+   "kind": "termination",
+   "member_no": "VB100222",
+   "message": {
+    "channel": "email",
+    "from": "isabelle.gagne.222@members.example.test",
+    "subject": "Départ de l'entreprise",
+    "body": "Bonjour,\n\nJe quitte l'entreprise à la fin du mois. Quelles sont mes options pour ma rente ? No de participant : VB100222. Date de naissance : 12 juin 1972. Je suis marié(e) à Sophie Pelletier, né(e) le 08/07/1968.\n\nCordialement,\nIsabelle Gagné"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB100222",
+    "surname": "Gagné",
+    "date_of_birth": "1972-06-12",
+    "requested_retirement_date": null,
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "pension_start": null
+  }
+ ]
+}

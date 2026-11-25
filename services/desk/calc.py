@@ -15,6 +15,7 @@ import statutes
 from datetime import date, timedelta
 
 FIGURES = json.load(open(os.environ.get("FIGURES", "/rules/figures.json")))
+REDUCTION_PER_MONTH = 0.0025          # plan 5.3; harness/mutated.py changes it to show the legal checks failing
 
 
 def d(s):
@@ -107,7 +108,7 @@ def calculate(member, ret):
     db_limit = FIGURES["db_limit"].get(str(ret.year))                            # ITR s. 8504, plan 4.2
     cap = service_m / 12 * db_limit if db_limit else None
     capped = min(normal, cap) if cap is not None else normal                    # the cap applies to the 4.1 pension,
-    annual = capped * (1 - 0.0025 * red_m)                                      # then the 5.3 reduction
+    annual = capped * (1 - REDUCTION_PER_MONTH * red_m)                         # then the 5.3 reduction
     return {
         "retirement_date": ret.isoformat(), "fae_years": years, "fae": round(fae, 2), "avg_ympe": round(avg_ympe, 2),
         "service_months": service_m, "service_years": round(service_m / 12, 4), "age_months": age_m,

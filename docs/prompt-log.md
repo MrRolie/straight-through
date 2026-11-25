@@ -54,3 +54,13 @@ split; the `heldout` split is never used to change it.
   of a cent); it was fixed before any run (`tests/test_statutes.py`). `heldout5` is spent by that comparison.
 - 2026-11-25, `eval-heldout6-20261125T220228Z` (seed 707, never used before, 53 emails and 7 forms, on a stack
   reset from empty): the run the README cites.
+- 2026-11-25, second review's minor findings (version 1.1), none from a split's results: the stall sweep leaves
+  a case with a live lease alone; the reviewer's screens are behind a sign-in; the secret check refuses any
+  spreadsheet or a file with the CIA workbook's sha256, and the calculator checks the workbook's sha256 too; a
+  field missing on one side of the legal-check comparison is a difference; the members file now holds 300
+  members, of which 201-300 are new, and the default project name no longer matches the first build's.
+- 2026-11-25, `eval-heldout7-20261125T224005Z` (seed 808, never used before, 50 emails and 10 forms, members
+  201-300 only, so none seen by any earlier split; stack started from empty): the run the README cites. With it,
+  `mutated-heldout7-20261125T224054Z`: the same 27 clean members and dates on a plan with no reduction (s. 8503
+  fails on both sides for 5) and with 1% a month (s. 72 fails on both sides for 5), all 27 agreeing field by
+  field in both.

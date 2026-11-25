@@ -11,9 +11,13 @@ Checks:
 - addresses that must stay in the untracked .env (tailnet range 100.64.0.0/10);
 - local paths that would reveal the machine's layout (home directories, secret folders);
 - exported n8n workflow files: stored credential references, pinned sample data,
-  and instance identifiers.
+  and instance identifiers;
+- sources that are read at run time and never committed: any spreadsheet file (*.xlsx, *.xlsm, *.xls),
+  and any file whose sha256 is one listed in rules/sources.json, whatever its name.
 """
+import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -80,10 +84,24 @@ def check_workflow(path, data, findings):
                     findings.append((path, f"n8n node '{node.get('name')}' references a stored credential"))
 
 
+NOT_COMMITTED_SUFFIXES = (".xlsx", ".xlsm", ".xls")
+
+
+def not_committed_hashes():
+    """The sha256 of every source rules/sources.json says is read at run time and never committed."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rules", "sources.json")) as f:
+            return {v["sha256"] for v in json.load(f).values() if isinstance(v, dict) and v.get("sha256")}
+    except (OSError, ValueError) as e:
+        print(f"secret-check: rules/sources.json unreadable ({e.__class__.__name__}); refusing", file=sys.stderr)
+        sys.exit(1)
+
+
 def main():
     staged = "--all" not in sys.argv
     files = staged_files() if staged else all_files()
     findings = []
+    hashes = not_committed_hashes()
     for path in files:
         if path in EXEMPT:
             continue
@@ -92,6 +110,10 @@ def main():
         except (OSError, subprocess.CalledProcessError) as e:
             findings.append((path, f"could not be read ({e.__class__.__name__}); refusing"))
             continue
+        if path.lower().endswith(NOT_COMMITTED_SUFFIXES):
+            findings.append((path, "a spreadsheet: sources such as the CIA workbook are read at run time, never committed"))
+        if hashlib.sha256(data).hexdigest() in hashes:
+            findings.append((path, "its sha256 is a source listed in rules/sources.json, which is never committed"))
         text = data.decode("utf-8", errors="replace")
         for name, pat in PATTERNS:
             m = pat.search(text)

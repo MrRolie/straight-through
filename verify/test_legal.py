@@ -278,5 +278,15 @@ class S72WithCiaTable(unittest.TestCase):
         self.assertTrue(r["s72"]["pass"])
 
 
+class WorkbookIdentity(unittest.TestCase):
+    def test_a_workbook_other_than_the_recorded_one_is_refused(self):
+        import tempfile
+        with tempfile.NamedTemporaryFile(suffix=".xlsx") as f:
+            f.write(b"not the CIA's workbook")
+            f.flush()
+            with self.assertRaises(legal.CheckRefused):
+                legal.load_cpm(f.name)
+
+
 if __name__ == "__main__":
     unittest.main()

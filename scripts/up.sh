@@ -14,7 +14,8 @@ mkdir -p -m 700 "$ST_CONFIG"
   [ -s "$ST_CONFIG/n8n_encryption_key" ] || head -c 32 /dev/urandom | base64 | tr -d '\n' > "$ST_CONFIG/n8n_encryption_key"
   [ -s "$ST_CONFIG/owner_password" ] || head -c 18 /dev/urandom | base64 | tr -d '/+=\n' > "$ST_CONFIG/owner_password"
   [ -s "$ST_CONFIG/pg_password" ] || head -c 18 /dev/urandom | base64 | tr -d '/+=\n' > "$ST_CONFIG/pg_password"
-  [ -s "$ST_CONFIG/webhook_token" ] || head -c 24 /dev/urandom | base64 | tr -d '/+=\n' > "$ST_CONFIG/webhook_token" )
+  [ -s "$ST_CONFIG/webhook_token" ] || head -c 24 /dev/urandom | base64 | tr -d '/+=\n' > "$ST_CONFIG/webhook_token"
+  [ -s "$ST_CONFIG/reviewer_password" ] || head -c 18 /dev/urandom | base64 | tr -d '/+=\n' > "$ST_CONFIG/reviewer_password" )
 chmod 644 "$ST_CONFIG/pg_password"   # read by the database's own user in its container; the folder stays 700
 
 if [ ! -f .env ]; then
@@ -32,7 +33,7 @@ if [ ! -f .env ]; then
         -e "s|^N8N_PORT=.*|N8N_PORT=${N8N_PORT:-8866}|" \
         -e "s|^DESK_PORT=.*|DESK_PORT=${DESK_PORT:-8867}|" \
         -e "s|^LEGACY_PORT=.*|LEGACY_PORT=${LEGACY_PORT:-8868}|" \
-        -e "s|^COMPOSE_PROJECT_NAME=.*|COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-straight-through}|" \
+        -e "s|^COMPOSE_PROJECT_NAME=.*|COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-straight-through-desk}|" \
         -e "s|^COST_LEDGER_DIR=.*|COST_LEDGER_DIR=${COST_LEDGER_DIR:-}|" \
         -e "s|^CPM_WORKBOOK=.*|CPM_WORKBOOK=${CPM_WORKBOOK:-}|" .env.example > .env )
 fi
@@ -61,6 +62,14 @@ got=$(sha256sum "$wb" | cut -d' ' -f1)
 
 mkdir -p data/runtime/{seed,legacy,desk,shots} data/costs
 grep -q '^COMPOSE_PROJECT_NAME=.' .env || { echo ".env has no COMPOSE_PROJECT_NAME" >&2; exit 1; }
+# Two checkouts must never drive one stack: refuse a project name another directory's compose file already uses.
+project=$(grep '^COMPOSE_PROJECT_NAME=' .env | cut -d= -f2-)
+other=$(docker compose ls -a --format json | python3 -I -c 'import json, sys
+name, mine = sys.argv[1], sys.argv[2]
+for p in json.load(sys.stdin):
+    if p["Name"] == name and mine not in p["ConfigFiles"].split(","):
+        print(p["ConfigFiles"])' "$project" "$PWD/compose.yaml")
+[ -z "$other" ] || { echo "the Compose project '$project' belongs to $other: set another COMPOSE_PROJECT_NAME in .env" >&2; exit 1; }
 [ -s data/runtime/seed/members.json ] || python3 -I members/generate.py --out data/runtime/seed/members.json
 
 docker compose up -d --build --wait --wait-timeout 300
@@ -81,5 +90,5 @@ scripts/check-egress.sh
 set -a; . ./.env; set +a
 echo "n8n editor:   http://${BIND_ADDR}:${N8N_PORT}/   (owner ${N8N_OWNER_EMAIL}; password in ${ST_CONFIG}/owner_password)"
 echo "request form: http://${BIND_ADDR}:${N8N_PORT}/form/retirement-request"
-echo "desk:         http://${BIND_ADDR}:${DESK_PORT}/"
+echo "desk:         http://${BIND_ADDR}:${DESK_PORT}/   (sign in as reviewer; password in ${ST_CONFIG}/reviewer_password)"
 echo "old system:   http://${BIND_ADDR}:${LEGACY_PORT}/"

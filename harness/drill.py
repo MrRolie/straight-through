@@ -1,6 +1,7 @@
 """Failure drill steps, run inside the internal network by scripts/drill.sh. Each step prints what it saw
 and exits 1 when what it guards does not hold. Requests come from the tuning split, from members with no
 case on the desk yet, so a step never collides with an earlier one."""
+import base64
 import imaplib
 import json
 import os
@@ -33,6 +34,13 @@ def call(method, url, body=None, form=None, headers=None):
             return e.code, json.loads(raw)
         except ValueError:
             return e.code, raw.decode(errors="replace")[:300]
+
+
+def reviewer():
+    """The reviewer's sign-in header, from the local password the stack was started with."""
+    with open("/run/secrets/reviewer_password") as f:
+        pw = f.read().strip()
+    return {"Authorization": "Basic " + base64.b64encode(f"reviewer:{pw}".encode()).decode()}
 
 
 def cases():
@@ -178,6 +186,7 @@ def main():
         c = call("GET", f"{DESK}/cases/{cid}")[1]
         ok = a.get("lease_exec") == "drill-a" and b.get("next_step") == "busy" and st_e == 409 and st_r == 409 \
             and c["state"] == "received" and not c["legacy_no"]
+        save(lease_case=cid)
         return check(ok, f"first pass holds {a.get('lease_exec')}, second pass {b.get('next_step')}; entered from "
                          f"'received' {st_e}; read on a sent case {st_r}; case {cid} still {c['state']}")
     if step == "stalled":                     # a case nothing moves on is found and marked failed
@@ -187,17 +196,25 @@ def main():
         time.sleep(2)
         st2, sweep = call("POST", f"{DESK}/reconcile/stalled", {"minutes": 0})
         c = call("GET", f"{DESK}/cases/{cid}")[1]
-        ok = st2 == 409 and cid in sweep.get("stalled", []) and c["failed"]
+        held = state().get("lease_case")          # held by a live lease since the lease step: never swept
+        ok = st2 == 409 and cid in sweep.get("stalled", []) and c["failed"] and held not in sweep.get("stalled", []) \
+            and not call("GET", f"{DESK}/cases/{held}")[1]["failed"]
         call("POST", f"{DESK}/reconcile/stalled", {"minutes": 60})      # leaves nothing else touched
         save(stalled_case=cid)
-        return check(ok, "sweep", st2, sweep, "case failed:", c["failed"], c["last_error"])
+        return check(ok, "sweep", st2, sweep, "case failed:", c["failed"], c["last_error"], "leased case", held, "not swept")
     if step == "guards":                      # what is published refuses what it must
-        st1, _ = call("POST", f"{DESK_UI}/queue/1/decide", form="decision=approve")
-        st2, _ = call("GET", f"{DESK_UI}/report/cases")
-        st3, _ = call("POST", f"{DESK_UI}/runs/current", {"run_id": "x"})
+        st0, _ = call("GET", f"{DESK_UI}/queue")
+        st0b, _ = call("GET", f"{DESK_UI}/queue", headers={"Authorization": "Basic " + base64.b64encode(b"reviewer:wrong").decode()})
+        st0c, _ = call("POST", f"{DESK_UI}/queue/1/decide", form="decision=approve")
+        st0d, _ = call("GET", f"{DESK_UI}/queue", headers=reviewer())
+        st1, _ = call("POST", f"{DESK_UI}/queue/1/decide", form="decision=approve", headers=reviewer())
+        st2, _ = call("GET", f"{DESK_UI}/report/cases", headers=reviewer())
+        st3, _ = call("POST", f"{DESK_UI}/runs/current", {"run_id": "x"}, headers=reviewer())
         st4, _ = call("POST", f"{N8N}/webhook/process-case", {"case_id": 1})
         st5, _ = call("POST", f"{N8N}/webhook/process-case", {"case_id": 1}, headers={"X-Desk-Token": "wrong"})
-        return check(st1 == 403 and st2 == 404 and st3 == 404 and st4 in (401, 403) and st5 in (401, 403),
+        return check(st0 == 401 and st0b == 401 and st0c == 401 and st0d == 200 and st1 == 403 and st2 == 404
+                     and st3 == 404 and st4 in (401, 403) and st5 in (401, 403),
+                     f"screens without sign-in / wrong password / approve unsigned {st0}/{st0b}/{st0c}, signed in {st0d}; "
                      f"approve without token {st1}, API on the UI port {st2}/{st3}, webhook without/with wrong token {st4}/{st5}")
     if step == "approve":                     # a reviewer approves: n8n resumes and the statement is sent
         cs = [c for c in cases() if c["state"] == "in_review" and c["calc"] and not c["failed"]
