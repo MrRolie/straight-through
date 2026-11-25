@@ -29,7 +29,7 @@ Compose project name and the cost ledger's folder come from `.env` (`.env.exampl
 Then:
 
 ```
-docker compose run --rm tools python -I harness/run.py --split heldout4 --n 60   # measure
+docker compose run --rm tools python -I harness/run.py --split heldout5 --n 60   # measure
 scripts/drill.sh                                                                  # failure drill
 ```
 
@@ -48,7 +48,15 @@ scripts/drill.sh                                                                
   reviewer's wait. Each step is accepted only from the state it expects, and a pass holds a lease on its case,
   so a message delivered twice is processed once. It decides what is clean (plan 8.3: member number, surname and
   date of birth match the record; the request came by the form or from the address on record; no question, no
-  second open request for the same member), calculates, writes the statement, and runs the reviewer's queue.
+  second open request for the same member), calculates, runs two legal checks (below), writes the statement, and
+  runs the reviewer's queue.
+- **Legal checks** (`docs/legal-checks.md`, `services/desk/legal.py`): Income Tax Regulations s. 8503(3)(c)(ii)
+  on the early pension, and Supplemental Pension Plans Act s. 72, which compares the value of the early pension
+  with that of the normal pension, on the basis its regulation names: the Canadian Institute of Actuaries'
+  CPM2014 mortality table with scale CPM-B, and Government of Canada bond yields from Statistics Canada, at the
+  four corners of the spreads that are not public. A check that fails or cannot run sends the case to a person
+  with the rule cited. The CIA's workbook is not redistributed: `scripts/up.sh` fetches it on first run and
+  refuses a file whose sha256 differs from `rules/sources.json`.
 - **The old system** (SAGIR-R, invented) has only screens: login, cryptic field codes, DDMMYYYY dates, a confirm
   step, and occasional "system busy" errors. **The robot** (Playwright) operates it like a clerk would. It
   refuses to treat a dossier found under the case's reference as already entered unless it is the same member
@@ -71,8 +79,8 @@ Read it in the order of `docs/reading-path.md`.
   figures, sharing no code with the desk.
 - **The harness** (`harness/run.py`) sends the requests as they would arrive and reports, with counts, the
   straight-through rate, the error of each extracted field, the share sent to review and how many needed it, the
-  clean cases that were wrong, amount differences against the calculator, and the model cost per hundred cases
-  (`docs/measurements/`).
+  clean cases that were wrong, amount differences against the calculator, the legal checks, and the model cost
+  per hundred cases (`docs/measurements/`).
 - **A failure drill** (`scripts/drill.sh`), each step failing the drill if what it guards does not hold: robot
   outage and old-system outage (the case fails and is re-driven to sent); one message delivered twice in the same
   second (one case, one model call, one statement); the same message after the case is sent (stopped); the
@@ -87,35 +95,35 @@ Read it in the order of `docs/reading-path.md`.
   fails the check.
 - **Before every commit** (`tools/check_secrets.py`): key-shaped strings, private addresses and paths, and workflow
   files carrying credentials, pinned data or instance identifiers are refused.
-- **Unit tests**: `python3 -I tests/test_calc.py`, `python3 -I tests/test_gateway.py`,
-  `python3 -I tests/test_harness.py`, `python3 -I verify/test_oracle.py`.
+- **Unit tests**: `python3 -I tests/test_calc.py`, `python3 -I tests/test_legal.py`,
+  `python3 -I tests/test_gateway.py`, `python3 -I tests/test_harness.py`, `python3 -I verify/test_oracle.py`.
 
 ## Measured
 
-From `docs/measurements/eval-heldout4-20261125T213843Z.md`: held-out split `heldout4` (seed 505, never used
-before), 60 requests, 51 by email and 9 by the web form, run on a stack reset from empty, 2026-11-25, model
+From `docs/measurements/eval-heldout5-20261125T215536Z.md`: held-out split `heldout5` (seed 606, never used
+before), 60 requests, 52 by email and 8 by the web form, run on a stack reset from empty, 2026-11-25, model
 gpt-5-nano with minimal reasoning. No reviewer acted during the run. Every reconciliation passed.
 
 | Measure | Result |
 |---|---|
-| Straight-through: statement sent with no human touch | 31 / 60 (51.7%): email 24 / 51, form 7 / 9 |
-| Sent to the reviewer | 29 / 60; the label says 28 of them needed it |
+| Straight-through: statement sent with no human touch | 26 / 60 (43.3%): email 18 / 52, form 8 / 8 |
+| Sent to the reviewer | 34 / 60; the label says all 34 needed it |
 | Needed review but went out clean | 0 |
-| Failed, lost or stalled | 0 / 0 / 0; every mailbox message maps to one case; 29 cases in review, 29 waiting n8n runs |
-| Extraction errors, by field | request type, member number, surname, retirement date, spouse: 0; date of birth 1 / 60; question 1 / 57; language 11 / 60 |
-| Amounts compared with the separate calculator | 32: 22 match, 10 on the open rule question (below), 0 other, 0 unverified |
-| Model cost | 0.0033 USD for the run, about 0.0055 USD per hundred requests |
+| Failed, lost or stalled | 0 / 0 / 0; every mailbox message maps to one case; 34 cases in review, 34 waiting n8n runs |
+| Extraction errors, by field | request type, member number, surname, retirement date, spouse, question: 0; date of birth 1 / 60; language 6 / 60 |
+| Clean statements whose amount differs from the separate calculator | 0 / 26 (26 compared, 0 unverified) |
+| Legal checks run by the desk (s. 8503, s. 72 at four spread corners) | 51 cases each, all passed; rates of October 2026; 0 could not run |
+| Legal checks compared with the separate calculator | none yet: it does not give them, so they are reported as not compared |
+| Model cost | 0.0033 USD for the run, about 0.0054 USD per hundred requests |
 
 Read these with their limits. The set is generated, so it is only as varied as the generator, and 60 requests
 give wide margins. The share sent to review is high by design, because about half the requests carry a fault.
-The one clean request sent to review had dates of birth the model misread; the desk's checks against the request's
-text and the record caught them. Ten clean statements differ from the calculator, and each is counted as the open question only because
-the calculator's own figures with one more month of reduction give the desk's amount to the cent and the date
-that ends the reduction falls mid-month: that is one reading of plan section 5.3 the author has not yet ruled on
-(`docs/worked-examples.md`, question 1). The desk counts the part month; the calculator does not. The model's
-reading of the message's language is unreliable (11 / 60), so statements use the language on the member's record.
-Every run, including the ones whose results changed the desk, is in `docs/measurements/` and
-`docs/prompt-log.md`.
+Plan section 5.3 counts complete months of reduction, as the author ruled; on that reading the desk and the
+calculator agree on every clean statement. The legal checks are expected to pass for this plan (its reduction is
+milder than s. 8503's and than an actuarial one); they are there to catch a plan change that breaks a rule. The
+model's reading of the message's language is unreliable (6 / 60), so statements use the language on the
+member's record. Every run, including the ones whose results changed the desk, is in `docs/measurements/` and
+`docs/prompt-log.md`; the failure drill's last run is `docs/measurements/drill-20261125T214250Z.md`.
 
 ## How it was made
 
