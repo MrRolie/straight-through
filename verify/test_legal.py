@@ -10,6 +10,7 @@ import os
 import sys
 import unittest
 from datetime import date
+from unittest import mock
 from decimal import Decimal as D
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I drops the script directory
@@ -70,6 +71,16 @@ class S8503(unittest.TestCase):
         r = legal.s8503_check(D("7930"), D("7930"), date(2027, 3, 1), date(1972, 3, 1), date(2017, 3, 1))
         self.assertEqual((r["clause"], r["y_months"], r["limit"]), ("A", 60, "6740.5"))
         self.assertFalse(r["pass"])
+
+    def test_unreduced_plan_variant_is_referred(self):
+        # A plan variant with no early reduction: 55 with 10 years gets 7,930 > 6,740.50.
+        m = {"dob": "1972-03-01", "joined": "2017-03-01", "earnings": LOW, "spouse": None}
+        with mock.patch("oracle.REDUCTION_PER_MONTH", D(0)):
+            r = expected(m, "2027-03-01", cpm_path=os.devnull + "-absent")
+        self.assertEqual(r["annual"], "7930")
+        self.assertFalse(r["s8503"]["pass"])
+        self.assertIn(legal.S8503_REFERRAL, r["referrals"])
+        self.assertNotIn(legal.S72_REFERRAL, r["referrals"])
 
     def test_plan_reduction_passes_in_oracle(self):
         # Same member under the plan: 84 months x 0.25% = 21%, 7,930 x 0.79 = 6,264.70 <= 6,740.50.
@@ -208,7 +219,7 @@ class S72WithCiaTable(unittest.TestCase):
     def test_harsh_reduction_fails_everywhere(self):
         # Early pension at 55 cut to 25% of the normal pension: far below any actuarial reduction.
         r = legal.s72_check(D("2500"), D("10000"), date(2027, 3, 1), date(2037, 4, 1), date(1972, 3, 1),
-                            ["male", "female"], "G060", None, self.mort, self.rates)
+                            ["male", "female"], "G060", None, self.mort, Rates.HELD)
         self.assertEqual(r["rates_month"], "2026-10")
         self.assertEqual(len(r["corners"]), 8)
         self.assertFalse(any(c["pass"] for c in r["corners"]))
@@ -226,6 +237,16 @@ class S72WithCiaTable(unittest.TestCase):
         self.assertEqual({c["member_table"] for c in r["s72"]["corners"]}, {"male", "female"})
         self.assertTrue(r["s72"]["pass"])
         self.assertEqual(r["referrals"], [])
+
+    def test_harsh_plan_variant_is_referred(self):
+        # A plan variant reducing 1% a month: 84 months -> 84%, 7,930 x 0.16 = 1,268.80. s. 8503 still passes.
+        m = {"dob": "1972-03-01", "joined": "2017-03-01", "earnings": LOW, "spouse": None}
+        with mock.patch("oracle.REDUCTION_PER_MONTH", D("0.01")):
+            r = expected(m, "2027-03-01")
+        self.assertEqual(r["annual"], "1268.8")
+        self.assertTrue(r["s8503"]["pass"])
+        self.assertFalse(r["s72"]["pass"])
+        self.assertEqual(r["referrals"], [legal.S72_REFERRAL])
 
     def test_spouse_valued_with_blended_table(self):
         m = {"dob": "1972-03-01", "joined": "2017-03-01", "earnings": LOW, "spouse": {"dob": "1975-05-05"},

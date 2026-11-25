@@ -184,7 +184,9 @@ None of these has been checked by an actuary; the ones marked *unverified* rest 
     benefit, so it makes the check easier to pass. *Unverified;* the author may want the stricter reading.
 24. **Form in the deferred value.** The 60-month guarantee and the survivor's 60% run from the normal retirement
     date: the survivor is paid only after a member death after that date.
-25. **Start date equal to the normal retirement date:** s. 72 is not applicable (`applicable` false, `pass`
+25. **The spouse at the start date** is assumed to be the spouse at the normal retirement date in the deferred
+    value. *Unverified.*
+26. **Start date equal to the normal retirement date:** s. 72 is not applicable (`applicable` false, `pass`
     true).
-26. **Spread corners.** s1 and s2 each at 0 and 1.5%; pass only if every corner (and every member table run)
+27. **Spread corners.** s1 and s2 each at 0 and 1.5%; pass only if every corner (and every member table run)
     passes.
