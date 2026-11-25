@@ -35,7 +35,7 @@ import oracle  # noqa: E402  (the separate calculator; shares no code with the d
 
 DESK, N8N = "http://desk:8080", "http://n8n:5678"
 LEDGER = os.environ.get("LEDGER", "/ledger/ledger.jsonl")
-SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5"]
+SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5", "heldout6"]
 FIELDS = ["request_type", "member_no", "surname", "date_of_birth", "requested_retirement_date", "has_spouse",
           "has_question", "language"]
 FORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "retirement_date", "spouse", "spouse_name",
@@ -105,29 +105,62 @@ def cents(x):
     return Decimal(x).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-def same_value(x, y):
-    """Money and counts to the cent; anything that is not a number (a date, a month) as text."""
-    try:
-        return cents(str(x)) == cents(str(y))
-    except Exception:
+def money_eq(x, y, slack="0.01"):
+    """Two amounts equal to the cent (a one-cent slack for the two sides' own arithmetic)."""
+    return abs(Decimal(str(x)) - Decimal(str(y))) <= Decimal(slack)
+
+
+# The desk's field -> the oracle's field (verify/README.md, "Legal checks"); money compared to the cent.
+S8503_FIELDS = [("y_months", "y_months", "exact"), ("end", "earliest_date", "exact"),
+                ("limit_annual", "limit", "money"), ("annual", "annual", "money")]
+S72_CORNER_FIELDS = [("rate_10y", "i_first_10", "rate"), ("rate_after", "i_after_10", "rate"),
+                     ("value_early", "early_value", "money"), ("value_normal", "normal_value", "money")]
+
+
+
+def _same(kind, x, y):
+    if kind == "exact":
         return str(x) == str(y)
+    if kind == "rate":
+        return abs(Decimal(str(x)) - Decimal(str(y))) < Decimal("0.00001")
+    return money_eq(x, y)
 
 
 def compare_legal(desk_calc, o):
-    """The desk's s. 8503 and s. 72 results against the oracle's, per check: "not compared" while the oracle
-    gives none (it is never a match), else "agree" when pass/fail and every value both report are equal (money
-    to the cent), else "disagree"."""
+    """The desk's s. 8503 and s. 72 results against the oracle's, per check. "not compared" while the oracle
+    gives none (never a match); "agree" when pass/fail and every mapped value are equal; else "disagree: <what>"."""
     out = {}
-    for k in ("s8503", "s72"):
-        d, v = (desk_calc or {}).get(k), (o or {}).get(k)
-        if not isinstance(d, dict):
-            out[k] = "desk did not run it"
-        elif not isinstance(v, dict) or "pass" not in v:
-            out[k] = "not compared"
-        else:
-            same = d["pass"] == v["pass"] and all(same_value(x, v[f]) for f, x in d.items()
-                                                    if f in v and f != "pass" and not isinstance(x, (dict, list)))
-            out[k] = "agree" if same else "disagree"
+    d8, o8 = (desk_calc or {}).get("s8503"), (o or {}).get("s8503")
+    if not isinstance(o8, dict) or "pass" not in o8:
+        out["s8503"] = "not compared"
+    elif not isinstance(d8, dict):
+        out["s8503"] = "disagree: the desk did not run it"
+    else:
+        bad = (["pass"] if d8["pass"] != o8["pass"] else []) + \
+              [f for f, g, kind in S8503_FIELDS if f in d8 and g in o8 and o8[g] is not None and not _same(kind, d8[f], o8[g])]
+        out["s8503"] = "agree" if not bad else "disagree: " + ", ".join(bad)
+    d72, o72 = (desk_calc or {}).get("s72"), (o or {}).get("s72")
+    if not isinstance(o72, dict) or "pass" not in o72:
+        out["s72"] = "not compared"
+    elif o72.get("applicable") is False:
+        out["s72"] = "agree" if not isinstance(d72, dict) else "disagree: the oracle says not applicable"
+    elif o72.get("pass") is None:
+        out["s72"] = "not compared: the oracle refused (" + str(o72.get("refused")) + ")"
+    elif not isinstance(d72, dict):
+        out["s72"] = "disagree: the desk did not run it"
+    else:
+        bad = (["pass"] if d72["pass"] != o72["pass"] else []) + \
+              (["rates_month"] if str(d72["rates_month"]) != str(o72.get("rates_month")) else [])
+        ocorners = {(Decimal(str(c["s1"])), Decimal(str(c["s2"]))): c for c in o72.get("corners") or []}
+        for c in d72["corners"]:
+            oc = ocorners.get((Decimal(str(c["s1"])), Decimal(str(c["s2"]))))
+            if oc is None:
+                bad.append(f"corner {c['s1']}/{c['s2']} missing")
+                continue
+            bad += [f"{f} at {c['s1']}/{c['s2']}" for f, g, kind in S72_CORNER_FIELDS if not _same(kind, c[f], oc[g])]
+            if c["pass"] != oc["pass"]:
+                bad.append(f"pass at {c['s1']}/{c['s2']}")
+        out["s72"] = "agree" if not bad else "disagree: " + ", ".join(bad)
     return out
 
 
@@ -175,7 +208,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
             m = members[r["member_no"]]
             try:
                 o = oracle.expected({"dob": m["dob"], "joined": m["joined"], "earnings": m["earnings"],
-                                     "spouse": m["spouse"]}, r["pension_start"])
+                                     "spouse": m["spouse"], "sex": m["sex"]}, r["pension_start"])
                 a = {"desk": f"{c['calc']['monthly']:.2f}", "oracle": o["monthly"], "oracle_referrals": o["referrals"],
                      "oracle_eligible": o["eligible"]}
                 if o["monthly"] is None:
@@ -214,7 +247,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
         ran = [g[k] for g in legal if g[k]]
         legal_counts[k] = {"checked": len(ran), "passed": sum(1 for g in ran if g["pass"]),
                            "failed": sum(1 for g in ran if not g["pass"]),
-                           "vs_oracle": dict(Counter(x["legal_vs_oracle"][k] for x in rows if "legal_vs_oracle" in x))}
+                           "vs_oracle": dict(Counter(x["legal_vs_oracle"][k].split(":")[0] for x in rows if "legal_vs_oracle" in x))}
     legal_counts["s72"]["min_margin"] = min((g["s72"]["min_margin"] for g in legal if g["s72"]), default=None)
     legal_counts["s72"]["rates_months"] = sorted({g["s72"]["rates_month"] for g in legal if g["s72"]})
     legal_counts["could_not_run"] = sum(1 for g in legal if g["could_not_run"])
@@ -278,7 +311,8 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
               f"{legal_counts['s72']['passed']} / {legal_counts['s72']['failed']}; smallest margin "
               f"{legal_counts['s72']['min_margin']}; rates of {', '.join(legal_counts['s72']['rates_months']) or '-'} |",
               f"| Legal checks that could not run | {legal_counts['could_not_run']} |",
-              f"| Legal checks against the oracle (s. 8503; s. 72) | {fmt(legal_counts['s8503']['vs_oracle'])}; "
+              f"| Legal checks against the oracle (s. 8503; s. 72): pass/fail, dates, rates, money and values to the "
+              f"cent | {fmt(legal_counts['s8503']['vs_oracle'])}; "
               f"{fmt(legal_counts['s72']['vs_oracle'])} |",
               f"| Mailbox reconciliation | {ok(st_m)}: {mail.get('messages')} messages, {mail.get('mapped')} mapped |",
               f"| Queue reconciliation | {ok(st_q)}: {queue.get('in_review')} in review, {queue.get('waiting_runs')} waiting runs, "

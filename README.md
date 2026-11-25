@@ -50,7 +50,7 @@ scripts/drill.sh                                                                
   date of birth match the record; the request came by the form or from the address on record; no question, no
   second open request for the same member), calculates, runs two legal checks (below), writes the statement, and
   runs the reviewer's queue.
-- **Legal checks** (`docs/legal-checks.md`, `services/desk/legal.py`): Income Tax Regulations s. 8503(3)(c)(ii)
+- **Legal checks** (`docs/legal-checks.md`, `services/desk/statutes.py`): Income Tax Regulations s. 8503(3)(c)(ii)
   on the early pension, and Supplemental Pension Plans Act s. 72, which compares the value of the early pension
   with that of the normal pension, on the basis its regulation names: the Canadian Institute of Actuaries'
   CPM2014 mortality table with scale CPM-B, and Government of Canada bond yields from Statistics Canada, at the
@@ -95,7 +95,7 @@ Read it in the order of `docs/reading-path.md`.
   fails the check.
 - **Before every commit** (`tools/check_secrets.py`): key-shaped strings, private addresses and paths, and workflow
   files carrying credentials, pinned data or instance identifiers are refused.
-- **Unit tests**: `python3 -I tests/test_calc.py`, `python3 -I tests/test_legal.py`,
+- **Unit tests**: `python3 -I tests/test_calc.py`, `python3 -I tests/test_statutes.py`,
   `python3 -I tests/test_gateway.py`, `python3 -I tests/test_harness.py`, `python3 -I verify/test_oracle.py`.
 
 ## Measured

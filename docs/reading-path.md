@@ -37,13 +37,13 @@ The order to read this repository in, and for each stop what it does and why it 
    Income Tax Regulations s. 8504 limit applies to the unreduced pension, before the early-retirement
    reduction. Plan 5.3 counts complete months to the earlier of the 62nd birthday and the 85-point date (the
    author's ruling); both dates are computed, then counted.
-   **`services/desk/legal.py`**: the two legal checks of `docs/legal-checks.md`, written from that page alone.
+   **`services/desk/statutes.py`**: the two legal checks of `docs/legal-checks.md`, written from that page alone.
    Income Tax Regulations s. 8503(3)(c)(ii) caps the early pension; Act s. 72 compares the value of the early
    pension with the value of the normal pension at the start date, at the four corners of the unknown spreads,
    with the CIA's mortality table read at run time (its sha256 checked, its layout checked, none of its values
    kept here) and Statistics Canada's bond yields (`rules/rates-statcan.json`). A check that fails, or cannot
    run, sends the case to a person with the rule cited; the statement names the month of rates used. Every
-   reading the page leaves open is listed in `READINGS`. `tests/test_legal.py` uses synthetic tables.
+   reading the page leaves open is listed in `READINGS`. `tests/test_statutes.py` uses synthetic tables.
 9. **`services/legacy/legacy.py`** and **`services/bot/bot.py`**: the old system, which has screens and no API,
    and the robot that reads and writes through those screens. The robot searches by the external reference
    before entering a case, so a rerun never enters it twice, and refuses a dossier under that reference whose

@@ -13,7 +13,10 @@ statement language), so it is spent; `heldout2` (seed 303) measured the changed 
 was run after the review fixes; its one miss changed the desk, so it is spent too; `heldout4` (seed 505)
 measured the desk after that change, on a reset stack. `heldout5` (seed 606) measures the desk after the
 author's two rulings (complete months in plan 5.3; the s. 8503 and s. 72 checks), which came from the author,
-not from a split's results. Each change and the split behind it is in docs/prompt-log.md.
+not from a split's results. Comparing the desk's legal checks with the separate calculator's on the members
+of `heldout5` (and of earlier splits) found a rounding fault in an unmeasured change to the desk's s. 8503
+check, so `heldout5` is spent;
+`heldout6` (seed 707) measures the fixed desk. Each change and the split behind it is in docs/prompt-log.md.
 
 Retirement dates are in 2027: the published figures cover a 2027 start only.
 """
@@ -22,7 +25,7 @@ import json
 import random
 from datetime import date
 
-SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606}
+SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707}
 MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
              "novembre", "décembre"]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",

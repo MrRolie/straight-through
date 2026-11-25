@@ -1,4 +1,4 @@
-"""Unit checks of the desk's legal checks (services/desk/legal.py, docs/legal-checks.md) on synthetic tables:
+"""Unit checks of the desk's legal checks (services/desk/statutes.py, docs/legal-checks.md) on synthetic tables:
 no value of the CIA's workbook is kept in this repository, so none appears here."""
 import os
 import sys
@@ -13,7 +13,7 @@ os.environ.setdefault("RULES", os.path.join(HERE, "..", "rules"))
 os.environ.setdefault("FIGURES", os.path.join(HERE, "..", "rules", "figures.json"))
 sys.path.insert(0, os.path.join(HERE, "..", "services", "desk"))
 import calc   # noqa: E402
-import legal  # noqa: E402
+import statutes as legal  # noqa: E402
 
 
 def flat_table(q):
@@ -38,6 +38,17 @@ class Annuity(unittest.TestCase):
         v = legal.discount(Decimal("0.04"), Decimal("0.04"), 300)
         px = [1.0] + [0.0] * 300
         self.assertAlmostEqual(legal.annuity(v, px, None, 0), sum(v[:60]), places=9)
+
+    def test_deferred_value_ignores_deaths_before_the_deferred_start(self):
+        # the bounding reading (author's ruling): lives are taken to reach the normal retirement date
+        v = legal.discount(Decimal("0.04"), Decimal("0.04"), 200)
+        after = [0.99 ** t for t in range(150)]
+        alive = [1.0] * 51 + after
+        dying = [0.5] * 51 + [0.5 * x for x in after]
+        dying[0] = 1.0
+        for py in (None, [1.0] * 201):
+            self.assertAlmostEqual(legal.annuity(v, alive, py, 50), legal.annuity(v, dying, py, 50), places=9)
+        self.assertAlmostEqual(legal.annuity(v, alive, None, 50), sum(v[50:110]) + sum(v[t] * after[t - 51] for t in range(110, 201)), places=9)
 
     def test_survivor_gets_60_percent_after_the_member(self):
         v = [1.0] * 3
@@ -76,6 +87,22 @@ class Checks(unittest.TestCase):
         self.assertFalse(r["pass"])
 
 
+class Unreduced(unittest.TestCase):
+    def test_an_unreduced_pension_meets_s8503_exactly(self):
+        # the limit and the pension are the same unrounded number: never a fail from rounding one side only
+        m = {**MEMBER, "dob": "1967-12-08", "joined": "2000-07-01",
+             "earnings": {"2024": 154370.72, "2025": 156780.1, "2026": 161381.58}}
+        ret = date(2027, 9, 1)
+        k, _ = calc.calculate(m, ret)
+        self.assertEqual(k["reduction_months"], 0)
+        keep, legal.WORKBOOK, legal._TABLE = (legal.WORKBOOK, legal._TABLE), "/nonexistent", None
+        try:                                                 # s. 72 refuses here; only s. 8503 is under test
+            reasons = calc.legal_checks(m, ret, date(2033, 1, 1), k)
+        finally:
+            legal.WORKBOOK, legal._TABLE = keep
+        self.assertTrue(k["s8503"]["pass"], (k["s8503"], reasons))
+
+
 class Refusals(unittest.TestCase):
     def setUp(self):
         self.keep = legal.WORKBOOK, legal._TABLE
@@ -107,7 +134,8 @@ class Refusals(unittest.TestCase):
     def test_a_check_that_cannot_run_sends_the_case_to_review(self):
         legal.WORKBOOK = "/nonexistent/cpm2014-tables1.xlsx"
         m = {**MEMBER, "earnings": {}}
-        k = {"normal_annual": 30000.0, "ita_cap_annual": None, "annual": 28000.0}
+        k = {"normal_annual": 30000.0, "ita_cap_annual": None, "annual": 28000.0, "capped_exact": 30000.0,
+             "annual_exact": 28000.0}
         reasons = calc.legal_checks(m, date(2027, 3, 1), date(2031, 6, 1), k)
         self.assertTrue(any("s. 72 check could not run" in r for r in reasons), reasons)
 

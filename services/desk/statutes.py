@@ -28,11 +28,15 @@ GUARANTEE_MONTHS = 60                                                           
 
 READINGS = [
     "s. 8503: Y counts complete months; age for the 80-point condition is in years with its fraction by days "
-    "since the last birthday, and service likewise since the last anniversary of joining.",
+    "since the last birthday; service is the plan's credited service, complete months / 12, as the page defines.",
+    "s. 8503: X is the section-4 pension after the s. 8504 cap and the pension compared is the annual pension after "
+    "the plan's reduction, both unrounded; the check also runs when the pension starts at the normal retirement "
+    "date (Y = 0), where s. 72 does not apply.",
     "s. 72: the comparator is the section-4 pension accrued at the start date, after the s. 8504 cap, unreduced, "
     "starting at the normal retirement date; no further accrual is projected.",
-    "s. 72: the member must survive to the normal retirement date for the comparator to be paid (no "
-    "pre-retirement death benefit is valued); the 60-month guarantee runs from each pension's own start.",
+    "s. 72: the normal pension is valued on the bounding reading the author ruled (2026-11-25): the member and "
+    "the spouse survive to the normal retirement date with certainty, so before it the only discount is "
+    "interest; the 60-month guarantee and the survivor's 60% run from each pension's own start.",
     "s. 72: mortality q for an integer age and calendar year is CPM2014 at that age times the product of "
     "(1 - CPM-B) for the years 2015 to that year, the 2030 rate applying to every later year; within a year of "
     "age the force of mortality is constant, so a month's survival is (1 - q) ** (1/12), with the age and year "
@@ -219,12 +223,12 @@ def s8503(member, start, x_annual, annual):
     a60 = anniversary(dob, 60)                                                 # (A)
     s30 = anniversary(joined, 30)                                              # (B) 30 years of service
     t = start                                                                  # (C) age + service = 80
-    while years_frac(dob, t) + years_frac(joined, t) < 80:
+    while years_frac(dob, t) + months_between(joined, t) / 12 < 80:
         t += timedelta(days=1)
     end = min(a60, s30, t)
     y = max(0, months_between(start, end)) if end > start else 0
     limit = x_annual * (1 - 0.0025 * y)
-    return {"pass": round(annual, 2) <= round(limit, 2) + 0.005, "y_months": y, "end": end.isoformat(),
+    return {"pass": annual <= limit + 1e-9, "y_months": y, "end": end.isoformat(),
             "limit_annual": round(limit, 2), "annual": round(annual, 2)}
 
 
@@ -269,13 +273,17 @@ def discount(r1, r2, n):
 
 
 def annuity(v, px, py, defer):
-    """Value at the start date of 1 a month, paid in advance from month `defer`, in the member's form."""
-    total = 0.0
+    """Value at the start date of 1 a month, paid in advance from month `defer`, in the member's form. The
+    lives are taken to be alive at month `defer` (the bounding reading for a deferred start): survival is
+    counted from that month on, and before it the only discount is interest."""
+    total, sx = 0.0, px[defer]
+    sy = py[defer] if py is not None else None
     for t in range(defer, len(v)):
+        x = px[t] / sx if sx else 0.0
         if py is None:                                          # life, 60 months guaranteed from its start
-            total += v[t] * (px[defer] if t < defer + GUARANTEE_MONTHS else px[t])
+            total += v[t] * (1.0 if t < defer + GUARANTEE_MONTHS else x)
         else:                                                   # 60% joint and survivor
-            total += v[t] * (px[t] + SPOUSE_SHARE * (px[defer] - px[t]) * py[t])
+            total += v[t] * (x + SPOUSE_SHARE * (1 - x) * (py[t] / sy if sy else 0.0))
     return total
 
 
