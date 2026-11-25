@@ -69,7 +69,7 @@ scripts/drill.sh                                                                
   screens only, behind a sign-in (approve and re-drive also carry a per-case token), not the desk's API; n8n's
   process webhook needs a token.
 
-Read it in the order of `docs/reading-path.md`.
+The story from discovery to production is `docs/write-up.md`; read the code in the order of `docs/reading-path.md`.
 
 ## How it is checked
 
