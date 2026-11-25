@@ -3,13 +3,16 @@
 **FICTIONAL.** The plan, its sponsor and every member in these tests are invented. Nothing here is actuarial or
 legal advice.
 
-`oracle.py` computes the expected retirement pension of a member of the invented plan in `plan/plan-text.md`.
-It is written from that plan text and the published figures below only, and shares no code with the automation
-it measures. Its expected amounts are the reference a labelled test set is scored against, so where the plan is
+`oracle.py` computes the expected retirement pension of a member of the invented plan in `plan/plan-text.md`;
+`legal.py` adds the two legal checks of `docs/legal-checks.md` (s. 8503(3)(c)(ii) and s. 72). They are written
+from the plan text, that specification, the published figures below, `rules/rates-statcan.json`, the CIA
+Standards of Practice (3530, 3540) and the CIA's CPM2014 workbook only, and share no code with the automation
+they measure. Its expected amounts are the reference a labelled test set is scored against, so where the plan is
 ambiguous it implements one stated reading (below) rather than guessing silently.
 
-Run the hand-worked cases: `python3 -I verify/test_oracle.py -v`, or
-`python3 -I -m unittest discover -s verify -p test_oracle.py` (standard library only).
+Run the hand-worked cases: `python3 -I verify/test_oracle.py -v` and `python3 -I verify/test_legal.py -v`, or
+`python3 -I -m unittest discover -s verify -p 'test_*.py'` (standard library only). The s. 72 tests that need the
+CIA workbook are skipped, with a message, when it is absent.
 
 ## Figures supplied
 
@@ -57,6 +60,8 @@ Every value returned is JSON-safe. Exact decimals are strings with trailing zero
 | `s8504_binds` | bool or null | `normal_annual` > `s8504_limit` |
 | `annual` | decimal string or null | min(normal_annual, limit) x (1 - reduction), unrounded |
 | `monthly` | string or null | `annual` / 12 rounded half-up to cents, once |
+| `s8503` | object or null | s. 8503(3)(c)(ii); null when there is no amount (see "Legal checks") |
+| `s72` | object or null | s. 72; null when there is no amount (see "Legal checks") |
 
 ### No amount
 
@@ -89,8 +94,9 @@ on either side.
 2. **"First day of the month following the member's 65th birthday" for a birthday on the 1st.** Read
    literally: born 1 March, the normal retirement date is 1 April, not 1 March.
 3. **The date 85 points is reached falling mid-month.** Points change on the birth and joining anniversary
-   days, which may be mid-month. Reading: the "date the member would reach 85 points" is that exact calendar
-   day, and 5.3 counts complete months from the retirement date to it. Example: points 1019 on 1 March, 1020
+   days, which may be mid-month. Reading (ruled by the author on 2026-11-25: complete months): the "date the
+   member would reach 85 points" is that exact calendar day, and 5.3 counts complete months from the
+   retirement date to it. Example: points 1019 on 1 March, 1020
    on 15 March: 0 complete months, no reduction. The other reading (the first 1st of a month on which points
    are at least 85) would give 1 month.
 4. **The 62nd birthday falling mid-month.** Same treatment: complete months to the birthday itself. A member
@@ -116,3 +122,67 @@ on either side.
     `eligible` is true; the referral list carries the reviewer step.
 11. **A spouse.** Any non-null `spouse` value counts as a spouse at the retirement date (6.1); the oracle does
     not test the spouse's own data.
+
+## Legal checks (`legal.py`)
+
+Both run whenever an amount is computed; a case that fails either gains a referral (`ITR s. 8503(3)(c)(ii)`,
+`SPPA s. 72`).
+
+**`s8503`**: `x` (section-4 pension after the s. 8504 cap), `dates` (A: 60th birthday, B: 30 years of credited
+service, C: age plus service reaches 80; null when C is not reached before A or B), `earliest_date`, `clause`,
+`y_months`, `limit` = x x (1 - 0.0025 x Y), `annual`, `pass` (annual <= limit). Exact decimals as strings.
+
+**`s72`**: `applicable` (false when the start date is the normal retirement date), `rates_month`, `i7_annual`,
+`iL_annual`, `deferral_months`, `spouse_table`, `corners` (one per spread corner and member table:
+`member_table`, `s1`, `s2`, `i_first_10`, `i_after_10`, `early_value`, `normal_value`, `margin`, `ratio`,
+`pass`) and `pass`. `pass` is null, with a `refused` reason, when the check cannot be computed: the CIA workbook
+absent, the spouse's date of birth not on record, or the rates month older than the series held. **Null is not
+a pass.**
+
+The CIA workbook is found by the `cpm_path` argument, then the `CPM2014_XLSX` environment variable, then
+`data/runtime/sources/cia/cpm2014-tables1.xlsx` under this directory or any ancestor. It is read on each run and
+validated (ages 18 to 115 with q(115) = 1, scale years 2000 to 2030 for both sexes); none of its values is stored
+in this repository.
+
+### Readings taken for the legal checks
+
+None of these has been checked by an actuary; the ones marked *unverified* rest on no text at all.
+
+12. **Y of s. 8503 counts complete months** from the start date to the earliest of A, B and C (the
+    specification's stated reading). A date already passed gives Y = 0.
+13. **Age "in years including any fraction" (clause C)** = completed years + days since the last birthday /
+    days from the last to the next birthday (month-end reading for 29 February). Service is the plan's credited
+    service, complete months / 12, assumed to continue. Day-by-day search in exact fractions; a sum equal to 80
+    counts as reached. *Unverified.*
+14. **X and the pension compared (s. 8503):** X is the capped section-4 pension; the pension compared is the
+    unrounded annual pension after the plan's reduction.
+15. **Member sex.** The record key `sex` with values M/F (or male/female). **When absent, s. 72 runs under both
+    the male and the female table and passes only if both pass.** Any other value raises.
+16. **Spouse mortality** blends the RATES 50% male and 50% female (SOP 3530.01 "blended mortality rates"), not
+    the values. The spouse's date of birth is `spouse.dob`.
+17. **Generational mortality.** q(age, year) = CPM2014 q(age) x product over years 2015 to the payment's calendar
+    year of (1 - CPM-B(age, year)), the base being the beginning of 2014 and each year's scale applying to
+    the prior year's rate, as the workbook states. The age is the age last birthday at the month's start, and
+    the improvement for each year is read at that same age (not the age the person had in that year).
+    *Unverified.*
+18. **After 2030** the CPM-B rate for 2030 applies to every later year (the workbook stops at 2030 and does not
+    say). *Unverified.*
+19. **Within a year of age** a constant force: monthly q = 1 - (1 - q)^(1/12). *Unverified.*
+20. **Interest.** Annualize each reported semi-annual yield ((1 + y/2)^2 - 1), add the spread, floor at 0, round
+    to the nearest 0.1% (half up), in that order (SOP 3540.05, .09, .14). The first-10-years rate discounts
+    payments up to month 120; later payments are discounted at the first rate for 10 years and the second
+    beyond.
+21. **Month of rates.** The month before the start date; if not published, the latest published month (the
+    specification); a month older than the series held refuses.
+22. **Values compared.** Early: the annual pension as calculated (after cap and reduction, unrounded) / 12,
+    monthly in advance from the start date. Normal: the capped section-4 pension, unreduced, / 12, monthly in
+    advance from the normal retirement date.
+23. **Death before the normal retirement date** gives no value in the normal pension (the plan text provides no
+    pre-retirement death benefit). This makes the normal value SMALLER than a reading that valued a death
+    benefit, so it makes the check easier to pass. *Unverified;* the author may want the stricter reading.
+24. **Form in the deferred value.** The 60-month guarantee and the survivor's 60% run from the normal retirement
+    date: the survivor is paid only after a member death after that date.
+25. **Start date equal to the normal retirement date:** s. 72 is not applicable (`applicable` false, `pass`
+    true).
+26. **Spread corners.** s1 and s2 each at 0 and 1.5%; pass only if every corner (and every member table run)
+    passes.

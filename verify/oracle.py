@@ -117,7 +117,7 @@ def _round_cents(x: Decimal) -> Decimal:
 
 # ---------------------------------------------------------------------------------------------- main
 
-def expected(member: dict, retirement_date: str) -> dict:
+def expected(member: dict, retirement_date: str, cpm_path: str | None = None) -> dict:
     """Expected retirement pension for a member of the fictional plan.
 
     member: {"dob": "YYYY-MM-DD", "joined": "YYYY-MM-DD", "earnings": {"YYYY": amount}, "spouse": obj|None}
@@ -126,13 +126,15 @@ def expected(member: dict, retirement_date: str) -> dict:
     Returns a JSON-safe dict (keys and types in verify/README.md). Money fields are None whenever the
     plan gives the desk no amount to pay (ineligible, postponed, or an earnings year missing).
     Raises UnsupportedYear when a needed published figure is not in the supplied table.
+    s8503 and s72 (legal.py) are filled whenever an amount is; s72 needs the CPM2014 workbook (cpm_path, the
+    CPM2014_XLSX environment variable, or the local cache) and reports pass None with a reason without it.
     """
     with localcontext() as ctx:
         ctx.prec = PRECISION
-        return _expected(member, retirement_date)
+        return _expected(member, retirement_date, cpm_path)
 
 
-def _expected(member: dict, retirement_date: str) -> dict:
+def _expected(member: dict, retirement_date: str, cpm_path: str | None) -> dict:
     dob = date.fromisoformat(member["dob"])
     joined = date.fromisoformat(member["joined"])
     r = date.fromisoformat(retirement_date)
@@ -160,6 +162,8 @@ def _expected(member: dict, retirement_date: str) -> dict:
         "s8504_binds": None,
         "annual": None,
         "monthly": None,
+        "s8503": None,
+        "s72": None,
     }
     out["points_months"] = out["age_months"] + out["service_months"]
     nrd_birthday = birthday(dob, NORMAL_AGE_YEARS)
@@ -228,6 +232,16 @@ def _expected(member: dict, retirement_date: str) -> dict:
     annual = capped * (1 - out["reduction"])
     out["annual"] = annual
     out["monthly"] = format(_round_cents(annual / 12), "f")  # rounded once, from the unrounded annual; 2 places
+
+    # Legal checks (docs/legal-checks.md), implemented in legal.py.
+    import legal  # noqa: PLC0415 (legal imports this module's date helpers)
+    out["s8503"] = legal.s8503_check(capped, annual, r, dob, joined)
+    if not out["s8503"]["pass"]:
+        out["referrals"].append(legal.S8503_REFERRAL)
+    out["s72"] = legal.s72_for_case(member, annual, capped, r, out["normal_retirement_date"],
+                                    out["form_code"], cpm_path)
+    if out["s72"]["pass"] is False:
+        out["referrals"].append(legal.S72_REFERRAL)
     return _finish(out)
 
 
