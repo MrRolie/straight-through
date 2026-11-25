@@ -16,7 +16,7 @@ The annualized lifetime pension may not exceed `X × (1 − 0.0025 × Y)`, where
 - early retirement eligibility service is the plan's credited service, from the date of joining.
 - Reading taken: `Y` counts complete months, as the author ruled for plan section 5.3 (2026-11-25).
 
-Expected: never binding for this plan, whose own reduction runs to the later of age 62 and 85 points. The check
+Expected: never binding for this plan, whose own reduction runs to the earlier of age 62 and 85 points, both later than the dates this rule names. The check
 exists so that a change to the plan that breaks the rule is caught.
 
 ## 2. Supplemental Pension Plans Act, s. 72: value of the early pension
