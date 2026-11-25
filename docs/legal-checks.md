@@ -1,0 +1,47 @@
+# Legal checks on a retirement pension: s. 8503 and s. 72
+
+Decided by the author on 2026-11-25: both checks are built now. This page is the specification. The desk
+(`services/desk`) and the separate calculator (`verify/`) each implement it on their own; neither reads the
+other's code. A case that fails either check goes to the reviewer with the rule cited.
+
+## 1. Income Tax Regulations, s. 8503(3)(c)(ii): early retirement
+
+Source: C.R.C., c. 945, s. 8503(3)(c), Justice Laws Website (reproduced under SI/97-5; unofficial).
+
+The annualized lifetime pension may not exceed `X × (1 − 0.0025 × Y)`, where:
+- `X` is the pension with no reduction for age or service (plan section 4, after the s. 8504 cap);
+- `Y` is the number of months from the day the pension starts to the earliest of the day the member
+  (A) reaches age 60, (B) has 30 years of early retirement eligibility service, (C) has age plus service equal to
+  80 (age in years including any fraction), each counted as if the member stayed employed;
+- early retirement eligibility service is the plan's credited service, from the date of joining.
+- Reading taken: `Y` counts complete months, as the author ruled for plan section 5.3 (2026-11-25).
+
+Expected: never binding for this plan, whose own reduction runs to the later of age 62 and 85 points. The check
+exists so that a change to the plan that breaks the rule is caught.
+
+## 2. Supplemental Pension Plans Act, s. 72: value of the early pension
+
+Source: CQLR c R-15.1, s. 72 (cited, not reproduced): the value of the early retirement pension must be equal to or
+greater than the value of the normal pension, discounted to the date the early pension starts.
+
+Test: at the start date, value(early pension as calculated) ≥ value(unreduced section-4 pension starting at the
+normal retirement date). Both are valued in the member's own form (plan section 6: 60% joint and survivor with a
+spouse, else life with 60 months guaranteed), paid monthly in advance, not indexed.
+
+Basis (regulation r. 6, s. 67.4: CIA Standards of Practice subsections 3530 and 3540, and the mortality table the
+Actuarial Standards Board promulgated on 9 June 2015, sex-specific):
+- **Mortality.** CPM2014 (composite) with improvement scale CPM-B, generational from the table's base year 2014,
+  the member's own sex. The record holds no spouse sex: blended 50% male, 50% female for the spouse (SOP 3530.01).
+  Source file: the CIA's "Canadian Pensioners' Mortality 2014, Tables 1: CPM 2014 Rates" workbook, fetched at run
+  time and cached outside version control, never committed (the CIA states no reuse terms beyond "All rights
+  reserved"; see `docs/data-licences.md`).
+- **Interest.** SOP 3540.05 to .09 and .14: i7, iL from Statistics Canada series v122542 and v122544
+  (`rules/rates-statcan.json`), annualized from the reported semi-annual yields; first 10 years `i7 + s1`, after
+  `iL + 0.5 × (iL − i7) + s2`, floored at 0, rounded to the nearest 0.10%.
+- **Spreads.** s1 and s2 come from FTSE Canada bond indexes, which are not public. Each is floored at 0 and capped at
+  1.5% (SOP 3540.07, .08). The check runs at the four corners (s1, s2) ∈ {0, 1.5%}² and passes only if it passes at
+  all four. A pass therefore holds whatever the spreads are; a fail at any corner sends the case to review.
+- **Month of rates.** SOP 3540.02 uses the month before the valuation date. For a start date whose preceding month
+  is not yet published, the latest published month is used, and the statement says which month.
+
+Expected: passes with a wide margin for this plan, whose reduction (3% a year) is smaller than an actuarial one.
