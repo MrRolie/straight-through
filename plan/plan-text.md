@@ -3,7 +3,7 @@
 **FICTIONAL.** This plan, its sponsor and its members are invented for a software demonstration. They resemble no
 real plan or employer. Nothing here is actuarial or legal advice.
 
-**UNREVIEWED DRAFT (2026-11-25).** The author, who judges these rules, has not yet reviewed them. The product relies on them only after that review.
+Reviewed by the author on 2026-11-25 (see `docs/worked-examples.md` for the rulings). In 5.3, "each complete month" counts whole months only.
 
 ## 1. Registration and governing law
 1.1 The plan is a defined benefit plan registered in Québec under the Supplemental Pension Plans Act (CQLR c
@@ -35,8 +35,9 @@ retirement age).
 5.2 The pension is not reduced if, at the retirement date, the member is at least 62 or has at least 85 points.
 5.3 Otherwise, the pension of section 4 is reduced by 0.25% for each complete month between the retirement date
 and the earlier of the member's 62nd birthday and the date the member would reach 85 points.
-5.4 This reduction is smaller than an actuarial reduction, so the value of the early pension is not less than the
-value of the normal pension (s. 72 of the Act). Spike note: this sentence is a design claim for the judge.
+5.4 The value of the early pension may not be less than the value of the normal pension (s. 72 of the Act), and the
+pension may not exceed the limit of s. 8503(3)(c) of the Income Tax Regulations. Both are checked on every case
+(`docs/legal-checks.md`); a case that fails either goes to a reviewer.
 
 ## 6. Form of pension
 6.1 A member with a spouse at the retirement date receives a joint and survivor pension: on the member's death,
