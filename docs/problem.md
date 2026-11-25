@@ -11,7 +11,7 @@ English), plus an approve, a reject, a rerun and an outage. This file is what th
 A member asks to retire. The desk must: read the request; find the member; check the request against the record,
 the plan and the law; calculate the pension; enter the case in the administration system; send the member a
 statement; and hand anything it cannot settle to a person, with the reasons. Straight-through means a case that goes
-from arrival to statement sent with no human touch. By his ruling (2026-11-25), a clean case's statement goes out
+from arrival to statement sent with no human touch. By the author's decision (2026-11-25), a clean case's statement goes out
 untouched; only flagged cases reach the reviewer.
 
 ## What the spike showed
@@ -46,18 +46,31 @@ untouched; only flagged cases reach the reviewer.
    USD), so under 0.01 USD per hundred cases, retries included. The run cap (5 USD) and month cap (25 USD) sit in the
    gateway and are checked before each call.
 
+9. **A failed case cannot be re-driven by resending it.** After the robot outage, the same request sent again was
+   taken for a duplicate at "Seen before?" and stopped; the case stayed at "received". The gate treated "seen" as
+   "done". The product stops a duplicate only when its case is past intake, and re-drives a failed case from its
+   recorded state, not from the mailbox.
+10. **The spend rails work, with two holes.** With the run cap set to a hundredth of a cent, the second call of a
+    run was refused before it reached the model and left no ledger row. Holes: the spike's run id was one n8n
+    execution, so a run held one call and the 5 USD stop could never be reached; and a model missing from the price
+    table would be called and never priced. The product defines a run (one evaluation run, or one intake day),
+    refuses an unpriced model before calling, and keeps the cost ledger as a tracked file (`data/costs/`).
+11. **The amounts reproduce.** The spike's three statements were recomputed from the plan text and the CRA rows by
+    a script that does not use the desk's code: all three monthly amounts matched to the cent. Doing it raised a
+    rule question (the 85-point date can fall mid-month), now in `docs/worked-examples.md`.
+
 ## What the product must measure (none of it was measured in the spike)
 
 - A labelled set from the seeded generator: requests written in many ways (French and English, dates in words,
   missing or contradictory facts, typos, questions, the wrong request type), each with its truth from the generator.
   A held-out part is never used to tune the prompt.
-- Expected amounts from a calculator written separately from the desk's rule code, and from worked examples he
-  approves.
+- Expected amounts from a calculator written separately from the desk's rule code, and from worked examples the
+  author approves.
 - Reported with counts: straight-through rate; error rate per extracted field; error rate of final amounts; share
   sent to review and how many of those needed it; clean cases that were in fact wrong (the costly miss); model cost
   per hundred cases.
 
-## The rules he must judge before the product relies on them
+## The rules the author must judge before the product relies on them
 
 The plan text is a spike draft (`plan/plan-text.md` on the spike branch): the step-rate accrual (1.3% / 2.0% around
 the average YMPE), final average earnings over three years, unreduced at 62 or 85 points, 0.25% per month otherwise,
@@ -68,5 +81,5 @@ of s. 8503 are not checked. Termination, with the commuted value basis, comes se
 ## What the product adds that the spike skipped
 
 n8n in queue mode with a worker and external task runners (approved); the case-level error path and re-drive; the
-mailbox reconciliation check; the form mapped without the model; the measurement harness and its report; a README a
+mailbox reconciliation check; an egress check that can fail behind the claim that nothing leaves the machine except model calls; the form mapped without the model; the measurement harness and its report; a README a
 stranger can run with one command and their own key; the write-up from discovery to production; the reading path.
