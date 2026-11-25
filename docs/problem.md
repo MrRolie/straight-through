@@ -1,0 +1,72 @@
+# The problem, as the spike taught it (2026-11-25)
+
+The spike (branch `spike/first`, never merged) ran retirement requests end to end: mail and a web form in, an AI
+step reading the request, a robot reading the member's record from the old system's screens, a rule check and
+calculation, the case entered in the old system through its screens, a PDF statement mailed to a local mail
+catcher, a reviewer's queue that resumes the waiting run, and an error workflow. Five invented requests (French and
+English), plus an approve, a reject, a rerun and an outage. This file is what the product is built from.
+
+## The process
+
+A member asks to retire. The desk must: read the request; find the member; check the request against the record,
+the plan and the law; calculate the pension; enter the case in the administration system; send the member a
+statement; and hand anything it cannot settle to a person, with the reasons. Straight-through means a case that goes
+from arrival to statement sent with no human touch. By his ruling (2026-11-25), a clean case's statement goes out
+untouched; only flagged cases reach the reviewer.
+
+## What the spike showed
+
+1. **The model reads well; its self-rated confidence is worthless.** On five requests every extracted field was
+   right. Asked to rate its own confidence, it said "low" on all five with invented reasons. Routing therefore rests
+   only on checks a reader can verify: each extracted field against the old system's record, the dates against the
+   plan, and anything the member asks. The model's notes are shown to the reviewer, never used to route.
+2. **An idempotency key must belong to the message, never to the run.** n8n's mail trigger delivered two messages in
+   one execution. With no Message-ID header, the spike's fallback key was the execution id; the second request got the
+   first one's key, was taken for a duplicate and vanished without a trace. The fix: the message's own id, else a
+   fingerprint of its content; a duplicate is recorded on the case, never dropped silently. The product adds the
+   instrument that would have caught it: every message in the desk mailbox maps to exactly one case, and a run fails
+   when one does not.
+3. **A structured form does not need a model.** Its fields map directly. The model reads free text only (emails and
+   the form's comment box), which is also where its cost and its errors live.
+4. **The old system can be operated through its screens, both ways.** The robot reads the member and earnings
+   screens and enters the case through the entry and confirm screens. A rerun does not act twice because the robot
+   first searches by the external reference. "System busy" screens are retried inside the robot; a robot outage is
+   retried by n8n and then reaches the error workflow.
+5. **The error path must land on the case.** The spike's error workflow recorded which node failed and why, but not
+   which case; the case stayed half-done with no owner. In the product the case is marked failed, shown on the desk,
+   and can be re-driven; the rerun is safe because of point 4.
+6. **The reviewer's queue must survive a restart.** Waiting n8n runs are resumed by URL; the desk keeps each case's
+   state and resume URL. Resetting the desk orphaned waiting runs. The desk is the source of truth for case state;
+   the product reconciles its queue against n8n's waiting executions at start.
+7. **n8n works as code here.** Workflows written as files import with `n8n import:workflow`, activate with
+   `n8n publish:workflow`, and the owner account comes from environment variables. No credential holds the model key:
+   n8n calls the gateway with the HTTP Request node. The only stored credentials are the local mail catcher's
+   throwaway values.
+8. **Cost is small.** gpt-5-nano with minimal reasoning: about 0.000075 USD per request read (10 calls, 0.000755
+   USD), so under 0.01 USD per hundred cases, retries included. The run cap (5 USD) and month cap (25 USD) sit in the
+   gateway and are checked before each call.
+
+## What the product must measure (none of it was measured in the spike)
+
+- A labelled set from the seeded generator: requests written in many ways (French and English, dates in words,
+  missing or contradictory facts, typos, questions, the wrong request type), each with its truth from the generator.
+  A held-out part is never used to tune the prompt.
+- Expected amounts from a calculator written separately from the desk's rule code, and from worked examples he
+  approves.
+- Reported with counts: straight-through rate; error rate per extracted field; error rate of final amounts; share
+  sent to review and how many of those needed it; clean cases that were in fact wrong (the costly miss); model cost
+  per hundred cases.
+
+## The rules he must judge before the product relies on them
+
+The plan text is a spike draft (`plan/plan-text.md` on the spike branch): the step-rate accrual (1.3% / 2.0% around
+the average YMPE), final average earnings over three years, unreduced at 62 or 85 points, 0.25% per month otherwise,
+a subsidised 60% joint and survivor form, and the claim that this reduction meets s. 72 of the Act by design. The
+Income Tax Regulations check is partial: only the defined benefit limit of s. 8504; the early-retirement conditions
+of s. 8503 are not checked. Termination, with the commuted value basis, comes second.
+
+## What the product adds that the spike skipped
+
+n8n in queue mode with a worker and external task runners (approved); the case-level error path and re-drive; the
+mailbox reconciliation check; the form mapped without the model; the measurement harness and its report; a README a
+stranger can run with one command and their own key; the write-up from discovery to production; the reading path.
