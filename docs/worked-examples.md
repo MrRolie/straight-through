@@ -1,7 +1,9 @@
-# Worked examples (UNREVIEWED)
+# Worked examples
 
-**Status: awaiting the author's review (2026-11-25).** The labelled set's expected amounts rest on these examples
-once approved. Every plan, member and number here is fictional; the YMPE and the defined benefit limit are the
+**Status: reviewed by the author on 2026-11-25.** Rulings: question 1, complete months; question 2, build the s. 72
+and s. 8503 checks now (`docs/legal-checks.md`); question 4, section 8.3 as drafted; questions 5 and 6, accepted
+as drafted. The tables below show B and C under the count-up reading the author did not choose; the amounts that
+apply are B 6 months, 5,156.29 and C 31 months, 797.24. Every plan, member and number here is fictional; the YMPE and the defined benefit limit are the
 Canada Revenue Agency's published figures (see `rules/figures.json` and `docs/data-licences.md`).
 
 Computed from `plan/plan-text.md` by a script written separately from the desk's calculation code, and again by the
