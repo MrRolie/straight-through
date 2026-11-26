@@ -4,7 +4,8 @@
 legal advice.
 
 `oracle.py` computes the expected retirement pension of a member of the invented plan in `plan/plan-text.md`;
-`legal.py` adds the two legal checks of `docs/legal-checks.md` (s. 8503(3)(c)(ii) and s. 72). They are written
+`legal.py` adds the two legal checks of `docs/legal-checks.md` (s. 8503(3)(c)(ii) and s. 72);
+`termination.py` computes a termination of active membership from `docs/termination.md` and plan section 9. They are written
 from the plan text, that specification, the published figures below, `rules/rates-statcan.json`, the CIA
 Standards of Practice (3530, 3540) and the CIA's CPM2014 workbook only, and share no code with the automation
 they measure. Its expected amounts are the reference a labelled test set is scored against, so where the plan is
@@ -193,3 +194,53 @@ None of these has been checked by an actuary; the ones marked *unverified* rest 
     true).
 27. **Spread corners.** s1 and s2 each at 0 and 1.5%; pass only if every corner (and every member table run)
     passes.
+
+## Termination (`termination.py`)
+
+`expected_termination(member, termination_date, request=None, cpm_path=None) -> dict`, JSON-safe. Keys:
+`termination_date`, `valuation_date`, `normal_retirement_date`, `transfer_cutoff`, `in_scope`, `transfer_right`,
+`service_months`, `fae_years`, `fae`, `average_ympe`, `deferred_annual_uncapped`, `s8504_limit`, `s8504_binds`,
+`deferred_annual` (P), `options` (every commencement date with age and points in months, reduction months, reduction
+and annual pension), `earliest_unreduced` (U), `forms_valued`, `rates_month`, `i7_annual`, `iL_annual`,
+`member_table`, `spouse_table`, `corners` (for each spread corner: rates, value at NRD, the maximum value and its
+date, the value at U, each with its form, whether SOP 3530.06 applies, and the commuted value), `value` (`high` at
+spreads (0, 0), `low` at (1.5%, 1.5%), `inner_corners_inside`), `s8517`, `s66`, `s143` and `review_reasons`.
+Exact decimals as strings; values in cents as strings. When the value cannot be computed, `value` is null and
+`review_reasons` says why; null is never a value.
+
+**Computable window:** termination dates from 2026-06-01 to 2026-11-30. The rates month (the month before) must be
+published (2026-05 to 2026-10 are held), the three FAE years need a YMPE and the termination year a defined benefit
+limit (`rules/figures.json`). `oracle.py`'s own figure tables are tested equal to that file.
+
+### Readings taken for termination
+
+T1. **Credited service** = complete months from the date of joining to the termination date itself (plan 9.1, "as
+    if it were a retirement date", and spec section 2, "to the termination date"), the termination date being the
+    member's last day (R10). The alternative, counting through the end of that last day (to the next day), adds a
+    month whenever the next day is the joining day of the month (for example joined on the 1st, last day the 30th
+    of June).
+T2. **Valuation date, FAE years, age for s. 8517** are all taken at the termination date.
+T3. **Commencement candidates** start at the first of a month on or after the 55th birthday AND after the
+    termination date (a member active on that date cannot have started a pension), and run to the NRD.
+T4. **Form with a spouse**: the larger of the 60% joint and survivor and the guaranteed form, chosen separately at
+    each commencement date and each spread corner (SOP 3520.10). Without a spouse: the guaranteed form.
+T5. **SOP 3530.06** fires when any date before NRD has a value strictly above N = V(NRD). The maximum is over all
+    candidates; on a tie the earliest date. U is the first candidate whose reduction is zero.
+T6. **Lives at C**: the member and the spouse are alive at C with certainty (interest only before C, spec 5.3).
+    Survival from C is the month-by-month product from C (computed once from the first candidate and taken as a
+    ratio, which is the same product).
+T7. **s. 8517 age with its fraction** = completed years + days since the last birthday / days in that year of age
+    (as reading 13). A = P (capped). The factor interpolates only where the next age's factor is higher.
+T8. **Cash excess** is measured on the full value at each end (not on the s. 143 first payment), against the
+    prescribed amount rounded to cents.
+T9. **Rounding.** Values are computed in floating point and rounded half-up to cents; the s. 66 test, the s. 8517
+    excess and s. 143 use the rounded ends. s. 143: first payment = value x min(1, degree) rounded half-up to
+    cents; balance = value - first payment.
+T10. **s. 66 threshold** = 20% of the termination year's YMPE (R8); "under" is strict.
+T11. **Member sex absent**: the value is not computed and the case says why (no fallback to both tables: there is
+    no pass to bound).
+T12. **The request argument** is not read: no key of it is specified yet. Every case carries the plan 9.12 and the
+    R10 confirmation reasons.
+T13. **Inner corners** outside the two ends add a review reason; nothing is clamped.
+T14. **An FAE year without earnings** stops the calculation with a review reason; a termination within 10 years of
+    the NRD (out of scope) stops before the pension is computed.
