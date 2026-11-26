@@ -24,7 +24,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from pathlib import Path
 
-from oracle import add_months, complete_months
+from oracle import add_months, complete_months, exact, fmt
 
 HERE = Path(__file__).resolve().parent
 RATES_PATH = HERE.parent / "rules" / "rates-statcan.json"
@@ -68,7 +68,7 @@ def points_80_date(dob: date, joined: date, start: date, stop: date) -> date | N
     return None
 
 
-def s8503_check(x_annual: Decimal, annual: Decimal, start: date, dob: date, joined: date) -> dict:
+def s8503_check(x_annual, annual, start: date, dob: date, joined: date) -> dict:
     """X = section-4 pension after the s. 8504 cap, no reduction; annual = the pension as calculated."""
     date_a = add_months(dob, 60 * 12)  # (A) age 60
     date_b = add_months(joined, 30 * 12)  # (B) 30 years of early retirement eligibility service
@@ -77,7 +77,8 @@ def s8503_check(x_annual: Decimal, annual: Decimal, start: date, dob: date, join
     clause = min((k for k in dates if dates[k] is not None), key=lambda k: (dates[k], k))
     earliest = dates[clause]
     y = complete_months(start, earliest)  # 0 when earliest <= start
-    limit = x_annual * (1 - Decimal("0.0025") * y)
+    x_annual, annual = exact(x_annual), exact(annual)  # exact arithmetic (fractions)
+    limit = x_annual * (1 - Fraction(1, 400) * y)
     return {
         "x": _dec_s(x_annual),
         "dates": {k: (v.isoformat() if v else None) for k, v in dates.items()},
@@ -445,5 +446,5 @@ def s72_for_case(member: dict, early_annual: Decimal, normal_annual: Decimal, st
         return {"applicable": True, "pass": None, "refused": str(e), "corners": []}
 
 
-def _dec_s(x: Decimal) -> str:
-    return format(x.normalize(), "f")
+def _dec_s(x) -> str:
+    return fmt(x)

@@ -172,6 +172,19 @@ class Rounding(unittest.TestCase):
         self.assertEqual(r["monthly"], "10108.33")
 
 
+class ExactArithmetic(unittest.TestCase):
+    def test_rounding_helpers_are_exact(self):
+        # 616,199.22 / 12 = 51,349.935 exactly: half up to 51,349.94 (Decimal division at 40 digits could leave
+        # ...934999... and round down).
+        from fractions import Fraction
+        from oracle import cents, fmt
+        self.assertEqual(cents(Fraction(61619922, 1200)), "51349.94")
+        self.assertEqual(cents(Fraction(-1, 200)), "-0.01")  # half away from zero
+        self.assertEqual(cents(Fraction(1, 3)), "0.33")
+        self.assertEqual(fmt(Fraction(1026898125, 25000)), "41075.925")  # terminating: every digit
+        self.assertTrue(fmt(Fraction(1, 3)).startswith("0.3333333333"))  # repeating: 40 digits
+
+
 class Limits(unittest.TestCase):
     def test_s8504_binds(self):
         # per year (2,787.2 + 2% x (1,200,000 - 214,400))/3 = 22,499.2/3 = 7,499.73 > 4,043.33.
