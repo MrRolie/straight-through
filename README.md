@@ -201,7 +201,7 @@ No refund case arose here: the short-service members with a transfer right were 
 nearest, 11 months of service, at 15,792.94 against 14,920.00); the tuning split had one, whose range the separate
 calculator matched.
 Every termination case waits for the reviewer, so no termination statement was entered or sent during the run;
-after it, an approved case with a value was entered as type T and sent, and the drill below approved another.
+the failure drill below approved one with a value, which was entered as type T and sent (T-000041).
 
 **Retirement on version 1.2.** `heldout7` was run a second time on this version
 (`docs/measurements/eval-heldout7-20261126T023826Z.md`; no change came from its first run, so it is still held out,

@@ -1,6 +1,6 @@
 # Termination: worked examples
 
-Approved by the author on 2026-11-26 (card picks): R2, deferred members keep the section 5 reduction (plan 9.3);
+Approved by the author on 2026-11-26 (the author's choices): R2, deferred members keep the section 5 reduction (plan 9.3);
 R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the stated termination date is the last
 day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and R4 to R9
 and the four worked examples accepted as drafted. Four figures were then corrected by one cent each when the rounding

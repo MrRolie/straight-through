@@ -413,7 +413,7 @@ Three reviews were done by agents with fresh context, reading the code and the l
 
 ## 7. Termination, version 1.2
 
-**Discovery and the spike.** The author's card of 2026-11-26 asked for termination requests: commuted values at
+**Discovery and the spike.** The author's decision of 2026-11-26 asked for termination requests: commuted values at
 both ends of the spread band (the FTSE index data behind the spreads is paid and not used), every case with a
 transfer value to the reviewer, and SOP 3530.06 applied to termination values. The Act's termination sections, its
 regulation's statement contents (r. 6 s. 58) and value basis (s. 67.4), SOP 3520 to 3550 and ITR s. 8517 were read
@@ -459,8 +459,9 @@ the author on four examples, not by an actuary. The desk's author wrote the work
 agreement with the desk is a regression only; the separate calculator is the comparison that counts, and its
 readings were compared through its documented fields, not its code. No refund case arose in the held-out split
 (one did in the tuning split, and agreed). No reviewer acted during the run, so no termination was entered or sent
-in it. After the run, on the same stack, an approved case with a value was entered as type T through the screens
-(T-000007) and its statement sent; approving a case past the cutoff was refused (409). On the tuning stack, before
+in it. The failure drill (`docs/measurements/drill-20261126T024554Z.md`) approved a termination case with a value;
+it was entered as type T through the screens (T-000041) and its statement sent, and a second submit was refused (409).
+The desk also refuses to approve a case past the cutoff (409). On the tuning stack, before
 that refusal existed, such a case was approved, entered, and then failed at printing because it has no statement;
 that is why the refusal was added.
 
