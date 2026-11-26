@@ -83,9 +83,11 @@ The gates are checked in the order of this table; the first that applies returns
 
 ## Ambiguities and the readings chosen
 
-These readings are the oracle's own. The plan's judge has not ruled on them; any of them may be changed by that
-ruling, and a disagreement with the automation on one of them is a reading difference to be ruled on, not a bug
-on either side.
+Readings 1 to 11 below were the oracle's own; the author approved them on 2026-11-25 ("the rest as drafted",
+which covers reading 1, the 29 February birthday), after ruling reading 3 (complete months) the same day.
+The later readings, 12 to 27 (legal checks) and T1 to T15 (termination), are pending the author's look unless
+marked otherwise. A disagreement with the automation on a pending reading is a reading difference to be ruled
+on, not a bug on either side.
 
 1. **Month arithmetic at month ends (29 February births, joins on the 29th to 31st).** The plan counts
    "complete months" but does not say when a month is complete if the start day does not exist in the end
