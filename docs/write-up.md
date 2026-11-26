@@ -522,7 +522,9 @@ note and that row's label), and a rescore now always writes its own file.
 page agree, which is not the same as being right. Where they read the page differently, the split did not reach:
 the generator draws birthdays from days 1 to 28, so the 29 February reading (R16: the desk says 1 March, the
 calculator 28 February, which moves every reduced option by a month when the 62nd birthday ends the reduction) and
-the calculator's rounding of some exact half cents down were found offline only. No reviewer acted during the run.
+the calculator's rounding of some exact half cents down were found offline only. No reviewer acted during the run;
+afterwards the failure drill ([drill-20261126T033409Z](measurements/drill-20261126T033409Z.md)) approved one 58(5)
+case from it, which was entered as type T (T-000007) and its one statement sent, and every other step held.
 
 ## 8. What a production run would still need
 

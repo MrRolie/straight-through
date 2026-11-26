@@ -206,7 +206,8 @@ it also found the separate calculator rounding some exact half cents down, and t
 29 February birthday differently (R16). Neither occurred in this run (the generator draws days 1 to 28).
 
 The limits of version 1.2 apply. Every termination waits for the reviewer, so no statement was entered or sent in
-the run. The 58(5)
+the run. After it, the failure drill (`docs/measurements/drill-20261126T033409Z.md`) approved one 58(5) case from
+it: entered as type T through the screens (T-000007), one statement to the member's mailbox; every step held. The 58(5)
 statement says "none" for early benefits, seizures and partitions because the old system holds no such record; the
 reviewer confirms it on each case.
 
