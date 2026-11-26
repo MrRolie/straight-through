@@ -1,6 +1,11 @@
 # Termination of active membership: the specification
 
-**DRAFT, UNREVIEWED.** This page specifies how the desk handles a member who leaves employment before retirement
+**Status.** Approved by the author on 2026-11-26 (card picks): R2, deferred members keep the section 5 reduction (plan 9.3);
+R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the stated termination date is the last
+day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and R4 to R9
+and the four worked examples accepted as drafted.
+
+This page specifies how the desk handles a member who leaves employment before retirement
 (plan section 9, itself a draft the author has not yet approved). The author's rulings of 2026-11-26 are marked
 as such; every other choice is the project's reading, listed under Readings, and waits for the author's look.
 A desk and a separate calculator each implement this page without importing the other: in the spike, the

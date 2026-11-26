@@ -5,7 +5,7 @@ real plan or employer. Nothing here is actuarial or legal advice.
 
 Approved by the author on 2026-11-25 (see `docs/worked-examples.md` for the choices made). In 5.3, "each complete month" counts whole months only.
 
-**Section 9 is a DRAFT, UNREVIEWED:** the approval above covers sections 1 to 8 only.
+Section 9 was approved by the author on 2026-11-26 (see `docs/termination.md`, readings).
 
 ## 1. Registration and governing law
 1.1 The plan is a defined benefit plan registered in Québec under the Supplemental Pension Plans Act (CQLR c
@@ -56,7 +56,7 @@ the spouse receives 60% of the pension for life (s. 87 of the Act). The plan pay
 birth, each matching the plan's record, and arrives through the plan's form or from the email address on record.
 Any other request is referred to a reviewer.
 
-## 9. Termination of active membership (DRAFT, UNREVIEWED)
+## 9. Termination of active membership
 The author has not reviewed this section. Its specification is `docs/termination.md`.
 
 9.1 A member whose employment ends before a pension starts ceases to be an active member on the termination date.
