@@ -218,7 +218,7 @@ class H(BaseHTTPRequestHandler):
                 return self.send("RECHERCHE DOSSIER", '<p id="result">AUCUN DOSSIER</p>')
             return self.send("RECHERCHE DOSSIER",
                              f'<p id="result">DOSSIER <span id="dosno">{r["type"]}-{r["id"]:06d}</span> '
-                             f'PARTICIPANT {r["no"]} RENTE {money(r["rente"])}</p>')
+                             f'PARTICIPANT {r["no"]} DATE {r["dretr"]} RENTE {money(r["rente"])}</p>')
         return self.send("ERREUR", '<p class="err">ERR 404 ECRAN INCONNU</p>', status=404)
 
     def do_POST(self):

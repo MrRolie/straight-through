@@ -316,10 +316,11 @@ def money(x):
 
 
 def drafted(c):
-    """Whether the desk has a statement to send: a calculation, and for a termination a value range (a member past
-    the transfer cutoff, or one whose value could not be computed, has none: docs/termination.md)."""
+    """Whether the desk has a statement to send: a calculation, and for a termination either a value range (a
+    member with a transfer right) or the immediate pension's options (past the cutoff). A value that could not be
+    computed, or ends that do not bound it, leave nothing to send (docs/termination.md)."""
     k = c.get("calc")
-    return bool(k) and (k.get("kind") != "termination" or k.get("low") is not None)
+    return bool(k) and (k.get("kind") != "termination" or k.get("low") is not None or bool(k.get("immediate")))
 
 
 def subject(c, fr):
