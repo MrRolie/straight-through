@@ -173,3 +173,12 @@ annual statements).
 - **R9.** The s. 8504 cap uses the termination year's limit.
 - **R10.** The date the request states is taken as the date active membership ended. Whether a member's "last day"
   is that date or the day before it is not settled; one day can move credited service by a complete month.
+
+## Rounding (seat's decision, 2026-11-26)
+
+Money is rounded half up to the cent once, then pieces are derived from the rounded amount, so that every figure
+on a statement adds up: the value is rounded first; the s. 143 first payment is the rounded value times the degree
+of solvency, rounded; the balance is the rounded value minus the first payment; the cash excess over the s. 8517
+limit is the rounded value minus the rounded limit. Rates and factors are not rounded except where the SOP says so
+(3540.14). This replaced the draft examples' rounding of each piece from unrounded values, which left one example's
+two pieces a cent more than its value; four figures in `docs/termination-examples.md` changed by one cent.
