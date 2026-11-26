@@ -114,6 +114,63 @@ class Request(unittest.TestCase):
             tm.expected_termination(self.M, "2026-06-30", None)
 
 
+class PastCutoff(unittest.TestCase):
+    def test_options_without_value(self):
+        # dob 1966-03-15: NRD 2031-04-01, cutoff 2021-04-01; last day 2026-07-31 is past it.
+        # S: 2016-01-01 -> 2026-07-31 = 126 months = 10.5 y. P = 10.5 x 1,158.40 = 12,163.20.
+        # Starts 2026-08-01 .. 2031-04-01: 57. At 2026-08-01 age 724 months, points 850: reduced to the 62nd
+        # birthday 2028-03-15 (85 points with S frozen: dob + 894 months, 2040): 19 complete months, 4.75%,
+        # 12,163.20 x 0.9525 = 11,585.448. U = 2028-03-01 (0 complete months to 2028-03-15).
+        r = tm.expected_termination(member("1966-03-15", "2016-01-01"), "2026-07-31", req("2026-07-31"))
+        self.assertFalse(r["in_scope"])
+        self.assertFalse(r["transfer_right"])
+        self.assertEqual(r["service_months"], 126)
+        self.assertEqual(r["deferred_annual"], "12163.2")
+        self.assertEqual(r["normal_retirement_date"], "2031-04-01")
+        self.assertEqual(len(r["options"]), 57)
+        first = r["options"][0]
+        self.assertEqual((first["commencement"], first["age_months"], first["points_months"]),
+                         ("2026-08-01", 724, 850))
+        self.assertEqual((first["reduction_months"], first["reduction"], first["annual"]),
+                         (19, "0.0475", "11585.448"))
+        self.assertEqual(r["earliest_unreduced"], "2028-03-01")
+        before_u = r["options"][[o["commencement"] for o in r["options"]].index("2028-03-01") - 1]
+        self.assertEqual(before_u["reduction_months"], 1)
+        self.assertEqual(r["options"][-1]["commencement"], "2031-04-01")
+        self.assertIsNone(r["value"])
+        self.assertEqual(r["s66"]["right"], "not computed")
+        self.assertIn("s. 66 past the cutoff: open for the author", r["review_reasons"])
+        self.assertTrue(any("s. 99" in x for x in r["review_reasons"]))
+
+    def test_day_after_cutoff_frozen_85_points(self):
+        # dob 1971-06-01, joined 2001-01-01, last day 2026-07-02 (cutoff 2026-07-01). S = 306.
+        # Starts 2026-08-01 .. NRD 2036-07-01: 120. 85 points with S frozen: dob + 714 months = 2030-12-01,
+        # before the 62nd birthday 2033-06-01: 52 complete months from 2026-08-01; U = 2030-12-01.
+        r = tm.expected_termination(member("1971-06-01", "2001-01-01"), "2026-07-02", req("2026-07-02"))
+        self.assertFalse(r["in_scope"])
+        self.assertEqual(r["service_months"], 306)
+        self.assertEqual(len(r["options"]), 120)
+        self.assertEqual((r["options"][0]["commencement"], r["options"][0]["reduction_months"]),
+                         ("2026-08-01", 52))
+        self.assertEqual(r["earliest_unreduced"], "2030-12-01")
+
+    def test_last_day_on_a_first_starts_next_month(self):
+        r = tm.expected_termination(member("1966-03-15", "2016-01-01"), "2026-08-01", req("2026-08-01"))
+        self.assertEqual(r["options"][0]["commencement"], "2026-09-01")  # R11: strictly after the last day
+
+    def test_on_or_after_normal_retirement_date(self):
+        # dob 1961-05-10: NRD 2026-06-01; last day 2026-06-30: no start up to NRD.
+        r = tm.expected_termination(member("1961-05-10", "1990-01-01"), "2026-06-30", req("2026-06-30"))
+        self.assertEqual(r["options"], [])
+        self.assertIsNone(r["earliest_unreduced"])
+        self.assertTrue(any("postponed" in x for x in r["review_reasons"]))
+
+    def test_request_contract_applies(self):
+        with self.assertRaises(ValueError):
+            tm.expected_termination(member("1966-03-15", "2016-01-01"), "2026-07-31",
+                                    {"termination_date": "2026-07-31", "received": "2026-08-02"})
+
+
 class Options(unittest.TestCase):
     def test_frozen_85_point_date_and_u_less_than_a_month_before(self):
         # dob 1971-08-20, joined 2001-06-15, T 2026-06-30: S = 300. 85 points with S frozen: dob + 720 months
@@ -179,7 +236,8 @@ class Rules(unittest.TestCase):
         self.assertEqual(tm.sop_3530_06([5.0, 7.0, 8.0], 0), (8.0, False, 2))
 
     def test_s8517_factor(self):
-        t = json.load(open(tm.ITR8517_PATH, encoding="utf-8"))
+        with open(tm.ITR8517_PATH, encoding="utf-8") as f:
+            t = json.load(f)
         self.assertEqual(tm.s8517_factor(D("45"), t), D("9.0"))
         self.assertEqual(tm.s8517_factor(D("48.9"), t), D("9.0"))
         self.assertEqual(tm.s8517_factor(D("49.5"), t), D("9.2"))  # 9.0 + 0.5 x 0.4
