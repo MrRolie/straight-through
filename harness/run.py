@@ -108,7 +108,7 @@ def termination_row(r, c, members, due=True):
                "termination_date", "service_months", "deferred_annual", "transfer_right", "transfer_cutoff",
                "earliest_unreduced", "rates_month", "low", "high", "first_payment", "balance", "limit_8517",
                "cash_above_limit", "refund", "statement_due", "normal_retirement_date", "immediate",
-               "earliest_start", "earliest_annual", "options")},
+               "earliest_start", "earliest_annual", "earliest_monthly", "earliest_before_received", "options")},
            "date_flag_right": flagged == (not want["date_confirmed"]),
            "transfer_right_agrees": k.get("transfer_right") == want["transfer_right"] if k else None}
     # A same-session regression (tools/termination_examples.py, written by the desk's author): never the oracle.
@@ -139,10 +139,17 @@ PAST_FIELDS = [("transfer_right", "transfer_right", "exact"), ("statement_due", 
 
 
 def options_differ(desk, oracle):
-    """Every start date, its reduction months and its annual pension in cents (the calculator's `annual_cents`,
-    rounded once from its exact value), both sides in the same order."""
-    d = [(o["commencement"], o["reduction_months"], cents(Decimal(str(o["annual"])))) for o in desk or []]
-    g = [(o["commencement"], o["reduction_months"], cents(Decimal(str(o["annual_cents"])))) for o in oracle or []]
+    """Every start date, its reduction months, its annual pension in cents (the calculator's `annual_cents`, rounded
+    once from its exact value) and its monthly pension in cents (the calculator gives none: its exact annual / 12,
+    rounded half up once), both sides in the same order."""
+    import fractions
+    d = [(o["commencement"], o["reduction_months"], cents(Decimal(str(o["annual"]))), cents(Decimal(str(o["monthly"]))))
+         for o in desk or []]
+    g = []
+    for o in oracle or []:
+        m = fractions.Fraction(Decimal(str(o["annual"]))) / 12 * 100
+        g.append((o["commencement"], o["reduction_months"], cents(Decimal(str(o["annual_cents"]))),
+                  Decimal((m.numerator * 2 + m.denominator) // (2 * m.denominator)) / 100))
     return d != g
 
 
@@ -166,6 +173,9 @@ def compare_termination(k, r, members, due=True):
     bad = [f for f, g, kind in fields if differ(kind, k or {}, f, flat, g)]
     if past and options_differ((k or {}).get("options"), o.get("options")):
         bad.append("options")
+    if past and (k or {}).get("options") and "earliest_monthly" in k \
+            and k["earliest_monthly"] != k["options"][0].get("monthly"):
+        bad.append("earliest_monthly")             # the 58(5)(b) monthly amount is the first option's
     return {"verdict": "agree" if not bad else "disagree: " + ", ".join(bad),
             "oracle": {g: flat.get(g) for _, g, _ in TERM_FIELDS} | {"in_scope": o.get("in_scope"),
                                                                      "statement_due": o.get("statement_due"),
@@ -454,7 +464,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
               f"| &nbsp; valued (a range computed) / refund right / s. 8517 limit inside the range | {tcount['valued']} / {tcount['refund_yes']} / {tcount['limit_inside_range']} |",
               f"| &nbsp; range vs the worked-example calculator (same author: a regression, not the oracle) | {fmt(tcount['worked_example_calculator'])} |",
               f"| &nbsp; s. 113 statement due (received + 60 days), desk = oracle, with `received` the day each request was sent ({', '.join(tcount['received_days']) or '-'}) | {tcount['statement_due_agrees']}/{tcount['due_compared']} compared ({tcount['requests'] - tcount['due_compared']} not compared) |",
-              f"| &nbsp; against the oracle (label's member and request, `received` = the day sent): transfer right, s. 113 due date; when in scope also service, P, U, rates month, both ends to the cent; past the cutoff ({tcount['past_cutoff']} cases) also service, P, U, NRD and every start option's date, reduction and amount to the cent ({tcount['options_compared']} options) | {fmt(tcount['oracle'])} |",
+              f"| &nbsp; against the oracle (label's member and request, `received` = the day sent): transfer right, s. 113 due date; when in scope also service, P, U, rates month, both ends to the cent; past the cutoff ({tcount['past_cutoff']} cases) also service, P, U, NRD and every start option's date, reduction and annual and monthly amounts to the cent ({tcount['options_compared']} options) | {fmt(tcount['oracle'])} |",
               f"| Mailbox reconciliation | {ok(st_m)}: {mail.get('messages')} messages, {mail.get('mapped')} mapped |",
               f"| Queue reconciliation | {ok(st_q)}: {queue.get('in_review')} in review, {queue.get('waiting_runs')} waiting runs, "
               f"strays {queue.get('runs_without_case')}, orphans {queue.get('cases_without_run')} |",

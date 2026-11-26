@@ -79,8 +79,9 @@ need; this page is the map for reading the code behind it.
     first: it is why the product has this shape. Then plan section 9 and **`docs/termination.md`**, the
     specification the desk and the separate calculator each follow, approved by the author on 2026-11-26 with its
     readings (R1 to R10) and the Rounding rule; section 11 (past the transfer cutoff) and readings R11 to R15 are the
-    project's, pending the author; **`docs/termination-examples.md`**, four worked cases with every
-    intermediate number (from `tools/termination_examples.py`); `plan/plan-data.json`, the plan's FICTIONAL degree of
+    project's, pending the author, as are R17 and section 11's four examples; **`docs/termination-examples.md`**,
+    four approved worked cases with every intermediate number (from `tools/termination_examples.py`) and, after
+    them, the section 11 examples, whose figures the tool takes from the separate calculator; `plan/plan-data.json`, the plan's FICTIONAL degree of
     solvency; `rules/itr-8517.json`, the transfer limit's factor table.
     - **`services/legacy/legacy.py`** gained the employment screen (F9=EMPLOI, its own table so an older database
       gains it), and **`services/bot/bot.py`** reads it: the desk can only check a stated last day against a record
@@ -92,11 +93,13 @@ need; this page is the map for reading the code behind it.
     - **`services/desk/termination.py`**: the transfer cutoff, the frozen-points reduction, the commencement dates,
       the value at each date (interest only before it, Act s. 86), SOP 3530.06, the two ends of the band, then the
       Rounding rule's pieces (s. 143, s. 8517, s. 66). Rates must be the exact month before (no fallback, unlike the
-      s. 72 check). The pension comes from `calc.exact_pension` as an exact fraction, so a true half cent rounds up
-      (binary floats put some a hair below). Two guards refuse a range the band ends do not bound (a SOP 3530.06
+      s. 72 check). The pension comes from `calc.accrual`, the one implementation of plan 4.1, as an exact
+      fraction, so a true half cent rounds up (binary floats put some a hair below); the retirement path uses it
+      too. Two guards refuse a range the band ends do not bound (a SOP 3530.06
       branch that differs between them, or a high end above the low): no range, no statement. A member past the
       cutoff gets no value: `immediate()` lists every start date with its reduction and amount for the r. 6
-      s. 58(5) statement. `drafted()` in `desk.py` decides whether the reviewer's screen offers approval: a range,
+      s. 58(5) statement, with a reason when the earliest start is already past at receipt (R17). `drafted()` in
+      `desk.py` decides whether the reviewer's screen offers approval: a range,
       or those options.
     - **`services/desk/termination_statement.py`**: the s. 113 statement, each line citing r. 6 s. 58 or the SOP
       3550 disclosure it answers; `render_immediate` is the 58(5) statement for a member past the cutoff (start date,

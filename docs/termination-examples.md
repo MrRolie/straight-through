@@ -193,3 +193,106 @@ Record: sex M, born 1976-12-01, joined 2005-04-01, no spouse on record.
 | s. 8517 limit A × B | 25,597.32 × 9.2882 = 237,753.55 | ITR s. 8517; R5 |
 | Paid in cash above the limit | 0.00 at the low end, 37,225.34 at the high end | R7 |
 | s. 66 refund test | 20% × MPE 74,600.00 = 14,920.00; right to a refund: no | Act s. 66; R8 |
+
+## Section 11: past the transfer cutoff (DRAFT, waiting for the author)
+
+FICTIONAL plan and members. Not actuarial advice. Every figure below is the separate calculator's (`verify/termination.py`, `expected_termination`, on the generated member's record and the request shown), laid out by `tools/termination_examples.py` as the r. 6 s. 58(5) statement of `docs/termination.md` section 11 must show it. Section 11 and Readings R11 to R15 and R17 are the project's and **wait for the author**; so do these examples. The monthly amount is the calculator's exact annual amount divided by 12, rounded half up once.
+
+Command: `python3 tools/termination_examples.py --members <generated members> --cpm <CIA workbook> --immediate VB100480:2026-08-13:2026-11-26 --immediate VB100139:2026-11-02:2026-11-25 --immediate VB100477:2026-11-16:2026-11-20 --immediate VB100074:2026-11-13:2026-11-20 --out docs/termination-examples.md --section11`
+
+### VB100480 (Patrick Lavoie, FICTIONAL), last day 2026-08-13, request received 2026-11-26
+
+Record: sex M, born 1969-02-09, joined 2024-12-01, spouse born 1972-01-19.
+
+| Step | Value | Rule |
+|---|---|---|
+| Credited service S | 20 complete months | plan 2.2, 9.1 |
+| FAE (2023, 2024, 2025) / average YMPE | 122,614.64 / 68,800.00 | plan 2.4, 2.5 |
+| Deferred pension P | 3,284.49 a year (s. 8504 limit 6,553.70, binds: no) | plan 4.1, 4.2, 9.2 |
+| Normal retirement date NRD; transfer cutoff | 2034-03-01; 2024-03-01 | plan 2.1; Act s. 99, R3 |
+| Transfer right | no: the last day is after the cutoff | Act s. 99 |
+| Start options | 91: every first of a month from 2026-09-01 to 2034-03-01 | plan 5.1, 9.3; R11, R15 |
+| 58(5)(a): earliest start E | 2026-09-01: **before the day the request was received (2026-11-26)**: the statement says the date has passed and the committee will say whether the pension starts then with arrears or later; a review reason (R17) | r. 6 s. 58(5)(a); R17 |
+| 58(5)(b): the pension at E | 2,849.29 a year (237.44 a month), reduction 53 months × 0.25% = 13.25% (age 690 months, points 710 months at E) | plan 5.2, 5.3, 9.3 |
+| Earliest unreduced date U | 2031-02-01 | plan 5.2, 9.3 |
+| 58(5)(c): start 2026-09-01 | reduction 53 months: 2,849.29 a year | plan 5.3 |
+| 58(5)(c): start 2026-10-01 | reduction 52 months: 2,857.50 a year | plan 5.3 |
+| 58(5)(c): start 2031-02-01 | reduction 0 months: 3,284.49 a year | plan 5.3 |
+| 58(5)(c): start 2034-03-01 | reduction 0 months: 3,284.49 a year | plan 5.3 |
+| 58(5)(c): form | joint and survivor, 60% to the spouse, unreduced (6.1); the spouse may waive the survivor pension (Act s. 88.1; R12) | plan 6 |
+| 58(5)(d), (f) | none: no member contributions | plan 3.1 |
+| 58(5)(g); other 58(5)(b) adjustments | not held by the old system: the reviewer confirms none applies | section 11 |
+| 58(2), the refund | not computed past the cutoff (R14): the committee tells the member | Act s. 66; R14 |
+| s. 113 statement due | 2027-01-25 (received + 60 days) | Act s. 113 |
+
+### VB100139 (Annie Morin, FICTIONAL), last day 2026-11-02, request received 2026-11-25
+
+Record: sex F, born 1971-10-17, joined 2004-07-01, spouse born 1973-08-13.
+
+| Step | Value | Rule |
+|---|---|---|
+| Credited service S | 268 complete months | plan 2.2, 9.1 |
+| FAE (2023, 2024, 2025) / average YMPE | 94,974.98 / 68,800.00 | plan 2.4, 2.5 |
+| Deferred pension P | 31,666.42 a year (s. 8504 limit 87,819.58, binds: no) | plan 4.1, 4.2, 9.2 |
+| Normal retirement date NRD; transfer cutoff | 2036-11-01; 2026-11-01 | plan 2.1; Act s. 99, R3 |
+| Transfer right | no: the last day is after the cutoff | Act s. 99 |
+| Start options | 120: every first of a month from 2026-12-01 to 2036-11-01 | plan 5.1, 9.3; R11, R15 |
+| 58(5)(a): earliest start E | 2026-12-01 | r. 6 s. 58(5)(a); R17 |
+| 58(5)(b): the pension at E | 25,174.81 a year (2,097.90 a month), reduction 82 months × 0.25% = 20.50% (age 661 months, points 929 months at E) | plan 5.2, 5.3, 9.3 |
+| Earliest unreduced date U | 2033-10-01 | plan 5.2, 9.3 |
+| 58(5)(c): start 2026-12-01 | reduction 82 months: 25,174.81 a year | plan 5.3 |
+| 58(5)(c): start 2027-01-01 | reduction 81 months: 25,253.97 a year | plan 5.3 |
+| 58(5)(c): start 2033-10-01 | reduction 0 months: 31,666.42 a year | plan 5.3 |
+| 58(5)(c): start 2036-11-01 | reduction 0 months: 31,666.42 a year | plan 5.3 |
+| 58(5)(c): form | joint and survivor, 60% to the spouse, unreduced (6.1); the spouse may waive the survivor pension (Act s. 88.1; R12) | plan 6 |
+| 58(5)(d), (f) | none: no member contributions | plan 3.1 |
+| 58(5)(g); other 58(5)(b) adjustments | not held by the old system: the reviewer confirms none applies | section 11 |
+| 58(2), the refund | not computed past the cutoff (R14): the committee tells the member | Act s. 66; R14 |
+| s. 113 statement due | 2027-01-24 (received + 60 days) | Act s. 113 |
+
+### VB100477 (Patrick Morin, FICTIONAL), last day 2026-11-16, request received 2026-11-20
+
+Record: sex M, born 1964-10-13, joined 1999-07-01, no spouse on record.
+
+| Step | Value | Rule |
+|---|---|---|
+| Credited service S | 328 complete months | plan 2.2, 9.1 |
+| FAE (2023, 2024, 2025) / average YMPE | 94,076.76 / 68,800.00 | plan 2.4, 2.5 |
+| Deferred pension P | 38,264.90 a year (s. 8504 limit 107,480.68, binds: no) | plan 4.1, 4.2, 9.2 |
+| Normal retirement date NRD; transfer cutoff | 2029-11-01; 2019-11-01 | plan 2.1; Act s. 99, R3 |
+| Transfer right | no: the last day is after the cutoff | Act s. 99 |
+| Start options | 36: every first of a month from 2026-12-01 to 2029-11-01 | plan 5.1, 9.3; R11, R15 |
+| 58(5)(a): earliest start E | 2026-12-01 | r. 6 s. 58(5)(a); R17 |
+| 58(5)(b): the pension at E | 38,264.90 a year (3,188.74 a month), reduction 0 months × 0.25% = 0.00% (age 745 months, points 1073 months at E) | plan 5.2, 5.3, 9.3 |
+| Earliest unreduced date U | 2026-12-01 | plan 5.2, 9.3 |
+| 58(5)(c): start 2026-12-01 | reduction 0 months: 38,264.90 a year | plan 5.3 |
+| 58(5)(c): start 2027-01-01 | reduction 0 months: 38,264.90 a year | plan 5.3 |
+| 58(5)(c): start 2029-11-01 | reduction 0 months: 38,264.90 a year | plan 5.3 |
+| 58(5)(c): form | life pension guaranteed for 60 months (6.2) | plan 6 |
+| 58(5)(d), (f) | none: no member contributions | plan 3.1 |
+| 58(5)(g); other 58(5)(b) adjustments | not held by the old system: the reviewer confirms none applies | section 11 |
+| 58(2), the refund | not computed past the cutoff (R14): the committee tells the member | Act s. 66; R14 |
+| s. 113 statement due | 2027-01-19 (received + 60 days) | Act s. 113 |
+
+### VB100074 (Robert Wilson, FICTIONAL), last day 2026-11-13, request received 2026-11-20
+
+Record: sex M, born 1961-11-16, joined 2006-06-01, spouse born 1962-02-23.
+
+| Step | Value | Rule |
+|---|---|---|
+| Credited service S | 245 complete months | plan 2.2, 9.1 |
+| FAE (2023, 2024, 2025) / average YMPE | 89,224.30 / 68,800.00 | plan 2.4, 2.5 |
+| Deferred pension P | 26,600.59 a year (s. 8504 limit 80,282.82, binds: no) | plan 4.1, 4.2, 9.2 |
+| Normal retirement date NRD; transfer cutoff | 2026-12-01; 2016-12-01 | plan 2.1; Act s. 99, R3 |
+| Transfer right | no: the last day is after the cutoff | Act s. 99 |
+| Start options | 1: every first of a month from 2026-12-01 to 2026-12-01 | plan 5.1, 9.3; R11, R15 |
+| 58(5)(a): earliest start E | 2026-12-01 | r. 6 s. 58(5)(a); R17 |
+| 58(5)(b): the pension at E | 26,600.59 a year (2,216.72 a month), reduction 0 months × 0.25% = 0.00% (age 780 months, points 1025 months at E) | plan 5.2, 5.3, 9.3 |
+| Earliest unreduced date U | 2026-12-01 | plan 5.2, 9.3 |
+| 58(5)(c): start 2026-12-01 | reduction 0 months: 26,600.59 a year | plan 5.3 |
+| 58(5)(c): form | joint and survivor, 60% to the spouse, unreduced (6.1); the spouse may waive the survivor pension (Act s. 88.1; R12) | plan 6 |
+| 58(5)(d), (f) | none: no member contributions | plan 3.1 |
+| 58(5)(g); other 58(5)(b) adjustments | not held by the old system: the reviewer confirms none applies | section 11 |
+| 58(2), the refund | not computed past the cutoff (R14): the committee tells the member | Act s. 66; R14 |
+| s. 113 statement due | 2027-01-19 (received + 60 days) | Act s. 113 |
+

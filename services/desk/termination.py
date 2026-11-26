@@ -1,6 +1,9 @@
-"""Termination of active membership: plan section 9 and docs/termination.md (approved by the author 2026-11-26).
+"""Termination of active membership: plan section 9 and docs/termination.md.
 
-Written from that page. Every termination case goes to the reviewer (plan 9.12). For a member with a transfer
+Written from that page. The author approved its sections 1 to 10, readings R1 to R10, the Rounding rule and four
+worked examples on 2026-11-26, and R16 with the separate calculator's readings on 2026-11-25. Section 11 (past the
+transfer cutoff, below in immediate()), readings R11 to R15 and R17, and the parts the page's Status lists are the
+project's and wait for the author. Every termination case goes to the reviewer (plan 9.12). For a member with a transfer
 right the desk computes the deferred pension, the commuted value at the two ends of the spread band (SOP
 3540.07-.08 at 0 and 1.5%) with SOP 3530.06, the payment conditions (Act ss. 143, 146), the ITR s. 8517 limit and
 the Act s. 66 refund test, and drafts the s. 113 statement. A member past the transfer cutoff is entitled to an
@@ -182,7 +185,12 @@ def assess(member, last_day, received, accrued):
     unreduced = next(d for d in starts if reduction_months(dob, accrued["service_months"], d) == 0)
     k.update({"earliest_start": starts[0].isoformat(), "earliest_unreduced": unreduced.isoformat()})
     if not k["transfer_right"]:
-        return immediate(k, reasons, dob, accrued["service_months"], exact, starts, unreduced, cutoff, last_day)
+        return immediate(k, reasons, dob, accrued["service_months"], exact, starts, unreduced, cutoff, last_day,
+                         received)
+    if age_at_least(dob, last_day, 55):
+        reasons.append(f"the member was 55 or over on the last day and is before the transfer cutoff {cutoff} (Reading "
+                       "R3): also entitled to an immediate pension, whose r. 6 s. 58(5)(a) and (b) lines (the date it "
+                       "may start and its amount) the transfer statement does not carry; the reviewer adds them")
     if age_at_least(dob, last_day, 55) and reduction_months(dob, accrued["service_months"], last_day) == 0:
         reasons.append("SOP 3530.06, last sentence: the member is already entitled to an unreduced pension at the "
                        "valuation date, which it takes as the retirement date; the desk values from the first start "
@@ -246,7 +254,7 @@ def age_at_least(dob, d, years):
     return d >= statutes.anniversary(dob, years)
 
 
-def immediate(k, reasons, dob, service, annual, starts, unreduced, cutoff, last_day):
+def immediate(k, reasons, dob, service, annual, starts, unreduced, cutoff, last_day, received):
     """A member past the transfer cutoff (docs/termination.md section 11): the immediate early pension and its
     options, for the r. 6 s. 58(5) statement. No value is computed, so no s. 66 test (Reading R14)."""
     options = []
@@ -256,13 +264,24 @@ def immediate(k, reasons, dob, service, annual, starts, unreduced, cutoff, last_
         options.append({"commencement": d.isoformat(), "reduction_months": red, "annual": float(cents(amount)),
                         "monthly": float(cents(amount / 12))})
     first = options[0]
+    with open(os.environ.get("PLAN_DATA", "/plan/plan-data.json")) as f:
+        plan = json.load(f)
     k.update({"immediate": True, "options": options, "earliest_reduction_months": first["reduction_months"],
               "earliest_annual": first["annual"], "earliest_monthly": first["monthly"],
-              "refund": "not computed"})
+              "refund": "not computed", "received": received.isoformat(),
+              "earliest_before_received": starts[0] < received,
+              "annuity_purchasing_policy": bool(plan.get("annuity_purchasing_policy"))})
+    if starts[0] < received:
+        reasons.append(f"r. 6 s. 58(5)(a): the earliest start {starts[0]} is before the day the request was received "
+                       f"({received}); the plan has no retroactive start, so whether the pension starts then with "
+                       "arrears or only from a later first of a month is open (Reading R17): the reviewer decides "
+                       "before the statement is sent")
     reasons.append(f"the last day {last_day} is after the transfer cutoff {cutoff} (Act s. 99): no transfer right; the "
                    "member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement")
     reasons.append("the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): "
                    "the reviewer checks it (Reading R14)")
     reasons.append("r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of "
                    "benefits; the statement says none, and the reviewer confirms none applies")
+    reasons.append("r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; "
+                   "the reviewer confirms none applies")
     return k, reasons

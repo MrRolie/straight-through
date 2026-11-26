@@ -8,7 +8,7 @@ not actuarial or legal advice.
 chose the process, set the requirements, and judged the pension rules: the plan text, the worked examples and
 every ruling cited below are the author's. No person reviewed the code line by line. What validates it are the
 checks described in section 5, each of which can fail. A behaviour that no test, drill step or run has been seen
-to exercise is marked *(by reading)*: the code says so, but nothing has yet shown it. Agent reviewers with fresh context reviewed the product three times (section 6).
+to exercise is marked *(by reading)*: the code says so, but nothing has yet shown it. Agent reviewers with fresh context reviewed the product five times (section 6); no person reviewed the code.
 
 Contents:
 1. The process as it was
@@ -342,7 +342,8 @@ The drill on that stack, [drill-20261125T224059Z](measurements/drill-20261125T22
 
 ## 6. What the reviews found and what changed
 
-Three reviews were done by agents with fresh context, reading the code and the live stack.
+Five reviews were done by agents with fresh context, reading the code and the live stack; no person reviewed the
+code.
 
 ### The first review: 1 blocking, 9 important, 8 minor
 
@@ -411,6 +412,24 @@ Three reviews were done by agents with fresh context, reading the code and the l
   where heldout4's recompute is recorded; that "approved" (a choice among stated options), not "reviewed",
   describes the author's part in the plan text.
 
+### The fourth review: version 1.2, merge after two fixes
+
+An agent review of the termination version. The two fixes: the cost ledger's rows committed, and the type T
+approval cited from the drill's own record. Its follow-ups were taken into version 1.3 (section 7a): the
+29 February crash, the guards on the band's ends, two readings (R12, R13), the robot's reuse check, the rescore's
+due date, and wording.
+
+### The fifth review: version 1.3, merge after eight named fixes
+
+An agent review of the r. 6 s. 58(5) statement. The substantive fix: the statement told most of the held-out
+members past the cutoff that their pension "may start" on a date already past when the request arrived; the desk
+now says so beside the date and gives the reviewer a reason, and Reading R17 puts the choice to the author. The
+others: what is approved and what waits, said in the page and the code; the annuity-purchase line read from the
+plan data; no statement of a record the robot did not read; what the 29 February test checks; this count of
+reviews; and the restored run report marked as restored. Its follow-ups were made too: a reason for the member in
+the month between 55 and the cutoff, one implementation of plan 4.1, exact rounding of the retirement annual, the
+spouse's waiver named, French number format, the 58(5) monthly amount compared, and worked examples for section 11.
+
 ## 7. Termination, version 1.2
 
 **Discovery and the spike.** The author's decision of 2026-11-26 asked for termination requests: commuted values at
@@ -427,8 +446,8 @@ taught"). Three of its lessons shaped the product:
 - **The exported workflow is what runs.** The spike's first entries failed because the builder changed and the
   export did not. A test now fails when they differ, and the robot's own error text reaches the case.
 
-**What was built.** The author approved plan section 9, the page's readings and four worked examples on
-2026-11-26, and a Rounding rule was added the same day. The desk's termination code was written anew from the page (the
+**What was built.** The author approved plan section 9, the page's readings R1 to R10 and four worked examples
+on 2026-11-26 (what was added later waits: see the page's Status), and a Rounding rule was added the same day. The desk's termination code was written anew from the page (the
 spike's code was not copied): the transfer cutoff (the normal retirement date minus 10 years), the deferred
 pension, the reduction with points frozen at termination, every commencement date from 55 with the value at each
 (interest only before it, because the Act's s. 86 death benefit is the value itself), SOP 3530.06 at each end of
@@ -498,7 +517,7 @@ and its reduction, the choices, and the items that are none for this plan). Sect
 the project's and wait for the author. The separate calculator was extended to the same cases by its own author,
 and the harness compares every start option with it.
 
-Four smaller changes came from the independent review of version 1.2, none from a held-out result: a 29 February
+Four smaller changes came from the agent review of version 1.2 (the fourth), none from a held-out result: a 29 February
 birthday crashed the desk's termination path and now reaches an age on 28 February in a common year, the reading
 the author approved for the separate calculator on 2026-11-25 (R16); the desk drafts no range when SOP
 3530.06 would apply at one end of the band and not the other, or when the high end exceeds the low; the robot's
@@ -521,8 +540,8 @@ note and that row's label), and a rescore now always writes its own file.
 
 **What these do not show.** The page's section 11 has not been judged by the author; two calculators following one
 page agree, which is not the same as being right. The generator draws birthdays from days 1 to 28, so a
-29 February birthday is checked only by a constructed test case (equal to the separate calculator option by
-option). The calculator's rounding of some exact half cents down was found offline only, and none occurred in the
+29 February birthday is checked only by a constructed test case, which runs the separate calculator on the same
+record and compares all 78 start options (date, reduction and amount). The calculator's rounding of some exact half cents down was found offline only, and none occurred in the
 run; the calculator now computes exactly and rounds half up once, and the offline comparison rerun on it found no
 difference. No reviewer acted during the run;
 afterwards the failure drill ([drill-20261126T033409Z](measurements/drill-20261126T033409Z.md)) approved one 58(5)

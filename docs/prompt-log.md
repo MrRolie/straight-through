@@ -105,4 +105,8 @@ split; the `heldout` split is never used to change it.
   sets hold no such birthday, so no run changes.
 - 2026-11-26, version 1.3: main's separate calculator, now exact (half up once, with `deferred_annual_cents` and
   `annual_cents`), merged in; the harness compares against those cents fields. No run and no model call.
+- 2026-11-26, version 1.3 after the fifth agent review (not from a split's results, no run, no model call): the
+  58(5) statement flags an earliest start already past at receipt (R17, pending); plan 4.1 computed once, exactly,
+  for both paths, so the retirement annual rounds half up exactly; section 11 worked examples drafted from the
+  separate calculator; the restored as-run report marks itself restored.
 

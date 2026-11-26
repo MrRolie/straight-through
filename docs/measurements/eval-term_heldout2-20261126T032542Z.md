@@ -1,5 +1,7 @@
 # Measurement eval-term_heldout2-20261126T032542Z
 
+*Restored, not as written by the run: a rescore of this run (before the harness wrote rescores to their own file) overwrote this report. It was rebuilt from the rescore's output, whose rows (scored from the same desk records) equal the run's, with the three things that differed put back from the run's printed output: the elapsed time, the note, and the label of the oracle row. The rescore itself is `eval-term_heldout2-20261126T032542Z-rescored`.*
+
 Split `term_heldout2`, 60 requests, 42 s. No reviewer acted during the run. Every number below is counted from this run's cases, `docs/measurements/eval-term_heldout2-20261126T032542Z.json`, and the cost ledger.
 
 version 1.3 on an empty stack: members 401-500, never used before

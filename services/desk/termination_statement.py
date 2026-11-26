@@ -3,6 +3,12 @@ reviewer. Contents: docs/termination.md section 10. Written in the member's lang
 import html
 
 
+def num(x, spec, fr):
+    """A number in the statement's language: "20,50" in French, "20.50" in English."""
+    out = format(x, spec)
+    return out.replace(".", ",") if fr else out
+
+
 def render(c, page, money):
     if c["calc"].get("immediate"):
         return render_immediate(c, page, money)
@@ -21,7 +27,7 @@ def render(c, page, money):
         (t("Dernier jour de participation active (r. 6, art. 58(1))", "Last day of active membership (r. 6 s. 58(1))"),
          k["termination_date"]),
         (t("Service crédité (2.2, 9.1)", "Credited service (2.2, 9.1)"),
-         f"{k['service_months']} {t('mois', 'months')} = {k['service_years']:.4f}"),
+         f"{k['service_months']} {t('mois', 'months')} = {num(k['service_years'], '.4f', fr)}"),
         (t("Salaire moyen final (2.4)", "Final average earnings (2.4)"), f"{money(k['fae'])} ({', '.join(map(str, k['fae_years']))})"),
         (t("Rente différée (4.1, 9.2 ; Loi, art. 69)", "Deferred pension (4.1, 9.2; Act s. 69)"),
          t(f"{money(k['deferred_annual'])} par année ({money(k['deferred_monthly'])} par mois), dès le {k['normal_retirement_date']}",
@@ -64,7 +70,7 @@ def render(c, page, money):
            f"{k['degree_of_solvency']:.0%} at {k['degree_as_at']} (FICTIONAL): first payment {rng(k['first_payment'])}; "
            f"balance {rng(k['balance'])}, paid within 5 years or by the normal retirement age if earlier")),
         (t("Plafond fiscal (RIR, art. 8517)", "Tax limit (ITR s. 8517)"),
-         t(f"{money(k['deferred_annual'])} × {k['factor_8517']:.4f} = {money(k['limit_8517'])} (âge {k['age_8517']:.4f}, "
+         t(f"{money(k['deferred_annual'])} × {num(k['factor_8517'], '.4f', fr)} = {money(k['limit_8517'])} (âge {num(k['age_8517'], '.4f', fr)}, "
            f"recalculé au transfert) ; excédent versé en espèces, imposable : {rng(k['cash_above_limit'])}",
            f"{money(k['deferred_annual'])} × {k['factor_8517']:.4f} = {money(k['limit_8517'])} (age {k['age_8517']:.4f}, "
            f"recomputed at the transfer); excess paid in cash, taxable: {rng(k['cash_above_limit'])}")),
@@ -120,16 +126,23 @@ def render_immediate(c, page, money):
         (t("Dernier jour de participation active (r. 6, art. 58(1))", "Last day of active membership (r. 6 s. 58(1))"),
          k["termination_date"]),
         (t("Service crédité (2.2, 9.1)", "Credited service (2.2, 9.1)"),
-         f"{k['service_months']} {t('mois', 'months')} = {k['service_years']:.4f}"),
+         f"{k['service_months']} {t('mois', 'months')} = {num(k['service_years'], '.4f', fr)}"),
         (t("Salaire moyen final (2.4)", "Final average earnings (2.4)"), f"{money(k['fae'])} ({', '.join(map(str, k['fae_years']))})"),
         (t("Rente acquise (4.1, 9.2)", "Accrued pension (4.1, 9.2)"),
          t(f"{money(k['deferred_annual'])} par année, sans réduction dès le {k['earliest_unreduced']}",
            f"{money(k['deferred_annual'])} a year, unreduced from {k['earliest_unreduced']}")),
         (t("Date à laquelle la rente peut commencer (r. 6, art. 58(5)a) ; Loi, art. 71)",
-           "Date the pension may start (r. 6 s. 58(5)(a); Act s. 71)"), k["earliest_start"]),
+           "Date the pension may start (r. 6 s. 58(5)(a); Act s. 71)"),
+         k["earliest_start"] + (t(f" : date déjà passée le jour où votre demande a été reçue ({k['received']}). Le régime ne "
+                                  "prévoit pas de début rétroactif : le comité vous dira si la rente peut commencer à cette "
+                                  "date, avec les arrérages, ou seulement à une date ultérieure.",
+                                  f": a date already past on the day your request was received ({k['received']}). The plan "
+                                  "provides no retroactive start: the committee will tell you whether the pension can start "
+                                  "on that date, with the arrears, or only on a later date.")
+                                if k.get("earliest_before_received") else "")),
         (t("Montant de la rente à cette date (r. 6, art. 58(5)b))", "Amount of the pension at that date (r. 6 s. 58(5)(b))"),
          t(f"<b>{money(k['earliest_annual'])} par année ({money(k['earliest_monthly'])} par mois)</b>, "
-           + (f"après une réduction pour début anticipé de {red} mois × 0,25 % = {red * 0.25:.2f} % (5.3, 9.3)" if red
+           + (f"après une réduction pour début anticipé de {red} mois × 0,25 % = {num(red * 0.25, '.2f', fr)} % (5.3, 9.3)" if red
               else "sans réduction (5.2, 9.3)"),
            f"<b>{money(k['earliest_annual'])} a year ({money(k['earliest_monthly'])} a month)</b>, "
            + (f"after a reduction for early start of {red} months × 0.25% = {red * 0.25:.2f}% (5.3, 9.3)" if red
@@ -142,15 +155,22 @@ def render_immediate(c, page, money):
          t(f"début le premier jour de tout mois du {k['earliest_start']} au {k['normal_retirement_date']} ; "
            + (f"réduction de 0,25 % par mois complet avant le {k['earliest_unreduced']}, aucune à compter de cette date"
               if red else "aucune réduction à ces dates")
-           + f" ; forme : {form} (6) ; un début après le {k['normal_retirement_date']} est examiné par une personne (7.1)",
+           + f" ; forme : {form} (6)" + (" ; votre conjoint peut renoncer à la rente de conjoint survivant par une "
+                                          "déclaration au comité (Loi, art. 88.1), et le comité vous indiquera alors la "
+                                          "forme versée" if sp else "")
+           + f" ; un début après le {k['normal_retirement_date']} est examiné par une personne (7.1)",
            f"start on the first day of any month from {k['earliest_start']} to {k['normal_retirement_date']}; "
            + (f"reduced by 0.25% for each complete month before {k['earliest_unreduced']}, unreduced from that date"
               if red else "unreduced at every one of these dates")
-           + f"; form: {form} (6); a start after {k['normal_retirement_date']} is referred to a reviewer (7.1)")),
+           + f"; form: {form} (6)" + ("; your spouse may waive the survivor pension by a statement to the committee "
+                                      "(Act s. 88.1), and the committee will then tell you the form paid" if sp else "")
+           + f"; a start after {k['normal_retirement_date']} is referred to a reviewer (7.1)")),
         (t("Cotisations excédentaires, cotisations volontaires, transferts (r. 6, art. 58(5)d), f), g))",
            "Excess contributions, voluntary contributions, transfers in (r. 6 s. 58(5)(d), (f), (g))"),
-         t("aucun : le régime n'a pas de cotisations salariales (3.1), et le dossier ne montre ni transfert reçu ni rachat de service",
-           "none: the plan has no member contributions (3.1), and the record shows no transfer in or purchase of service")),
+         t("aucune cotisation excédentaire ni volontaire : le régime n'a pas de cotisations salariales (3.1) ; un transfert "
+           "reçu ou un rachat de service, s'il y en a, sera confirmé par le comité (le système de dossiers n'en tient pas)",
+           "no excess or voluntary contributions: the plan has no member contributions (3.1); a transfer in or a purchase "
+           "of service, if any, will be confirmed by the committee (the records system does not hold them)")),
         (t("Remboursement (Loi, art. 66 ; r. 6, art. 58(2))", "Refund (Act s. 66; r. 6 s. 58(2))"),
          t("le comité vous indiquera si la valeur de votre rente est inférieure à 20 % du MGA de l'année de votre fin de participation, ce qui donne droit à un remboursement",
            "the committee will tell you whether the value of your pension is under 20% of the MPE of the year your membership ended, which gives a right to a refund")),
@@ -160,7 +180,7 @@ def render_immediate(c, page, money):
            f"born {m['dob']}, sex {m['sex']}, joined {m['joined']}, spouse {'born ' + sp['dob'] if sp else 'none'}; "
            "it may be in your interest to have any error corrected")),
         (t("Politique d'achat de rentes (r. 6, art. 58(11))", "Annuity purchasing policy (r. 6 s. 58(11))"),
-         t("le régime n'en a pas", "the plan has none")),
+         t("le régime en a une", "the plan has one") if k.get("annuity_purchasing_policy") else t("le régime n'en a pas", "the plan has none")),
     ]
     body = (f"<h1>{t('Relevé de fin de participation active (Loi, art. 113)', 'Statement on the end of active membership (Act s. 113)')}</h1>"
             f"<p>{t('Régime de retraite des employés salariés de Ferronnerie Val-Brume inc. (FICTIF)', 'Pension Plan for the Salaried Employees of Ferronnerie Val-Brume inc. (FICTIONAL)')}</p>"

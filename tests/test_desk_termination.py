@@ -179,6 +179,79 @@ class WorkedExamples(unittest.TestCase):
         self.assertEqual(got["2026-10-01"], (40, 46237.09))
         self.assertEqual(got["2030-01-01"], (1, 51246.11))
         self.assertEqual(got["2030-02-01"], (0, 51374.55))
+        # every option, against the separate calculator run now on the same record and request
+        oracle = separate_calculator()
+        o = oracle.expected_termination({x: m[x] for x in ("dob", "joined", "earnings", "spouse", "sex")}, "2026-09-10",
+                                        {"termination_date": "2026-09-10", "received": "2026-11-25",
+                                         "record_last_day": "2026-09-10", "channel": "form"})
+        self.assertEqual([(x["commencement"], x["reduction_months"], f"{x['annual']:.2f}") for x in k["options"]],
+                         [(x["commencement"], x["reduction_months"], f"{float(x['annual_cents']):.2f}") for x in o["options"]])
+
+    def test_section11_examples(self):
+        """The four section 11 examples of docs/termination-examples.md (figures from the separate calculator; the
+        examples wait for the author): P, E, the pension at E yearly and monthly, U, the number of options, R17."""
+        cases = {("VB100480", "2026-08-13", "2026-11-26"): (3284.49, "2026-09-01", 2849.29, 237.44, "2031-02-01", 91, True),
+                 ("VB100139", "2026-11-02", "2026-11-25"): (31666.42, "2026-12-01", 25174.81, 2097.90, "2033-10-01", 120, False),
+                 ("VB100477", "2026-11-16", "2026-11-20"): (38264.90, "2026-12-01", 38264.90, 3188.74, "2026-12-01", 36, False),
+                 ("VB100074", "2026-11-13", "2026-11-20"): (26600.59, "2026-12-01", 26600.59, 2216.72, "2026-12-01", 1, False)}
+        for (no, last, received), exp in cases.items():
+            m = dict(self.members[no], employment_last_day=last)
+            _, _, k = calc.assess({"request_type": "termination", "member_no": no, "surname": m["surname"],
+                                   "date_of_birth": m["dob"], "termination_date": last,
+                                   "has_spouse": "yes" if m["spouse"] else "no"},
+                                  m, date.fromisoformat(received), "email", None)
+            with self.subTest(no=no):
+                self.assertEqual((k["deferred_annual"], k["earliest_start"], k["earliest_annual"], k["earliest_monthly"],
+                                  k["earliest_unreduced"], len(k["options"]), k["earliest_before_received"]), exp)
+
+    def test_a_start_already_past(self):
+        """Reading R17: the drill's case (term_heldout2 row 0005 shape): VB100480, last day 2026-08-13, received
+        2026-11-26. The earliest start 2026-09-01 is past when the request arrives: a review reason, and the
+        statement says so beside the date."""
+        import desk
+        m = dict(self.members["VB100480"], employment_last_day="2026-08-13")
+        _, reasons, k = calc.assess({"request_type": "termination", "member_no": "VB100480", "surname": m["surname"],
+                                     "date_of_birth": m["dob"], "termination_date": "2026-08-13",
+                                     "has_spouse": "yes" if m["spouse"] else "no"}, m, date(2026, 11, 26), "email", None)
+        self.assertEqual((k["earliest_start"], k["earliest_before_received"]), ("2026-09-01", True))
+        self.assertTrue(any("R17" in r and "2026-09-01" in r for r in reasons))
+        html = desk.statement({"member": m, "calc": k, "id": 1})
+        self.assertEqual(m["lang"], "en")
+        self.assertIn("already past on the day your request was received (2026-11-26)", html)
+        _, reasons, k = calc.assess({"request_type": "termination", "member_no": "VB100480", "surname": m["surname"],
+                                     "date_of_birth": m["dob"], "termination_date": "2026-08-13",
+                                     "has_spouse": "yes" if m["spouse"] else "no"}, m, date(2026, 8, 20), "email", None)
+        self.assertFalse(k["earliest_before_received"])
+        self.assertFalse(any("R17" in r for r in reasons))
+
+    def test_the_r3_window(self):
+        """Follow-up F2: born 1971-07-15 (55 on 2026-07-15, cutoff 2026-08-01), last day 2026-07-25: a transfer
+        right, and a reason that the 58(5)(a) and (b) lines are not on the transfer statement."""
+        m = dict(self.members["VB100003"], dob="1971-07-15", employment_last_day="2026-07-25")
+        _, reasons, k = calc.assess({"request_type": "termination", "member_no": "VB100003", "surname": m["surname"],
+                                     "date_of_birth": m["dob"], "termination_date": "2026-07-25", "has_spouse": "yes"},
+                                    m, date(2026, 11, 25), "form", None)
+        self.assertTrue(k["transfer_right"])
+        self.assertTrue(any("58(5)(a) and (b)" in r for r in reasons))
+
+    def test_annuity_policy_from_plan_data(self):
+        """N3: the 58(5) statement reads r. 6 s. 58(11) from the plan data, as the transfer statement does."""
+        import desk
+        m = dict(self.members["VB100139"], employment_last_day="2026-11-02")
+        req = {"request_type": "termination", "member_no": "VB100139", "surname": m["surname"], "date_of_birth": m["dob"],
+               "termination_date": "2026-11-02", "has_spouse": "yes"}
+        plan = json.load(open(os.environ["PLAN_DATA"], encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "plan.json")
+            json.dump(dict(plan, annuity_purchasing_policy=True), open(path, "w", encoding="utf-8"))
+            old, os.environ["PLAN_DATA"] = os.environ["PLAN_DATA"], path
+            try:
+                _, _, k = calc.assess(req, m, date(2026, 11, 25), "form", None)
+            finally:
+                os.environ["PLAN_DATA"] = old
+        self.assertTrue(k["annuity_purchasing_policy"])
+        html = desk.statement({"member": m, "calc": k, "id": 1})
+        self.assertTrue("the plan has one" in html or "le régime en a une" in html)
 
     def test_ends_that_do_not_bound(self):
         """Section 6: a 3530.06 branch that differs between the ends, or a high end above the low end's value,
@@ -204,6 +277,26 @@ class WorkedExamples(unittest.TestCase):
                 self.assertNotIn("low", k)
                 self.assertTrue(any(words in r for r in reasons))
                 self.assertFalse(desk.drafted({"calc": k}))
+
+
+def separate_calculator():
+    """verify/termination.py, loaded under its own name (the desk's module is also called termination)."""
+    import importlib.util
+    sys.path.insert(1, os.path.join(ROOT, "verify"))
+    spec = importlib.util.spec_from_file_location("verify_termination", os.path.join(ROOT, "verify", "termination.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class RetirementRounding(unittest.TestCase):
+    def test_a_true_half_cent_in_the_retirement_annual(self):
+        """Follow-up F4: VB100467 retiring 2027-12-01, 300 months, unreduced: the exact annual is 4,838,087 / 200 =
+        24,190.435, so 24,190.44 (binary floats gave 24,190.43)."""
+        m = members()["VB100467"]
+        r, _ = calc.calculate(m, date(2027, 12, 1))
+        self.assertEqual(calc.accrual(m, date(2027, 12, 1), 300)["capped"] * 200, 4838087)
+        self.assertEqual(r["annual"], 24190.44)
 
 
 class RetirementOfADeferredMember(unittest.TestCase):

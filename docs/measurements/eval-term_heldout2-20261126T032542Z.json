@@ -1,4 +1,5 @@
 {
+ "_restored": "Restored, not as written by the run: a rescore of this run (before the harness wrote rescores to their own file) overwrote this report. It was rebuilt from the rescore's output, whose rows (scored from the same desk records) equal the run's, with the three things that differed put back from the run's printed output: the elapsed time, the note, and the label of the oracle row. The rescore itself is `eval-term_heldout2-20261126T032542Z-rescored`.",
  "run": "eval-term_heldout2-20261126T032542Z",
  "split": "term_heldout2",
  "requests": 60,

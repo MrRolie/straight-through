@@ -3,13 +3,15 @@
 **Status.** Approved by the author on 2026-11-26 (the author's choices): R2, deferred members keep the section 5 reduction (plan 9.3);
 R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the stated termination date is the last
 day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and R4 to R9
-and the four worked examples accepted as drafted. Added after that approval and waiting for the author: section 11 and
-Readings R11 to R15; in section 1, the two kinds of case; in section 6, the
-paragraph on the SOP 3530.06 branch and the two guards; R3's last sentence; and in Rounding, the exact arithmetic.
+and the four worked examples accepted as drafted. R16 rests on the author's approval of the separate calculator's
+readings on 2026-11-25. Added after those approvals and **waiting for the author**: section 11 and its worked
+examples (`docs/termination-examples.md`, "Section 11"); Readings R11 to R15 and R17; in section 1, the two kinds of
+case; in section 6, the paragraph on the SOP 3530.06 branch and the two guards; R3's last sentence; and in
+Rounding, the exact arithmetic.
 
 This page specifies how the desk handles a member who leaves employment before retirement (plan section 9,
-approved by the author on 2026-11-26). The author's rulings are marked as such; the readings listed under
-Readings were the project's, and the author approved them on 2026-11-26 (Status above). The desk
+approved by the author on 2026-11-26). The author's rulings are marked as such. The readings are the project's:
+the author approved R1 to R10 on 2026-11-26 and R16 on 2026-11-25; see Status for what waits. The desk
 (`services/desk/termination.py`) and the separate calculator (`verify/termination.py`) each implement this page
 without importing the other; `tools/termination_examples.py` produced the worked examples.
 
@@ -180,20 +182,25 @@ statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11); e
   desk refers to the reviewer with no statement.
 - **The statement:**
   - 58(1): the termination date.
-  - 58(5)(a): `E`. 58(5)(b): the pension at `E`, yearly and monthly, with its early-payment reduction (months ×
+  - 58(5)(a): `E`. When `E` is before the day the request was received, the plan has no retroactive start
+    (Reading R17): the statement says beside the date that it has passed and that the committee will say whether
+    the pension can start then, with arrears, or only later, and the reviewer gets that reason. 58(5)(b): the pension at `E`, yearly and monthly, with its early-payment reduction (months ×
     0.25%). The other adjustments 58(5)(b) names (an early benefit, a seizure, a transfer or partition of benefits,
     integration, postponement) are shown as none: the plan's formula has no integration adjustment (4.1), and
     **not built:** the old system holds no record of an early benefit, seizure or partition, so the reviewer
     confirms none applies (a review reason on every such case).
   - 58(5)(c): the choices and their effect: a start on the first of any month from `E` to `NRD`, the reduction of
-    0.25% for each complete month before `U` and none from `U`; the form is fixed by plan 6 (no choice); a start
-    after `NRD` is referred to a reviewer (plan 7.1).
-  - 58(5)(d), (f), (g): none. The plan has no member contributions (3.1), so no excess and no additional voluntary
-    contributions; the plan's record holds no transfer in or purchase of past service.
+    0.25% for each complete month before `U` and none from `U`; the form is set by plan 6, and with a spouse the
+    statement adds that the spouse may waive the survivor pension (Act s. 88.1), the committee then saying the form
+    paid (Reading R12); a start after `NRD` is referred to a reviewer (plan 7.1).
+  - 58(5)(d), (f): none. The plan has no member contributions (3.1), so no excess and no additional voluntary
+    contributions. 58(5)(g): **not built:** the old system holds no record of a transfer in or a purchase of past
+    service; the statement says the committee confirms any, and the reviewer gets a reason on every such case.
   - 58(2), the refund: the s. 66 test is not computed (Reading R14); the statement says the committee will tell the
     member whether the value is under 20% of the MPE.
   - 58(10): the personal information used (date of birth, sex, date of joining, the spouse's date of birth or none),
-    with the mention that the member may have errors corrected. 58(11): the plan has no annuity purchasing policy.
+    with the mention that the member may have errors corrected. 58(11): from the plan data, as in section 10 (this
+    plan has none).
   - A note that the value cannot be transferred (Act s. 99) and how to ask for the pension to start.
 - **Due** within 60 days after the committee learns of the termination (Act s. 113), as in section 10.
 - **Not built:** 58(3), as in section 10.
@@ -209,7 +216,8 @@ statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11); e
   than `NRD` minus 10 years (the plan sets a date, not an age); the alternative is the 55th birthday. A member who
   terminates between the two (at most a month) has a transfer right under this reading and is also entitled to an
   immediate early pension; the desk drafts the transfer statement (section 10), whose start options show the early
-  pension, and **not built:** the 58(5)(a) and (b) lines for that member.
+  pension, and **not built:** the 58(5)(a) and (b) lines for that member, which the reviewer adds (a review reason
+  on every such case).
 - **R4.** The spouse on record at the termination date is assumed to be the spouse at commencement (SOP 3530.05
   asks for an assumption on the likelihood of a spouse at death; none is made here), and a member with none on
   record is assumed to have none.
@@ -234,7 +242,7 @@ R16, settled by the author's approval of 2026-11-25.
   spouse, the guaranteed form needs the spouse's waiver, so it is not within the member's control and SOP 3530.09
   may call for an assumption on its likelihood instead. The desk takes the larger of the two forms. For this plan
   it makes no difference so far: the joint and survivor form is paid unreduced (plan 6.1), and it was the larger in
-  every valuation an independent review of version 1.2 probed (an observation, not a tracked measurement).
+  every valuation an agent review of version 1.2 probed (an observation, not a tracked measurement).
 - **R13.** SOP 3530.06, last sentence: a member already entitled to an unreduced pension at the valuation date is
   valued with the valuation date as the retirement date, with any retroactive payments. The desk does not do this:
   it values from the first start date after the termination date and gives the reviewer a reason to confirm the
@@ -250,6 +258,12 @@ R16, settled by the author's approval of 2026-11-25.
   (`verify/README.md`, reading 1, as drafted). A 29 February birthday falls on 28 February in a common year, and a
   month whose start day does not exist in the end month is complete on that month's last day. The desk follows it
   in both paths (`statutes.anniversary`, `statutes.months_between`); before version 1.3 it read 1 March.
+- **R17.** A member past the cutoff whose earliest start `E` is before the day the request was received (the
+  committee learns of the termination after the first of the month that follows it). The plan provides no
+  retroactive start, and the retirement path refers a start date that is not after the request. Two readings: the
+  pension may start at `E` with the arrears paid; or the options run only from the first of a month after the
+  statement. The desk takes neither: it shows `E`, says beside it that the date has passed, and gives the reviewer
+  the reason. **Pending the author.**
 
 ## Rounding (decided 2026-11-26)
 

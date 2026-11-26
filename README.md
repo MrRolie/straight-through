@@ -206,13 +206,25 @@ it also found the separate calculator rounding some exact half cents down (none 
 calculator has since moved to exact arithmetic, rounding half up once; the harness reads its cents fields
 (`deferred_annual_cents`, `annual_cents`), and the same offline comparison, rerun, found no difference.
 A 29 February birthday cannot occur in the labelled sets (the generator draws days 1 to 28); a test holds a
-constructed one, on which the desk equals the separate calculator option by option.
+constructed one, and runs the separate calculator on it to compare all 78 start options (date, reduction and
+amount).
 
 The limits of version 1.2 apply. Every termination waits for the reviewer, so no statement was entered or sent in
 the run. After it, the failure drill (`docs/measurements/drill-20261126T033409Z.md`) approved one 58(5) case from
 it: entered as type T through the screens (T-000007), one statement to the member's mailbox; every step held. The 58(5)
 statement says "none" for early benefits, seizures and partitions because the old system holds no such record; the
-reviewer confirms it on each case.
+reviewer confirms it on each case, and likewise for transfers in and purchases of service.
+
+**After the run** (the fifth agent review, none of it scored by a run): that statement told 27 of the 35 members
+past the cutoff that the pension "may start" on a date already past when the request arrived, and the drill mailed
+one such statement. The desk now says beside the date that it has passed, gives the reviewer a reason, and the
+choice between a retroactive start with arrears and options only from a later date waits for the author (R17).
+Also: the annuity-purchase line is read from the plan data; the member who is 55 or over but before the cutoff
+gets a reason for the 58(5) lines the transfer statement lacks; plan 4.1 has one implementation, exact, and the
+retirement annual now rounds half up exactly (a true half cent such as 24,190.435 had printed as .43); the spouse's
+waiver (Act s. 88.1) is named; French statements write decimals with a comma; the harness compares each 58(5)
+option's monthly amount too. Four section 11 worked examples, with figures from the separate calculator, are in
+`docs/termination-examples.md` and wait for the author.
 
 ### Terminations (version 1.2)
 
