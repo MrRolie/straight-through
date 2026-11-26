@@ -112,7 +112,7 @@ The story from discovery to production is `docs/write-up.md`; read the code in t
   published screens refusing anyone not signed in as the reviewer, an approval without its token, and the
   desk's API; the webhook refusing a missing or wrong token; a reviewer's approval and a double submit; a message
   the trigger skipped (the mailbox reconciliation refuses); queue reconciliation. Last run:
-  `docs/measurements/drill-20261125T224059Z.md`, every step held.
+  `docs/measurements/drill-20261126T024554Z.md` (version 1.2), every step held.
 - **The egress check** (`scripts/check-egress.sh`): every service but the gateway and edge must be attached to
   the internal network only, and a connection to the model host's address, resolved by the gateway, is tried
   from every service. It must connect from the gateway and be blocked from the others; a probe that did not run
@@ -188,6 +188,7 @@ reconciliation passed.
 | Transfer right as the label's rule gives it (last day no later than the normal retirement date minus 10 years) | 43 / 43; 15 with a transfer right, all 15 valued |
 | Against the separate calculator: transfer right, service, deferred pension, earliest unreduced date, rates month, both ends of the range, to the cent | 43 / 43 agree (for the 28 past the cutoff the calculator stops before the pension, so only the transfer right is compared) |
 | s. 8517 limit inside the range / small-benefit refund right | 8 of 15 / 0 of 15 |
+| The Rounding rule's pieces against the separate calculator (s. 143 first payment and balance, s. 8517 limit and cash excess, s. 66), offline on both termination runs (`docs/measurements/term-pieces-20261126.md`) | 24 of 24 valued cases agree on all eight figures, to the cent |
 | Retirement requests | 6 / 6 clean and sent, amounts equal to the separate calculator; both from members whose employment had ended went to review |
 | Needed review but went out clean | 0 / 60 |
 | Extraction errors, by field | request type, member number, last day of employment (51 scored), retirement date: 0; surname 1 / 60; date of birth 4 / 60 (dates written 09/02/1967 read month first); language 11 / 60 |
@@ -199,7 +200,16 @@ same page, and its readings (`verify/README.md`, T1 to T14) were not compared wi
 No refund case arose here: the short-service members with a transfer right were all above the threshold (the
 nearest, 11 months of service, at 15,792.94 against 14,920.00); the tuning split had one, whose range the separate
 calculator matched.
-Every termination case waits for the reviewer, so no termination statement was entered or sent during the run.
+Every termination case waits for the reviewer, so no termination statement was entered or sent during the run;
+after it, an approved case with a value was entered as type T and sent, and the drill below approved another.
+
+**Retirement on version 1.2.** `heldout7` was run a second time on this version
+(`docs/measurements/eval-heldout7-20261126T023826Z.md`; no change came from its first run, so it is still held out,
+but the stack was not empty): 27 / 60 straight-through as before, 0 missed, 27 of 27 amounts and both legal checks
+equal to the separate calculator. New with the termination field: for the three requests that only say "leaving at
+the end of the month", the model wrote a last day of 2024-11-30 that the text does not contain; the date grounding
+check flagged each, and they went to review as before. Date of birth 1 / 60. The failure drill on this version held
+at every step (`docs/measurements/drill-20261126T024554Z.md`).
 
 ## How it was made
 

@@ -177,7 +177,7 @@ annual statements).
   the plan's employment record; one that the record does not confirm goes to review. One day can move credited
   service by a complete month.
 
-## Rounding (seat's decision, 2026-11-26)
+## Rounding (decided 2026-11-26)
 
 Money is rounded half up to the cent once, then pieces are derived from the rounded amount, so that every figure
 on a statement adds up: the value is rounded first; the s. 143 first payment is the rounded value times the degree

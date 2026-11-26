@@ -217,7 +217,9 @@ def main():
                      f"screens without sign-in / wrong password / approve unsigned {st0}/{st0b}/{st0c}, signed in {st0d}; "
                      f"approve without token {st1}, API on the UI port {st2}/{st3}, webhook without/with wrong token {st4}/{st5}")
     if step == "approve":                     # a reviewer approves: n8n resumes and the statement is sent
+        # a case the reviewer can approve: one with a drafted statement (a termination past the transfer cutoff has none)
         cs = [c for c in cases() if c["state"] == "in_review" and c["calc"] and not c["failed"]
+              and (c["calc"].get("kind") != "termination" or c["calc"].get("low") is not None)
               and not any("possible duplicate" in x for x in c["reasons"] or [])]
         if not cs:
             return check(False, "no reviewable case with a calculation")

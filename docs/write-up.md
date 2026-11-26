@@ -428,7 +428,7 @@ taught"). Three of its lessons shaped the product:
   export did not. A test now fails when they differ, and the robot's own error text reaches the case.
 
 **What was built.** The author approved plan section 9, the page's readings and four worked examples on
-2026-11-26; the seat added the Rounding rule. The desk's termination code was written anew from the page (the
+2026-11-26, and a Rounding rule was added the same day. The desk's termination code was written anew from the page (the
 spike's code was not copied): the transfer cutoff (the normal retirement date minus 10 years), the deferred
 pension, the reduction with points frozen at termination, every commencement date from 55 with the value at each
 (interest only before it, because the Act's s. 86 death benefit is the value itself), SOP 3530.06 at each end of
@@ -463,6 +463,16 @@ in it. After the run, on the same stack, an approved case with a value was enter
 (T-000007) and its statement sent; approving a case past the cutoff was refused (409). On the tuning stack, before
 that refusal existed, such a case was approved, entered, and then failed at printing because it has no statement;
 that is why the refusal was added.
+
+**After the cited run.** The Rounding rule's pieces were compared offline with the separate calculator's output on
+every valued case of both termination runs: 24 of 24 agree on the s. 143 first payment and balance, the s. 8517
+limit and cash excess, and the s. 66 right, to the cent ([term-pieces-20261126](measurements/term-pieces-20261126.md)).
+Retirement was measured again on version 1.2 by a second run of heldout7
+([eval-heldout7-20261126T023826Z](measurements/eval-heldout7-20261126T023826Z.md)): the same 27 of 60
+straight-through, 0 missed, 27 of 27 amounts and legal checks agreeing. The new field had one effect there: on the
+three messages that say only "leaving at the end of the month", the model invented a last day (2024-11-30); the
+date grounding check flagged each. The drill held at every step
+([drill-20261126T024554Z](measurements/drill-20261126T024554Z.md)).
 
 ## 8. What a production run would still need
 

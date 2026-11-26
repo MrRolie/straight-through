@@ -4,7 +4,7 @@ Approved by the author on 2026-11-26 (card picks): R2, deferred members keep the
 R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the stated termination date is the last
 day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and R4 to R9
 and the four worked examples accepted as drafted. Four figures were then corrected by one cent each when the rounding
-rule below was fixed (2026-11-26, seat's decision): see `docs/termination.md`, Rounding.
+rule below was fixed (2026-11-26): see `docs/termination.md`, Rounding.
 
 FICTIONAL plan and members. Not actuarial advice. Computed by `tools/termination_examples.py` from `docs/termination.md`, separately from the spike's desk code (branch `spike/termination`, never merged); the same session wrote both from the same page, so agreement between them shows the code follows the page, not that the page is right. The page's readings (R1 to R10) are the project's and wait for the author. Figures are shown rounded; each product is computed from the unrounded figures.
 
