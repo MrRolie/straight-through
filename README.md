@@ -201,7 +201,9 @@ author); the pension computed as an exact fraction, so a true half cent rounds u
 desk rounding such amounts down where binary floating point put them a hair below; `tests/test_desk_termination.py`
 works one by hand: 51,349.935 exactly); a 29 February birthday reaching an age on 1 March (it crashed the desk
 before); no range and no statement when the band's ends would not bound the value; the robot's reuse check now
-matches the dossier's type and date too. That offline comparison is not a tracked run, so it gives no counts here.
+matches the dossier's type and date too. That offline comparison is not a tracked run, so it gives no counts here;
+it also found the separate calculator rounding some exact half cents down, and the two calculators reading a
+29 February birthday differently (R16). Neither occurred in this run (the generator draws days 1 to 28).
 
 The limits of version 1.2 apply. Every termination waits for the reviewer, so no statement was entered or sent in
 the run. The 58(5)

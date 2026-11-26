@@ -519,7 +519,10 @@ as-run report file, which was restored from the run's printed output (they diffe
 note and that row's label), and a rescore now always writes its own file.
 
 **What these do not show.** The page's section 11 has not been judged by the author; two calculators following one
-page agree, which is not the same as being right. No reviewer acted, so no 58(5) statement was sent.
+page agree, which is not the same as being right. Where they read the page differently, the split did not reach:
+the generator draws birthdays from days 1 to 28, so the 29 February reading (R16: the desk says 1 March, the
+calculator 28 February, which moves every reduced option by a month when the 62nd birthday ends the reduction) and
+the calculator's rounding of some exact half cents down were found offline only. No reviewer acted during the run.
 
 ## 8. What a production run would still need
 

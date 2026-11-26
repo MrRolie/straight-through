@@ -95,4 +95,8 @@ split; the `heldout` split is never used to change it.
   `term_heldout2` is now spent. A rescore of the same records (`...-rescored`) adds the past-cutoff counts; it
   overwrote the as-run report file first, which was restored from the run's printed output and the rescore (they
   differ only in elapsed time, note and one row label). The harness now writes a rescore to its own file.
+- 2026-11-26, after `eval-term_heldout2-20261126T032542Z`: its drafted statements were rendered on the desk to look
+  at them, and the 58(5) wording of a first start date that is already unreduced was changed ("unreduced" in place
+  of "a reduction of 0 months"). That change came from looking at the held-out split's cases; it changes words
+  only, and it was not scored.
 

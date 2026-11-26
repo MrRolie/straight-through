@@ -3,8 +3,9 @@
 **Status.** Approved by the author on 2026-11-26 (the author's choices): R2, deferred members keep the section 5 reduction (plan 9.3);
 R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the stated termination date is the last
 day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and R4 to R9
-and the four worked examples accepted as drafted. Section 11 and Readings R12 to R16 were added after that approval and
-wait for the author.
+and the four worked examples accepted as drafted. Added after that approval and waiting for the author: section 11 and
+Readings R11 to R16; in section 1, the two kinds of case; in section 3, the 29 February line; in section 6, the
+paragraph on the SOP 3530.06 branch and the two guards; R3's last sentence; and in Rounding, the exact arithmetic.
 
 This page specifies how the desk handles a member who leaves employment before retirement (plan section 9,
 approved by the author on 2026-11-26). The author's rulings are marked as such; the readings listed under
@@ -244,7 +245,9 @@ The readings below were added with section 11 (2026-11-26) and are the project's
   58(8), and the statement shows no value. The options run up to and including `NRD`, as for the deferred pension
   (section 3): a last day in the month before `NRD` leaves `NRD` as the one option, the unreduced pension, and the
   desk drafts the statement.
-- **R16.** A member born on 29 February reaches an age on 1 March in a common year.
+- **R16.** A member born on 29 February reaches an age on 1 March in a common year, as the retirement path does.
+  The separate calculator reads 28 February: for such a member whose 62nd birthday ends the reduction, every reduced
+  option then differs by one month of reduction (0.25%), and so does `U`. Open for the author.
 
 ## Rounding (decided 2026-11-26)
 

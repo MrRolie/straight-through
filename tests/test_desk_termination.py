@@ -149,7 +149,8 @@ class WorkedExamples(unittest.TestCase):
 
     def test_born_29_february(self):
         """VB100003's record with its date of birth moved to 1972-02-29, last day 2026-11-20. The figures are the
-        separate calculator's (verify/termination.py, run 2026-11-26), not the desk's."""
+        separate calculator's (verify/termination.py, run 2026-11-26), not the desk's. This case does not tell the
+        readings of R16 apart (85 points end the reduction, not the 62nd birthday); test_29_february does."""
         m = dict(self.members["VB100003"], dob="1972-02-29", employment_last_day="2026-11-20")
         _, _, k = calc.assess({"request_type": "termination", "member_no": "VB100003", "surname": m["surname"],
                                "date_of_birth": m["dob"], "termination_date": "2026-11-20", "has_spouse": "yes"},
