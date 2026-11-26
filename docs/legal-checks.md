@@ -57,7 +57,7 @@ Expected: passes with a wide margin for this plan, whose reduction (3% a year) i
   notice has not been read.
 - **SOP 3530.06 is not applied.** It sets how to value a deferred pension that carries a right to retire early (50%
   at the highest-value age). Section 72 compares, at the start date, an early pension the member has elected with the
-  normal pension; no retirement age is being assumed. This is the project's reading; it matters again for the
+  normal pension; no retirement age is being assumed. The author ruled so on 2026-11-26. It applies to the
   termination work, where deferred pensions are valued.
 - **The four corners suffice (an argument, not a run).** Let D be the early pension's value minus the normal
   pension's, both at the start date. Every term of D before the normal retirement date is at least 0 and every term
