@@ -457,8 +457,9 @@ members 341 to 400, stack started from empty) is the cited run:
 **What these do not show.** The two implementations follow one page and agree; the page's figures were judged by
 the author on four examples, not by an actuary. The desk's author wrote the worked-example calculator too, so its
 agreement with the desk is a regression only; the separate calculator is the comparison that counts, and its
-readings were compared through its documented fields, not its code. No refund case arose in the held-out split
-(one did in the tuning split, and agreed). No reviewer acted during the run, so no termination was entered or sent
+readings were compared through its documented fields, not its code. No refund case arose in the held-out split.
+One did in the tuning split: its refund right agrees with the separate calculator (pieces comparison, below), and its
+range was compared only in a rescore whose report is marked not trusted. No reviewer acted during the run, so no termination was entered or sent
 in it. The failure drill (`docs/measurements/drill-20261126T024554Z.md`) approved a termination case with a value;
 it was entered as type T through the screens (T-000041) and its statement sent, and a second submit was refused (409).
 The desk also refuses to approve a case past the cutoff (409). On the tuning stack, before
@@ -477,12 +478,48 @@ date grounding check flagged each. The drill held at every step
 
 A boundary case then showed a reading the page left open: whether a deferred pension can start on the last day of
 active membership, when that day is the first of a month. The project now reads that it cannot (R11, pending the
-author's confirmation), as the separate calculator does; on the built case the desk's range moved from
+author's confirmation), as the separate calculator does (its T3); the desk changed to that reading, so the
+agreement on this case is not independent evidence. On the built case the desk's range moved from
 864,879.11 to 1,063,797.85 to the calculator's 863,826.37 to 1,063,027.43. A second run of term_heldout
 ([eval-term_heldout-20261126T025201Z](measurements/eval-term_heldout-20261126T025201Z.md)) compared the s. 113 due
-date with `received` set to the day each request was sent: 34 of 35 agree, and 33 of 35 cases agree in full; the
+date with `received` set to the day each request was sent: 34 of 35 agree, and 33 of 35 cases agree on every compared field (for a case past the cutoff that was two fields,
+the transfer right and the due date: the calculator then stopped before the pension); the
 two others are the model's misreadings (a request read as "other", a slash date read month first), both sent to
 review.
+
+## 7a. Termination, version 1.3: past the transfer cutoff
+
+**What was built.** A member whose last day is after the normal retirement date minus 10 years has no transfer
+right and is entitled to a pension that may start at once. Version 1.2 sent that case to the reviewer with nothing
+drafted. Version 1.3 specifies it first (`docs/termination.md` section 11, from r. 6 s. 58 read in the cached
+public text) and then builds it: every start date from the first of the month after the last day to the normal
+retirement date, each with its reduction and amount, and the r. 6 s. 58(5) statement (the start date, the amount
+and its reduction, the choices, and the items that are none for this plan). Section 11 and readings R12 to R16 are
+the project's and wait for the author. The separate calculator was extended to the same cases by its own author,
+and the harness compares every start option with it.
+
+Four smaller changes came from the independent review of version 1.2, none from a held-out result: a 29 February
+birthday crashed the desk's termination path and now reaches an age on 1 March; the desk drafts no range when SOP
+3530.06 would apply at one end of the band and not the other, or when the high end exceeds the low; the robot's
+reuse check also matches the dossier's type and date; a rescore no longer compares the s. 113 due date unless the
+run recorded the send days. An offline comparison of the two calculators then showed the desk rounding a true half
+cent down where binary floating point put the amount a hair below it; the pension is now an exact fraction
+(`tests/test_desk_termination.py` works one case by hand).
+
+**What was measured.** A fresh held-out split, `term_heldout2`
+([eval-term_heldout2-20261126T032542Z](measurements/eval-term_heldout2-20261126T032542Z.md)), from members 401 to
+500, added for it and never used before, on a stack started from empty: 49 terminations (35 by email, 14 by the
+form), all 49 to review, all 49 agreeing with the separate calculator; 37 were past the cutoff, and for the 35 with a
+start date every option (2,176 in all) agreed to the cent. The other 2 had left after the normal retirement date:
+both calculators give no option, and the desk refers them with no statement. The 12 valued cases agree on the range
+and on every Rounding piece ([term-pieces-term_heldout2-20261126](measurements/term-pieces-term_heldout2-20261126.md)).
+The counts of past-cutoff cases and options come from the same records scored again
+([...-rescored](measurements/eval-term_heldout2-20261126T032542Z-rescored.md)); that rescore first replaced the
+as-run report file, which was restored from the run's printed output (they differ only in the elapsed time, the
+note and that row's label), and a rescore now always writes its own file.
+
+**What these do not show.** The page's section 11 has not been judged by the author; two calculators following one
+page agree, which is not the same as being right. No reviewer acted, so no 58(5) statement was sent.
 
 ## 8. What a production run would still need
 
@@ -506,8 +543,9 @@ review.
   - log retention;
   - backups of the desk's database and of n8n's;
   - a runbook for re-driving failed cases.
-- **Termination, what is left.** The immediate-pension statement (r. 6 s. 58(5)) for members past the transfer
-  cutoff; r. 6 s. 58(3); Act ss. 144 to 145.1; interest to the payment date and the 9-month recomputation as
+- **Termination, what is left.** The author's look at section 11 and readings R11 to R16; the s. 66 refund test
+  past the transfer cutoff (R14); a record of early benefits, seizures and partitions for r. 6 s. 58(5)(b); the
+  58(5) lines for a member in the month between the 55th birthday and the cutoff (R3); r. 6 s. 58(3); Act ss. 144 to 145.1; interest to the payment date and the 9-month recomputation as
   computed amounts; the actual spreads, which only paid data gives, so a reviewer sets the value paid; the
   employer's notice of termination as an input in place of a record the old system was given.
 - **The legal premises of the value basis.** Four premises in `docs/legal-checks.md` rest on reading, not on a

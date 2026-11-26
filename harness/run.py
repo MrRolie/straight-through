@@ -168,7 +168,9 @@ def compare_termination(k, r, members, due=True):
     return {"verdict": "agree" if not bad else "disagree: " + ", ".join(bad),
             "oracle": {g: flat.get(g) for _, g, _ in TERM_FIELDS} | {"in_scope": o.get("in_scope"),
                                                                      "statement_due": o.get("statement_due"),
-                                                                     "review_reasons": o.get("review_reasons")}}
+                                                                     "review_reasons": o.get("review_reasons")}
+                      | ({"normal_retirement_date": o.get("normal_retirement_date"), "options": len(o.get("options") or []),
+                          "first_option": (o.get("options") or [None])[0]} if past else {})}
 
 
 _MORT = []
@@ -279,7 +281,7 @@ def collect(run, reqs, skipped):
     return out
 
 
-def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=None):
+def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=None, out=None):
     field_err, field_n, field_examples = Counter(), Counter(), defaultdict(list)
     rows = []
     for r in reqs:
@@ -374,6 +376,9 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
               "worked_example_calculator": dict(Counter(str(x["termination"].get("worked_example_calculator", {}).get("agrees"))
                                                         for x in terms if "worked_example_calculator" in x["termination"])),
               "oracle": dict(Counter(x["termination"]["oracle"]["verdict"].split(":")[0] for x in terms)),
+              "past_cutoff": sum(1 for x in terms if ((x["termination"]["oracle"].get("oracle") or {}).get("in_scope")) is False),
+              "options_compared": sum(len(x["termination"]["desk"].get("options") or []) for x in terms
+                                      if ((x["termination"]["oracle"].get("oracle") or {}).get("in_scope")) is False),
               "received_days": sorted({x["termination"]["request"]["received"] for x in terms}),
               "due_compared": sum(1 for x in terms if x["termination"].get("due_compared")),
               "statement_due_agrees": sum(1 for x in terms if x["termination"].get("due_compared")
@@ -406,15 +411,16 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
            "model_calls": len(spend), "model_calls_ok": sum(1 for x in spend if x["outcome"] == "ok"),
            "usd": round(usd, 6), "usd_per_100_cases": round(usd / n * 100, 6) if n else None, "rows": rows}
     os.makedirs("docs/measurements", exist_ok=True)
-    with open(f"docs/measurements/{run}.json", "w", encoding="utf-8") as f:
+    name = out or run               # a rescore never replaces the run's own report
+    with open(f"docs/measurements/{name}.json", "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
     pct = lambda k, d: f"{k}/{d} ({100 * k / d:.1f}%)" if d else f"{k}/0"
     fmt = lambda c: ", ".join(f"{v} {k}" for k, v in sorted(c.items())) or "none"
     ok = lambda st: "ok" if st == 200 else "FAILED"
-    lines = [f"# Measurement {run}", "",
+    lines = [f"# Measurement {name}", "",
              f"Split `{split}`, {n} requests" + (f" ({len(skipped)} web forms skipped as already submitted)" if skipped else "")
              + (f", {elapsed} s" if elapsed is not None else "") + ". No reviewer acted during the run. Every number below "
-             f"is counted from this run's cases, `docs/measurements/{run}.json`, and the cost ledger.", ""]
+             f"is counted from this run's cases, `docs/measurements/{name}.json`, and the cost ledger.", ""]
     if note:
         lines += [note, ""]
     lines += [f"**Run {'trusted' if trusted else 'NOT TRUSTED'}**: every reconciliation passed and no case was lost, "
@@ -447,7 +453,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
               f"| &nbsp; valued (a range computed) / refund right / s. 8517 limit inside the range | {tcount['valued']} / {tcount['refund_yes']} / {tcount['limit_inside_range']} |",
               f"| &nbsp; range vs the worked-example calculator (same author: a regression, not the oracle) | {fmt(tcount['worked_example_calculator'])} |",
               f"| &nbsp; s. 113 statement due (received + 60 days), desk = oracle, with `received` the day each request was sent ({', '.join(tcount['received_days']) or '-'}) | {tcount['statement_due_agrees']}/{tcount['due_compared']} compared ({tcount['requests'] - tcount['due_compared']} not compared) |",
-              f"| &nbsp; against the oracle (label's member and request, `received` = the day sent): transfer right, s. 113 due date; when in scope also service, P, U, rates month, both ends to the cent | {fmt(tcount['oracle'])} |",
+              f"| &nbsp; against the oracle (label's member and request, `received` = the day sent): transfer right, s. 113 due date; when in scope also service, P, U, rates month, both ends to the cent; past the cutoff ({tcount['past_cutoff']} cases) also service, P, U, NRD and every start option's date, reduction and amount to the cent ({tcount['options_compared']} options) | {fmt(tcount['oracle'])} |",
               f"| Mailbox reconciliation | {ok(st_m)}: {mail.get('messages')} messages, {mail.get('mapped')} mapped |",
               f"| Queue reconciliation | {ok(st_q)}: {queue.get('in_review')} in review, {queue.get('waiting_runs')} waiting runs, "
               f"strays {queue.get('runs_without_case')}, orphans {queue.get('cases_without_run')} |",
@@ -461,7 +467,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
         lines.append(f"- {x['id']} ({x['kind']}, {x['channel']}): label {x['truth_route']}, desk {x.get('route')}"
                      f"{'; ' + '; '.join(x.get('reasons') or []) if x.get('reasons') else ''}"
                      f"{'; failed: ' + str(x.get('last_error')) if x.get('failed') else ''}")
-    with open(f"docs/measurements/{run}.md", "w", encoding="utf-8") as f:
+    with open(f"docs/measurements/{name}.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines[:30]))
     return trusted
@@ -491,7 +497,7 @@ def main():
                 got = ((x.get("termination") or {}).get("request") or {}).get("received")
                 if got and (x.get("termination") or {}).get("due_compared"):   # older reports: not compared
                     sent_days[x["id"]] = got
-        return 0 if score(run, a.split, reqs, found, skipped, members, None, a.note, sent_days) else 1
+        return 0 if score(run, a.split, reqs, found, skipped, members, None, a.note, sent_days, f"{run}-rescored") else 1
 
     seen = {form_key(c["form_fields"] or {}, c["text"]) for c in call("GET", f"{DESK}/report/cases")[1]
             if c["source"] == "form" and c["form_fields"]}

@@ -128,21 +128,25 @@ def render_immediate(c, page, money):
         (t("Date à laquelle la rente peut commencer (r. 6, art. 58(5)a) ; Loi, art. 71)",
            "Date the pension may start (r. 6 s. 58(5)(a); Act s. 71)"), k["earliest_start"]),
         (t("Montant de la rente à cette date (r. 6, art. 58(5)b))", "Amount of the pension at that date (r. 6 s. 58(5)(b))"),
-         t(f"<b>{money(k['earliest_annual'])} par année ({money(k['earliest_monthly'])} par mois)</b>, après une réduction "
-           f"pour début anticipé de {red} mois × 0,25 % = {red * 0.25:.2f} % (5.3, 9.3)",
-           f"<b>{money(k['earliest_annual'])} a year ({money(k['earliest_monthly'])} a month)</b>, after a reduction for early "
-           f"start of {red} months × 0.25% = {red * 0.25:.2f}% (5.3, 9.3)")),
+         t(f"<b>{money(k['earliest_annual'])} par année ({money(k['earliest_monthly'])} par mois)</b>, "
+           + (f"après une réduction pour début anticipé de {red} mois × 0,25 % = {red * 0.25:.2f} % (5.3, 9.3)" if red
+              else "sans réduction (5.2, 9.3)"),
+           f"<b>{money(k['earliest_annual'])} a year ({money(k['earliest_monthly'])} a month)</b>, "
+           + (f"after a reduction for early start of {red} months × 0.25% = {red * 0.25:.2f}% (5.3, 9.3)" if red
+              else "unreduced (5.2, 9.3)"))),
         (t("Autres ajustements (r. 6, art. 58(5)b))", "Other adjustments (r. 6 s. 58(5)(b))"),
          t("aucun : ni prestation anticipée, ni saisie, ni cession ou partage de droits, ni ajustement d'intégration "
            "(4.1) ou d'ajournement", "none: no early benefit, seizure, transfer or partition of benefits, and no "
            "integration (4.1) or postponement adjustment")),
         (t("Choix et leurs effets (r. 6, art. 58(5)c))", "Choices and their effect (r. 6 s. 58(5)(c))"),
-         t(f"début le premier jour de tout mois du {k['earliest_start']} au {k['normal_retirement_date']} ; réduction de "
-           f"0,25 % par mois complet avant le {k['earliest_unreduced']}, aucune à compter de cette date ; forme : {form} (6) ; "
-           f"un début après le {k['normal_retirement_date']} est examiné par une personne (7.1)",
-           f"start on the first day of any month from {k['earliest_start']} to {k['normal_retirement_date']}; reduced by "
-           f"0.25% for each complete month before {k['earliest_unreduced']}, unreduced from that date; form: {form} (6); "
-           f"a start after {k['normal_retirement_date']} is referred to a reviewer (7.1)")),
+         t(f"début le premier jour de tout mois du {k['earliest_start']} au {k['normal_retirement_date']} ; "
+           + (f"réduction de 0,25 % par mois complet avant le {k['earliest_unreduced']}, aucune à compter de cette date"
+              if red else "aucune réduction à ces dates")
+           + f" ; forme : {form} (6) ; un début après le {k['normal_retirement_date']} est examiné par une personne (7.1)",
+           f"start on the first day of any month from {k['earliest_start']} to {k['normal_retirement_date']}; "
+           + (f"reduced by 0.25% for each complete month before {k['earliest_unreduced']}, unreduced from that date"
+              if red else "unreduced at every one of these dates")
+           + f"; form: {form} (6); a start after {k['normal_retirement_date']} is referred to a reviewer (7.1)")),
         (t("Cotisations excédentaires, cotisations volontaires, transferts (r. 6, art. 58(5)d), f), g))",
            "Excess contributions, voluntary contributions, transfers in (r. 6 s. 58(5)(d), (f), (g))"),
          t("aucun : le régime n'a pas de cotisations salariales (3.1), et le dossier ne montre ni transfert reçu ni rachat de service",

@@ -86,3 +86,13 @@ split; the `heldout` split is never used to change it.
   change.
 - 2026-11-26, `drill-20261126T024554Z`: the drill on version 1.2. A first attempt stopped at "approve" because it
   picked a termination case with no statement (approval refused, 409); the drill now picks an approvable case.
+- 2026-11-26, version 1.3 (not from a split's results): no prompt or schema change. The desk drafts the r. 6
+  s. 58(5) statement past the transfer cutoff; members 401-500 and `term_heldout2` (seed 1111) were added, with
+  members 1-400 and every earlier split byte-for-byte unchanged.
+- 2026-11-26, `eval-term_heldout2-20261126T032542Z` (seed 1111, members 401-500, never used before, 46 emails and 14
+  forms, stack started from empty): the run the README cites for version 1.3. Two dates of birth written day first
+  were read month first (each a mismatch, so review); language 15 / 60, as before. No prompt change.
+  `term_heldout2` is now spent. A rescore of the same records (`...-rescored`) adds the past-cutoff counts; it
+  overwrote the as-run report file first, which was restored from the run's printed output and the rescore (they
+  differ only in elapsed time, note and one row label). The harness now writes a rescore to its own file.
+

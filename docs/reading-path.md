@@ -75,10 +75,11 @@ need; this page is the map for reading the code behind it.
     by address from each service; a probe that did not run fails), `drill.sh` (failure drill, with
     `harness/drill.py`); **`tools/check_secrets.py`**: the pre-commit secret check, which also refuses any
     spreadsheet and any file with the CIA workbook's sha256.
-13. **Termination (version 1.2).** Read the section "Termination: what the spike taught" in `docs/problem.md`
+13. **Termination (versions 1.2 and 1.3).** Read the section "Termination: what the spike taught" in `docs/problem.md`
     first: it is why the product has this shape. Then plan section 9 and **`docs/termination.md`**, the
     specification the desk and the separate calculator each follow, approved by the author on 2026-11-26 with its
-    readings (R1 to R10) and the Rounding rule; **`docs/termination-examples.md`**, four worked cases with every
+    readings (R1 to R10) and the Rounding rule; section 11 (past the transfer cutoff) and readings R11 to R16 are the
+    project's, pending the author; **`docs/termination-examples.md`**, four worked cases with every
     intermediate number (from `tools/termination_examples.py`); `plan/plan-data.json`, the plan's FICTIONAL degree of
     solvency; `rules/itr-8517.json`, the transfer limit's factor table.
     - **`services/legacy/legacy.py`** gained the employment screen (F9=EMPLOI, its own table so an older database
@@ -91,15 +92,21 @@ need; this page is the map for reading the code behind it.
     - **`services/desk/termination.py`**: the transfer cutoff, the frozen-points reduction, the commencement dates,
       the value at each date (interest only before it, Act s. 86), SOP 3530.06, the two ends of the band, then the
       Rounding rule's pieces (s. 143, s. 8517, s. 66). Rates must be the exact month before (no fallback, unlike the
-      s. 72 check). A member past the cutoff gets no value: the r. 6 s. 58(5) statement is not drafted, so the
-      reviewer's screen offers no approval for that case (`drafted()` in `desk.py`).
+      s. 72 check). The pension comes from `calc.exact_pension` as an exact fraction, so a true half cent rounds up
+      (binary floats put some a hair below). Two guards refuse a range the band ends do not bound (a SOP 3530.06
+      branch that differs between them, or a high end above the low): no range, no statement. A member past the
+      cutoff gets no value: `immediate()` lists every start date with its reduction and amount for the r. 6
+      s. 58(5) statement. `drafted()` in `desk.py` decides whether the reviewer's screen offers approval: a range,
+      or those options.
     - **`services/desk/termination_statement.py`**: the s. 113 statement, each line citing r. 6 s. 58 or the SOP
-      3550 disclosure it answers.
+      3550 disclosure it answers; `render_immediate` is the 58(5) statement for a member past the cutoff (start date,
+      amount and reduction, the choices, the items that are none for this plan).
     - **`n8n/build_workflows.py`**: a second form (termination), the type T entry, and the robot's own error text
       carried to the case; `tests/test_workflows.py` fails when the export differs from the build (the spike's
       failure).
     - **`labelled/generate.py`** `build_term` and **`harness/run.py`** `termination_row`: the termination splits
-      (members 301 to 400, new by design: some recent joiners, many with a last day on record), each request with
+      (members 301 to 400 and, from version 1.3, 401 to 500, new by design: some recent joiners, many with a last day
+      on record), each request with
       the contract the separate calculator takes; the harness compares on the label's member and request, never the
-      desk's inputs, and keeps the desk's figures in the measurement file so a later calculator can be compared
+      desk's inputs (past the cutoff: the pension, the dates and every start option), and keeps the desk's figures in the measurement file so a later calculator can be compared
       without resending.
