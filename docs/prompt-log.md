@@ -80,5 +80,9 @@ split; the `heldout` split is never used to change it.
   first run), to measure retirement on the changed prompt, robot and desk; not on an empty stack. Same routing and
   amounts as the first run. The new `termination_date` field was filled with an invented 2024-11-30 on the three
   "leaving at the end of the month" messages; the date grounding check flagged all three. No change followed.
+- 2026-11-26, `eval-term_heldout-20261126T025201Z`: a second run of term_heldout after R11 (start dates strictly
+  after the last day) and the harness's `received` = send day; neither change came from its results. Last day of
+  employment 2 / 43 errors this time (one message read as "other", one slash date read month first); no prompt
+  change.
 - 2026-11-26, `drill-20261126T024554Z`: the drill on version 1.2. A first attempt stopped at "approve" because it
   picked a termination case with no statement (approval refused, 409); the drill now picks an approvable case.

@@ -1,0 +1,3041 @@
+{
+ "run": "eval-term_heldout-20261126T025201Z",
+ "split": "term_heldout",
+ "requests": 52,
+ "skipped_duplicate_forms": [
+  "0021",
+  "0024",
+  "0033",
+  "0038",
+  "0046",
+  "0047",
+  "0049",
+  "0054"
+ ],
+ "seconds": 42,
+ "note": "Second run of term_heldout, after two changes not drawn from its results: commencement dates strictly after the last day (R11), and the label's received set to the day each request is sent so the s. 113 due date is compared. Not on an empty stack (the first run's cases are there, so each case also carries a possible-duplicate reason).",
+ "trusted": true,
+ "channels": {
+  "email": {
+   "requests": 52,
+   "straight_through": 0,
+   "to_review": 52,
+   "missed_review": 0,
+   "lost": 0,
+   "failed": 0
+  },
+  "form": {
+   "requests": 0,
+   "straight_through": 0,
+   "to_review": 0,
+   "missed_review": 0,
+   "lost": 0,
+   "failed": 0
+  }
+ },
+ "straight_through": 0,
+ "to_review": 52,
+ "review_needed": 46,
+ "review_not_needed": 6,
+ "clean": 0,
+ "clean_but_wrong": 0,
+ "missed_review": 0,
+ "legal_checks": {
+  "s8503": {
+   "checked": 8,
+   "passed": 8,
+   "failed": 0,
+   "vs_oracle": {
+    "agree": 6
+   }
+  },
+  "s72": {
+   "checked": 8,
+   "passed": 8,
+   "failed": 0,
+   "vs_oracle": {
+    "agree": 6
+   },
+   "min_margin": 6682.81,
+   "rates_months": [
+    "2026-10"
+   ]
+  },
+  "could_not_run": 0
+ },
+ "termination": {
+  "requests": 35,
+  "to_review": 35,
+  "date_flag_right": 33,
+  "transfer_right_agrees": 34,
+  "valued": 10,
+  "refund_yes": 0,
+  "limit_inside_range": 7,
+  "worked_example_calculator": {
+   "True": 10
+  },
+  "oracle": {
+   "agree": 33,
+   "disagree": 2
+  },
+  "received_days": [
+   "2026-11-26"
+  ],
+  "statement_due_agrees": 34
+ },
+ "failed": 0,
+ "lost": 0,
+ "field_errors": {
+  "request_type": [
+   1,
+   52
+  ],
+  "member_no": [
+   0,
+   52
+  ],
+  "surname": [
+   0,
+   52
+  ],
+  "date_of_birth": [
+   1,
+   52
+  ],
+  "requested_retirement_date": [
+   0,
+   8
+  ],
+  "termination_date": [
+   2,
+   43
+  ],
+  "has_spouse": [
+   0,
+   8
+  ],
+  "has_question": [
+   0,
+   8
+  ],
+  "language": [
+   14,
+   52
+  ]
+ },
+ "field_error_examples": {
+  "language": [
+   {
+    "id": "0003",
+    "kind": "other_request",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0004",
+    "kind": "term_confirmed",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0005",
+    "kind": "term_confirmed",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0007",
+    "kind": "other_request",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0009",
+    "kind": "other_request",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0014",
+    "kind": "term_confirmed",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0026",
+    "kind": "term_no_record",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0032",
+    "kind": "term_confirmed",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0034",
+    "kind": "term_no_record",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0044",
+    "kind": "term_confirmed",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0053",
+    "kind": "term_confirmed",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0056",
+    "kind": "term_no_record",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0057",
+    "kind": "retire_clean",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0059",
+    "kind": "term_no_record",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   }
+  ],
+  "request_type": [
+   {
+    "id": "0027",
+    "kind": "term_no_record",
+    "channel": "email",
+    "want": "termination",
+    "got": "other"
+   }
+  ],
+  "termination_date": [
+   {
+    "id": "0027",
+    "kind": "term_no_record",
+    "channel": "email",
+    "want": "2026-06-01",
+    "got": null
+   },
+   {
+    "id": "0032",
+    "kind": "term_confirmed",
+    "channel": "email",
+    "want": "2026-09-05",
+    "got": "2026-05-09"
+   }
+  ],
+  "date_of_birth": [
+   {
+    "id": "0053",
+    "kind": "term_confirmed",
+    "channel": "email",
+    "want": "1973-05-12",
+    "got": "1973-12-05"
+   }
+  ]
+ },
+ "amounts_compared": 6,
+ "amount_verdicts": {
+  "match": 6
+ },
+ "mailbox_reconciliation": {
+  "ok": true,
+  "messages": 168,
+  "mapped": 168,
+  "cases": 164,
+  "messages_without_case": [],
+  "uids_not_in_mailbox": [],
+  "email_cases_without_message": []
+ },
+ "queue_reconciliation": {
+  "ok": true,
+  "in_review": 141,
+  "waiting_runs": 141,
+  "cases_without_run": [],
+  "runs_without_case": []
+ },
+ "stalled_sweep": {
+  "ok": true,
+  "stalled": []
+ },
+ "model_calls": 52,
+ "model_calls_ok": 52,
+ "usd": 0.003597,
+ "usd_per_100_cases": 0.006916,
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 135,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #3 (in_review) for the same member",
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-08-15 is after the transfer cutoff 2023-04-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-08-15",
+     "received": "2026-11-26",
+     "record_last_day": "2026-08-15",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-08-15",
+     "service_months": 200,
+     "deferred_annual": 25467.76,
+     "transfer_right": false,
+     "transfer_cutoff": "2023-04-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0002",
+   "kind": "term_unconfirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 136,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #5 (in_review) for the same member",
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the stated last day 2026-07-24 differs from the plan's record (2026-07-15)",
+    "the last day 2026-07-24 is after the transfer cutoff 2017-12-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-07-24",
+     "received": "2026-11-26",
+     "record_last_day": "2026-07-15",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-07-24",
+     "service_months": 333,
+     "deferred_annual": 59868.44,
+     "transfer_right": false,
+     "transfer_cutoff": "2017-12-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the stated termination date differs from the record's last day (2026-07-15); confirm with the employer (r. 6 s. 58(1))",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0003",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 139,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #4 (in_review) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the plan's record shows employment ended on 2026-06-12: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0004",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 138,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #2 (in_review) for the same member",
+    "the member asks: Please send me my termination statement.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-11-16 is after the transfer cutoff 2022-03-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-11-16",
+     "received": "2026-11-26",
+     "record_last_day": "2026-11-16",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-11-16",
+     "service_months": 242,
+     "deferred_annual": 43220.75,
+     "transfer_right": false,
+     "transfer_cutoff": "2022-03-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0005",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 141,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #1 (in_review) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-09-28 is after the transfer cutoff 2020-05-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-09-28",
+     "received": "2026-11-26",
+     "record_last_day": "2026-09-28",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-09-28",
+     "service_months": 460,
+     "deferred_annual": 37976.9,
+     "transfer_right": false,
+     "transfer_cutoff": "2020-05-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0006",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 137,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #7 (sent) for the same member",
+    "the member asks: Please send me my termination statement.",
+    "termination: every termination case goes to the reviewer (plan 9.12)"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-08",
+     "received": "2026-11-26",
+     "record_last_day": "2026-10-08",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-10-08",
+     "service_months": 131,
+     "deferred_annual": 16903.57,
+     "transfer_right": true,
+     "transfer_cutoff": "2028-04-01",
+     "earliest_unreduced": "2035-03-01",
+     "rates_month": "2026-09",
+     "low": 171010.51,
+     "high": 217672.12,
+     "first_payment": [
+      160749.88,
+      204611.79
+     ],
+     "balance": [
+      10260.63,
+      13060.33
+     ],
+     "limit_8517": 170990.04,
+     "cash_above_limit": [
+      20.47,
+      46682.08
+     ],
+     "refund": "no",
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "171010.51",
+     "high": "217672.12",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-01-25",
+      "service_months": 131,
+      "deferred_annual": "16903.57044444444444444444444444444444444",
+      "earliest_unreduced": "2035-03-01",
+      "rates_month": "2026-09",
+      "low": "171010.51",
+      "high": "217672.12",
+      "in_scope": true,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0007",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 142,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #6 (in_review) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0008",
+   "kind": "term_question",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 140,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #20 (in_review) for the same member",
+    "the member asks: Puis-je transférer ma valeur au régime de mon nouvel employeur ?",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-11-17",
+     "received": "2026-11-26",
+     "record_last_day": "2026-11-17",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-11-17",
+     "service_months": 127,
+     "deferred_annual": 7174.56,
+     "transfer_right": true,
+     "transfer_cutoff": "2030-06-01",
+     "earliest_unreduced": "2037-05-01",
+     "rates_month": "2026-10",
+     "low": 64574.91,
+     "high": 84405.65,
+     "first_payment": [
+      60700.42,
+      79341.31
+     ],
+     "balance": [
+      3874.49,
+      5064.34
+     ],
+     "limit_8517": 69563.8,
+     "cash_above_limit": [
+      0.0,
+      14841.85
+     ],
+     "refund": "no",
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "64574.91",
+     "high": "84405.65",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-01-25",
+      "service_months": 127,
+      "deferred_annual": "7174.564962499999999999999999999999999998",
+      "earliest_unreduced": "2037-05-01",
+      "rates_month": "2026-10",
+      "low": "64574.91",
+      "high": "84405.65",
+      "in_scope": true,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0009",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 165,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #18 (in_review) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the plan's record shows employment ended on 2026-08-23: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0010",
+   "kind": "retire_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 166,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #19 (sent) for the same member"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "2148.94",
+    "oracle": "2148.94",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 24114.3,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0011",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 167,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #16 (in_review) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-11-07",
+     "received": "2026-11-26",
+     "record_last_day": "2026-11-07",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-11-07",
+     "service_months": 282,
+     "deferred_annual": 22843.36,
+     "transfer_right": true,
+     "transfer_cutoff": "2029-06-01",
+     "earliest_unreduced": "2035-11-01",
+     "rates_month": "2026-10",
+     "low": 225641.96,
+     "high": 290514.35,
+     "first_payment": [
+      212103.44,
+      273083.49
+     ],
+     "balance": [
+      13538.52,
+      17430.86
+     ],
+     "limit_8517": 225942.69,
+     "cash_above_limit": [
+      0.0,
+      64571.66
+     ],
+     "refund": "no",
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "225641.96",
+     "high": "290514.35",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-01-25",
+      "service_months": 282,
+      "deferred_annual": "22843.35516666666666666666666666666666667",
+      "earliest_unreduced": "2035-11-01",
+      "rates_month": "2026-10",
+      "low": "225641.96",
+      "high": "290514.35",
+      "in_scope": true,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0012",
+   "kind": "term_unconfirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 148,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #17 (in_review) for the same member",
+    "the member asks: Merci de m'envoyer le relevé prévu.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the stated last day 2026-09-01 differs from the plan's record (2026-08-25)",
+    "the last day 2026-09-01 is after the transfer cutoff 2026-05-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-09-01",
+     "received": "2026-11-26",
+     "record_last_day": "2026-08-25",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-09-01",
+     "service_months": 241,
+     "deferred_annual": 47848.14,
+     "transfer_right": false,
+     "transfer_cutoff": "2026-05-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the stated termination date differs from the record's last day (2026-08-25); confirm with the employer (r. 6 s. 58(1))",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0013",
+   "kind": "term_unconfirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 152,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #14 (in_review) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the stated last day 2026-07-30 differs from the plan's record (2026-07-24)",
+    "the last day 2026-07-30 is after the transfer cutoff 2021-04-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-07-30",
+     "received": "2026-11-26",
+     "record_last_day": "2026-07-24",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-07-30",
+     "service_months": 179,
+     "deferred_annual": 22596.6,
+     "transfer_right": false,
+     "transfer_cutoff": "2021-04-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the stated termination date differs from the record's last day (2026-07-24); confirm with the employer (r. 6 s. 58(1))",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0014",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 150,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #12 (in_review) for the same member",
+    "the member asks: Please send the statement I am entitled to.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-06-02 is after the transfer cutoff 2022-09-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-06-02",
+     "received": "2026-11-26",
+     "record_last_day": "2026-06-02",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-06-02",
+     "service_months": 14,
+     "deferred_annual": 1787.35,
+     "transfer_right": false,
+     "transfer_cutoff": "2022-09-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0015",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 151,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #13 (in_review) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the plan's record shows employment ended on 2026-11-13: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0016",
+   "kind": "term_unconfirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 147,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #15 (sent) for the same member",
+    "the member asks: Merci de m'envoyer le relevé prévu.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the stated last day 2026-09-05 differs from the plan's record (2026-09-13)"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-09-05",
+     "received": "2026-11-26",
+     "record_last_day": "2026-09-13",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-09-05",
+     "service_months": 380,
+     "deferred_annual": 44957.58,
+     "transfer_right": true,
+     "transfer_cutoff": "2027-01-01",
+     "earliest_unreduced": "2027-01-01",
+     "rates_month": "2026-08",
+     "low": 720725.8,
+     "high": 880433.31,
+     "first_payment": [
+      677482.25,
+      827607.31
+     ],
+     "balance": [
+      43243.55,
+      52826.0
+     ],
+     "limit_8517": 465193.94,
+     "cash_above_limit": [
+      255531.86,
+      415239.37
+     ],
+     "refund": "no",
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "720725.80",
+     "high": "880433.31",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-01-25",
+      "service_months": 380,
+      "deferred_annual": "44957.58044444444444444444444444444444446",
+      "earliest_unreduced": "2027-01-01",
+      "rates_month": "2026-08",
+      "low": "720725.80",
+      "high": "880433.31",
+      "in_scope": true,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the stated termination date differs from the record's last day (2026-09-13); confirm with the employer (r. 6 s. 58(1))",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0017",
+   "kind": "term_question",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 149,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #8 (in_review) for the same member",
+    "the member asks: Can I transfer my value to my new employer's plan?",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-07-15 is after the transfer cutoff 2022-10-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-07-15",
+     "received": "2026-11-26",
+     "record_last_day": "2026-07-15",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-07-15",
+     "service_months": 30,
+     "deferred_annual": 2885.4,
+     "transfer_right": false,
+     "transfer_cutoff": "2022-10-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0018",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 145,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #9 (in_review) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-07-06 is after the transfer cutoff 2016-06-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-07-06",
+     "received": "2026-11-26",
+     "record_last_day": "2026-07-06",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-07-06",
+     "service_months": 264,
+     "deferred_annual": 48926.15,
+     "transfer_right": false,
+     "transfer_cutoff": "2016-06-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0019",
+   "kind": "term_question",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 143,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #10 (in_review) for the same member",
+    "the member asks: Est-ce que ma rente sera indexée?",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-07-09 is after the transfer cutoff 2018-05-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-07-09",
+     "received": "2026-11-26",
+     "record_last_day": "2026-07-09",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-07-09",
+     "service_months": 228,
+     "deferred_annual": 17730.67,
+     "transfer_right": false,
+     "transfer_cutoff": "2018-05-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0020",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 144,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #11 (in_review) for the same member",
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-10-18 is after the transfer cutoff 2022-09-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-18",
+     "received": "2026-11-26",
+     "record_last_day": "2026-10-18",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-10-18",
+     "service_months": 406,
+     "deferred_annual": 32462.3,
+     "transfer_right": false,
+     "transfer_cutoff": "2022-09-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0022",
+   "kind": "retire_deferred",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 146,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #35 (in_review) for the same member",
+    "the plan's record shows employment ended on 2026-09-28: a deferred member's pension start is for a person (plan 9.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 7368.79,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0023",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 154,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #32 (in_review) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "spouse's date of birth does not match the record (plan 6)",
+    "the last day 2026-10-03 is after the transfer cutoff 2015-11-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-03",
+     "received": "2026-11-26",
+     "record_last_day": "2026-10-03",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-10-03",
+     "service_months": 479,
+     "deferred_annual": 80778.41,
+     "transfer_right": false,
+     "transfer_cutoff": "2015-11-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0025",
+   "kind": "retire_deferred",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 156,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #34 (in_review) for the same member",
+    "the plan's record shows employment ended on 2026-10-18: a deferred member's pension start is for a person (plan 9.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 322257.22,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0026",
+   "kind": "term_no_record",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 159,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #30 (in_review) for the same member",
+    "the member asks: Please send the statement I am entitled to.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the plan's record shows no end of employment; the stated last day 2026-07-18 is not confirmed",
+    "the last day 2026-07-18 is after the transfer cutoff 2020-05-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-07-18",
+     "received": "2026-11-26",
+     "record_last_day": null,
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-07-18",
+     "service_months": 24,
+     "deferred_annual": 4589.31,
+     "transfer_right": false,
+     "transfer_cutoff": "2020-05-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0027",
+   "kind": "term_no_record",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 164,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #29 (in_review) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-06-01",
+     "received": "2026-11-26",
+     "record_last_day": null,
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": null,
+     "service_months": null,
+     "deferred_annual": null,
+     "transfer_right": null,
+     "transfer_cutoff": null,
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": null
+    },
+    "date_flag_right": false,
+    "transfer_right_agrees": null,
+    "oracle": {
+     "verdict": "disagree: transfer_right, statement_due",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0028",
+   "kind": "term_no_record",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 157,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #31 (in_review) for the same member",
+    "the member asks: Please send the statement I am entitled to.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the plan's record shows no end of employment; the stated last day 2026-10-11 is not confirmed",
+    "the last day 2026-10-11 is after the transfer cutoff 2025-01-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-11",
+     "received": "2026-11-26",
+     "record_last_day": null,
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-10-11",
+     "service_months": 223,
+     "deferred_annual": 14270.08,
+     "transfer_right": false,
+     "transfer_cutoff": "2025-01-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0029",
+   "kind": "term_unconfirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 160,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #28 (in_review) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the stated last day 2026-09-30 differs from the plan's record (2026-09-28)",
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-09-30",
+     "received": "2026-11-26",
+     "record_last_day": "2026-09-28",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-09-30",
+     "service_months": 31,
+     "deferred_annual": 4795.61,
+     "transfer_right": true,
+     "transfer_cutoff": "2030-11-01",
+     "earliest_unreduced": "2037-10-01",
+     "rates_month": "2026-08",
+     "low": 41181.75,
+     "high": 53791.3,
+     "first_payment": [
+      38710.85,
+      50563.82
+     ],
+     "balance": [
+      2470.9,
+      3227.48
+     ],
+     "limit_8517": 46029.93,
+     "cash_above_limit": [
+      0.0,
+      7761.37
+     ],
+     "refund": "no",
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "41181.75",
+     "high": "53791.30",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-01-25",
+      "service_months": 31,
+      "deferred_annual": "4795.605105555555555555555555555555555553",
+      "earliest_unreduced": "2037-10-01",
+      "rates_month": "2026-08",
+      "low": "41181.75",
+      "high": "53791.30",
+      "in_scope": true,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the stated termination date differs from the record's last day (2026-09-28); confirm with the employer (r. 6 s. 58(1))",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0030",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 153,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #50 (in_review) for the same member",
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-10-08 is after the transfer cutoff 2015-05-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-08",
+     "received": "2026-11-26",
+     "record_last_day": "2026-10-08",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-10-08",
+     "service_months": 486,
+     "deferred_annual": 27657.34,
+     "transfer_right": false,
+     "transfer_cutoff": "2015-05-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0031",
+   "kind": "term_question",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 155,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #51 (in_review) for the same member",
+    "the member asks: Est-ce que ma rente sera indexée ?",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-10-04 is after the transfer cutoff 2016-10-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-04",
+     "received": "2026-11-26",
+     "record_last_day": "2026-10-04",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-10-04",
+     "service_months": 376,
+     "deferred_annual": 64882.29,
+     "transfer_right": false,
+     "transfer_cutoff": "2016-10-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0032",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 170,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #49 (in_review) for the same member",
+    "the last day of employment read (2026-05-09) is not written in the request as such",
+    "the member asks: Please send the statement I am entitled to.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the stated last day 2026-05-09 differs from the plan's record (2026-09-05)",
+    "the value cannot be computed: the bond yields of 2026-04 are not yet published (SOP 3540.02)"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-09-05",
+     "received": "2026-11-26",
+     "record_last_day": "2026-09-05",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-05-09",
+     "service_months": 173,
+     "deferred_annual": 35696.05,
+     "transfer_right": true,
+     "transfer_cutoff": "2028-08-01",
+     "earliest_unreduced": "2035-07-01",
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": false,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "disagree: service_months, deferred_annual, rates_month, low, high",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-01-25",
+      "service_months": 177,
+      "deferred_annual": "36521.39038333333333333333333333333333332",
+      "earliest_unreduced": "2035-07-01",
+      "rates_month": "2026-08",
+      "low": "367178.97",
+      "high": "467628.33",
+      "in_scope": true,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0034",
+   "kind": "term_no_record",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 163,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #47 (in_review) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the plan's record shows no end of employment; the stated last day 2026-07-08 is not confirmed",
+    "the last day 2026-07-08 is after the transfer cutoff 2015-04-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-07-08",
+     "received": "2026-11-26",
+     "record_last_day": null,
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-07-08",
+     "service_months": 458,
+     "deferred_annual": 93411.94,
+     "transfer_right": false,
+     "transfer_cutoff": "2015-04-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0035",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 158,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #48 (in_review) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the plan's record shows employment ended on 2026-08-27: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0036",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 161,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #46 (in_review) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-08-02 is after the transfer cutoff 2025-09-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-08-02",
+     "received": "2026-11-26",
+     "record_last_day": "2026-08-02",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-08-02",
+     "service_months": 379,
+     "deferred_annual": 75325.97,
+     "transfer_right": false,
+     "transfer_cutoff": "2025-09-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0037",
+   "kind": "retire_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 162,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #41 (sent) for the same member"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "2982.58",
+    "oracle": "2982.58",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 107021.08,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0039",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 169,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #43 (in_review) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the plan's record shows employment ended on 2026-10-03: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0040",
+   "kind": "term_unconfirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 168,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #33 (in_review) for the same member",
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the stated last day 2026-10-10 differs from the plan's record (2026-10-12)",
+    "the last day 2026-10-10 is after the transfer cutoff 2020-03-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-10",
+     "received": "2026-11-26",
+     "record_last_day": "2026-10-12",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-10-10",
+     "service_months": 327,
+     "deferred_annual": 26016.0,
+     "transfer_right": false,
+     "transfer_cutoff": "2020-03-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the stated termination date differs from the record's last day (2026-10-12); confirm with the employer (r. 6 s. 58(1))",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0041",
+   "kind": "term_question",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 171,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #44 (in_review) for the same member",
+    "the member asks: Est-ce que ma rente sera indexée?",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-07-06 is after the transfer cutoff 2026-04-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-07-06",
+     "received": "2026-11-26",
+     "record_last_day": "2026-07-06",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-07-06",
+     "service_months": 25,
+     "deferred_annual": 1721.04,
+     "transfer_right": false,
+     "transfer_cutoff": "2026-04-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0042",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 172,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #45 (in_review) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-06-12",
+     "received": "2026-11-26",
+     "record_last_day": "2026-06-12",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-06-12",
+     "service_months": 11,
+     "deferred_annual": 1761.67,
+     "transfer_right": true,
+     "transfer_cutoff": "2031-02-01",
+     "earliest_unreduced": "2038-01-01",
+     "rates_month": "2026-05",
+     "low": 15792.94,
+     "high": 20990.12,
+     "first_payment": [
+      14845.36,
+      19730.71
+     ],
+     "balance": [
+      947.58,
+      1259.41
+     ],
+     "limit_8517": 16701.56,
+     "cash_above_limit": [
+      0.0,
+      4288.56
+     ],
+     "refund": "no",
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "15792.94",
+     "high": "20990.12",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-01-25",
+      "service_months": 11,
+      "deferred_annual": "1761.666194444444444444444444444444444444",
+      "earliest_unreduced": "2038-01-01",
+      "rates_month": "2026-05",
+      "low": "15792.94",
+      "high": "20990.12",
+      "in_scope": true,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0043",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 173,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #42 (in_review) for the same member",
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-07-06 is after the transfer cutoff 2015-08-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-07-06",
+     "received": "2026-11-26",
+     "record_last_day": "2026-07-06",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-07-06",
+     "service_months": 27,
+     "deferred_annual": 2003.7,
+     "transfer_right": false,
+     "transfer_cutoff": "2015-08-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0044",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 174,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #40 (in_review) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-11-12 is after the transfer cutoff 2026-09-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-11-12",
+     "received": "2026-11-26",
+     "record_last_day": "2026-11-12",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-11-12",
+     "service_months": 290,
+     "deferred_annual": 53171.84,
+     "transfer_right": false,
+     "transfer_cutoff": "2026-09-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0045",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 176,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #36 (in_review) for the same member",
+    "the member asks: Merci de m'envoyer le relevé prévu.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-10-26 is after the transfer cutoff 2022-01-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-26",
+     "received": "2026-11-26",
+     "record_last_day": "2026-10-26",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-10-26",
+     "service_months": 449,
+     "deferred_annual": 40953.71,
+     "transfer_right": false,
+     "transfer_cutoff": "2022-01-01",
+     "earliest_unreduced": null,
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": null,
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-01-25",
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0048",
+   "kind": "retire_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 177,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #37 (sent) for the same member"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "317.97",
+    "oracle": "317.97",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 6682.81,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0050",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 178,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #38 (in_review) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0051",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 179,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #39 (in_review) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the plan's record shows employment ended on 2026-09-28: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0052",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 175,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #56 (in_review) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0053",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 183,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #53 (in_review) for the same member",
+    "the date of birth read (1973-12-05) is not written in the request as such",
+    "date of birth 1973-12-05 does not match the record (plan 8.3)",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-06",
+     "received": "2026-11-26",
+     "record_last_day": "2026-10-06",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-10-06",
+     "service_months": 112,
+     "deferred_annual": 8210.44,
+     "transfer_right": true,
+     "transfer_cutoff": "2028-06-01",
+     "earliest_unreduced": "2035-05-01",
+     "rates_month": "2026-09",
+     "low": 77434.19,
+     "high": 97511.21,
+     "first_payment": [
+      72788.14,
+      91660.54
+     ],
+     "balance": [
+      4646.05,
+      5850.67
+     ],
+     "limit_8517": 82765.76,
+     "cash_above_limit": [
+      0.0,
+      14745.45
+     ],
+     "refund": "no",
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "77434.19",
+     "high": "97511.21",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-01-25",
+      "service_months": 112,
+      "deferred_annual": "8210.443048888888888888888888888888888889",
+      "earliest_unreduced": "2035-05-01",
+      "rates_month": "2026-09",
+      "low": "77434.19",
+      "high": "97511.21",
+      "in_scope": true,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0055",
+   "kind": "term_unconfirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 186,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #55 (in_review) for the same member",
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the stated last day 2026-11-15 differs from the plan's record (2026-11-09)",
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-11-15",
+     "received": "2026-11-26",
+     "record_last_day": "2026-11-09",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-11-15",
+     "service_months": 146,
+     "deferred_annual": 28383.15,
+     "transfer_right": true,
+     "transfer_cutoff": "2029-11-01",
+     "earliest_unreduced": "2036-10-01",
+     "rates_month": "2026-10",
+     "low": 263808.52,
+     "high": 341723.79,
+     "first_payment": [
+      247980.01,
+      321220.36
+     ],
+     "balance": [
+      15828.51,
+      20503.43
+     ],
+     "limit_8517": 278854.73,
+     "cash_above_limit": [
+      0.0,
+      62869.06
+     ],
+     "refund": "no",
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "263808.52",
+     "high": "341723.79",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-01-25",
+      "service_months": 146,
+      "deferred_annual": "28383.15027777777777777777777777777777778",
+      "earliest_unreduced": "2036-10-01",
+      "rates_month": "2026-10",
+      "low": "263808.52",
+      "high": "341723.79",
+      "in_scope": true,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the stated termination date differs from the record's last day (2026-11-09); confirm with the employer (r. 6 s. 58(1))",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0056",
+   "kind": "term_no_record",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 181,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #54 (in_review) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the plan's record shows no end of employment; the stated last day 2026-09-18 is not confirmed"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-09-18",
+     "received": "2026-11-26",
+     "record_last_day": null,
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-09-18",
+     "service_months": 243,
+     "deferred_annual": 46502.95,
+     "transfer_right": true,
+     "transfer_cutoff": "2028-01-01",
+     "earliest_unreduced": "2034-12-01",
+     "rates_month": "2026-08",
+     "low": 482420.53,
+     "high": 610561.56,
+     "first_payment": [
+      453475.3,
+      573927.87
+     ],
+     "balance": [
+      28945.23,
+      36633.69
+     ],
+     "limit_8517": 471883.95,
+     "cash_above_limit": [
+      10536.58,
+      138677.61
+     ],
+     "refund": "no",
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "482420.53",
+     "high": "610561.56",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-01-25",
+      "service_months": 243,
+      "deferred_annual": "46502.95455",
+      "earliest_unreduced": "2034-12-01",
+      "rates_month": "2026-08",
+      "low": "482420.53",
+      "high": "610561.56",
+      "in_scope": true,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0057",
+   "kind": "retire_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 184,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #57 (sent) for the same member"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "607.50",
+    "oracle": "607.50",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 13054.96,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0058",
+   "kind": "retire_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 185,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #58 (sent) for the same member"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "2874.01",
+    "oracle": "2874.01",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 119682.0,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0059",
+   "kind": "term_no_record",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 182,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #59 (in_review) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the plan's record shows no end of employment; the stated last day 2026-08-15 is not confirmed",
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-08-15",
+     "received": "2026-11-26",
+     "record_last_day": null,
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-08-15",
+     "service_months": 153,
+     "deferred_annual": 33436.62,
+     "transfer_right": true,
+     "transfer_cutoff": "2031-05-01",
+     "earliest_unreduced": "2038-04-01",
+     "rates_month": "2026-07",
+     "low": 279755.4,
+     "high": 368813.14,
+     "first_payment": [
+      262970.08,
+      346684.35
+     ],
+     "balance": [
+      16785.32,
+      22128.79
+     ],
+     "limit_8517": 316795.94,
+     "cash_above_limit": [
+      0.0,
+      52017.2
+     ],
+     "refund": "no",
+     "statement_due": "2027-01-25"
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "279755.40",
+     "high": "368813.14",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-01-25",
+      "service_months": 153,
+      "deferred_annual": "33436.62",
+      "earliest_unreduced": "2038-04-01",
+      "rates_month": "2026-07",
+      "low": "279755.40",
+      "high": "368813.14",
+      "in_scope": true,
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "0060",
+   "kind": "retire_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 180,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #60 (sent) for the same member"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "3430.07",
+    "oracle": "3430.07",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 249243.19,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  }
+ ]
+}

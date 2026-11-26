@@ -125,7 +125,8 @@ def termination_row(r, c, members):
 
 
 # The desk's field -> the oracle's (verify/README.md, "Termination"); values in cents as strings there.
-TERM_FIELDS = [("transfer_right", "transfer_right", "exact"), ("service_months", "service_months", "exact"),
+TERM_FIELDS = [("transfer_right", "transfer_right", "exact"), ("statement_due", "statement_due", "exact"),
+               ("service_months", "service_months", "exact"),
                ("deferred_annual", "deferred_annual", "cents"), ("earliest_unreduced", "earliest_unreduced", "exact"),
                ("rates_month", "rates_month", "exact"), ("low", "low", "cents"), ("high", "high", "cents")]
 
@@ -145,7 +146,7 @@ def compare_termination(k, r, members):
     flat.update({"low": (o.get("value") or {}).get("low"), "high": (o.get("value") or {}).get("high")})
     # Out of scope (past the transfer cutoff) the oracle stops before the pension (README, T14): only the transfer
     # right is compared there; the desk's own figures for the old system's entry are not checked.
-    fields = TERM_FIELDS if o.get("in_scope") is not False else TERM_FIELDS[:1]
+    fields = TERM_FIELDS if o.get("in_scope") is not False else TERM_FIELDS[:2]
     bad = [f for f, g, kind in fields if differ(kind, k or {}, f, flat, g)]
     return {"verdict": "agree" if not bad else "disagree: " + ", ".join(bad),
             "oracle": {g: flat.get(g) for _, g, _ in TERM_FIELDS} | {"in_scope": o.get("in_scope"),
@@ -306,6 +307,8 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
             except Exception as e:  # the oracle refuses what it was not given: unverified, never a match
                 row["amount"] = {"verdict": "unverified", "oracle_refused": f"{e.__class__.__name__}: {e}"}
         if r.get("request"):
+            if elapsed is None:          # a rescore: the send date was not kept; the desk's receipt day stands for it
+                r["request"] = dict(r["request"], received=c["received"][:10])
             row["termination"] = termination_row(r, c, members)
         if c.get("calc") and c["calc"].get("kind") != "termination":   # the desk's own legal checks, as recorded
             k = c["calc"]
@@ -350,7 +353,11 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
                                         < x["termination"]["desk"]["high"]),
               "worked_example_calculator": dict(Counter(str(x["termination"].get("worked_example_calculator", {}).get("agrees"))
                                                         for x in terms if "worked_example_calculator" in x["termination"])),
-              "oracle": dict(Counter(x["termination"]["oracle"]["verdict"].split(":")[0] for x in terms))}
+              "oracle": dict(Counter(x["termination"]["oracle"]["verdict"].split(":")[0] for x in terms)),
+              "received_days": sorted({x["termination"]["request"]["received"] for x in terms}),
+              "statement_due_agrees": sum(1 for x in terms if x["termination"]["desk"]["statement_due"] is not None
+                                          and x["termination"]["desk"]["statement_due"]
+                                          == (x["termination"]["oracle"].get("oracle") or {}).get("statement_due"))}
     channels = {}
     for ch in ("email", "form"):
         rs = [x for x in rows if x["channel"] == ch]
@@ -417,7 +424,8 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
               f"| &nbsp; transfer right as the label's rule says (s. 99, cutoff NRD - 10 years) | {tcount['transfer_right_agrees']}/{tcount['requests']} |",
               f"| &nbsp; valued (a range computed) / refund right / s. 8517 limit inside the range | {tcount['valued']} / {tcount['refund_yes']} / {tcount['limit_inside_range']} |",
               f"| &nbsp; range vs the worked-example calculator (same author: a regression, not the oracle) | {fmt(tcount['worked_example_calculator'])} |",
-              f"| &nbsp; against the oracle (label's member and request): transfer right, service, P, U, rates month, both ends to the cent | {fmt(tcount['oracle'])} |",
+              f"| &nbsp; s. 113 statement due (received + 60 days), desk = oracle, with `received` the day each request was sent ({', '.join(tcount['received_days']) or '-'}) | {tcount['statement_due_agrees']}/{tcount['requests']} |",
+              f"| &nbsp; against the oracle (label's member and request, `received` = the day sent): transfer right, s. 113 due date; when in scope also service, P, U, rates month, both ends to the cent | {fmt(tcount['oracle'])} |",
               f"| Mailbox reconciliation | {ok(st_m)}: {mail.get('messages')} messages, {mail.get('mapped')} mapped |",
               f"| Queue reconciliation | {ok(st_q)}: {queue.get('in_review')} in review, {queue.get('waiting_runs')} waiting runs, "
               f"strays {queue.get('runs_without_case')}, orphans {queue.get('cases_without_run')} |",
@@ -467,6 +475,10 @@ def main():
         for r in reqs:
             if r["id"] in skipped:
                 continue
+            if r.get("request"):
+                # the label's `received` becomes the day the request is actually sent (UTC, as the desk dates its
+                # receipt), so the s. 113 due date can be compared
+                r["request"] = dict(r["request"], received=datetime.now(timezone.utc).date().isoformat())
             send_email(r, run) if r["message"]["channel"] == "email" else send_form(r)
             time.sleep(0.3)
         while True:

@@ -211,6 +211,16 @@ the end of the month", the model wrote a last day of 2024-11-30 that the text do
 check flagged each, and they went to review as before. Date of birth 1 / 60. The failure drill on this version held
 at every step (`docs/measurements/drill-20261126T024554Z.md`).
 
+**Second run of `term_heldout`** (`docs/measurements/eval-term_heldout-20261126T025201Z.md`), after two changes not
+drawn from its results: commencement dates strictly after the last day (`docs/termination.md` R11, the project's
+reading pending the author's confirmation; a case built on the boundary, `tests/test_desk_termination.py`, now
+equals the separate calculator: 863,826.37 to 1,063,027.43), and the label's `received` set to the day each request
+was sent, so the s. 113 due date is compared. 52 requests (the 8 forms were skipped as already submitted), on the
+same stack. The due date agreed for 34 of 35 terminations (the 35th has no calculation, see next). Against the
+separate calculator 33 of 35 agree; the 2 others trace to the model's reading, not to either calculator: one
+message read as "other", and one last day written 05/09/2026 read month first (the date grounding check flagged it).
+Both went to review. Model cost 0.0036 USD.
+
 ## How it was made
 
 Built with Claude Code (an AI coding agent) under the author's direction, who chose the process, set the

@@ -77,6 +77,18 @@ class WorkedExamples(unittest.TestCase):
                        tuple(k["balance"]), k["limit_8517"], tuple(k["cash_above_limit"]), k["refund"])
                 self.assertEqual(got, exp)
 
+    def test_no_start_on_the_last_day(self):
+        """R11: a last day on the first of a month at the transfer cutoff. VB100003's record with its date of birth
+        moved to 1971-07-15 (cutoff 2026-08-01). The figures are the separate calculator's (verify/termination.py,
+        run 2026-11-26 on this member and request), not the desk's."""
+        m = dict(self.members["VB100003"], dob="1971-07-15", employment_last_day="2026-08-01")
+        _, _, k = calc.assess({"request_type": "termination", "member_no": "VB100003", "surname": m["surname"],
+                               "date_of_birth": m["dob"], "termination_date": "2026-08-01", "has_spouse": "yes"},
+                              m, date(2026, 11, 25), "form", None)
+        self.assertTrue(k["transfer_right"])
+        self.assertEqual(k["earliest_start"], "2026-09-01")
+        self.assertEqual((k["low"], k["high"]), (863826.37, 1063027.43))
+
     def test_unconfirmed_and_past_cutoff(self):
         m = dict(self.members["VB100003"], employment_last_day="2026-10-31")
         _, reasons, _ = calc.assess({"request_type": "termination", "member_no": "VB100003", "surname": m["surname"],

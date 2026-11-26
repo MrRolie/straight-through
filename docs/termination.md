@@ -40,7 +40,8 @@ reproduced; the Income Tax Regulations, C.R.C., c. 945, s. 8517 (Justice Laws, r
 
 ## 3. Early commencement of the deferred pension (Act s. 71, second paragraph; plan 9.3)
 
-- Commencement on the first day of any month from the first day of a month on or after the 55th birthday to `NRD`.
+- Commencement on the first day of any month from the first day of a month on or after the 55th birthday to `NRD`,
+  and strictly after the termination date (Reading R11).
 - Points at a commencement date `C` = complete months of age at `C` + `S` (service stops at termination; plan 9.3).
 - Unreduced if, at `C`, the member is at least 62 (744 months) or has at least 85 points (1,020 months).
 - Otherwise reduced by 0.25% for each complete month from `C` to the earlier of the 62nd birthday and the date the
@@ -176,6 +177,9 @@ annual statements).
 - **R10.** The date the request states is the last day of active membership (approved 2026-11-26), checked against
   the plan's employment record; one that the record does not confirm goes to review. One day can move credited
   service by a complete month.
+- **R11.** A deferred pension cannot start on the last day of active membership: the commencement candidates are
+  the firsts of months strictly after the termination date. This differs from "on or after" only when the last day
+  is the first of a month. The project's reading (2026-11-26), pending the author's confirmation.
 
 ## Rounding (decided 2026-11-26)
 

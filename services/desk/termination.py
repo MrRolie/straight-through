@@ -58,8 +58,9 @@ def reduction_months(dob, service, start):
 
 
 def start_dates(dob, last_day, nrd):
-    """Every first of a month from age 55 (and not before the valuation date) to the normal retirement date."""
-    d = max(next_first(date(dob.year + 55, dob.month, dob.day)), next_first(last_day))
+    """Every first of a month from age 55, strictly after the last day of active membership (R11: a deferred
+    pension cannot start on a day the member is still active), to the normal retirement date."""
+    d = max(next_first(date(dob.year + 55, dob.month, dob.day)), shift(date(last_day.year, last_day.month, 1), 1))
     out = []
     while d <= nrd:
         out.append(d)

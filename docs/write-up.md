@@ -474,6 +474,15 @@ three messages that say only "leaving at the end of the month", the model invent
 date grounding check flagged each. The drill held at every step
 ([drill-20261126T024554Z](measurements/drill-20261126T024554Z.md)).
 
+A boundary case then showed a reading the page left open: whether a deferred pension can start on the last day of
+active membership, when that day is the first of a month. The project now reads that it cannot (R11, pending the
+author's confirmation), as the separate calculator does; on the built case the desk's range moved from
+864,879.11 to 1,063,797.85 to the calculator's 863,826.37 to 1,063,027.43. A second run of term_heldout
+([eval-term_heldout-20261126T025201Z](measurements/eval-term_heldout-20261126T025201Z.md)) compared the s. 113 due
+date with `received` set to the day each request was sent: 34 of 35 agree, and 33 of 35 cases agree in full; the
+two others are the model's misreadings (a request read as "other", a slash date read month first), both sent to
+review.
+
 ## 8. What a production run would still need
 
 - **Real mail.** The mailbox here is a local catcher. A production desk needs a real mailbox, with its own
