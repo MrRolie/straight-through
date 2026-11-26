@@ -185,6 +185,22 @@ class ExactArithmetic(unittest.TestCase):
         self.assertTrue(fmt(Fraction(1, 3)).startswith("0.3333333333"))  # repeating: 40 digits
 
 
+class ExactHalfCent(unittest.TestCase):
+    def test_vb100105_dob_changed_to_29_february(self):
+        # Generated member VB100105 (FICTIONAL) with only the date of birth changed to 1968-02-29.
+        # Start 2027-02-01: age 707 months (58 y 11 m), service 1991-04-01 -> 430 months, points 1137 >= 1020:
+        # unreduced. Accrual (1.3% x 214,400 + 2% x (308,201.20 - 214,400))/3 = (2,787.20 + 1,876.024)/3
+        # = 4,663.224/3; x 430/12 = 2,005,186.32/36 = 55,699.62 exactly (limit 4,043.33 x 430/12 = 144,885.99).
+        # Monthly 55,699.62/12 = 4,641.635 exactly -> 4,641.64 (half up; 40-digit division gave 4,641.63).
+        m = {"dob": "1968-02-29", "joined": "1991-04-01", "spouse": None, "sex": "M",
+             "earnings": {"2024": 102366.92, "2025": 101894.65, "2026": 103939.63}}
+        r = expected(m, "2027-02-01", cpm_path=os.devnull + "-absent")
+        self.assertEqual((r["age_months"], r["service_months"], r["points_months"]), (707, 430, 1137))
+        self.assertEqual(r["reduction_months"], 0)
+        self.assertEqual(r["annual"], "55699.62")
+        self.assertEqual(r["monthly"], "4641.64")
+
+
 class Limits(unittest.TestCase):
     def test_s8504_binds(self):
         # per year (2,787.2 + 2% x (1,200,000 - 214,400))/3 = 22,499.2/3 = 7,499.73 > 4,043.33.
