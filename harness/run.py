@@ -26,18 +26,22 @@ import urllib.error
 import urllib.request
 import uuid
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from email.message import EmailMessage
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "verify"))
 import oracle  # noqa: E402  (the separate calculator; shares no code with the desk)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 
 DESK, N8N = "http://desk:8080", "http://n8n:5678"
 LEDGER = os.environ.get("LEDGER", "/ledger/ledger.jsonl")
-SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5", "heldout6", "heldout7"]
-FIELDS = ["request_type", "member_no", "surname", "date_of_birth", "requested_retirement_date", "has_spouse",
-          "has_question", "language"]
+SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5", "heldout6", "heldout7",
+          "term_tune", "term_heldout"]
+FIELDS = ["request_type", "member_no", "surname", "date_of_birth", "requested_retirement_date", "termination_date",
+          "has_spouse", "has_question", "language"]
+TFORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "termination_date", "spouse", "spouse_name",
+               "spouse_date_of_birth", "email", "language", "comments"]
 FORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "retirement_date", "spouse", "spouse_name",
               "spouse_date_of_birth", "email", "language", "comments"]
 STALL_MINUTES = 10
@@ -69,12 +73,13 @@ def send_email(r, run):
 
 def send_form(r):
     f = r["message"]["fields"]
+    term = r["message"].get("form") == "termination"
     boundary = uuid.uuid4().hex
     body = b""
-    for i, k in enumerate(FORM_ORDER):
+    for i, k in enumerate(TFORM_ORDER if term else FORM_ORDER):
         body += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"field-{i}\"\r\n\r\n{f.get(k) or ''}\r\n").encode()
     body += f"--{boundary}--\r\n".encode()
-    req = urllib.request.Request(f"{N8N}/form/retirement-request", data=body, method="POST",
+    req = urllib.request.Request(f"{N8N}/form/{'termination' if term else 'retirement'}-request", data=body, method="POST",
                                  headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
     with urllib.request.urlopen(req, timeout=120) as resp:   # the form answers once intake has registered it
         return resp.status
@@ -87,7 +92,46 @@ def form_key(fields, text):
 def req_form_key(r):
     f = dict(r["message"]["fields"])
     comments = f.pop("comments", "")
+    if r["message"].get("form") == "termination":
+        f["form"] = "termination"
     return form_key(f, comments)
+
+
+def termination_row(r, c, members):
+    """A termination case: what the desk decided, kept whole so another calculator can be compared later
+    without resending; and the checks the label decides (the date's confirmation, the transfer right)."""
+    k = c.get("calc") or {}
+    reasons = c.get("reasons") or []
+    flagged = any("differs from the plan's record" in x or "shows no end of employment" in x for x in reasons)
+    want = r["expect_termination"]
+    out = {"request": r["request"], "desk": {x: k.get(x) for x in (
+               "termination_date", "service_months", "deferred_annual", "transfer_right", "transfer_cutoff",
+               "earliest_unreduced", "rates_month", "low", "high", "first_payment", "balance", "limit_8517",
+               "cash_above_limit", "refund", "statement_due")},
+           "date_flag_right": flagged == (not want["date_confirmed"]),
+           "transfer_right_agrees": k.get("transfer_right") == want["transfer_right"] if k else None}
+    # A same-session regression (tools/termination_examples.py, written by the desk's author): never the oracle.
+    if want["transfer_right"] and k.get("low") is not None:
+        try:
+            import termination_examples as te
+            e = te.example(_mortality(), members[r["member_no"]], date.fromisoformat(r["request"]["termination_date"]))
+            lo, hi = (cents(Decimal(repr(x))) for x in e["range"])
+            out["worked_example_calculator"] = {"low": str(lo), "high": str(hi),
+                                                "agrees": str(lo) == f"{k['low']:.2f}" and str(hi) == f"{k['high']:.2f}"}
+        except BaseException as e:      # it exits when it cannot value: not compared, never a match
+            out["worked_example_calculator"] = {"agrees": None, "refused": f"{e.__class__.__name__}: {e}"}
+    out["oracle"] = "not compared: verify/README.md gives no termination function yet"
+    return out
+
+
+_MORT = []
+
+
+def _mortality():
+    if not _MORT:
+        import legal
+        _MORT.append(legal.load_cpm(legal.find_cpm_workbook()))
+    return _MORT[0]
 
 
 def norm(v):
@@ -205,6 +249,8 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
         for k in FIELDS:
             if k in ("has_spouse", "requested_retirement_date", "has_question") and r["expect_fields"]["request_type"] != "retirement":
                 continue
+            if k == "termination_date" and r["expect_fields"]["request_type"] == "other":
+                continue
             field_n[k] += 1
             want = r["expect_fields"].get(k)
             if norm(g.get(k)) != norm(want):
@@ -228,7 +274,9 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
                 row["legal_vs_oracle"] = compare_legal(c["calc"], o)
             except Exception as e:  # the oracle refuses what it was not given: unverified, never a match
                 row["amount"] = {"verdict": "unverified", "oracle_refused": f"{e.__class__.__name__}: {e}"}
-        if c.get("calc"):                     # the desk's own legal checks, as it recorded them
+        if r.get("request"):
+            row["termination"] = termination_row(r, c, members)
+        if c.get("calc") and c["calc"].get("kind") != "termination":   # the desk's own legal checks, as recorded
             k = c["calc"]
             row["legal"] = {x: ({"pass": k[x]["pass"], **({"min_margin": k[x]["min_margin"], "rates_month": k[x]["rates_month"]}
                                                           if x == "s72" else {"y_months": k[x]["y_months"]})}
@@ -260,6 +308,18 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
     legal_counts["could_not_run"] = sum(1 for g in legal if g["could_not_run"])
     missed = by(lambda x: x["truth_route"] == "review" and x.get("route") == "clean")
     over = [x for x in review if x["truth_route"] == "clean"]
+    terms = [x for x in rows if "termination" in x]
+    tcount = {"requests": len(terms), "to_review": sum(1 for x in terms if x.get("route") == "review"),
+              "date_flag_right": sum(1 for x in terms if x["termination"]["date_flag_right"]),
+              "transfer_right_agrees": sum(1 for x in terms if x["termination"]["transfer_right_agrees"]),
+              "valued": sum(1 for x in terms if x["termination"]["desk"]["low"] is not None),
+              "refund_yes": sum(1 for x in terms if x["termination"]["desk"]["refund"] == "yes"),
+              "limit_inside_range": sum(1 for x in terms if x["termination"]["desk"]["low"] is not None
+                                        and x["termination"]["desk"]["low"] < x["termination"]["desk"]["limit_8517"]
+                                        < x["termination"]["desk"]["high"]),
+              "worked_example_calculator": dict(Counter(str(x["termination"].get("worked_example_calculator", {}).get("agrees"))
+                                                        for x in terms if "worked_example_calculator" in x["termination"])),
+              "oracle": "not compared"}
     channels = {}
     for ch in ("email", "form"):
         rs = [x for x in rows if x["channel"] == ch]
@@ -278,7 +338,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
            "note": note, "trusted": trusted, "channels": channels,
            "straight_through": len(stp), "to_review": len(review), "review_needed": len(review_needed),
            "review_not_needed": len(over), "clean": len(clean), "clean_but_wrong": len(clean_wrong),
-           "missed_review": len(missed), "legal_checks": legal_counts,
+           "missed_review": len(missed), "legal_checks": legal_counts, "termination": tcount,
            "failed": len(failed), "lost": len(lost),
            "field_errors": {k: [field_err[k], field_n[k]] for k in FIELDS}, "field_error_examples": field_examples,
            "amounts_compared": len(amounts), "amount_verdicts": dict(verdicts),
@@ -321,6 +381,12 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
               f"| Legal checks against the oracle (s. 8503; s. 72): pass/fail, dates, rates, money and values to the "
               f"cent | {fmt(legal_counts['s8503']['vs_oracle'])}; "
               f"{fmt(legal_counts['s72']['vs_oracle'])} |",
+              f"| Termination requests: to review (plan 9.12) | {tcount['to_review']}/{tcount['requests']} |",
+              f"| &nbsp; stated last day flagged exactly when the record does not confirm it | {tcount['date_flag_right']}/{tcount['requests']} |",
+              f"| &nbsp; transfer right as the label's rule says (s. 99, cutoff NRD - 10 years) | {tcount['transfer_right_agrees']}/{tcount['requests']} |",
+              f"| &nbsp; valued (a range computed) / refund right / s. 8517 limit inside the range | {tcount['valued']} / {tcount['refund_yes']} / {tcount['limit_inside_range']} |",
+              f"| &nbsp; range vs the worked-example calculator (same author: a regression, not the oracle) | {fmt(tcount['worked_example_calculator'])} |",
+              f"| &nbsp; range vs the oracle | {tcount['oracle']} |",
               f"| Mailbox reconciliation | {ok(st_m)}: {mail.get('messages')} messages, {mail.get('mapped')} mapped |",
               f"| Queue reconciliation | {ok(st_q)}: {queue.get('in_review')} in review, {queue.get('waiting_runs')} waiting runs, "
               f"strays {queue.get('runs_without_case')}, orphans {queue.get('cases_without_run')} |",

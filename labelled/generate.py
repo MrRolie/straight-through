@@ -27,9 +27,16 @@ import json
 import random
 from datetime import date
 
-SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808}
+SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808,
+         "term_tune": 909, "term_heldout": 1010}
 # Which members a split may draw from, by member number: every split before heldout7 used the first 200.
-POOLS = {"heldout7": (201, 300)}
+# The termination splits draw from the termination pool (members 301-400, see members/generate.py), in two
+# disjoint parts: no earlier split has seen any of them, and the held-out part is never used to tune.
+POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 400)}
+TERM_SPLITS = ("term_tune", "term_heldout")
+# The oracle values only last days whose preceding month's rates are held (rules/rates-statcan.json: 2026-05 to
+# 2026-10), so every stated last day falls in this window.
+TERM_WINDOW = (date(2026, 6, 1), date(2026, 11, 20))
 MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
              "novembre", "décembre"]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
@@ -191,6 +198,113 @@ def build(m, kind, rng, n):
             "pension_start": iso(ret) if route == "clean" else None}
 
 
+TERM_KINDS = ["term_confirmed"] * 5 + ["term_form"] * 2 + ["term_unconfirmed", "term_no_record", "term_question",
+              "retire_clean", "retire_clean", "retire_deferred", "other_request"]
+
+
+def say_last_day(d, lang, rng, form):
+    return iso(d) if form else say_date(d, lang, rng)
+
+
+def build_term(m, kind, rng, n):
+    """A request from the termination pool, with its truth. Every termination request is labelled "review"
+    (plan 9.12). `request` carries what the oracle needs, from this generator: the stated last day, the day the
+    desk received it, the plan record's last day, and the channel."""
+    if kind in ("retire_clean",):
+        if m.get("employment_last_day"):
+            return None
+        r = build(m, "clean", rng, n)
+        if r:
+            r["kind"] = kind
+            r["expect_fields"]["termination_date"] = None
+        return r
+    if kind == "other_request":
+        r = build(m, "other_request", rng, n)
+        if r:
+            r["expect_fields"]["termination_date"] = None
+        return r
+    record = date.fromisoformat(m["employment_last_day"]) if m.get("employment_last_day") else None
+    if kind == "retire_deferred":
+        if not record or not eligible_dates(m):
+            return None
+        r = build(m, "clean", rng, n)
+        if not r:
+            return None
+        r.update(kind=kind, expect_route="review", pension_start=None)
+        r["expect_fields"]["termination_date"] = None
+        return r
+    if kind == "term_no_record":
+        if record:
+            return None
+        stated = date(2026, rng.randint(6, 11), rng.randint(1, 20))
+    else:
+        if not record:
+            return None
+        stated = record
+        if kind == "term_unconfirmed":
+            for _ in range(10):
+                stated = date.fromordinal(record.toordinal() + rng.choice([-1, 1]) * rng.randint(1, 10))
+                if TERM_WINDOW[0] <= stated <= TERM_WINDOW[1]:
+                    break
+            else:
+                return None
+    if not (TERM_WINDOW[0] <= stated <= TERM_WINDOW[1]) or date.fromisoformat(m["joined"]) >= stated:
+        return None
+    lang = m["lang"] if rng.random() < 0.85 else ("en" if m["lang"] == "fr" else "fr")
+    fr = lang == "fr"
+    form = kind == "term_form"
+    sp = m["spouse"]
+    spouse_said = ("yes" if sp else "no") if (form or rng.random() < 0.6) else "unknown"
+    question = None
+    if kind == "term_question":
+        question = rng.choice([("Puis-je transférer ma valeur au régime de mon nouvel employeur ?",
+                                "Can I transfer my value to my new employer's plan?"),
+                               ("Est-ce que ma rente sera indexée ?", "Will my pension be indexed?")])[0 if fr else 1]
+    if form:
+        f = {"member_no": m["member_no"], "given_name": m["given"], "surname": m["surname"], "date_of_birth": m["dob"],
+             "termination_date": iso(stated), "spouse": "yes / oui" if spouse_said == "yes" else "no / non",
+             "spouse_name": sp["name"] if sp and spouse_said == "yes" else "",
+             "spouse_date_of_birth": sp["dob"] if sp and spouse_said == "yes" else "",
+             "email": m["email"], "language": "Français" if fr else "English", "comments": question or ""}
+        message = {"channel": "form", "form": "termination", "fields": f}
+    else:
+        said = say_last_day(stated, lang, rng, False)
+        parts = [rng.choice([f"Mon dernier jour d'emploi chez Ferronnerie Val-Brume a été le {said}.",
+                             f"J'ai quitté mon emploi; mon dernier jour de travail était le {said}.",
+                             f"Ma participation active a pris fin le {said}, mon dernier jour d'emploi."]) if fr else
+                 rng.choice([f"My last day of employment with Ferronnerie Val-Brume was {said}.",
+                             f"I left the company; my last day of work was {said}.",
+                             f"My employment ended on {said}, my last day at work."]),
+                 rng.choice(["Veuillez m'envoyer mon relevé de fin de participation.", "Merci de m'envoyer le relevé prévu."]) if fr else
+                 rng.choice(["Please send me my termination statement.", "Please send the statement I am entitled to."])]
+        parts.append(f"No de participant : {m['member_no']}." if fr else f"Member number: {m['member_no']}.")
+        parts.append(f"Date de naissance : {say_date(date.fromisoformat(m['dob']), lang, rng)}." if fr else
+                     f"Date of birth: {say_date(date.fromisoformat(m['dob']), lang, rng)}.")
+        if spouse_said == "yes":
+            parts.append(f"Ma conjointe ou mon conjoint : {sp['name']}, né(e) le {say_date(date.fromisoformat(sp['dob']), lang, rng)}." if fr else
+                         f"My spouse is {sp['name']}, born {say_date(date.fromisoformat(sp['dob']), lang, rng)}.")
+        elif spouse_said == "no":
+            parts.append("Je n'ai pas de conjoint." if fr else "I do not have a spouse.")
+        if question:
+            parts.append(question)
+        greet = rng.choice(["Bonjour,", "Madame, Monsieur,"]) if fr else rng.choice(["Hello,", "Dear plan administrator,"])
+        sign = (rng.choice(["Merci,", "Cordialement,"]) if fr else rng.choice(["Thanks,", "Regards,"])) + f"\n{m['given']} {m['surname']}"
+        subject = rng.choice(["Fin d'emploi", "Départ de l'entreprise", "Relevé de cessation"] if fr else
+                             ["End of employment", "Leaving the company", "Termination statement"])
+        message = {"channel": "email", "from": m["email"], "subject": subject,
+                   "body": greet + "\n\n" + " ".join(parts) + "\n\n" + sign}
+    dob = date.fromisoformat(m["dob"])
+    cutoff = nrd(dob).replace(year=nrd(dob).year - 10)                 # plan 9.6; s. 99 (R3 as approved)
+    expect = {"request_type": "termination", "member_no": m["member_no"], "surname": m["surname"],
+              "date_of_birth": m["dob"], "requested_retirement_date": None, "termination_date": iso(stated),
+              "has_spouse": None, "has_question": True, "language": lang}
+    return {"id": f"{n:04d}", "kind": kind, "member_no": m["member_no"], "message": message,
+            "expect_fields": expect, "expect_route": "review", "pension_start": None,
+            "request": {"termination_date": iso(stated), "received": iso(REQUEST_DAY),
+                        "record_last_day": iso(record) if record else None, "channel": message["channel"]},
+            "expect_termination": {"date_confirmed": record == stated, "transfer_right": stated <= cutoff}}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--members", required=True, help="members.json the old system is seeded with")
@@ -203,15 +317,17 @@ def main():
     members = [m for m in json.load(open(a.members, encoding="utf-8"))["members"] if lo <= int(m["member_no"][2:]) - 100000 <= hi]
     if len(members) != hi - lo + 1:
         raise SystemExit(f"the members file holds {len(members)} of members {lo}-{hi}: regenerate it (members/generate.py)")
-    used, out = set(), []
-    while len(out) < a.n:
-        kind = rng.choice(KINDS)
+    used, out, tries = set(), [], 0
+    term = a.split in TERM_SPLITS
+    while len(out) < a.n and tries < 20000:
+        tries += 1
+        kind = rng.choice(TERM_KINDS if term else KINDS)
         m = rng.choice(members)
         if m["member_no"] in used:
             if len(used) >= len(members):
                 break
             continue
-        r = build(m, kind, rng, len(out) + 1)
+        r = (build_term if term else build)(m, kind, rng, len(out) + 1)
         if r:
             used.add(m["member_no"])
             out.append(r)

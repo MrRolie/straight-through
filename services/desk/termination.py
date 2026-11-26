@@ -10,17 +10,20 @@ import calendar
 import json
 import os
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 
 import statutes
 
-RULES = os.environ.get("RULES", "/rules")
-PLAN_DATA = os.environ.get("PLAN_DATA", "/plan/plan-data.json")
 BAND_ENDS = ((Decimal("0"), Decimal("0")), (Decimal("0.015"), Decimal("0.015")))     # the author's ruling
 SURVIVOR = 0.6            # plan 6.1
 GUARANTEED = 60           # plan 6.2, months
 REDUCTION = 0.0025        # plan 5.3 a complete month
 LAST_AGE = 116            # the table's rate at 115 is 1
+
+
+def cents(x):
+    """Half up to the cent (docs/termination.md, Rounding)."""
+    return Decimal(repr(x)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 # ---------- dates ----------
@@ -70,7 +73,7 @@ def published_rates(valuation):
     """SOP 3540.02: the month before the valuation date's month. Not published: no value (no fallback)."""
     m = shift(date(valuation.year, valuation.month, 1), -1)
     key = f"{m.year}-{m.month:02d}"
-    with open(os.path.join(RULES, "rates-statcan.json")) as f:
+    with open(os.path.join(os.environ.get("RULES", "/rules"), "rates-statcan.json")) as f:
         series = json.load(f)["series"]
     i7, il = series["v122542"]["values"].get(key), series["v122544"]["values"].get(key)
     if i7 is None or il is None:
@@ -132,7 +135,7 @@ def commuted_value(val, starts, nrd, unreduced):
 
 
 def factor_8517(age):
-    with open(os.path.join(RULES, "itr-8517.json")) as f:
+    with open(os.path.join(os.environ.get("RULES", "/rules"), "itr-8517.json")) as f:
         t = json.load(f)
 
     def at(a):
@@ -184,29 +187,30 @@ def assess(member, last_day, received, accrued):
         cv, detail = commuted_value(Valuation(tab, member, accrued["service_months"], annual, last_day, r1, r2),
                                     starts, nrd, unreduced)
         ends.append({"s1": float(s1), "s2": float(s2), "rate_10y": float(r1), "rate_after": float(r2),
-                     "cv": round(cv, 2), "cv_exact": cv, **detail})
-    high, low = ends[0]["cv_exact"], ends[1]["cv_exact"]
+                     "cv": float(cents(cv)), "cv_exact": cv, **detail})
+    high, low = cents(ends[0]["cv_exact"]), cents(ends[1]["cv_exact"])     # Rounding: the value first
     if low > high:
         reasons.append("the value at the high end of the band exceeds the value at zero spreads: no range is shown")
-    with open(PLAN_DATA) as f:
+    with open(os.environ.get("PLAN_DATA", "/plan/plan-data.json")) as f:
         plan = json.load(f)
-    dos = min(1.0, plan["degree_of_solvency"]["value"])
+    dos = min(Decimal(1), Decimal(str(plan["degree_of_solvency"]["value"])))
     age = statutes.years_frac(dob, last_day)
-    limit = annual * factor_8517(age)
+    limit = cents(annual * factor_8517(age))
     with open(os.environ.get("FIGURES", "/rules/figures.json")) as f:
         ympe = json.load(f)["ympe"].get(str(last_day.year))
     if ympe is None:
         reasons.append(f"no YMPE for {last_day.year}: the Act s. 66 refund test cannot run")
         return k, reasons
-    threshold = 0.2 * ympe                                                    # Act s. 66; R8
+    threshold = cents(0.2 * ympe)                                             # Act s. 66; R8
     refund = "yes" if high < threshold else "no" if low >= threshold else "to be determined"
-    k.update({"rates_month": month, "ends": ends, "low": round(low, 2), "high": round(high, 2),
+    first = [(v * dos).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) for v in (low, high)]
+    k.update({"rates_month": month, "ends": ends, "low": float(low), "high": float(high),
               "degree_of_solvency": plan["degree_of_solvency"]["value"], "degree_as_at": plan["degree_of_solvency"]["as_at"],
-              "first_payment": [round(low * dos, 2), round(high * dos, 2)],
-              "balance": [round(low * (1 - dos), 2), round(high * (1 - dos), 2)],
-              "age_8517": round(age, 4), "factor_8517": round(factor_8517(age), 4), "limit_8517": round(limit, 2),
-              "cash_above_limit": [round(max(0.0, low - limit), 2), round(max(0.0, high - limit), 2)],
-              "refund_threshold": round(threshold, 2), "refund": refund,
+              "first_payment": [float(x) for x in first],
+              "balance": [float(low - first[0]), float(high - first[1])],
+              "age_8517": round(age, 4), "factor_8517": round(factor_8517(age), 4), "limit_8517": float(limit),
+              "cash_above_limit": [float(max(Decimal(0), low - limit)), float(max(Decimal(0), high - limit))],
+              "refund_threshold": float(threshold), "refund": refund,
               "annuity_purchasing_policy": bool(plan.get("annuity_purchasing_policy"))})
     if low < limit < high:
         reasons.append("the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied")

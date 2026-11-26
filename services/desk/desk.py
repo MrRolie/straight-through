@@ -43,6 +43,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 import calc
+import termination_statement
 
 DB = os.environ.get("DESK_DB", "/data/desk.sqlite")
 N8N = os.environ.get("N8N_INTERNAL_URL", "http://n8n:5678").rstrip("/")
@@ -314,8 +315,31 @@ def money(x):
     return f"{x:,.2f} $"
 
 
+def drafted(c):
+    """Whether the desk has a statement to send: a calculation, and for a termination a value range (a member past
+    the transfer cutoff, or one whose value could not be computed, has none: docs/termination.md)."""
+    k = c.get("calc")
+    return bool(k) and (k.get("kind") != "termination" or k.get("low") is not None)
+
+
+def subject(c, fr):
+    if (c.get("calc") or {}).get("kind") == "termination":
+        return "Relevé de fin de participation active" if fr else "Statement on the end of active membership"
+    return "Votre relevé de rente de retraite" if fr else "Your retirement pension statement"
+
+
+def mail_text(c, fr):
+    if (c.get("calc") or {}).get("kind") == "termination":
+        return ("Bonjour,\n\nVous trouverez ci-joint votre relevé de fin de participation active.\n\nRégime FICTIF, démonstration logicielle."
+                if fr else "Hello,\n\nYour statement on the end of active membership is attached.\n\nFICTIONAL plan, software demonstration.")
+    return ("Bonjour,\n\nVous trouverez ci-joint votre relevé de rente de retraite.\n\nRégime FICTIF, démonstration logicielle."
+            if fr else "Hello,\n\nYour retirement pension statement is attached.\n\nFICTIONAL plan, software demonstration.")
+
+
 def statement(c):
     m, k = c["member"], c["calc"]
+    if k.get("kind") == "termination":
+        return termination_statement.render(c, page, money)
     fr = m.get("lang") == "fr"          # the language on record; the model's guess of it proved unreliable
 
     def t(f, e):
@@ -412,10 +436,11 @@ class H(BaseHTTPRequestHandler):
                 return self.html(404, "Not found", "<p>No such case.</p>")
             act = ("<form method='post' action='/queue/{0}/decide'><input type='hidden' name='csrf' value='{1}'>"
                    "<p>Note: <input name='note' size='50'></p>"
-                   "<button name='decision' value='approve'>Approve: enter and send</button> "
-                   "<button name='decision' value='reject'>Reject: answer by hand</button></form>").format(c["id"], csrf(c["id"])) \
+                   + ("<button name='decision' value='approve'>Approve: enter and send</button> " if drafted(c) else
+                      "<p>No statement drafted: answer by hand.</p>")
+                   + "<button name='decision' value='reject'>Reject: answer by hand</button></form>").format(c["id"], csrf(c["id"])) \
                 if c["state"] == "in_review" else f"<p>State: {c['state']}{' (failed: ' + html.escape(c['last_error'] or '') + ')' if c['failed'] else ''}</p>"
-            stm = f"<p><a href='/cases/{c['id']}/statement'>Statement as it would be sent</a></p>" if c["calc"] else ""
+            stm = f"<p><a href='/cases/{c['id']}/statement'>Statement as it would be sent</a></p>" if drafted(c) else ""
             body = (f"<h1>Case #{c['id']}</h1><p><a href='/queue'>Queue</a> · <a href='/'>All cases</a></p>"
                     "<div class='card'><b>Why it needs a person</b><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in c["reasons"] or []) + "</ul></div>"
                     f"<div class='card'><b>Request ({c['source']}, {html.escape(c['sender'] or '')})</b><pre>{html.escape(c['model_text'] or json.dumps(c['form_fields'], ensure_ascii=False, indent=1))}</pre></div>"
@@ -425,7 +450,7 @@ class H(BaseHTTPRequestHandler):
             return self.html(200, f"Case {c['id']}", body)
         if len(parts) == 3 and parts[0] == "cases" and parts[2] == "statement":
             c = get(int(parts[1]))
-            if not c or not c["calc"] or not c["member"]:
+            if not c or not drafted(c) or not c["member"]:
                 return self.html(404, "Not found", "<p>No statement.</p>")
             return self.out(200, statement(c), "text/html")
         if len(parts) == 3 and parts[0] == "cases" and parts[2] == "mail":
@@ -434,9 +459,8 @@ class H(BaseHTTPRequestHandler):
             return self.out(200, {
                 "case_id": c["id"], "to": c["member"]["email"], "filename": f"statement-{c['id']}.pdf",
                 "statement_url": f"{SELF}/cases/{c['id']}/statement",
-                "subject": "Votre relevé de rente de retraite" if fr else "Your retirement pension statement",
-                "text": ("Bonjour,\n\nVous trouverez ci-joint votre relevé de rente de retraite.\n\nRégime FICTIF, démonstration logicielle."
-                         if fr else "Hello,\n\nYour retirement pension statement is attached.\n\nFICTIONAL plan, software demonstration.")})
+                "subject": subject(c, fr),
+                "text": mail_text(c, fr)})
         if len(parts) == 2 and parts[0] == "cases":
             c = get(int(parts[1]))
             return self.out(200 if c else 404, c or {"error": "not found"})
@@ -545,9 +569,8 @@ class H(BaseHTTPRequestHandler):
         fr = c["member"].get("lang") == "fr"
         return {"case_id": c["id"], "to": c["member"]["email"], "filename": f"statement-{c['id']}.pdf",
                 "statement_url": f"{SELF}/cases/{c['id']}/statement",
-                "subject": "Votre relevé de rente de retraite" if fr else "Your retirement pension statement",
-                "text": ("Bonjour,\n\nVous trouverez ci-joint votre relevé de rente de retraite.\n\nRégime FICTIF, démonstration logicielle."
-                         if fr else "Hello,\n\nYour retirement pension statement is attached.\n\nFICTIONAL plan, software demonstration.")}
+                "subject": subject(c, fr),
+                "text": mail_text(c, fr)}
 
     def start(self, c, ex):
         """A pass may start only when the case has a step to take and no other pass holds it."""
@@ -650,8 +673,9 @@ class H(BaseHTTPRequestHandler):
                 return self.html(409, "Not waiting", f"<p>Case #{cid} is not waiting for a decision.</p>")
             decision = {"decision": b.get("decision"), "note": b.get("note", ""), "at": now()}
             approved = decision["decision"] == "approve"
-            if approved and not c["calc"]:
-                return self.html(409, "Cannot approve", "<p>This case has no calculation; it can only be answered by hand.</p>")
+            if approved and not drafted(c):
+                return self.html(409, "Cannot approve", "<p>The desk drafted no statement for this case; it can only be "
+                                 "answered by hand.</p>")
             # Record the decision first, so the resumed run reads it; if the resume fails, the case is marked
             # failed and can be re-driven from the decision (approved -> enter), never left silent.
             con = update(cid, decision=decision, state="approved" if approved else "closed")

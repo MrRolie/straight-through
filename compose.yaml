@@ -202,12 +202,14 @@ services:
     environment:
       FIGURES: /rules/figures.json
       RULES: /rules
+      PLAN_DATA: /plan/plan-data.json
       CPM_WORKBOOK: /sources/cpm2014-tables1.xlsx
       UI_PORT: "8090"
       DESK_PUBLIC_URL: http://${BIND_ADDR}:${DESK_PORT}
     volumes:
       - ./services/desk:/app:ro
       - ./rules:/rules:ro
+      - ./plan:/plan:ro
       - ./data/runtime/desk:/data
       # the CIA's mortality workbook, read at run time and never committed or built into an image;
       # scripts/up.sh fetches it if absent and refuses one whose sha256 differs from rules/sources.json
