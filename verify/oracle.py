@@ -14,7 +14,8 @@ import calendar
 import json
 import sys
 from datetime import date, timedelta
-from decimal import ROUND_HALF_UP, Decimal, localcontext
+from decimal import Decimal, localcontext
+from fractions import Fraction
 
 # Published figures (Canada Revenue Agency, read from canada.ca on 2026-11-25), as supplied to this oracle.
 # Year's Maximum Pensionable Earnings.
@@ -43,7 +44,6 @@ NORMAL_AGE_YEARS = 65  # 2.1
 FAE_YEARS = 3  # 2.4, 2.5
 
 PRECISION = 40  # significant digits for unrounded intermediates
-CENT = Decimal("0.01")
 
 
 class UnsupportedYear(ValueError):
@@ -96,23 +96,57 @@ def date_reaching_points(dob: date, joined: date, start: date, target: int) -> d
 
 # ---------------------------------------------------------------------------------------------- helpers
 
-def _dec(x) -> Decimal:
-    return Decimal(str(x))
+def exact(x) -> Fraction:
+    """An input amount as an exact fraction: a number's decimal text (so 154370.72 is 15437072/100)."""
+    if isinstance(x, Fraction):
+        return x
+    if isinstance(x, (int, Decimal)):
+        return Fraction(x)
+    return Fraction(str(x))
+
+
+def fmt(x) -> str:
+    """Plain decimal text of an exact amount: every digit when the decimal terminates, else 40 significant
+    digits. Trailing zeros dropped."""
+    if isinstance(x, Decimal):
+        return format(x.normalize(), "f")
+    x = exact(x)
+    d = x.denominator
+    for p in (2, 5):
+        while d % p == 0:
+            d //= p
+    with localcontext() as ctx:
+        ctx.prec = 200 if d == 1 else PRECISION
+        v = Decimal(x.numerator) / Decimal(x.denominator)
+    return format(v.normalize(), "f")
+
+
+def _cent_count(x) -> int:
+    """Whole cents of the exact value, rounded half up (away from zero), once."""
+    q = exact(x) * 100
+    n = (abs(q.numerator) * 2 + q.denominator) // (2 * q.denominator)
+    return n if q >= 0 else -n
+
+
+def round_cents(x) -> Fraction:
+    return Fraction(_cent_count(x), 100)
+
+
+def cents(x) -> str:
+    """Two-decimal text of the exact value rounded half up to the cent."""
+    n = _cent_count(x)
+    return f"{'-' if n < 0 else ''}{abs(n) // 100}.{abs(n) % 100:02d}"
 
 
 def _s(x):
-    """JSON-safe form of a value: Decimal -> plain string, date -> ISO string."""
-    if x is None:
-        return None
-    if isinstance(x, Decimal):
-        return format(x.normalize(), "f")  # exact value, trailing zeros dropped
+    """JSON-safe form of a value: exact amount -> plain decimal text, date -> ISO string."""
+    if x is None or isinstance(x, bool):
+        return x
+    if isinstance(x, (Decimal, Fraction)):
+        return fmt(x)
     if isinstance(x, date):
         return x.isoformat()
     return x
-
-
-def _round_cents(x: Decimal) -> Decimal:
-    return x.quantize(CENT, rounding=ROUND_HALF_UP)
 
 
 # ---------------------------------------------------------------------------------------------- main
@@ -138,7 +172,7 @@ def _expected(member: dict, retirement_date: str, cpm_path: str | None) -> dict:
     dob = date.fromisoformat(member["dob"])
     joined = date.fromisoformat(member["joined"])
     r = date.fromisoformat(retirement_date)
-    earnings = {int(k): _dec(v) for k, v in (member.get("earnings") or {}).items()}
+    earnings = {int(k): exact(v) for k, v in (member.get("earnings") or {}).items()}
     has_spouse = member.get("spouse") is not None
 
     out: dict = {
@@ -194,7 +228,7 @@ def _expected(member: dict, retirement_date: str, cpm_path: str | None) -> dict:
         d85 = date_reaching_points(dob, joined, r, UNREDUCED_POINTS_MONTHS)
         out["points_85_date"] = d85
         out["reduction_months"] = complete_months(r, min(out["birthday_62"], d85))
-    out["reduction"] = REDUCTION_PER_MONTH * out["reduction_months"]
+    out["reduction"] = exact(REDUCTION_PER_MONTH) * out["reduction_months"]
 
     # Earnings and figures (2.4, 2.5).
     years = list(range(r.year - FAE_YEARS, r.year))
@@ -204,7 +238,7 @@ def _expected(member: dict, retirement_date: str, cpm_path: str | None) -> dict:
         raise UnsupportedYear(f"no YMPE supplied for {missing_ympe}")
     if r.year not in DB_LIMIT:
         raise UnsupportedYear(f"no defined benefit limit supplied for {r.year}")
-    out["average_ympe"] = sum(YMPE[y] for y in years) / FAE_YEARS
+    out["average_ympe"] = sum(exact(YMPE[y]) for y in years) / FAE_YEARS
     if any(y not in earnings for y in years):
         out["referrals"].append("plan 2.4")
         return _finish(out)
@@ -212,16 +246,17 @@ def _expected(member: dict, retirement_date: str, cpm_path: str | None) -> dict:
     out["fae"] = fae
 
     # Normal pension (4.1).
-    service_years = Decimal(out["service_months"]) / 12
+    # Exact arithmetic throughout (fractions); rounding happens once, at the monthly amount.
+    service_years = Fraction(out["service_months"], 12)
     avg_ympe = out["average_ympe"]
     below = min(fae, avg_ympe)
-    above = max(fae - avg_ympe, Decimal(0))
-    normal = (ACCRUAL_BELOW * below + ACCRUAL_ABOVE * above) * service_years
+    above = max(fae - avg_ympe, Fraction(0))
+    normal = (exact(ACCRUAL_BELOW) * below + exact(ACCRUAL_ABOVE) * above) * service_years
     out["normal_annual"] = normal
 
     # Maximum (4.2): defined benefit limit of the commencement year x credited service, applied to the
     # section-4 pension before the early-retirement reduction of 5.3.
-    limit = DB_LIMIT[r.year] * service_years
+    limit = exact(DB_LIMIT[r.year]) * service_years
     out["s8504_limit"] = limit
     binds = normal > limit
     out["s8504_binds"] = binds
@@ -231,7 +266,7 @@ def _expected(member: dict, retirement_date: str, cpm_path: str | None) -> dict:
 
     annual = capped * (1 - out["reduction"])
     out["annual"] = annual
-    out["monthly"] = format(_round_cents(annual / 12), "f")  # rounded once, from the unrounded annual; 2 places
+    out["monthly"] = cents(annual / 12)  # rounded once, from the exact annual; 2 places
 
     # Legal checks (docs/legal-checks.md), implemented in legal.py.
     import legal  # noqa: PLC0415 (legal imports this module's date helpers)

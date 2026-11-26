@@ -171,6 +171,50 @@ class PastCutoff(unittest.TestCase):
                                     {"termination_date": "2026-07-31", "received": "2026-08-02"})
 
 
+class ExactHalfCents(unittest.TestCase):
+    """Generated members (members/generate.py --members 500, FICTIONAL) whose amounts are exact half cents: the
+    arithmetic is exact, so they round up, never down."""
+
+    def run_case(self, m, t):
+        return tm.expected_termination(m, t, req(t), cpm_path="/absent.xlsx")
+
+    def test_vb100308(self):
+        # S: 1999-07-01 -> 2026-08-01 = 325. FAE (115,268.17 + 117,977.48 + 123,393.99)/3 = 118,879.88.
+        # 894.40 + 2% x 50,079.88 = 1,895.9976; x 325/12 = 616,199.22/12 = 51,349.935 exactly -> 51,349.94.
+        m = {"sex": "F", "dob": "1965-12-14", "joined": "1999-07-01", "spouse": {"dob": "1960-05-23"},
+             "earnings": {"2023": 115268.17, "2024": 117977.48, "2025": 123393.99}}
+        r = self.run_case(m, "2026-08-01")
+        self.assertEqual(r["service_months"], 325)
+        self.assertEqual(r["deferred_annual"], "51349.935")
+        self.assertEqual(r["deferred_annual_cents"], "51349.94")
+        self.assertEqual(r["options"][0]["annual_cents"], "51349.94")  # unreduced: past 85 points
+
+    def test_vb100350(self):
+        # S: 1989-05-01 -> 2026-11-20 = 450 = 37.5 y. FAE 236,419.70/3. Accrual (2,683.20 + 2% x 30,019.70)/3
+        # = 3,283.594/3; x 37.5 = 3,283.594 x 12.5 = 41,044.925 exactly -> 41,044.93.
+        m = {"sex": "F", "dob": "1966-12-26", "joined": "1989-05-01", "spouse": None,
+             "earnings": {"2023": 77807.47, "2024": 77559.39, "2025": 81052.84}}
+        r = self.run_case(m, "2026-11-20")
+        self.assertEqual(r["service_months"], 450)
+        self.assertEqual(r["deferred_annual"], "41044.925")
+        self.assertEqual(r["deferred_annual_cents"], "41044.93")
+
+    def test_vb100209_options(self):
+        # S: 2008-01-01 -> 2026-10-31 = 225 = 18.75 y. FAE 317,692/3. Accrual (2,683.20 + 2% x 111,292)/3
+        # = 4,909.04/3; x 18.75 = 4,909.04 x 6.25 = 30,681.50.
+        # 2027-04-01: age 731 months, 12 complete months to the 62nd birthday 2028-04-02: 3%,
+        # 30,681.50 x 0.97 = 29,761.055 -> 29,761.06. 2027-12-01: 4 months, 1%: 30,374.685 -> 30,374.69.
+        m = {"sex": "M", "dob": "1966-04-02", "joined": "2008-01-01", "spouse": {"dob": "1963-01-18"},
+             "earnings": {"2023": 102255.05, "2024": 105151.49, "2025": 110285.46}}
+        r = self.run_case(m, "2026-10-31")
+        self.assertEqual(r["deferred_annual"], "30681.5")
+        by = {o["commencement"]: o for o in r["options"]}
+        self.assertEqual((by["2027-04-01"]["reduction_months"], by["2027-04-01"]["annual"],
+                          by["2027-04-01"]["annual_cents"]), (12, "29761.055", "29761.06"))
+        self.assertEqual((by["2027-12-01"]["reduction_months"], by["2027-12-01"]["annual"],
+                          by["2027-12-01"]["annual_cents"]), (4, "30374.685", "30374.69"))
+
+
 class Options(unittest.TestCase):
     def test_frozen_85_point_date_and_u_less_than_a_month_before(self):
         # dob 1971-08-20, joined 2001-06-15, T 2026-06-30: S = 300. 85 points with S frozen: dob + 720 months

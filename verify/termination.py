@@ -13,25 +13,26 @@ import json
 import re
 from datetime import date, timedelta
 from decimal import Decimal, localcontext
+from fractions import Fraction
 from pathlib import Path
 
 import legal
-from oracle import add_months, complete_months
+from oracle import add_months, cents, complete_months, exact, fmt, round_cents
 
 ROOT = Path(__file__).resolve().parent.parent
 FIGURES_PATH = ROOT / "rules" / "figures.json"
 ITR8517_PATH = ROOT / "rules" / "itr-8517.json"
 PLAN_DATA_PATH = ROOT / "plan" / "plan-data.json"
 
-ACCRUAL_BELOW = Decimal("0.013")  # plan 4.1
-ACCRUAL_ABOVE = Decimal("0.020")
-REDUCTION_PER_MONTH = Decimal("0.0025")  # plan 5.3 via 9.3
+ACCRUAL_BELOW = Fraction(13, 1000)  # plan 4.1
+ACCRUAL_ABOVE = Fraction(20, 1000)
+REDUCTION_PER_MONTH = Fraction(1, 400)  # plan 5.3 via 9.3: 0.25%
 UNREDUCED_AGE_MONTHS = 62 * 12  # plan 5.2
 UNREDUCED_POINTS_MONTHS = 85 * 12
 EARLIEST_AGE_YEARS = 55  # plan 9.3
 NORMAL_AGE_YEARS = 65  # plan 2.1
 TRANSFER_CUTOFF_MONTHS = 120  # s. 99 as read in R3: NRD minus 10 years
-REFUND_SHARE = Decimal("0.2")  # Act s. 66
+REFUND_SHARE = Fraction(1, 5)  # Act s. 66: 20%
 SURVIVOR_SHARE = 0.6
 GUARANTEE_MONTHS = 60
 FIRST_PERIOD_MONTHS = 120
@@ -50,16 +51,17 @@ def _load(path: Path) -> dict:
         return json.load(f)
 
 
-def _d(x) -> Decimal:
-    return Decimal(str(x))
+def _d(x) -> Fraction:
+    return exact(x)
 
 
-def _s(x: Decimal) -> str:
-    return format(x.normalize(), "f")
+def _s(x) -> str:
+    return fmt(x)
 
 
-def _cents(x: float | Decimal) -> str:
-    return f"{Decimal(str(x)).quantize(Decimal('0.01'), rounding='ROUND_HALF_UP'):f}"
+def _cents(x) -> str:
+    """Half up to the cent once, from the exact value (a float value from its decimal text)."""
+    return cents(x)
 
 
 # ------------------------------------------------------------------------------------------ dates
@@ -94,10 +96,12 @@ def rates_month_strict(v: date, rates: dict) -> str:
 
 # ------------------------------------------------------------------------------------------ s. 8517
 
-def s8517_factor(age: Decimal, table: dict) -> Decimal:
+def s8517_factor(age, table: dict) -> Fraction:
     """s. 8517(1) table: factor for the age attained; where it is less than the next age's, interpolated by the
     age with its fraction. "Under 50" is the factor for ages below 50 (so 49 to 50 interpolates up to 50's)."""
-    def f(n: int) -> Decimal:
+    age = exact(age)
+
+    def f(n: int) -> Fraction:
         if n < 50:
             return _d(table["under_50"])
         if n >= 96:
@@ -133,9 +137,10 @@ def s66_right(high: Decimal, low: Decimal, threshold: Decimal) -> str:
     return TBD
 
 
-def s143_split(value: Decimal, degree: Decimal) -> tuple:
+def s143_split(value, degree) -> tuple:
     """Act s. 143: first payment = value x min(1, degree), rounded to cents; balance = value - first payment."""
-    first = (value * min(Decimal(1), degree)).quantize(Decimal("0.01"), rounding="ROUND_HALF_UP")
+    value = exact(value)
+    first = round_cents(value * min(Fraction(1), exact(degree)))
     return first, value - first
 
 
@@ -156,7 +161,7 @@ def options(dob: date, s_months: int, after: date, nrd: date) -> list:
         else:
             red_m = complete_months(c, min(b62, d85))
         out.append({"commencement": c, "age_months": age_m, "points_months": age_m + s_months,
-                    "reduction_months": red_m, "reduction": REDUCTION_PER_MONTH * red_m})
+                    "reduction_months": red_m, "reduction": exact(REDUCTION_PER_MONTH) * red_m})
         c = add_months(c, 1)
     return out
 
@@ -277,12 +282,15 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
         return out
     fae = sum(earnings[y] for y in years) / 3
     avg_ympe = sum(_d(ympe[str(y)]) for y in years) / 3
-    sy = Decimal(s_months) / 12
-    uncapped = sy * (ACCRUAL_BELOW * min(fae, avg_ympe) + ACCRUAL_ABOVE * max(fae - avg_ympe, Decimal(0)))
+    # Exact arithmetic (fractions); money is rounded half up to the cent once, where shown in cents.
+    sy = Fraction(s_months, 12)
+    uncapped = sy * (exact(ACCRUAL_BELOW) * min(fae, avg_ympe)
+                     + exact(ACCRUAL_ABOVE) * max(fae - avg_ympe, Fraction(0)))
     limit = sy * _d(figures["db_limit"][str(t.year)])
     p = min(uncapped, limit)
     out.update({"fae": _s(fae), "average_ympe": _s(avg_ympe), "deferred_annual_uncapped": _s(uncapped),
-                "s8504_limit": _s(limit), "s8504_binds": uncapped > limit, "deferred_annual": _s(p)})
+                "s8504_limit": _s(limit), "s8504_binds": uncapped > limit, "deferred_annual": _s(p),
+                "deferred_annual_cents": _cents(p)})
     if uncapped > limit:
         reasons.append("plan 4.2 / ITR s. 8504: the defined benefit limit binds")
 
@@ -291,7 +299,8 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
     u = next((o for o in opts if o["reduction_months"] == 0), None)
     out["options"] = [{"commencement": o["commencement"].isoformat(), "age_months": o["age_months"],
                        "points_months": o["points_months"], "reduction_months": o["reduction_months"],
-                       "reduction": _s(o["reduction"]), "annual": _s(p * (1 - o["reduction"]))} for o in opts]
+                       "reduction": _s(o["reduction"]), "annual": _s(p * (1 - o["reduction"])),
+                       "annual_cents": _cents(p * (1 - o["reduction"]))} for o in opts]
     out["earliest_unreduced"] = u["commencement"].isoformat() if u else None
     if not in_scope:
         # Past the cutoff: options only, no value (T15).
@@ -366,13 +375,12 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
 
     # s. 8517 (spec 8): A = P, B by the age at the valuation date.
     age = legal.age_exact(dob, t)
-    age_dec = Decimal(age.numerator) / Decimal(age.denominator)
-    factor = s8517_factor(age_dec, _load(ITR8517_PATH))
+    factor = s8517_factor(age, _load(ITR8517_PATH))
     presc = p * factor
-    hv, lv = _d(_cents(high)), _d(_cents(low))
-    out["s8517"] = {"age": _s(age_dec), "factor": _s(factor), "a": _s(p), "limit": _cents(presc),
-                    "cash_excess_high": _cents(max(hv - _d(_cents(presc)), Decimal(0))),
-                    "cash_excess_low": _cents(max(lv - _d(_cents(presc)), Decimal(0)))}
+    hv, lv = round_cents(high), round_cents(low)
+    out["s8517"] = {"age": _s(age), "factor": _s(factor), "a": _s(p), "limit": _cents(presc),
+                    "cash_excess_high": _cents(max(hv - round_cents(presc), Fraction(0))),
+                    "cash_excess_low": _cents(max(lv - round_cents(presc), Fraction(0)))}
 
     # s. 66 (spec 9).
     threshold = REFUND_SHARE * _d(ympe[str(t.year)])
