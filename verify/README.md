@@ -236,7 +236,7 @@ T7. **s. 8517 age with its fraction** = completed years + days since the last bi
     (as reading 13). A = P (capped). The factor interpolates only where the next age's factor is higher.
 T8. **Cash excess** is measured on the full value at each end (not on the s. 143 first payment), against the
     prescribed amount rounded to cents.
-T9. **Rounding.** Values are computed in floating point and rounded half-up to cents; the s. 66 test, the s. 8517
+T9. **Rounding** (adopted as the specification, docs/termination.md "Rounding", 2026-11-26). Values are computed in floating point and rounded half-up to cents; the s. 66 test, the s. 8517
     excess and s. 143 use the rounded ends. s. 143: first payment = value x min(1, degree) rounded half-up to
     cents; balance = value - first payment, so the two add up to the value shown. The alternative, rounding each
     piece from the unrounded value, can differ by a cent and need not add up.
