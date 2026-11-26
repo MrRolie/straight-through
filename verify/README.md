@@ -38,8 +38,10 @@ joining, under 55, postponed; see "No amount") return normally in any year.
 `{"dob": "YYYY-MM-DD", "joined": "YYYY-MM-DD", "earnings": {"YYYY": amount}, "spouse": object or null}`.
 `python3 verify/oracle.py < request.json` does the same for `{"member": ..., "retirement_date": ...}`.
 
-Every value returned is JSON-safe. Exact decimals are strings with trailing zeros dropped (`"11895"`,
-`"0.0025"`); `monthly` is a string with exactly two decimals.
+Every value returned is JSON-safe. The pension arithmetic is exact (Python fractions, inputs taken from their
+decimal text); amounts are strings with trailing zeros dropped (`"11895"`, `"0.0025"`), every digit when the
+decimal terminates, 40 significant digits when it repeats (thirds). `monthly` is a string with exactly two
+decimals, rounded half up from the exact value.
 
 | Key | Type | Meaning |
 |---|---|---|
@@ -55,7 +57,7 @@ Every value returned is JSON-safe. Exact decimals are strings with trailing zero
 | `reduction_months` | int or null | complete months of 5.3 |
 | `reduction` | decimal string or null | 0.0025 x reduction months |
 | `fae_years` | list of int or null | the three calendar years of 2.4 |
-| `fae`, `average_ympe` | decimal string or null | unrounded (40 significant digits) |
+| `fae`, `average_ympe` | decimal string or null | exact; 40 significant digits when the decimal repeats |
 | `normal_annual` | decimal string or null | 4.1, unrounded, before the cap and the reduction |
 | `s8504_limit` | decimal string or null | defined benefit limit x credited service years |
 | `s8504_binds` | bool or null | `normal_annual` > `s8504_limit` |
@@ -114,8 +116,8 @@ on either side.
    of section 4". Reading: cap the normal pension first, then reduce. `s8504_binds` therefore compares the
    unreduced normal pension to the limit; a case can be referred even when the reduced amount is under the
    limit.
-8. **Rounding.** Intermediates are kept unrounded. The monthly amount is `annual / 12` rounded half-up to
-   cents, once. Rounding the annual pension to cents first can change the monthly cent (a test shows
+8. **Rounding.** Intermediates are exact (fractions), never rounded. The monthly amount is `annual / 12`
+   rounded half up to cents, once, from the exact value (so an exact half cent always rounds up). Rounding the annual pension to cents first can change the monthly cent (a test shows
    972.59 against 972.60).
 9. **FAE when a year has no earnings record.** The plan does not say whether a missing year counts as zero or
    is dropped from the average. Reading: neither; the case is referred under 2.4 with no amount.
@@ -203,8 +205,8 @@ date not in YYYY-MM-DD form or not a real date, another channel, or a `terminati
 argument raises. Keys: `termination_date`, `valuation_date`, `received`, `channel`, `record_last_day`,
 `statement_due` (received + 60 days, Act s. 113), `normal_retirement_date`, `transfer_cutoff`, `in_scope`, `transfer_right`,
 `service_months`, `fae_years`, `fae`, `average_ympe`, `deferred_annual_uncapped`, `s8504_limit`, `s8504_binds`,
-`deferred_annual` (P), `options` (every commencement date with age and points in months, reduction months, reduction
-and annual pension), `earliest_unreduced` (U), `forms_valued`, `rates_month`, `i7_annual`, `iL_annual`,
+`deferred_annual` (P, exact) and `deferred_annual_cents`, `options` (every commencement date with age and points
+in months, reduction months, reduction, and annual pension exact as `annual` and in cents as `annual_cents`), `earliest_unreduced` (U), `forms_valued`, `rates_month`, `i7_annual`, `iL_annual`,
 `member_table`, `spouse_table`, `corners` (for each spread corner: rates, value at NRD, the maximum value and its
 date, the value at U, each with its form, whether SOP 3530.06 applies, and the commuted value), `value` (`high` at
 spreads (0, 0), `low` at (1.5%, 1.5%), `inner_corners_inside`), `s8517`, `s66`, `s143` and `review_reasons`.
@@ -236,7 +238,10 @@ T7. **s. 8517 age with its fraction** = completed years + days since the last bi
     (as reading 13). A = P (capped). The factor interpolates only where the next age's factor is higher.
 T8. **Cash excess** is measured on the full value at each end (not on the s. 143 first payment), against the
     prescribed amount rounded to cents.
-T9. **Rounding** (adopted as the specification, docs/termination.md "Rounding", 2026-11-26). Values are computed in floating point and rounded half-up to cents; the s. 66 test, the s. 8517
+T9. **Rounding** (adopted as the specification, docs/termination.md "Rounding", 2026-11-26). The pension, the
+    options, the s. 8517 factor and limit, the s. 66 threshold and s. 143 are exact (fractions) and rounded half
+    up to cents once; the commuted values, sums of discounted survival probabilities, are computed in floating
+    point and rounded half up to cents from their decimal text; the s. 66 test, the s. 8517
     excess and s. 143 use the rounded ends. s. 143: first payment = value x min(1, degree) rounded half-up to
     cents; balance = value - first payment, so the two add up to the value shown. The alternative, rounding each
     piece from the unrounded value, can differ by a cent and need not add up.
