@@ -3,7 +3,8 @@
 **Status.** Approved by the author on 2026-11-26 (the author's choices): R2, deferred members keep the section 5 reduction (plan 9.3);
 R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the stated termination date is the last
 day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and R4 to R9
-and the four worked examples accepted as drafted.
+and the four worked examples accepted as drafted. Section 11 and Readings R12 to R16 were added after that approval and
+wait for the author.
 
 This page specifies how the desk handles a member who leaves employment before retirement (plan section 9,
 approved by the author on 2026-11-26). The author's rulings are marked as such; the readings listed under
@@ -23,9 +24,9 @@ reproduced; the Income Tax Regulations, C.R.C., c. 945, s. 8517 (Justice Laws, r
   the reviewer to confirm it with the employer.
 - **The valuation date** is the termination date (SOP 3520.07: the date the member becomes entitled to the deferred
   pension).
-- **In scope:** a member under the s. 99 age limit at the termination date (section 4 below), who has a transfer
-  right. **Not built:** a member at or over it; such a member is entitled to an immediate early pension and gets the
-  r. 6 s. 58(5) statement, which the desk does not draft. The case goes to the reviewer with that reason.
+- **Two kinds of case.** A member under the s. 99 age limit at the termination date (section 4 below) has a
+  transfer right: sections 2 to 10. A member past it has none and is entitled to an immediate early pension: the
+  desk computes the pension's start options and drafts the r. 6 s. 58(5) statement (section 11).
 - **Every termination case goes to the reviewer** (plan 9.12; the author's ruling 2026-11-26: every case with a
   transfer value).
   The desk drafts the statement; the reviewer approves it before the case is entered and the statement is sent.
@@ -49,6 +50,8 @@ reproduced; the Income Tax Regulations, C.R.C., c. 945, s. 8517 (Justice Laws, r
 - `U`, the earliest unreduced commencement date: the first candidate whose reduction is zero. A date less than a
   month before the 62nd birthday or the 85-point date counts no complete month, so it is already unreduced (plan 5.3
   as ruled: complete months).
+- A member born on 29 February reaches an age on 1 March of a common year (Reading R16), as the retirement path
+  already does.
 
 ## 4. The transfer right (Act ss. 98, 99; plan 9.6)
 
@@ -106,6 +109,12 @@ Computed at each spread corner `(s1, s2)`; the statement shows the range (sectio
   [0, 1.5%]. The value is computed at `(0, 0)` and `(1.5%, 1.5%)`. Higher rates lower every discount factor and
   `max` and averages of decreasing functions decrease, so these two corners bound the value over the whole box; the
   worked-example calculator also computes `(0, 1.5%)` and `(1.5%, 0)` and checks they fall inside.
+- That argument holds within one branch of SOP 3530.06. The value switches branch where the best early value crosses
+  the value at `NRD`, and a switch inside the band would break the bound. For this plan it does not happen: `U` is
+  never later than the 62nd birthday, before `NRD`, and the plan's 0.25% a month is milder than an actuarial
+  reduction, so 3530.06 applies at every point of the band (R2). The desk checks it anyway: if 3530.06 applies at
+  one end and not at the other, or the value at the high end exceeds the value at zero spreads, it shows no range,
+  drafts no statement and gives the reviewer that reason.
 - The statement shows the range. It is not a commuted value determined in accordance with the standards (SOP
   3550.02): the statement says so, and says the reviewer sets the value with the published spreads before payment.
 
@@ -153,6 +162,41 @@ the pension; and that the range is not in accordance with the standards because 
 **Not built:** r. 6 s. 58(3), the accrual information since the last annual statement (the old system holds no
 annual statements).
 
+## 11. Past the transfer cutoff: the r. 6 s. 58(5) statement
+
+A member whose termination date is after `NRD` minus 10 years (section 4) has no transfer right (Act s. 99) and is
+entitled to an early pension that may start at once (plan 5.1, 9.3; Act s. 71). Until the member chooses, the s. 113
+statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11); every such case goes to the reviewer
+(plan 9.12).
+
+- **The deferred pension** `P`: section 2, unchanged. No value is computed, so sections 5 to 9 do not apply.
+- **Start options:** every first of a month strictly after the termination date (R11) and from the first of a month
+  on or after the 55th birthday, up to and including `NRD`. For each, the reduction months of section 3 (points from
+  age only after termination) and the annual pension `P × (1 − 0.25% × months)`, rounded half up to the cent. `E`,
+  the earliest option, is the date the pension may start; `U` as in section 3.
+- **A last day in the month before `NRD`** leaves `NRD` as the only option: the unreduced pension at the normal
+  retirement date (Reading R15). A last day on or after `NRD` leaves none: a postponed pension (plan 7.1), which the
+  desk refers to the reviewer with no statement.
+- **The statement:**
+  - 58(1): the termination date.
+  - 58(5)(a): `E`. 58(5)(b): the pension at `E`, yearly and monthly, with its early-payment reduction (months ×
+    0.25%). The other adjustments 58(5)(b) names (an early benefit, a seizure, a transfer or partition of benefits,
+    integration, postponement) are shown as none: the plan's formula has no integration adjustment (4.1), and
+    **not built:** the old system holds no record of an early benefit, seizure or partition, so the reviewer
+    confirms none applies (a review reason on every such case).
+  - 58(5)(c): the choices and their effect: a start on the first of any month from `E` to `NRD`, the reduction of
+    0.25% for each complete month before `U` and none from `U`; the form is fixed by plan 6 (no choice); a start
+    after `NRD` is referred to a reviewer (plan 7.1).
+  - 58(5)(d), (f), (g): none. The plan has no member contributions (3.1), so no excess and no additional voluntary
+    contributions; the plan's record holds no transfer in or purchase of past service.
+  - 58(2), the refund: the s. 66 test is not computed (Reading R14); the statement says the committee will tell the
+    member whether the value is under 20% of the MPE.
+  - 58(10): the personal information used (date of birth, sex, date of joining, the spouse's date of birth or none),
+    with the mention that the member may have errors corrected. 58(11): the plan has no annuity purchasing policy.
+  - A note that the value cannot be transferred (Act s. 99) and how to ask for the pension to start.
+- **Due** within 60 days after the committee learns of the termination (Act s. 113), as in section 10.
+- **Not built:** 58(3), as in section 10.
+
 ## Readings (the project's, for the author)
 
 - **R1.** Before commencement, no mortality: the s. 86 death benefit equals the value itself. Valid only while the
@@ -162,8 +206,9 @@ annual statements).
   every case, since 3% a year is milder than an actuarial reduction.
 - **R3.** "At least 10 years under the normal retirement age set by the plan" is read as a termination date no later
   than `NRD` minus 10 years (the plan sets a date, not an age); the alternative is the 55th birthday. A member who
-  terminates between the two has a transfer right under this reading and is also entitled to an immediate early
-  pension, whose r. 6 s. 58(5) statement is not built.
+  terminates between the two (at most a month) has a transfer right under this reading and is also entitled to an
+  immediate early pension; the desk drafts the transfer statement (section 10), whose start options show the early
+  pension, and **not built:** the 58(5)(a) and (b) lines for that member.
 - **R4.** The spouse on record at the termination date is assumed to be the spouse at commencement (SOP 3530.05
   asks for an assumption on the likelihood of a spouse at death; none is made here), and a member with none on
   record is assumed to have none.
@@ -181,11 +226,32 @@ annual statements).
   the firsts of months strictly after the termination date. This differs from "on or after" only when the last day
   is the first of a month. The project's reading (2026-11-26), pending the author's confirmation.
 
+The readings below were added with section 11 (2026-11-26) and are the project's, **pending the author**.
+
+- **R12.** SOP 3520.10 has the value use the most valuable optional form "within the member's control". With a
+  spouse, the guaranteed form needs the spouse's waiver, so it is not within the member's control and SOP 3530.09
+  may call for an assumption on its likelihood instead. The desk takes the larger of the two forms. For this plan
+  it makes no difference so far: the joint and survivor form is paid unreduced (plan 6.1), and it was the larger in
+  every valuation an independent review of version 1.2 probed (an observation, not a tracked measurement).
+- **R13.** SOP 3530.06, last sentence: a member already entitled to an unreduced pension at the valuation date is
+  valued with the valuation date as the retirement date, with any retroactive payments. The desk does not do this:
+  it values from the first start date after the termination date and gives the reviewer a reason to confirm the
+  value. Reachable only between the 55th birthday and the transfer cutoff, for a member with 85 points at 55.
+- **R14.** Past the transfer cutoff no value is computed, so the s. 66 refund test (section 9) is not run. Whether
+  the right exists, and with what value, is open for the author; the reviewer checks it on each such case.
+- **R15.** A member past the cutoff who has not chosen a start date is "entitled to payment of a retirement pension
+  but did not exercise the choices provided for under the plan" (r. 6 s. 58(5)), so 58(5) applies rather than
+  58(8), and the statement shows no value. The options run up to and including `NRD`, as for the deferred pension
+  (section 3): a last day in the month before `NRD` leaves `NRD` as the one option, the unreduced pension, and the
+  desk drafts the statement.
+- **R16.** A member born on 29 February reaches an age on 1 March in a common year.
+
 ## Rounding (decided 2026-11-26)
 
 Money is rounded half up to the cent once, then pieces are derived from the rounded amount, so that every figure
 on a statement adds up: the value is rounded first; the s. 143 first payment is the rounded value times the degree
 of solvency, rounded; the balance is the rounded value minus the first payment; the cash excess over the s. 8517
 limit is the rounded value minus the rounded limit. Rates and factors are not rounded except where the SOP says so
-(3540.14). This replaced the draft examples' rounding of each piece from unrounded values, which left one example's
+(3540.14). The pension and its early amounts are computed exactly (the figures are decimals; the arithmetic is
+rational), so a true half cent rounds up; binary floating point can put it a hair below. This replaced the draft examples' rounding of each piece from unrounded values, which left one example's
 two pieces a cent more than its value; four figures in `docs/termination-examples.md` changed by one cent.

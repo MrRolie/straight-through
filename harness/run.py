@@ -37,7 +37,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 DESK, N8N = "http://desk:8080", "http://n8n:5678"
 LEDGER = os.environ.get("LEDGER", "/ledger/ledger.jsonl")
 SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5", "heldout6", "heldout7",
-          "term_tune", "term_heldout"]
+          "term_tune", "term_heldout", "term_heldout2"]
 FIELDS = ["request_type", "member_no", "surname", "date_of_birth", "requested_retirement_date", "termination_date",
           "has_spouse", "has_question", "language"]
 TFORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "termination_date", "spouse", "spouse_name",
@@ -140,7 +140,7 @@ PAST_FIELDS = [("transfer_right", "transfer_right", "exact"), ("statement_due", 
 
 def options_differ(desk, oracle):
     """Every start date, its reduction months and its annual pension to the cent, both sides in the same order."""
-    d = [(o["commencement"], o["reduction_months"], cents(Decimal(str(o["annual_exact"])))) for o in desk or []]
+    d = [(o["commencement"], o["reduction_months"], cents(Decimal(str(o["annual"])))) for o in desk or []]
     g = [(o["commencement"], o["reduction_months"], cents(Decimal(str(o["annual"])))) for o in oracle or []]
     return d != g
 

@@ -14,6 +14,7 @@ import unicodedata
 import statutes
 import termination
 from datetime import date, timedelta
+from fractions import Fraction
 
 FIGURES = json.load(open(os.environ.get("FIGURES", "/rules/figures.json")))
 REDUCTION_PER_MONTH = 0.0025          # plan 5.3; harness/mutated.py changes it to show the legal checks failing
@@ -83,6 +84,18 @@ def written(text, iso_date):
         if dt.day == 1:
             forms |= {f"1er {mo} {dt.year}", f"{mo} {dt.year}", f"{mo} 1st {dt.year}"}
     return any(f in t for f in forms)
+
+
+def exact_pension(member, ret, service_m):
+    """The plan 4.1 pension capped by 4.2, as an exact rational: the figures are decimals, so the half-up rounding
+    of docs/termination.md (Rounding) sees a true half cent as one (binary floats do not)."""
+    years = [ret.year - 3, ret.year - 2, ret.year - 1]
+    q = lambda x: Fraction(str(x))                                              # noqa: E731
+    fae = sum(q(member["earnings"][str(y)]) for y in years) / 3
+    avg = sum(q(FIGURES["ympe"][str(y)]) for y in years) / 3
+    normal = Fraction(service_m, 12) * (Fraction(13, 1000) * min(fae, avg) + Fraction(2, 100) * max(fae - avg, 0))
+    limit = FIGURES["db_limit"].get(str(ret.year))
+    return min(normal, Fraction(service_m, 12) * q(limit)) if limit else normal
 
 
 def calculate(member, ret):
@@ -249,6 +262,7 @@ def assess_termination(x, member, received, reasons):
     accrued, errs = calculate(member, last)
     if not accrued:
         return "review", reasons + errs, None
+    accrued = dict(accrued, capped_fraction=exact_pension(member, last, accrued["service_months"]))
     k, more = termination.assess(member, last, received, accrued)
     reasons += more
     if k["ita_cap_binds"]:

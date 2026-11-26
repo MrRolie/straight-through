@@ -132,6 +132,10 @@ def render_immediate(c, page, money):
            f"pour début anticipé de {red} mois × 0,25 % = {red * 0.25:.2f} % (5.3, 9.3)",
            f"<b>{money(k['earliest_annual'])} a year ({money(k['earliest_monthly'])} a month)</b>, after a reduction for early "
            f"start of {red} months × 0.25% = {red * 0.25:.2f}% (5.3, 9.3)")),
+        (t("Autres ajustements (r. 6, art. 58(5)b))", "Other adjustments (r. 6 s. 58(5)(b))"),
+         t("aucun : ni prestation anticipée, ni saisie, ni cession ou partage de droits, ni ajustement d'intégration "
+           "(4.1) ou d'ajournement", "none: no early benefit, seizure, transfer or partition of benefits, and no "
+           "integration (4.1) or postponement adjustment")),
         (t("Choix et leurs effets (r. 6, art. 58(5)c))", "Choices and their effect (r. 6 s. 58(5)(c))"),
          t(f"début le premier jour de tout mois du {k['earliest_start']} au {k['normal_retirement_date']} ; réduction de "
            f"0,25 % par mois complet avant le {k['earliest_unreduced']}, aucune à compter de cette date ; forme : {form} (6) ; "
@@ -141,7 +145,8 @@ def render_immediate(c, page, money):
            f"a start after {k['normal_retirement_date']} is referred to a reviewer (7.1)")),
         (t("Cotisations excédentaires, cotisations volontaires, transferts (r. 6, art. 58(5)d), f), g))",
            "Excess contributions, voluntary contributions, transfers in (r. 6 s. 58(5)(d), (f), (g))"),
-         t("aucun : le régime n'a pas de cotisations salariales (3.1)", "none: the plan has no member contributions (3.1)")),
+         t("aucun : le régime n'a pas de cotisations salariales (3.1), et le dossier ne montre ni transfert reçu ni rachat de service",
+           "none: the plan has no member contributions (3.1), and the record shows no transfer in or purchase of service")),
         (t("Remboursement (Loi, art. 66 ; r. 6, art. 58(2))", "Refund (Act s. 66; r. 6 s. 58(2))"),
          t("le comité vous indiquera si la valeur de votre rente est inférieure à 20 % du MGA de l'année de votre fin de participation, ce qui donne droit à un remboursement",
            "the committee will tell you whether the value of your pension is under 20% of the MPE of the year your membership ended, which gives a right to a refund")),
