@@ -22,7 +22,7 @@
     "sendBody": true,
     "contentType": "json",
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({execution_id: $json.execution.id, workflow: $json.workflow.name, node: $json.execution.lastNodeExecuted, message: $json.execution.error?.message}) }}"
+    "jsonBody": "={{ JSON.stringify({execution_id: $json.execution.id, workflow: $json.workflow.name, node: $json.execution.lastNodeExecuted, message: [$json.execution.error?.message, $json.execution.error?.description].filter(Boolean).join(' | ')}) }}"
    },
    "name": "Mark the case failed",
    "type": "n8n-nodes-base.httpRequest",

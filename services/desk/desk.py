@@ -181,9 +181,13 @@ def hook(cid):
 
 
 def form_to_fields(f):
-    """The form's fields map straight to the request's fields: no model reads them."""
+    """The form's fields map straight to the request's fields: no model reads them. Two forms: retirement, and
+    termination (marked form = "termination", with the last day of employment)."""
     spouse = (f.get("spouse") or "").lower()
-    return {"request_type": "retirement", "member_no": (f.get("member_no") or "").strip().upper() or None,
+    term = f.get("form") == "termination"
+    return {"request_type": "termination" if term else "retirement",
+            "termination_date": (f.get("termination_date") or None) if term else None,
+            "member_no": (f.get("member_no") or "").strip().upper() or None,
             "given_name": f.get("given_name") or None, "surname": f.get("surname") or None,
             "date_of_birth": f.get("date_of_birth") or None,
             "requested_retirement_date": f.get("retirement_date") or None,
