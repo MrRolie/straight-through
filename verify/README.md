@@ -197,8 +197,11 @@ None of these has been checked by an actuary; the ones marked *unverified* rest 
 
 ## Termination (`termination.py`)
 
-`expected_termination(member, termination_date, request=None, cpm_path=None) -> dict`, JSON-safe. Keys:
-`termination_date`, `valuation_date`, `normal_retirement_date`, `transfer_cutoff`, `in_scope`, `transfer_right`,
+`expected_termination(member, termination_date, request, cpm_path=None) -> dict`, JSON-safe. `request` is
+`{"termination_date", "received", "record_last_day" (or null), "channel" ("email" or "form")}`; a missing key, a
+date not in YYYY-MM-DD form or not a real date, another channel, or a `termination_date` differing from the
+argument raises. Keys: `termination_date`, `valuation_date`, `received`, `channel`, `record_last_day`,
+`statement_due` (received + 60 days, Act s. 113), `normal_retirement_date`, `transfer_cutoff`, `in_scope`, `transfer_right`,
 `service_months`, `fae_years`, `fae`, `average_ympe`, `deferred_annual_uncapped`, `s8504_limit`, `s8504_binds`,
 `deferred_annual` (P), `options` (every commencement date with age and points in months, reduction months, reduction
 and annual pension), `earliest_unreduced` (U), `forms_valued`, `rates_month`, `i7_annual`, `iL_annual`,
@@ -240,8 +243,10 @@ T9. **Rounding.** Values are computed in floating point and rounded half-up to c
 T10. **s. 66 threshold** = 20% of the termination year's YMPE (R8); "under" is strict.
 T11. **Member sex absent**: the value is not computed and the case says why (no fallback to both tables: there is
     no pass to bound).
-T12. **The request argument** is not read: no key of it is specified yet. Every case carries the plan 9.12 and the
-    R10 confirmation reasons.
+T12. **The request** (contract set 2026-11-26): `received` is taken as the day the committee learned of the
+    termination, so the s. 113 statement is due 60 days after it. The R10 reason (confirm the date with the
+    employer) is added only when `record_last_day` is null or differs from the stated date. Every case carries
+    the plan 9.12 reason.
 T13. **Inner corners** outside the two ends add a review reason; nothing is clamped.
 T14. **An FAE year without earnings** stops the calculation with a review reason; a termination within 10 years of
     the NRD (out of scope) stops before the pension is computed.

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import calendar
 import json
+import re
 from datetime import date, timedelta
 from decimal import Decimal, localcontext
 from pathlib import Path
@@ -186,23 +187,66 @@ def value_at(monthly: float, c_idx: int, c_date: date, v: date, pm: list, ps: li
     return out
 
 
-def expected_termination(member: dict, termination_date: str, request: dict | None = None,
+REQUEST_KEYS = ("termination_date", "received", "record_last_day", "channel")
+CHANNELS = ("email", "form")
+STATEMENT_DAYS = 60  # Act s. 113
+_ISO = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def strict_date(value, what: str) -> date:
+    """A YYYY-MM-DD string that is a real date; anything else raises."""
+    if not isinstance(value, str) or not _ISO.fullmatch(value):
+        raise ValueError(f"{what}: malformed date {value!r}")
+    return date.fromisoformat(value)
+
+
+def parse_request(request: dict, termination_date: str) -> dict:
+    """The request contract: termination_date (stated last day, R10), received (the day the committee learned of
+    the termination), record_last_day (the record's last day of employment, or null), channel (email or form).
+    A missing key, a malformed date, an unknown channel or a stated date differing from the argument raises."""
+    if not isinstance(request, dict):
+        raise ValueError("request must be an object")
+    missing = [k for k in REQUEST_KEYS if k not in request]
+    if missing:
+        raise ValueError(f"request lacks {missing}")
+    stated = strict_date(request["termination_date"], "request.termination_date")
+    if stated != strict_date(termination_date, "termination_date"):
+        raise ValueError("termination_date differs from request.termination_date")
+    record = request["record_last_day"]
+    record = None if record is None else strict_date(record, "request.record_last_day")
+    if request["channel"] not in CHANNELS:
+        raise ValueError(f"request.channel {request['channel']!r} is not one of {CHANNELS}")
+    return {"stated": stated, "received": strict_date(request["received"], "request.received"),
+            "record_last_day": record, "channel": request["channel"]}
+
+
+def expected_termination(member: dict, termination_date: str, request: dict,
                          cpm_path: str | None = None) -> dict:
     """Termination of active membership: every intermediate of docs/termination.md. JSON-safe result; money as
     strings (exact decimals for the pension, cents for values). See verify/README.md for keys and readings."""
     with localcontext() as ctx:
         ctx.prec = PRECISION
-        return _termination(member, termination_date, request or {}, cpm_path)
+        return _termination(member, termination_date, request, cpm_path)
 
 
 def _termination(member: dict, termination_date: str, request: dict, cpm_path: str | None) -> dict:
     dob = date.fromisoformat(member["dob"])
     joined = date.fromisoformat(member["joined"])
-    t = date.fromisoformat(termination_date)  # R10: the last day of active membership
+    req = parse_request(request, termination_date)
+    t = req["stated"]  # R10: the last day of active membership
     figures = _load(FIGURES_PATH)
-    reasons = ["plan 9.12: every termination case is referred",
-               "r. 6 s. 58(1): termination date to be confirmed with the employer (R10)"]
-    out: dict = {"termination_date": t.isoformat(), "valuation_date": t.isoformat(), "review_reasons": reasons}
+    reasons = ["plan 9.12: every termination case is referred"]
+    if req["record_last_day"] is None:
+        reasons.append("R10: the record holds no last day of employment; confirm the termination date with the "
+                       "employer (r. 6 s. 58(1))")
+    elif req["record_last_day"] != t:
+        reasons.append(f"R10: the stated termination date differs from the record's last day "
+                       f"({req['record_last_day'].isoformat()}); confirm with the employer (r. 6 s. 58(1))")
+    out: dict = {"termination_date": t.isoformat(), "valuation_date": t.isoformat(),
+                 "received": req["received"].isoformat(), "channel": req["channel"],
+                 "record_last_day": req["record_last_day"].isoformat() if req["record_last_day"] else None,
+                 "statement_due": (req["received"] + timedelta(days=STATEMENT_DAYS)).isoformat(),
+                 "review_reasons": reasons}
 
     b65 = add_months(dob, 12 * NORMAL_AGE_YEARS)
     nrd = add_months(date(b65.year, b65.month, 1), 1)
