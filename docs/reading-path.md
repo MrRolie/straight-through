@@ -78,7 +78,7 @@ need; this page is the map for reading the code behind it.
 13. **Termination (versions 1.2 and 1.3).** Read the section "Termination: what the spike taught" in `docs/problem.md`
     first: it is why the product has this shape. Then plan section 9 and **`docs/termination.md`**, the
     specification the desk and the separate calculator each follow, approved by the author on 2026-11-26 with its
-    readings (R1 to R10) and the Rounding rule; section 11 (past the transfer cutoff) and readings R11 to R15 and R17 are the
+    readings (R1 to R10) and the Rounding rule; section 11 (past the transfer cutoff) and readings R11 to R15, R17 and R18 are the
     project's, pending the author, as are section 11's four examples; **`docs/termination-examples.md`**,
     four approved worked cases with every intermediate number (from `tools/termination_examples.py`) and, after
     them, the section 11 examples, whose figures the tool takes from the separate calculator; `plan/plan-data.json`, the plan's FICTIONAL degree of

@@ -110,6 +110,63 @@ class WorkedExamples(unittest.TestCase):
         self.assertEqual(k["earliest_start"], "2026-09-01")
         self.assertEqual((k["low"], k["high"]), (863826.37, 1063027.43))
 
+    def test_born_29_february(self):
+        """VB100003's record with its date of birth moved to 1972-02-29, last day 2026-11-20. The figures are the
+        separate calculator's (verify/termination.py, run 2026-11-26), not the desk's. This case does not tell the
+        readings of R16 apart (85 points end the reduction, not the 62nd birthday); test_29_february does."""
+        m = dict(self.members["VB100003"], dob="1972-02-29", employment_last_day="2026-11-20")
+        _, _, k = calc.assess({"request_type": "termination", "member_no": "VB100003", "surname": m["surname"],
+                               "date_of_birth": m["dob"], "termination_date": "2026-11-20", "has_spouse": "yes"},
+                              m, date(2026, 11, 25), "form", None)
+        self.assertEqual((k["earliest_start"], k["earliest_unreduced"], k["normal_retirement_date"]),
+                         ("2027-03-01", "2030-12-01", "2037-03-01"))
+        self.assertEqual((k["low"], k["high"]), (849730.64, 1046285.21))
+
+    def test_a_past_start_on_the_transfer_statement(self):
+        """Reading R17 on the transfer statement: born 1971-07-15, last day 2026-07-25, received 2026-11-25. Its
+        early-start line offers 2026-08-01 with the note beside it."""
+        import desk
+        m = dict(self.members["VB100003"], dob="1971-07-15", employment_last_day="2026-07-25", lang="en")
+        _, _, k = calc.assess({"request_type": "termination", "member_no": "VB100003", "surname": m["surname"],
+                               "date_of_birth": m["dob"], "termination_date": "2026-07-25", "has_spouse": "yes"},
+                              m, date(2026, 11, 25), "form", None)
+        self.assertIsNotNone(k["low"])
+        html = desk.statement({"member": m, "calc": k, "id": 1})
+        self.assertIn("2026-08-01 is not after the day your request was received (2026-11-25)", html)
+
+    def test_ends_that_do_not_bound(self):
+        """Section 6: a 3530.06 branch that differs between the ends, or a high end above the low end's value,
+        leaves no range and nothing to send."""
+        import desk
+        real = termination.commuted_value
+        m = dict(self.members["VB100003"], employment_last_day="2026-11-01")
+        req = {"request_type": "termination", "member_no": "VB100003", "surname": m["surname"], "date_of_birth": m["dob"],
+               "termination_date": "2026-11-01", "has_spouse": "yes"}
+        def branches(flags):
+            return lambda *a: (100.0, {"sop_3530_06": flags.pop(0)})
+
+        def values(cvs):
+            return lambda *a: (cvs.pop(0), {"sop_3530_06": True})
+        for fake, words in ((branches([True, False]), "applies at one end"),
+                            (values([100.0, 200.0]), "exceeds the value at zero")):
+            termination.commuted_value = fake
+            try:
+                _, reasons, k = calc.assess(req, m, date(2026, 11, 25), "form", None)
+            finally:
+                termination.commuted_value = real
+            with self.subTest(words=words):
+                self.assertNotIn("low", k)
+                self.assertTrue(any(words in r for r in reasons))
+                self.assertFalse(desk.drafted({"calc": k}))
+
+
+class WithoutTheWorkbook(unittest.TestCase):
+    """Cases that need no mortality table: past the transfer cutoff (no value is computed), and reasons and flags
+    set before any value is. They run under the README's test command, with or without the CIA workbook."""
+    @classmethod
+    def setUpClass(cls):
+        cls.members = members()
+
     def test_unconfirmed_and_past_cutoff(self):
         m = dict(self.members["VB100003"], employment_last_day="2026-10-31")
         _, reasons, _ = calc.assess({"request_type": "termination", "member_no": "VB100003", "surname": m["surname"],
@@ -151,18 +208,6 @@ class WorkedExamples(unittest.TestCase):
                                "date_of_birth": m["dob"], "termination_date": "2026-11-20", "has_spouse": "yes"},
                               m, date(2026, 11, 25), "form", None)
         self.assertEqual([(o["commencement"], o["reduction_months"]) for o in k["options"]], [("2026-12-01", 0)])
-
-    def test_born_29_february(self):
-        """VB100003's record with its date of birth moved to 1972-02-29, last day 2026-11-20. The figures are the
-        separate calculator's (verify/termination.py, run 2026-11-26), not the desk's. This case does not tell the
-        readings of R16 apart (85 points end the reduction, not the 62nd birthday); test_29_february does."""
-        m = dict(self.members["VB100003"], dob="1972-02-29", employment_last_day="2026-11-20")
-        _, _, k = calc.assess({"request_type": "termination", "member_no": "VB100003", "surname": m["surname"],
-                               "date_of_birth": m["dob"], "termination_date": "2026-11-20", "has_spouse": "yes"},
-                              m, date(2026, 11, 25), "form", None)
-        self.assertEqual((k["earliest_start"], k["earliest_unreduced"], k["normal_retirement_date"]),
-                         ("2027-03-01", "2030-12-01", "2037-03-01"))
-        self.assertEqual((k["low"], k["high"]), (849730.64, 1046285.21))
 
     def test_born_29_february_past_the_cutoff(self):
         """R16, where the 62nd birthday ends the reduction. VB100401's record with its date of birth moved to
@@ -238,6 +283,9 @@ class WorkedExamples(unittest.TestCase):
                                     m, date(2026, 11, 25), "form", None)
         self.assertTrue(k["transfer_right"])
         self.assertTrue(any("58(5)(a) and (b)" in r for r in reasons))
+        # Reading R17 on the transfer branch: the earliest start 2026-08-01 is past on 2026-11-25
+        self.assertEqual((k["earliest_start"], k["earliest_before_received"]), ("2026-08-01", True))
+        self.assertTrue(any("R17" in r and "2026-08-01" in r for r in reasons))
 
     def test_annuity_policy_from_plan_data(self):
         """The 58(5) statement reads r. 6 s. 58(11) from the plan data, as the transfer statement does."""
@@ -257,31 +305,6 @@ class WorkedExamples(unittest.TestCase):
         self.assertTrue(k["annuity_purchasing_policy"])
         html = desk.statement({"member": m, "calc": k, "id": 1})
         self.assertTrue("the plan has one" in html or "le régime en a une" in html)
-
-    def test_ends_that_do_not_bound(self):
-        """Section 6: a 3530.06 branch that differs between the ends, or a high end above the low end's value,
-        leaves no range and nothing to send."""
-        import desk
-        real = termination.commuted_value
-        m = dict(self.members["VB100003"], employment_last_day="2026-11-01")
-        req = {"request_type": "termination", "member_no": "VB100003", "surname": m["surname"], "date_of_birth": m["dob"],
-               "termination_date": "2026-11-01", "has_spouse": "yes"}
-        def branches(flags):
-            return lambda *a: (100.0, {"sop_3530_06": flags.pop(0)})
-
-        def values(cvs):
-            return lambda *a: (cvs.pop(0), {"sop_3530_06": True})
-        for fake, words in ((branches([True, False]), "applies at one end"),
-                            (values([100.0, 200.0]), "exceeds the value at zero")):
-            termination.commuted_value = fake
-            try:
-                _, reasons, k = calc.assess(req, m, date(2026, 11, 25), "form", None)
-            finally:
-                termination.commuted_value = real
-            with self.subTest(words=words):
-                self.assertNotIn("low", k)
-                self.assertTrue(any(words in r for r in reasons))
-                self.assertFalse(desk.drafted({"calc": k}))
 
 
 def separate_calculator():

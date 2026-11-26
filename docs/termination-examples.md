@@ -196,7 +196,7 @@ Record: sex M, born 1976-12-01, joined 2005-04-01, no spouse on record.
 
 ## Section 11: past the transfer cutoff (DRAFT, waiting for the author)
 
-FICTIONAL plan and members. Not actuarial advice. Every figure below is the separate calculator's (`verify/termination.py`, `expected_termination`, on the generated member's record and the request shown), laid out by `tools/termination_examples.py` as the r. 6 s. 58(5) statement of `docs/termination.md` section 11 must show it. Section 11 and Readings R11 to R15 and R17 are the project's and **wait for the author**; so do these examples. The monthly amount is the calculator's exact annual amount divided by 12, rounded half up once.
+FICTIONAL plan and members. Not actuarial advice. Every figure below is the separate calculator's (`verify/termination.py`, `expected_termination`, on the generated member's record and the request shown), laid out by `tools/termination_examples.py` as the r. 6 s. 58(5) statement of `docs/termination.md` section 11 must show it. Section 11 and Readings R11 to R15, R17 and R18 are the project's and **wait for the author**; so do these examples. The monthly amount is the calculator's exact annual amount divided by 12, rounded half up once.
 
 Command: `python3 tools/termination_examples.py --members <generated members> --cpm <CIA workbook> --immediate VB100480:2026-08-13:2026-11-26 --immediate VB100139:2026-11-02:2026-11-25 --immediate VB100477:2026-11-16:2026-11-20 --immediate VB100074:2026-11-13:2026-11-20 --out docs/termination-examples.md --section11`
 
@@ -207,7 +207,7 @@ Record: sex M, born 1969-02-09, joined 2024-12-01, spouse born 1972-01-19.
 | Step | Value | Rule |
 |---|---|---|
 | Credited service S | 20 complete months | plan 2.2, 9.1 |
-| FAE (2023, 2024, 2025) / average YMPE | 122,614.64 / 68,800.00 | plan 2.4, 2.5 |
+| FAE (2023, 2024, 2025) / average YMPE | 122,614.64 / 68,800.00 (**R18:** joined 2024-12-01, so these years include salary paid before joining; pending the author) | plan 2.4, 2.5; R18 |
 | Deferred pension P | 3,284.49 a year (s. 8504 limit 6,553.70, binds: no) | plan 4.1, 4.2, 9.2 |
 | Normal retirement date NRD; transfer cutoff | 2034-03-01; 2024-03-01 | plan 2.1; Act s. 99, R3 |
 | Transfer right | no: the last day is after the cutoff | Act s. 99 |

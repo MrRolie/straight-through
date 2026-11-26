@@ -43,7 +43,14 @@ def render(c, page, money):
          t(f"le premier jour de tout mois dès le {k['earliest_start']} ; réduction de 0,25 % par mois complet avant le "
            f"{k['earliest_unreduced']}, aucune à compter de cette date",
            f"the first day of any month from {k['earliest_start']}; reduced by 0.25% for each complete month before "
-           f"{k['earliest_unreduced']}, unreduced from that date")),
+           f"{k['earliest_unreduced']}, unreduced from that date")
+         + (t(f". Le {k['earliest_start']} n'est pas postérieur au jour où votre demande a été reçue ({k['received']}) ; "
+              "le régime ne prévoit pas de début rétroactif : le comité vous dira si la rente peut commencer à cette "
+              "date, avec les arrérages, ou seulement à une date ultérieure",
+              f". {k['earliest_start']} is not after the day your request was received ({k['received']}); the plan "
+              "provides no retroactive start: the committee will tell you whether the pension can start on that "
+              "date, with the arrears, or only on a later date")
+            if k.get("earliest_before_received") else "")),
         (t("Décès avant le début de la rente (9.5 ; Loi, art. 86)", "Death before the pension starts (9.5; Act s. 86)"),
          t("le conjoint ou, à défaut, les ayants cause reçoivent la valeur de la rente différée",
            "the spouse, or failing one the successors, receives the value of the deferred pension")),

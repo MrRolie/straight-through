@@ -129,7 +129,8 @@ The story from discovery to production is `docs/write-up.md`; read the code in t
   accepted; without the CIA workbook those tests are reported skipped, not passed.
 - **The workflow export** must equal what `n8n/build_workflows.py` builds (`tests/test_workflows.py`).
 - **Unit tests**: `RULES=rules python3 -I -m unittest discover -s tests` (set `CPM_WORKBOOK` to the workbook's
-  path for the value tests), and `python3 -I verify/test_oracle.py`.
+  path for the value tests: without it, the five that compute a commuted value are reported as skipped, never as
+  passed), and `python3 -I verify/test_oracle.py`.
 
 ## Measured
 
@@ -196,7 +197,7 @@ model gpt-5-nano with minimal reasoning. No reviewer acted during the run. Every
 | Model cost | 0.0031 USD for the run |
 
 What changed before this run, none of it drawn from a held-out split's results: the r. 6 s. 58(5) statement for
-members past the cutoff (`docs/termination.md` section 11 and readings R12 to R15 and R17, the project's, pending the
+members past the cutoff (`docs/termination.md` section 11 and readings R12 to R15, R17 and R18, the project's, pending the
 author); the pension computed as an exact fraction, so a true half cent rounds up (an offline comparison found the
 desk rounding such amounts down where binary floating point put them a hair below; `tests/test_desk_termination.py`
 works one by hand: 51,349.935 exactly); a 29 February birthday reaching an age on 28 February in a common year, as the author approved for the separate
@@ -225,7 +226,10 @@ retirement annual now rounds half up exactly (a true half cent such as 24,190.43
 waiver (Act s. 88.1) is named; French termination statements write numbers the French way (20,50 %,
 2 849,29 $); the harness compares each 58(5)
 option's monthly amount too. Four section 11 worked examples, with figures from the separate calculator, are in
-`docs/termination-examples.md` and wait for the author.
+`docs/termination-examples.md` and wait for the author. The transfer statement's early-start line gets the same
+R17 note and reason when its first date is already past. Reading R18 puts a question the plan text leaves open to
+the author: whether salary paid before the date of joining counts in the final average earnings (as built, it
+does), which touches 26 labelled terminations and three clean retirements, listed in `docs/termination.md`.
 
 ### Terminations (version 1.2)
 

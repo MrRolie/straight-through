@@ -5,7 +5,7 @@ R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the s
 day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and R4 to R9
 and the four worked examples accepted as drafted. R16 rests on the author's approval of the separate calculator's
 readings on 2026-11-25. Added after those approvals and **waiting for the author**: section 11 and its worked
-examples (`docs/termination-examples.md`, "Section 11"); Readings R11 to R15 and R17; in section 1, the two kinds of
+examples (`docs/termination-examples.md`, "Section 11"); Readings R11 to R15, R17 and R18; in section 1, the two kinds of
 case; in section 6, the paragraph on the SOP 3530.06 branch and the two guards; R3's last sentence; and in
 Rounding, the exact arithmetic.
 
@@ -259,14 +259,30 @@ R16, settled by the author's approval of 2026-11-25.
   (`verify/README.md`, reading 1, as drafted). A 29 February birthday falls on 28 February in a common year, and a
   month whose start day does not exist in the end month is complete on that month's last day. The desk follows it
   in both paths (`statutes.anniversary`, `statutes.months_between`); before version 1.3 it read 1 March.
-- **R17.** A member past the cutoff whose earliest start `E` is not after the day the request was received (the
-  committee learns of the termination on or after the first of the month that follows it; "not after", as the
-  retirement path refers a start date that is not after the request). The plan provides no
-  retroactive start, and the retirement path refers a start date that is not after the request. Two readings: the
+- **R17.** A member whose earliest start `E` is not after the day the request was received: past the cutoff when
+  the committee learns of the termination on or after the first of the month that follows it, and with a transfer
+  right when the member is 55 or over (the early-start line of the transfer statement). "Not after", as the
+  retirement path refers a start date that is not after the request. The plan provides no retroactive start. Two
+  readings: the
   pension may start at `E` with the arrears paid; or the options run only from the first of a month after the
   statement. The desk takes neither: it shows `E`, says beside it that the date has passed, and gives the reviewer
   the reason. Its flag tests the day received, not the day the statement is sent: under the second reading a start
   that falls between the two would also be past, and the desk does not flag it. **Pending the author.**
+- **R18.** Earnings before the date of joining (plan 2.3, 2.4; applies to retirement as well as termination).
+  Plan 2.3 defines pensionable earnings as "the member's base salary paid in a calendar year", and 2.4 averages them
+  over the three calendar years before the year the pension starts (here, the termination year); 2.2 counts
+  membership from the date of joining. The text does not say whether salary paid before joining counts, nor what
+  applies with fewer than three calendar years of membership. (a) **As built:** every year's salary on the record
+  counts, so a recent joiner's FAE averages three full years. (b) Only salary paid while a member counts; then the
+  rule for fewer than three years (average over the years of membership, over months, or something else) is an open
+  question in itself. The generator writes a salary for every year 2018 to 2026 whatever the joining date, and both
+  calculators average what the record holds, so their agreement does not settle it. Affected labelled cases (a
+  joining date after 1 January of the first FAE year): terminations, term_tune 0005, 0007, 0009, 0015 (the only
+  refund case), 0016, 0027, 0030; term_heldout 0014, 0017, 0026, 0029, 0038, 0041, 0042 (the nearest to the refund
+  threshold), 0043, 0047, 0054; term_heldout2 0001, 0005, 0007, 0011, 0032, 0039, 0043, 0057, 0059; and three clean
+  retirements, term_heldout 0048 and 0057 and term_heldout2 0002. Also the section 11 example VB100480. Not
+  affected: the four approved termination examples and the approved retirement examples. Whichever way the author
+  rules, the plan text, the generator and perhaps the labelled sets follow. **Pending the author.**
 
 ## Rounding (decided 2026-11-26)
 

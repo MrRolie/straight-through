@@ -277,7 +277,7 @@ def render_section11(ms, cases):
          "FICTIONAL plan and members. Not actuarial advice. Every figure below is the separate calculator's "
          "(`verify/termination.py`, `expected_termination`, on the generated member's record and the request shown), "
          "laid out by `tools/termination_examples.py` as the r. 6 s. 58(5) statement of `docs/termination.md` section 11 "
-         "must show it. Section 11 and Readings R11 to R15 and R17 are the project's and **wait for the author**; so do "
+         "must show it. Section 11 and Readings R11 to R15, R17 and R18 are the project's and **wait for the author**; so do "
          "these examples. The monthly amount is the calculator's exact annual amount divided by 12, rounded half up "
          "once.", "",
          "Command: `python3 tools/termination_examples.py --members <generated members> --cpm <CIA workbook> "
@@ -295,7 +295,9 @@ def render_section11(ms, cases):
               + (f"spouse born {sp['dob']}." if sp else "no spouse on record."), "",
               "| Step | Value | Rule |", "|---|---|---|",
               f"| Credited service S | {o['service_months']} complete months | plan 2.2, 9.1 |",
-              f"| FAE ({', '.join(map(str, o['fae_years']))}) / average YMPE | {money(float(o['fae']))} / {money(float(o['average_ympe']))} | plan 2.4, 2.5 |",
+              f"| FAE ({', '.join(map(str, o['fae_years']))}) / average YMPE | {money(float(o['fae']))} / {money(float(o['average_ympe']))}"
+              + (f" (**R18:** joined {m['joined']}, so these years include salary paid before joining; pending the "
+                 "author) | plan 2.4, 2.5; R18 |" if m["joined"] > f"{o['fae_years'][0]}-01-01" else " | plan 2.4, 2.5 |"),
               f"| Deferred pension P | {money(float(o['deferred_annual_cents']))} a year (s. 8504 limit {money(float(o['s8504_limit']))}, binds: {'yes' if o['s8504_binds'] else 'no'}) | plan 4.1, 4.2, 9.2 |",
               f"| Normal retirement date NRD; transfer cutoff | {o['normal_retirement_date']}; {o['transfer_cutoff']} | plan 2.1; Act s. 99, R3 |",
               f"| Transfer right | {'yes' if o['transfer_right'] else 'no'}: the last day is after the cutoff | Act s. 99 |"]
