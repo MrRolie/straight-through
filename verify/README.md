@@ -235,7 +235,8 @@ T8. **Cash excess** is measured on the full value at each end (not on the s. 143
     prescribed amount rounded to cents.
 T9. **Rounding.** Values are computed in floating point and rounded half-up to cents; the s. 66 test, the s. 8517
     excess and s. 143 use the rounded ends. s. 143: first payment = value x min(1, degree) rounded half-up to
-    cents; balance = value - first payment.
+    cents; balance = value - first payment, so the two add up to the value shown. The alternative, rounding each
+    piece from the unrounded value, can differ by a cent and need not add up.
 T10. **s. 66 threshold** = 20% of the termination year's YMPE (R8); "under" is strict.
 T11. **Member sex absent**: the value is not computed and the case says why (no fallback to both tables: there is
     no pass to bound).
