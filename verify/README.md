@@ -248,5 +248,12 @@ T12. **The request** (contract set 2026-11-26): `received` is taken as the day t
     employer) is added only when `record_last_day` is null or differs from the stated date. Every case carries
     the plan 9.12 reason.
 T13. **Inner corners** outside the two ends add a review reason; nothing is clamped.
-T14. **An FAE year without earnings** stops the calculation with a review reason; a termination within 10 years of
-    the NRD (out of scope) stops before the pension is computed.
+T14. **An FAE year without earnings** stops the calculation with a review reason.
+T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `in_scope` and `transfer_right` are
+    false; the deferred pension (service and FAE frozen at the last day), the options (every first of a month
+    strictly after the last day, from the 55th birthday, up to NRD, with frozen-points reductions as within the
+    cutoff), U and the NRD are returned; `value`, `s8517` and `s143` are null; `s66.right` is "not computed" with
+    the review reason "s. 66 past the cutoff: open for the author". A last day on or after the last start before
+    NRD leaves no option: postponed retirement is not built (plan 7.1), a review reason. No rates are needed: the
+    figures in `rules/figures.json` alone allow termination years 2026 and 2027; the labelled set uses
+    2026-06-01 to 2026-11-30.

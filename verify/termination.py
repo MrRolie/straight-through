@@ -254,14 +254,12 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
     out.update({"normal_retirement_date": nrd.isoformat(), "transfer_cutoff": cutoff.isoformat()})
     if t < joined:
         raise ValueError("termination date before the date of joining")
-    if t > cutoff:
-        out["in_scope"] = False
-        out["transfer_right"] = False
+    in_scope = t <= cutoff
+    out["in_scope"] = in_scope
+    out["transfer_right"] = in_scope
+    if not in_scope:
         reasons.append("Act s. 99: within 10 years of the normal retirement date; immediate early pension and "
                        "the r. 6 s. 58(5) statement are not built")
-        return out
-    out["in_scope"] = True
-    out["transfer_right"] = True
 
     # Deferred pension (spec 2).
     s_months = complete_months(joined, t)
@@ -290,11 +288,19 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
 
     # Early commencement options (spec 3).
     opts = options(dob, s_months, t, nrd)
-    u = next(o for o in opts if o["reduction_months"] == 0)
+    u = next((o for o in opts if o["reduction_months"] == 0), None)
     out["options"] = [{"commencement": o["commencement"].isoformat(), "age_months": o["age_months"],
                        "points_months": o["points_months"], "reduction_months": o["reduction_months"],
                        "reduction": _s(o["reduction"]), "annual": _s(p * (1 - o["reduction"]))} for o in opts]
-    out["earliest_unreduced"] = u["commencement"].isoformat()
+    out["earliest_unreduced"] = u["commencement"].isoformat() if u else None
+    if not in_scope:
+        # Past the cutoff: options only, no value (T15).
+        if u is None:
+            reasons.append("no start date after the termination date up to the normal retirement date: "
+                           "postponed retirement is not built (plan 7.1)")
+        reasons.append("s. 66 past the cutoff: open for the author")
+        out.update({"value": None, "s8517": None, "s143": None, "s66": {"threshold": None, "right": "not computed"}})
+        return out
     spouse = member.get("spouse")
     out["forms_valued"] = ["G060", "JS60"] if spouse is not None else ["G060"]
 
