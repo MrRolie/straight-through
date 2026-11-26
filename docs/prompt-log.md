@@ -103,4 +103,6 @@ split; the `heldout` split is never used to change it.
   year in both the retirement and the termination paths, with a month complete on its last day when its start day
   does not exist (R16), the reading the author approved for the separate calculator on 2026-11-25. The labelled
   sets hold no such birthday, so no run changes.
+- 2026-11-26, version 1.3: main's separate calculator, now exact (half up once, with `deferred_annual_cents` and
+  `annual_cents`), merged in; the harness compares against those cents fields. No run and no model call.
 

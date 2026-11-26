@@ -129,19 +129,20 @@ def termination_row(r, c, members, due=True):
 # The desk's field -> the oracle's (verify/README.md, "Termination"); values in cents as strings there.
 TERM_FIELDS = [("transfer_right", "transfer_right", "exact"), ("statement_due", "statement_due", "exact"),
                ("service_months", "service_months", "exact"),
-               ("deferred_annual", "deferred_annual", "cents"), ("earliest_unreduced", "earliest_unreduced", "exact"),
+               ("deferred_annual", "deferred_annual_cents", "cents"), ("earliest_unreduced", "earliest_unreduced", "exact"),
                ("rates_month", "rates_month", "exact"), ("low", "low", "cents"), ("high", "high", "cents")]
 # Past the cutoff (README T15): no value; the deferred pension, U, the NRD and every start option.
 PAST_FIELDS = [("transfer_right", "transfer_right", "exact"), ("statement_due", "statement_due", "exact"),
-               ("service_months", "service_months", "exact"), ("deferred_annual", "deferred_annual", "cents"),
+               ("service_months", "service_months", "exact"), ("deferred_annual", "deferred_annual_cents", "cents"),
                ("earliest_unreduced", "earliest_unreduced", "exact"),
                ("normal_retirement_date", "normal_retirement_date", "exact")]
 
 
 def options_differ(desk, oracle):
-    """Every start date, its reduction months and its annual pension to the cent, both sides in the same order."""
+    """Every start date, its reduction months and its annual pension in cents (the calculator's `annual_cents`,
+    rounded once from its exact value), both sides in the same order."""
     d = [(o["commencement"], o["reduction_months"], cents(Decimal(str(o["annual"])))) for o in desk or []]
-    g = [(o["commencement"], o["reduction_months"], cents(Decimal(str(o["annual"])))) for o in oracle or []]
+    g = [(o["commencement"], o["reduction_months"], cents(Decimal(str(o["annual_cents"])))) for o in oracle or []]
     return d != g
 
 

@@ -522,7 +522,9 @@ note and that row's label), and a rescore now always writes its own file.
 **What these do not show.** The page's section 11 has not been judged by the author; two calculators following one
 page agree, which is not the same as being right. The generator draws birthdays from days 1 to 28, so a
 29 February birthday is checked only by a constructed test case (equal to the separate calculator option by
-option), and the calculator's rounding of some exact half cents down was found offline only. No reviewer acted during the run;
+option). The calculator's rounding of some exact half cents down was found offline only, and none occurred in the
+run; the calculator now computes exactly and rounds half up once, and the offline comparison rerun on it found no
+difference. No reviewer acted during the run;
 afterwards the failure drill ([drill-20261126T033409Z](measurements/drill-20261126T033409Z.md)) approved one 58(5)
 case from it, which was entered as type T (T-000007) and its one statement sent, and every other step held.
 

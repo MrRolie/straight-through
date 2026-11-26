@@ -202,7 +202,9 @@ desk rounding such amounts down where binary floating point put them a hair belo
 works one by hand: 51,349.935 exactly); a 29 February birthday reaching an age on 28 February in a common year, as the author approved for the separate
 calculator (R16; it crashed the desk before); no range and no statement when the band's ends would not bound the value; the robot's reuse check now
 matches the dossier's type and date too. That offline comparison is not a tracked run, so it gives no counts here;
-it also found the separate calculator rounding some exact half cents down, which did not occur in this run.
+it also found the separate calculator rounding some exact half cents down (none occurred in this run). The
+calculator has since moved to exact arithmetic, rounding half up once; the harness reads its cents fields
+(`deferred_annual_cents`, `annual_cents`), and the same offline comparison, rerun, found no difference.
 A 29 February birthday cannot occur in the labelled sets (the generator draws days 1 to 28); a test holds a
 constructed one, on which the desk equals the separate calculator option by option.
 
