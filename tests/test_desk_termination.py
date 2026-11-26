@@ -217,7 +217,12 @@ class WorkedExamples(unittest.TestCase):
         self.assertTrue(any("R17" in r and "2026-09-01" in r for r in reasons))
         html = desk.statement({"member": m, "calc": k, "id": 1})
         self.assertEqual(m["lang"], "en")
-        self.assertIn("already past on the day your request was received (2026-11-26)", html)
+        self.assertIn("not after the day your request was received (2026-11-26)", html)
+        self.assertIn("(a past date: see the line above)", html)                        # 58(5)(b)
+        self.assertIn("(if the committee confirms a start on a past date: see above)", html)   # 58(5)(c)
+        fr = desk.statement({"member": dict(m, lang="fr"), "calc": k, "id": 1})
+        self.assertIn("2\u202f849,29", fr)                                             # French money
+        self.assertIn("13,25 %", fr)
         _, reasons, k = calc.assess({"request_type": "termination", "member_no": "VB100480", "surname": m["surname"],
                                      "date_of_birth": m["dob"], "termination_date": "2026-08-13",
                                      "has_spouse": "yes" if m["spouse"] else "no"}, m, date(2026, 8, 20), "email", None)
@@ -225,7 +230,7 @@ class WorkedExamples(unittest.TestCase):
         self.assertFalse(any("R17" in r for r in reasons))
 
     def test_the_r3_window(self):
-        """Follow-up F2: born 1971-07-15 (55 on 2026-07-15, cutoff 2026-08-01), last day 2026-07-25: a transfer
+        """Reading R3's window: born 1971-07-15 (55 on 2026-07-15, cutoff 2026-08-01), last day 2026-07-25: a transfer
         right, and a reason that the 58(5)(a) and (b) lines are not on the transfer statement."""
         m = dict(self.members["VB100003"], dob="1971-07-15", employment_last_day="2026-07-25")
         _, reasons, k = calc.assess({"request_type": "termination", "member_no": "VB100003", "surname": m["surname"],
@@ -235,7 +240,7 @@ class WorkedExamples(unittest.TestCase):
         self.assertTrue(any("58(5)(a) and (b)" in r for r in reasons))
 
     def test_annuity_policy_from_plan_data(self):
-        """N3: the 58(5) statement reads r. 6 s. 58(11) from the plan data, as the transfer statement does."""
+        """The 58(5) statement reads r. 6 s. 58(11) from the plan data, as the transfer statement does."""
         import desk
         m = dict(self.members["VB100139"], employment_last_day="2026-11-02")
         req = {"request_type": "termination", "member_no": "VB100139", "surname": m["surname"], "date_of_birth": m["dob"],
@@ -291,7 +296,7 @@ def separate_calculator():
 
 class RetirementRounding(unittest.TestCase):
     def test_a_true_half_cent_in_the_retirement_annual(self):
-        """Follow-up F4: VB100467 retiring 2027-12-01, 300 months, unreduced: the exact annual is 4,838,087 / 200 =
+        """The retirement annual rounds half up exactly: VB100467 retiring 2027-12-01, 300 months, unreduced: the exact annual is 4,838,087 / 200 =
         24,190.435, so 24,190.44 (binary floats gave 24,190.43)."""
         m = members()["VB100467"]
         r, _ = calc.calculate(m, date(2027, 12, 1))

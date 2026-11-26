@@ -64,3 +64,22 @@ class CompareLegal(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CompareStartOptions(unittest.TestCase):
+    """Past the transfer cutoff: every start option's date, reduction, annual and monthly amounts. The calculator
+    gives no monthly amount: its exact annual / 12, rounded half up once (README fields `annual`, `annual_cents`)."""
+    DESK = [{"commencement": "2026-12-01", "reduction_months": 82, "annual": 25174.81, "monthly": 2097.90}]
+    ORACLE = [{"commencement": "2026-12-01", "reduction_months": 82, "annual": "25174.807398",
+               "annual_cents": "25174.81"}]
+
+    def test_agreement(self):
+        self.assertFalse(run.options_differ(self.DESK, self.ORACLE))
+
+    def test_a_monthly_amount_a_cent_off(self):
+        desk = [dict(self.DESK[0], monthly=2097.91)]
+        self.assertTrue(run.options_differ(desk, self.ORACLE))
+
+    def test_an_annual_amount_a_cent_off(self):
+        desk = [dict(self.DESK[0], annual=25174.80)]
+        self.assertTrue(run.options_differ(desk, self.ORACLE))

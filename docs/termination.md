@@ -182,9 +182,10 @@ statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11); e
   desk refers to the reviewer with no statement.
 - **The statement:**
   - 58(1): the termination date.
-  - 58(5)(a): `E`. When `E` is before the day the request was received, the plan has no retroactive start
+  - 58(5)(a): `E`. When `E` is not after the day the request was received, the plan has no retroactive start
     (Reading R17): the statement says beside the date that it has passed and that the committee will say whether
-    the pension can start then, with arrears, or only later, and the reviewer gets that reason. 58(5)(b): the pension at `E`, yearly and monthly, with its early-payment reduction (months ×
+    the pension can start then, with arrears, or only later; the (b) and (c) lines point to that note, and the
+    reviewer gets the reason. 58(5)(b): the pension at `E`, yearly and monthly, with its early-payment reduction (months ×
     0.25%). The other adjustments 58(5)(b) names (an early benefit, a seizure, a transfer or partition of benefits,
     integration, postponement) are shown as none: the plan's formula has no integration adjustment (4.1), and
     **not built:** the old system holds no record of an early benefit, seizure or partition, so the reviewer
@@ -258,12 +259,14 @@ R16, settled by the author's approval of 2026-11-25.
   (`verify/README.md`, reading 1, as drafted). A 29 February birthday falls on 28 February in a common year, and a
   month whose start day does not exist in the end month is complete on that month's last day. The desk follows it
   in both paths (`statutes.anniversary`, `statutes.months_between`); before version 1.3 it read 1 March.
-- **R17.** A member past the cutoff whose earliest start `E` is before the day the request was received (the
-  committee learns of the termination after the first of the month that follows it). The plan provides no
+- **R17.** A member past the cutoff whose earliest start `E` is not after the day the request was received (the
+  committee learns of the termination on or after the first of the month that follows it; "not after", as the
+  retirement path refers a start date that is not after the request). The plan provides no
   retroactive start, and the retirement path refers a start date that is not after the request. Two readings: the
   pension may start at `E` with the arrears paid; or the options run only from the first of a month after the
   statement. The desk takes neither: it shows `E`, says beside it that the date has passed, and gives the reviewer
-  the reason. **Pending the author.**
+  the reason. Its flag tests the day received, not the day the statement is sent: under the second reading a start
+  that falls between the two would also be past, and the desk does not flag it. **Pending the author.**
 
 ## Rounding (decided 2026-11-26)
 

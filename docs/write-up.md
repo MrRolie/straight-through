@@ -513,7 +513,7 @@ right and is entitled to a pension that may start at once. Version 1.2 sent that
 drafted. Version 1.3 specifies it first (`docs/termination.md` section 11, from r. 6 s. 58 read in the cached
 public text) and then builds it: every start date from the first of the month after the last day to the normal
 retirement date, each with its reduction and amount, and the r. 6 s. 58(5) statement (the start date, the amount
-and its reduction, the choices, and the items that are none for this plan). Section 11 and readings R12 to R15 are
+and its reduction, the choices, and the items that are none for this plan). Section 11 and readings R12 to R15 and R17 are
 the project's and wait for the author. The separate calculator was extended to the same cases by its own author,
 and the harness compares every start option with it.
 
@@ -569,7 +569,7 @@ case from it, which was entered as type T (T-000007) and its one statement sent,
   - log retention;
   - backups of the desk's database and of n8n's;
   - a runbook for re-driving failed cases.
-- **Termination, what is left.** The author's look at section 11 and readings R11 to R15; the s. 66 refund test
+- **Termination, what is left.** The author's look at section 11, its worked examples and readings R11 to R15 and R17; the s. 66 refund test
   past the transfer cutoff (R14); a record of early benefits, seizures and partitions for r. 6 s. 58(5)(b); the
   58(5) lines for a member in the month between the 55th birthday and the cutoff (R3); r. 6 s. 58(3); Act ss. 144 to 145.1; interest to the payment date and the 9-month recomputation as
   computed amounts; the actual spreads, which only paid data gives, so a reviewer sets the value paid; the

@@ -196,7 +196,7 @@ model gpt-5-nano with minimal reasoning. No reviewer acted during the run. Every
 | Model cost | 0.0031 USD for the run |
 
 What changed before this run, none of it drawn from a held-out split's results: the r. 6 s. 58(5) statement for
-members past the cutoff (`docs/termination.md` section 11 and readings R12 to R15, the project's, pending the
+members past the cutoff (`docs/termination.md` section 11 and readings R12 to R15 and R17, the project's, pending the
 author); the pension computed as an exact fraction, so a true half cent rounds up (an offline comparison found the
 desk rounding such amounts down where binary floating point put them a hair below; `tests/test_desk_termination.py`
 works one by hand: 51,349.935 exactly); a 29 February birthday reaching an age on 28 February in a common year, as the author approved for the separate
@@ -222,7 +222,8 @@ choice between a retroactive start with arrears and options only from a later da
 Also: the annuity-purchase line is read from the plan data; the member who is 55 or over but before the cutoff
 gets a reason for the 58(5) lines the transfer statement lacks; plan 4.1 has one implementation, exact, and the
 retirement annual now rounds half up exactly (a true half cent such as 24,190.435 had printed as .43); the spouse's
-waiver (Act s. 88.1) is named; French statements write decimals with a comma; the harness compares each 58(5)
+waiver (Act s. 88.1) is named; French termination statements write numbers the French way (20,50 %,
+2 849,29 $); the harness compares each 58(5)
 option's monthly amount too. Four section 11 worked examples, with figures from the separate calculator, are in
 `docs/termination-examples.md` and wait for the author.
 

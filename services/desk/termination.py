@@ -269,10 +269,10 @@ def immediate(k, reasons, dob, service, annual, starts, unreduced, cutoff, last_
     k.update({"immediate": True, "options": options, "earliest_reduction_months": first["reduction_months"],
               "earliest_annual": first["annual"], "earliest_monthly": first["monthly"],
               "refund": "not computed", "received": received.isoformat(),
-              "earliest_before_received": starts[0] < received,
+              "earliest_before_received": starts[0] <= received,
               "annuity_purchasing_policy": bool(plan.get("annuity_purchasing_policy"))})
-    if starts[0] < received:
-        reasons.append(f"r. 6 s. 58(5)(a): the earliest start {starts[0]} is before the day the request was received "
+    if starts[0] <= received:                  # as the retirement path: a start not after the request is referred
+        reasons.append(f"r. 6 s. 58(5)(a): the earliest start {starts[0]} is not after the day the request was received "
                        f"({received}); the plan has no retroactive start, so whether the pension starts then with "
                        "arrears or only from a later first of a month is open (Reading R17): the reviewer decides "
                        "before the statement is sent")

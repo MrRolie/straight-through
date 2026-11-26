@@ -9,11 +9,17 @@ def num(x, spec, fr):
     return out.replace(".", ",") if fr else out
 
 
+def french(money):
+    """Money as French writes it: a space between thousands and a comma before the cents."""
+    return lambda x: money(x).replace(",", "\u202f").replace(".", ",")
+
+
 def render(c, page, money):
     if c["calc"].get("immediate"):
         return render_immediate(c, page, money)
     m, k = c["member"], c["calc"]
     fr = m.get("lang") == "fr"
+    money = french(money) if fr else money
 
     def t(f, e):
         return f if fr else e
@@ -114,12 +120,17 @@ def render_immediate(c, page, money):
     """A member past the transfer cutoff: r. 6 s. 58(5), with 58(1), (2), (10), (11). docs/termination.md section 11."""
     m, k = c["member"], c["calc"]
     fr = m.get("lang") == "fr"
+    money = french(money) if fr else money
 
     def t(f, e):
         return f if fr else e
     form = {"JS60": t("rente réversible à 60 % au conjoint, sans réduction", "joint and survivor, 60% to the spouse, unreduced"),
             "G060": t("rente viagère garantie 60 mois", "life pension guaranteed for 60 months")}[k["form"]]
     red = k["earliest_reduction_months"]
+    past = bool(k.get("earliest_before_received"))
+    see = t(" (date passée : voir la ligne précédente)", " (a past date: see the line above)") if past else ""
+    see_a = t(" (si le comité confirme un début à une date passée : voir plus haut)",
+              " (if the committee confirms a start on a past date: see above)") if past else ""
     sp = m.get("spouse")
     rows = [
         (t("Participant", "Member"), f"{html.escape(m['given'])} {html.escape(m['surname'])} ({m['member_no']})"),
@@ -133,14 +144,14 @@ def render_immediate(c, page, money):
            f"{money(k['deferred_annual'])} a year, unreduced from {k['earliest_unreduced']}")),
         (t("Date à laquelle la rente peut commencer (r. 6, art. 58(5)a) ; Loi, art. 71)",
            "Date the pension may start (r. 6 s. 58(5)(a); Act s. 71)"),
-         k["earliest_start"] + (t(f" : date déjà passée le jour où votre demande a été reçue ({k['received']}). Le régime ne "
+         k["earliest_start"] + (t(f" : date qui n'est pas postérieure au jour où votre demande a été reçue ({k['received']}). Le régime ne "
                                   "prévoit pas de début rétroactif : le comité vous dira si la rente peut commencer à cette "
                                   "date, avec les arrérages, ou seulement à une date ultérieure.",
-                                  f": a date already past on the day your request was received ({k['received']}). The plan "
+                                  f": a date not after the day your request was received ({k['received']}). The plan "
                                   "provides no retroactive start: the committee will tell you whether the pension can start "
                                   "on that date, with the arrears, or only on a later date.")
                                 if k.get("earliest_before_received") else "")),
-        (t("Montant de la rente à cette date (r. 6, art. 58(5)b))", "Amount of the pension at that date (r. 6 s. 58(5)(b))"),
+        (t("Montant de la rente à cette date (r. 6, art. 58(5)b))", "Amount of the pension at that date (r. 6 s. 58(5)(b))") + see,
          t(f"<b>{money(k['earliest_annual'])} par année ({money(k['earliest_monthly'])} par mois)</b>, "
            + (f"après une réduction pour début anticipé de {red} mois × 0,25 % = {num(red * 0.25, '.2f', fr)} % (5.3, 9.3)" if red
               else "sans réduction (5.2, 9.3)"),
@@ -152,14 +163,14 @@ def render_immediate(c, page, money):
            "(4.1) ou d'ajournement", "none: no early benefit, seizure, transfer or partition of benefits, and no "
            "integration (4.1) or postponement adjustment")),
         (t("Choix et leurs effets (r. 6, art. 58(5)c))", "Choices and their effect (r. 6 s. 58(5)(c))"),
-         t(f"début le premier jour de tout mois du {k['earliest_start']} au {k['normal_retirement_date']} ; "
+         t(f"début le premier jour de tout mois du {k['earliest_start']}{see_a} au {k['normal_retirement_date']} ; "
            + (f"réduction de 0,25 % par mois complet avant le {k['earliest_unreduced']}, aucune à compter de cette date"
               if red else "aucune réduction à ces dates")
            + f" ; forme : {form} (6)" + (" ; votre conjoint peut renoncer à la rente de conjoint survivant par une "
                                           "déclaration au comité (Loi, art. 88.1), et le comité vous indiquera alors la "
                                           "forme versée" if sp else "")
            + f" ; un début après le {k['normal_retirement_date']} est examiné par une personne (7.1)",
-           f"start on the first day of any month from {k['earliest_start']} to {k['normal_retirement_date']}; "
+           f"start on the first day of any month from {k['earliest_start']}{see_a} to {k['normal_retirement_date']}; "
            + (f"reduced by 0.25% for each complete month before {k['earliest_unreduced']}, unreduced from that date"
               if red else "unreduced at every one of these dates")
            + f"; form: {form} (6)" + ("; your spouse may waive the survivor pension by a statement to the committee "
