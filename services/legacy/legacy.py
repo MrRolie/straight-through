@@ -42,6 +42,7 @@ def init():
     CREATE TABLE IF NOT EXISTS gains (no TEXT, annee INTEGER, montant REAL, PRIMARY KEY (no, annee));
     CREATE TABLE IF NOT EXISTS dossier (id INTEGER PRIMARY KEY AUTOINCREMENT, no TEXT, type TEXT,
         dretr TEXT, forme TEXT, rente REAL, refext TEXT UNIQUE, cree TEXT);
+    CREATE TABLE IF NOT EXISTS emploi (no TEXT PRIMARY KEY, dfin TEXT);
     """)
     if con.execute("SELECT COUNT(*) FROM mbr").fetchone()[0] == 0 and os.path.exists(SEED):
         for m in json.load(open(SEED, encoding="utf-8"))["members"]:
@@ -52,6 +53,11 @@ def init():
                 (sp.get("name") or "").upper(), ddmmyyyy(sp["dob"]) if sp.get("dob") else ""))
             for y, amt in m["earnings"].items():
                 con.execute("INSERT INTO gains VALUES (?,?,?)", (m["member_no"], int(y), amt))
+    # The employment record (the last day of employment), in its own table so an older database gains it too.
+    if con.execute("SELECT COUNT(*) FROM emploi").fetchone()[0] == 0 and os.path.exists(SEED):
+        for m in json.load(open(SEED, encoding="utf-8"))["members"]:
+            if m.get("employment_last_day"):
+                con.execute("INSERT INTO emploi VALUES (?,?)", (m["member_no"], ddmmyyyy(m["employment_last_day"])))
     con.commit()
     con.close()
 
@@ -169,8 +175,21 @@ class H(BaseHTTPRequestHandler):
                     ("CONJOINT", r["conj_nom"] or "*AUCUN*"), ("DATE NAISS CONJ", r["conj_dnais"] or "")]
             body = '<table class="scr" id="mbr">' + "".join(
                 f'<tr><td class="lbl">{html.escape(k)}</td><td>{html.escape(v)}</td></tr>' for k, v in rows)
-            body += f'</table><p><a href="/mbr/gains?MBRNO={r["no"]}">F8=GAINS ADMISSIBLES</a></p>'
-            return self.send("CONSULTATION PARTICIPANT", body, keys="F3=MENU &nbsp; F8=GAINS")
+            body += (f'</table><p><a href="/mbr/gains?MBRNO={r["no"]}">F8=GAINS ADMISSIBLES</a> &nbsp; '
+                     f'<a href="/mbr/emploi?MBRNO={r["no"]}">F9=EMPLOI</a></p>')
+            return self.send("CONSULTATION PARTICIPANT", body, keys="F3=MENU &nbsp; F8=GAINS &nbsp; F9=EMPLOI")
+        if u.path == "/mbr/emploi":
+            if self.busy():
+                return
+            no = q.get("MBRNO", "").upper()
+            if not db().execute("SELECT 1 FROM mbr WHERE no=?", (no,)).fetchone():
+                return self.send("EMPLOI", '<p class="err">ERR 004 PARTICIPANT INEXISTANT</p>')
+            e = db().execute("SELECT dfin FROM emploi WHERE no=?", (no,)).fetchone()
+            rows = [("NO PARTICIPANT", no), ("STATUT", "TERMINE" if e else "ACTIF"),
+                    ("DERNIER JOUR EMPLOI (JJMMAAAA)", e["dfin"] if e else "")]
+            body = '<table class="scr" id="emploi">' + "".join(
+                f'<tr><td class="lbl">{html.escape(k)}</td><td>{html.escape(v)}</td></tr>' for k, v in rows) + "</table>"
+            return self.send("EMPLOI", body, keys="F3=MENU &nbsp; F7=RETOUR")
         if u.path == "/mbr/gains":
             if self.busy():
                 return

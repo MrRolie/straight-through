@@ -12,6 +12,7 @@ import os
 import unicodedata
 
 import statutes
+import termination
 from datetime import date, timedelta
 
 FIGURES = json.load(open(os.environ.get("FIGURES", "/rules/figures.json")))
@@ -131,14 +132,16 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     for o in others:                       # one member, one retirement: a second open request is never sent untouched
         reasons.append(f"possible duplicate of case #{o['id']} ({o['state']}) for the same member")
     if text is not None and fields:
-        for k, what in (("requested_retirement_date", "retirement date"), ("date_of_birth", "date of birth")):
+        for k, what in (("requested_retirement_date", "retirement date"), ("termination_date", "last day of employment"),
+                        ("date_of_birth", "date of birth")):
             if fields.get(k) and not written(text, fields[k]):
                 reasons.append(f"the {what} read ({fields[k]}) is not written in the request as such")
     x = fields or {}
     if not fields:
         return "review", ["the request could not be read"], None
-    if x.get("request_type") != "retirement":
-        reasons.append(f"not a retirement request (read as '{x.get('request_type')}')")
+    kind = x.get("request_type")
+    if kind not in ("retirement", "termination"):
+        reasons.append(f"neither a retirement nor a termination request (read as '{kind}')")
     if x.get("member_questions"):
         reasons.append(f"the member asks: {x['member_questions']}")
     elif free_text and "?" in free_text:
@@ -160,6 +163,13 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
         reasons.append(f"date of birth {x['date_of_birth']} does not match the record (plan 8.3)")
     if source == "email" and (sender or "").strip().lower() != (member.get("email") or "").lower():
         reasons.append("sent from an address that is not the one on record (plan 8.3)")
+    if kind == "termination":
+        return assess_termination(x, member, received, reasons)
+    if member.get("employment_last_day"):
+        # calculate() credits service to the retirement date; a member whose employment has ended has a deferred
+        # pension (plan 9), which this path does not compute.
+        reasons.append(f"the plan's record shows employment ended on {member['employment_last_day']}: a deferred "
+                       "member's pension start is for a person (plan 9.3)")
     ret = d(x.get("requested_retirement_date"))
     if not ret:
         reasons.append("no valid retirement date stated (plan 8.1)")
@@ -175,15 +185,7 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     nrd = first_of_month_after(date(dob.year + 65, dob.month, 1))                # plan 2.1
     if ret > nrd:
         reasons.append(f"starts after the normal retirement date {nrd}: postponed pension (plan 7.1)")
-    on_file = bool(member.get("spouse"))
-    said = x.get("has_spouse")
-    if said == "unknown":
-        reasons.append("does not say whether there is a spouse (plan 6; Act s. 87)")
-    elif (said == "yes") != on_file:
-        reasons.append(f"says spouse '{said}', the record says {'a spouse' if on_file else 'none'} (plan 6; Act s. 87)")
-    elif said == "yes" and x.get("spouse_date_of_birth") and member["spouse"].get("dob") \
-            and x["spouse_date_of_birth"] != member["spouse"]["dob"]:
-        reasons.append("spouse's date of birth does not match the record (plan 6)")
+    reasons += spouse_reasons(x, member)
     calc, errs = calculate(member, ret)
     reasons += errs
     if calc and calc["ita_cap_binds"]:
@@ -215,3 +217,40 @@ def legal_checks(member, ret, nrd, calc):
     except Exception as e:
         out.append(f"Supplemental Pension Plans Act s. 72 check could not run ({e.__class__.__name__}: {e})")
     return out
+
+
+def spouse_reasons(x, member):
+    on_file, said = bool(member.get("spouse")), x.get("has_spouse")
+    if said == "unknown":
+        return ["does not say whether there is a spouse (plan 6; Act s. 87)"]
+    if (said == "yes") != on_file:
+        return [f"says spouse '{said}', the record says {'a spouse' if on_file else 'none'} (plan 6; Act s. 87)"]
+    if said == "yes" and x.get("spouse_date_of_birth") and member["spouse"].get("dob") \
+            and x["spouse_date_of_birth"] != member["spouse"]["dob"]:
+        return ["spouse's date of birth does not match the record (plan 6)"]
+    return []
+
+
+def assess_termination(x, member, received, reasons):
+    """plan section 9, docs/termination.md. Every termination case goes to the reviewer (plan 9.12)."""
+    reasons.append("termination: every termination case goes to the reviewer (plan 9.12)")
+    last = d(x.get("termination_date"))
+    if not last:
+        reasons.append("no valid last day of employment stated (r. 6 s. 58(1))")
+        return "review", reasons, None
+    record = member.get("employment_last_day")
+    if not record:                                                            # R10 as the author approved
+        reasons.append(f"the plan's record shows no end of employment; the stated last day {last} is not confirmed")
+    elif record != last.isoformat():
+        reasons.append(f"the stated last day {last} differs from the plan's record ({record})")
+    if last > received:
+        reasons.append(f"the last day {last} is after the request date {received}")
+    reasons += [r for r in spouse_reasons(x, member) if "does not say" not in r]   # the record decides the form
+    accrued, errs = calculate(member, last)
+    if not accrued:
+        return "review", reasons + errs, None
+    k, more = termination.assess(member, last, received, accrued)
+    reasons += more
+    if k["ita_cap_binds"]:
+        reasons.append("Income Tax Regulations s. 8504 maximum binds or is unknown (plan 4.2)")
+    return "review", reasons, k

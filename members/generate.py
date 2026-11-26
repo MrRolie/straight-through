@@ -22,12 +22,17 @@ TOWNS = ["Val-Brume", "Saint-Héron", "Lac-aux-Outardes-Nord", "Mont-Sauvin"]
 
 
 def member(rng, n):
+    """Members 1-300 are drawn exactly as before (every earlier split used them). Members from 301 on are a pool
+    for termination requests and differ by design: some joined recently (short service), and many have a last day
+    of employment on record in 2026."""
     female = rng.random() < 0.5
     given = rng.choice(GIVEN_F if female else GIVEN_M)
     surname = rng.choice(SURNAMES)
     dob = date(rng.randint(1960, 1976), rng.randint(1, 12), rng.randint(1, 28))
     join_age = rng.randint(22, 45)
     joined = date(dob.year + join_age, rng.randint(1, 12), 1)
+    if n > 300 and rng.random() < 0.2:
+        joined = date(rng.randint(2024, 2025), rng.randint(1, 12), 1)
     lang = "fr" if rng.random() < 0.6 else "en"
     salary = rng.randint(42, 135) * 1000
     earnings = {}
@@ -40,7 +45,11 @@ def member(rng, n):
             "name": f"{rng.choice(GIVEN_F if sp_female else GIVEN_M)} {rng.choice(SURNAMES)}",
             "dob": date(dob.year + rng.randint(-6, 6), rng.randint(1, 12), rng.randint(1, 28)).isoformat(),
         }
-    return {
+    last_day = None
+    if n > 300 and rng.random() < 0.75:
+        last_day = date(2026, rng.randint(6, 11), 1)
+        last_day = date(last_day.year, last_day.month, rng.randint(1, 20 if last_day.month == 11 else 28))
+    out = {
         "member_no": f"VB{100000 + n:06d}",
         "given": given, "surname": surname, "sex": "F" if female else "M",
         "dob": dob.isoformat(), "joined": joined.isoformat(), "lang": lang,
@@ -49,6 +58,9 @@ def member(rng, n):
                  .replace("é", "e").replace("è", "e").replace("ô", "o"),
         "earnings": earnings, "spouse": spouse,
     }
+    if n > 300:
+        out["employment_last_day"] = last_day.isoformat() if last_day else None
+    return out
 
 
 def first_of_next_month(d):
@@ -60,7 +72,8 @@ def main():
     ap.add_argument("--seed", type=int, default=20261125)
     # 300: the first 200 are the members every split up to heldout6 drew from (the generator draws them in
     # order, so they are unchanged); 201-300 were added for heldout7, whose members no earlier split has seen.
-    ap.add_argument("--members", type=int, default=300)
+    # 301-400: the termination pool (see member()); no split before the termination splits drew from it.
+    ap.add_argument("--members", type=int, default=400)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     rng = random.Random(a.seed)

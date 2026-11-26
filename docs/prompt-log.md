@@ -64,3 +64,25 @@ split; the `heldout` split is never used to change it.
   `mutated-heldout7-20261125T224054Z`: the same 27 clean members and dates on a plan with no reduction (s. 8503
   fails on both sides for 5) and with 1% a month (s. 72 fails on both sides for 5), all 27 agreeing field by
   field in both.
+- 2026-11-26, version 1.2 (termination; not from a split's results): the schema gains `termination_date` and the
+  prompt one line ("only for a termination, the last day of employment as the text states it; else null"). The
+  termination form maps without the model.
+- 2026-11-26, `eval-term_tune-20261126T022737Z` (seed 909, members 301-340): the termination tuning split. Last day
+  of employment 0 / 35 errors; language 10 / 40 (English read as French), as in earlier runs; the desk uses the
+  language on record. No prompt change followed. After it, two of its cases were approved by hand to check the
+  type T entry; one, past the transfer cutoff, failed at printing (it has no statement), and approving such a case
+  is now refused. Rescored after the separate calculator's termination landed (`...-rescored.md`): 31 / 31
+  terminations agree; that rescore reads NOT TRUSTED because of the hand-approved failure, not the run.
+- 2026-11-26, `eval-term_heldout-20261126T023148Z` (seed 1010, members 341-400, never used before, 52 emails and 8
+  forms, stack started from empty): the run the README cites. Four dates of birth written 09/02/1967 were read
+  month first; each sent its case to review as a mismatch with the record. `term_heldout` is now spent.
+- 2026-11-26, `eval-heldout7-20261126T023826Z`: heldout7 run a second time on version 1.2 (no change came from its
+  first run), to measure retirement on the changed prompt, robot and desk; not on an empty stack. Same routing and
+  amounts as the first run. The new `termination_date` field was filled with an invented 2024-11-30 on the three
+  "leaving at the end of the month" messages; the date grounding check flagged all three. No change followed.
+- 2026-11-26, `eval-term_heldout-20261126T025201Z`: a second run of term_heldout after R11 (start dates strictly
+  after the last day) and the harness's `received` = send day; neither change came from its results. Last day of
+  employment 2 / 43 errors this time (one message read as "other", one slash date read month first); no prompt
+  change.
+- 2026-11-26, `drill-20261126T024554Z`: the drill on version 1.2. A first attempt stopped at "approve" because it
+  picked a termination case with no statement (approval refused, 409); the drill now picks an approvable case.

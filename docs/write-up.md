@@ -411,7 +411,79 @@ Three reviews were done by agents with fresh context, reading the code and the l
   where heldout4's recompute is recorded; that "approved" (a choice among stated options), not "reviewed",
   describes the author's part in the plan text.
 
-## 7. What a production run would still need
+## 7. Termination, version 1.2
+
+**Discovery and the spike.** The author's card of 2026-11-26 asked for termination requests: commuted values at
+both ends of the spread band (the FTSE index data behind the spreads is paid and not used), every case with a
+transfer value to the reviewer, and SOP 3530.06 applied to termination values. The Act's termination sections, its
+regulation's statement contents (r. 6 s. 58) and value basis (s. 67.4), SOP 3520 to 3550 and ITR s. 8517 were read
+from cached public text. A spike on a branch never merged drafted plan section 9 and `docs/termination.md`, ran
+five invented requests end to end, and taught the problem file (`docs/problem.md`, "Termination: what the spike
+taught"). Three of its lessons shaped the product:
+- **SOP 3530.06 sets the size of every transfer.** With the plan's subsidised reduction kept for deferred members,
+  the value is 1.3 to 1.8 times the value of the pension at the normal retirement date. The author kept it (R2).
+- **The termination date had one source.** Only the request stated it. The product gives the old system an
+  employment record (a new screen the robot reads), and a stated last day it does not confirm goes to review (R10).
+- **The exported workflow is what runs.** The spike's first entries failed because the builder changed and the
+  export did not. A test now fails when they differ, and the robot's own error text reaches the case.
+
+**What was built.** The author approved plan section 9, the page's readings and four worked examples on
+2026-11-26, and a Rounding rule was added the same day. The desk's termination code was written anew from the page (the
+spike's code was not copied): the transfer cutoff (the normal retirement date minus 10 years), the deferred
+pension, the reduction with points frozen at termination, every commencement date from 55 with the value at each
+(interest only before it, because the Act's s. 86 death benefit is the value itself), SOP 3530.06 at each end of
+the band, then the s. 143 split, the s. 8517 limit and the s. 66 test on the rounded value. A termination form
+joins the email path. Every termination goes to review (plan 9.12). A member past the cutoff is entitled to an
+immediate pension; its statement (r. 6 s. 58(5)) is not drafted, so the reviewer answers by hand and the screen
+offers no approval. The labelled set grew two termination splits from members 301 to 400, a pool new by design
+(some recent joiners, many with a last day on record), each request carrying the contract the separate
+calculator takes.
+
+**What was measured.** The tuning split ([eval-term_tune-20261126T022737Z](measurements/eval-term_tune-20261126T022737Z.md),
+40 requests) led to no prompt change. The held-out split
+([eval-term_heldout-20261126T023148Z](measurements/eval-term_heldout-20261126T023148Z.md), 60 requests from
+members 341 to 400, stack started from empty) is the cited run:
+
+| Measure | Result |
+|---|---|
+| Terminations to review | 43 / 43 |
+| Last day flagged exactly when the record does not confirm it | 43 / 43 |
+| Against the separate calculator (`verify/termination.py`, on the label's member and request) | 43 / 43 agree: transfer right; and for the 15 with one, service, deferred pension, earliest unreduced date, rates month and both ends to the cent |
+| Retirement requests | 6 / 6 clean and matching the calculator; 2 from members whose employment had ended, both to review |
+| Needed review but went clean | 0 / 60 |
+| Extraction | last day of employment 0 / 51 errors; date of birth 4 / 60 (slash dates read month first, each caught as a mismatch) |
+| Model cost | 0.0036 USD |
+
+**What these do not show.** The two implementations follow one page and agree; the page's figures were judged by
+the author on four examples, not by an actuary. The desk's author wrote the worked-example calculator too, so its
+agreement with the desk is a regression only; the separate calculator is the comparison that counts, and its
+readings were compared through its documented fields, not its code. No refund case arose in the held-out split
+(one did in the tuning split, and agreed). No reviewer acted during the run, so no termination was entered or sent
+in it. After the run, on the same stack, an approved case with a value was entered as type T through the screens
+(T-000007) and its statement sent; approving a case past the cutoff was refused (409). On the tuning stack, before
+that refusal existed, such a case was approved, entered, and then failed at printing because it has no statement;
+that is why the refusal was added.
+
+**After the cited run.** The Rounding rule's pieces were compared offline with the separate calculator's output on
+every valued case of both termination runs: 24 of 24 agree on the s. 143 first payment and balance, the s. 8517
+limit and cash excess, and the s. 66 right, to the cent ([term-pieces-20261126](measurements/term-pieces-20261126.md)).
+Retirement was measured again on version 1.2 by a second run of heldout7
+([eval-heldout7-20261126T023826Z](measurements/eval-heldout7-20261126T023826Z.md)): the same 27 of 60
+straight-through, 0 missed, 27 of 27 amounts and legal checks agreeing. The new field had one effect there: on the
+three messages that say only "leaving at the end of the month", the model invented a last day (2024-11-30); the
+date grounding check flagged each. The drill held at every step
+([drill-20261126T024554Z](measurements/drill-20261126T024554Z.md)).
+
+A boundary case then showed a reading the page left open: whether a deferred pension can start on the last day of
+active membership, when that day is the first of a month. The project now reads that it cannot (R11, pending the
+author's confirmation), as the separate calculator does; on the built case the desk's range moved from
+864,879.11 to 1,063,797.85 to the calculator's 863,826.37 to 1,063,027.43. A second run of term_heldout
+([eval-term_heldout-20261126T025201Z](measurements/eval-term_heldout-20261126T025201Z.md)) compared the s. 113 due
+date with `received` set to the day each request was sent: 34 of 35 agree, and 33 of 35 cases agree in full; the
+two others are the model's misreadings (a request read as "other", a slash date read month first), both sent to
+review.
+
+## 8. What a production run would still need
 
 - **Real mail.** The mailbox here is a local catcher. A production desk needs a real mailbox, with its own
   authentication, bounces, attachments, and spam and phishing filtering. Its mail trigger must survive
@@ -433,9 +505,10 @@ Three reviews were done by agents with fresh context, reading the code and the l
   - log retention;
   - backups of the desk's database and of n8n's;
   - a runbook for re-driving failed cases.
-- **The termination request type.** It is not built. It needs commuted values (s. 60), transfers (s. 98) and
-  their limits, and the same basis questions on deferred pensions (where, per `docs/legal-checks.md`, SOP 3530.06
-  matters again).
+- **Termination, what is left.** The immediate-pension statement (r. 6 s. 58(5)) for members past the transfer
+  cutoff; r. 6 s. 58(3); Act ss. 144 to 145.1; interest to the payment date and the 9-month recomputation as
+  computed amounts; the actual spreads, which only paid data gives, so a reviewer sets the value paid; the
+  employer's notice of termination as an input in place of a record the old system was given.
 - **The legal premises of the value basis.** Four premises in `docs/legal-checks.md` rest on reading, not on a
   primary source or a ruling:
   - that the table promulgated on 9 June 2015 is CPM2014 with CPM-B (the Actuarial Standards Board's own notice was

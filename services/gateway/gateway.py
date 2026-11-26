@@ -53,6 +53,7 @@ FIELDS = {
     "surname": {"type": ["string", "null"]},
     "date_of_birth": {"type": ["string", "null"], "description": "YYYY-MM-DD"},
     "requested_retirement_date": {"type": ["string", "null"], "description": "YYYY-MM-DD"},
+    "termination_date": {"type": ["string", "null"], "description": "YYYY-MM-DD"},
     "has_spouse": {"type": "string", "enum": ["yes", "no", "unknown"]},
     "spouse_name": {"type": ["string", "null"]},
     "spouse_date_of_birth": {"type": ["string", "null"], "description": "YYYY-MM-DD"},
@@ -68,6 +69,7 @@ Dates as YYYY-MM-DD. A retirement date stated as a month only means the first da
 A date written with slashes is day/month/year unless the text shows otherwise.
 request_type: "retirement" when the member asks to start a retirement pension; "termination" when they leave
 employment and ask about their benefits without retiring; anything else is "other".
+termination_date: only for a termination, the last day of employment as the text states it; else null.
 member_questions: any question or request, beyond starting the pension, that a person must answer; else null.
 notes: anything odd (contradictions, corrections in the text); else null.
 language: the language the message itself is written in, judged from its sentences, never from names or places.

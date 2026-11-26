@@ -511,7 +511,7 @@
     "sendBody": true,
     "contentType": "json",
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({member_no: $json.member.member_no, type: 'R', retirement_date: $json.calc.retirement_date, form: $json.calc.form, monthly: $json.calc.monthly, ref: $json.ref}) }}"
+    "jsonBody": "={{ JSON.stringify({member_no: $json.member.member_no, type: $json.calc.entry_type || 'R', retirement_date: $json.calc.entry_date || $json.calc.retirement_date, form: $json.calc.form, monthly: $json.calc.monthly, ref: $json.ref}) }}"
    },
    "name": "Enter in the old system (screens)",
    "type": "n8n-nodes-base.httpRequest",

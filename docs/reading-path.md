@@ -75,10 +75,31 @@ need; this page is the map for reading the code behind it.
     by address from each service; a probe that did not run fails), `drill.sh` (failure drill, with
     `harness/drill.py`); **`tools/check_secrets.py`**: the pre-commit secret check, which also refuses any
     spreadsheet and any file with the CIA workbook's sha256.
-13. **Termination (DRAFT, UNREVIEWED).** Plan section 9; **`docs/termination.md`**, the specification a desk and a
-    separate calculator would each follow, with the readings (R1 to R10) the author has not yet judged;
-    **`docs/termination-examples.md`**, four worked cases with every intermediate number, produced by
-    **`tools/termination_examples.py`**, which imports no desk code (its mortality table comes from `verify/`'s
-    loader); `plan/plan-data.json`, the plan's FICTIONAL degree of solvency; `rules/itr-8517.json`, the transfer
-    limit's factor table. The section "Termination: what the spike taught" in `docs/problem.md` is what the first,
-    throwaway version showed.
+13. **Termination (version 1.2).** Read the section "Termination: what the spike taught" in `docs/problem.md`
+    first: it is why the product has this shape. Then plan section 9 and **`docs/termination.md`**, the
+    specification the desk and the separate calculator each follow, approved by the author on 2026-11-26 with its
+    readings (R1 to R10) and the Rounding rule; **`docs/termination-examples.md`**, four worked cases with every
+    intermediate number (from `tools/termination_examples.py`); `plan/plan-data.json`, the plan's FICTIONAL degree of
+    solvency; `rules/itr-8517.json`, the transfer limit's factor table.
+    - **`services/legacy/legacy.py`** gained the employment screen (F9=EMPLOI, its own table so an older database
+      gains it), and **`services/bot/bot.py`** reads it: the desk can only check a stated last day against a record
+      the robot can see on a screen.
+    - **`services/desk/calc.py`** `assess_termination`: every termination goes to review (plan 9.12) with its
+      reasons, including a last day the record does not confirm (R10); a retirement request from a member whose
+      employment has ended also goes to review, because the retirement path would credit service to the
+      retirement date.
+    - **`services/desk/termination.py`**: the transfer cutoff, the frozen-points reduction, the commencement dates,
+      the value at each date (interest only before it, Act s. 86), SOP 3530.06, the two ends of the band, then the
+      Rounding rule's pieces (s. 143, s. 8517, s. 66). Rates must be the exact month before (no fallback, unlike the
+      s. 72 check). A member past the cutoff gets no value: the r. 6 s. 58(5) statement is not drafted, so the
+      reviewer's screen offers no approval for that case (`drafted()` in `desk.py`).
+    - **`services/desk/termination_statement.py`**: the s. 113 statement, each line citing r. 6 s. 58 or the SOP
+      3550 disclosure it answers.
+    - **`n8n/build_workflows.py`**: a second form (termination), the type T entry, and the robot's own error text
+      carried to the case; `tests/test_workflows.py` fails when the export differs from the build (the spike's
+      failure).
+    - **`labelled/generate.py`** `build_term` and **`harness/run.py`** `termination_row`: the termination splits
+      (members 301 to 400, new by design: some recent joiners, many with a last day on record), each request with
+      the contract the separate calculator takes; the harness compares on the label's member and request, never the
+      desk's inputs, and keeps the desk's figures in the measurement file so a later calculator can be compared
+      without resending.

@@ -1,0 +1,100 @@
+"""The statement on termination of active membership (Act s. 113; r. 6 s. 58), as the desk drafts it for the
+reviewer. Contents: docs/termination.md section 10. Written in the member's language on record."""
+import html
+
+
+def render(c, page, money):
+    m, k = c["member"], c["calc"]
+    fr = m.get("lang") == "fr"
+
+    def t(f, e):
+        return f if fr else e
+
+    def rng(pair):
+        return f"{money(pair[0])} – {money(pair[1])}"
+    form = {"JS60": t("rente réversible à 60 % au conjoint, sans réduction", "joint and survivor, 60% to the spouse, unreduced"),
+            "G060": t("rente viagère garantie 60 mois", "life pension guaranteed for 60 months")}[k["form"]]
+    rows = [
+        (t("Participant", "Member"), f"{html.escape(m['given'])} {html.escape(m['surname'])} ({m['member_no']})"),
+        (t("Dernier jour de participation active (r. 6, art. 58(1))", "Last day of active membership (r. 6 s. 58(1))"),
+         k["termination_date"]),
+        (t("Service crédité (2.2, 9.1)", "Credited service (2.2, 9.1)"),
+         f"{k['service_months']} {t('mois', 'months')} = {k['service_years']:.4f}"),
+        (t("Salaire moyen final (2.4)", "Final average earnings (2.4)"), f"{money(k['fae'])} ({', '.join(map(str, k['fae_years']))})"),
+        (t("Rente différée (4.1, 9.2 ; Loi, art. 69)", "Deferred pension (4.1, 9.2; Act s. 69)"),
+         t(f"{money(k['deferred_annual'])} par année ({money(k['deferred_monthly'])} par mois), dès le {k['normal_retirement_date']}",
+           f"{money(k['deferred_annual'])} a year ({money(k['deferred_monthly'])} a month), from {k['normal_retirement_date']}")),
+        (t("Forme (6)", "Form (6)"), form),
+        (t("Début anticipé (5.2, 5.3, 9.3 ; Loi, art. 71)", "Early start (5.2, 5.3, 9.3; Act s. 71)"),
+         t(f"le premier jour de tout mois dès le {k['earliest_start']} ; réduction de 0,25 % par mois complet avant le "
+           f"{k['earliest_unreduced']}, aucune à compter de cette date",
+           f"the first day of any month from {k['earliest_start']}; reduced by 0.25% for each complete month before "
+           f"{k['earliest_unreduced']}, unreduced from that date")),
+        (t("Décès avant le début de la rente (9.5 ; Loi, art. 86)", "Death before the pension starts (9.5; Act s. 86)"),
+         t("le conjoint ou, à défaut, les ayants cause reçoivent la valeur de la rente différée",
+           "the spouse, or failing one the successors, receives the value of the deferred pension")),
+        (t("Valeur de la rente différée (r. 6, art. 58(8)a))", "Value of the deferred pension (r. 6 s. 58(8)(a))"),
+         f"<b>{rng((k['low'], k['high']))}</b> " + t(
+             f"au {k['valuation_date']}, aux deux extrémités des écarts de crédit (NPA 3540.07-.08 : 0 % et 1,5 %)",
+             f"at {k['valuation_date']}, at the two ends of the credit spreads (SOP 3540.07-.08: 0% and 1.5%)")),
+        (t("Hypothèses (Loi, art. 61 ; r. 6, art. 67.4)", "Basis (Act s. 61; r. 6 s. 67.4)"),
+         t("NPA 3520 à 3540 de l'ICA, y compris 3530.06 ; ", "CIA SOP 3520 to 3540, including 3530.06; ")
+         + t(f"taux de {k['rates_month']} (Statistique Canada, tableau 10-10-0122-01) : ",
+             f"rates of {k['rates_month']} (Statistics Canada table 10-10-0122-01): ")
+         + "; ".join(f"{e['rate_10y']:.1%} / {e['rate_after']:.1%}" for e in k["ends"])
+         + t(" ; mortalité CPM2014, échelle CPM-B ; aucune mortalité avant le début de la rente (Loi, art. 86)",
+             "; mortality CPM2014, scale CPM-B; no mortality before the pension starts (Act s. 86)")),
+        (t("Transfert (Loi, art. 98, 99 ; r. 6, art. 58(9)a))", "Transfer (Act ss. 98, 99; r. 6 s. 58(9)(a))"),
+         t("dans les 90 jours de la réception du présent relevé, puis dans les 90 jours suivant chaque 5e anniversaire "
+           "de la fin de la participation active, et dans les 90 jours de l'âge de 55 ans ; le comité effectue le transfert "
+           f"dans les 60 jours de la demande ; intérêts du {k['valuation_date']} au premier jour du mois du paiement, aux "
+           "taux ci-dessus (NPA 3520.04)",
+           "within 90 days of receiving this statement, then within 90 days after each 5th anniversary of the end of "
+           "active membership, and within 90 days of reaching age 55; the committee makes the transfer within 60 days "
+           f"of the application; interest from {k['valuation_date']} to the first day of the month of payment, at the "
+           "rates above (SOP 3520.04)")),
+        (t("Degré de solvabilité (r. 6, art. 58(9)b), c), e) ; Loi, art. 143, 146)",
+           "Degree of solvency (r. 6 s. 58(9)(b), (c), (e); Act ss. 143, 146)"),
+         t(f"{k['degree_of_solvency']:.0%} au {k['degree_as_at']} (FICTIF) : premier versement {rng(k['first_payment'])} ; "
+           f"solde {rng(k['balance'])}, versé dans les 5 ans ou au plus tard à l'âge normal de la retraite",
+           f"{k['degree_of_solvency']:.0%} at {k['degree_as_at']} (FICTIONAL): first payment {rng(k['first_payment'])}; "
+           f"balance {rng(k['balance'])}, paid within 5 years or by the normal retirement age if earlier")),
+        (t("Plafond fiscal (RIR, art. 8517)", "Tax limit (ITR s. 8517)"),
+         t(f"{money(k['deferred_annual'])} × {k['factor_8517']:.4f} = {money(k['limit_8517'])} (âge {k['age_8517']:.4f}, "
+           f"recalculé au transfert) ; excédent versé en espèces, imposable : {rng(k['cash_above_limit'])}",
+           f"{money(k['deferred_annual'])} × {k['factor_8517']:.4f} = {money(k['limit_8517'])} (age {k['age_8517']:.4f}, "
+           f"recomputed at the transfer); excess paid in cash, taxable: {rng(k['cash_above_limit'])}")),
+        (t("Remboursement (Loi, art. 66 ; r. 6, art. 58(2))", "Refund (Act s. 66; r. 6 s. 58(2))"),
+         t(f"seuil 20 % du MGA = {money(k['refund_threshold'])} : ", f"threshold 20% of the MPE = {money(k['refund_threshold'])}: ")
+         + {"yes": t("droit au remboursement de la valeur, sur demande dans les 90 jours de la réception du présent relevé, "
+                     "puis tous les 5 ans",
+                     "entitled to a refund of the value, on application within 90 days of receiving this statement, then "
+                     "every 5 years"),
+            "no": t("aucun droit", "not entitled"),
+            "to be determined": t("à déterminer avec les écarts publiés", "to be determined with the published spreads")}[k["refund"]]),
+    ]
+    sp = m.get("spouse")
+    rows += [
+        (t("Renseignements utilisés (r. 6, art. 58(10))", "Information used (r. 6 s. 58(10))"),
+         t(f"naissance {m['dob']}, sexe {m['sex']}, adhésion {m['joined']}, conjoint "
+           f"{'né(e) le ' + sp['dob'] if sp else 'aucun'} ; vous avez intérêt à faire corriger toute erreur",
+           f"born {m['dob']}, sex {m['sex']}, joined {m['joined']}, spouse {'born ' + sp['dob'] if sp else 'none'}; "
+           "it may be in your interest to have any error corrected")),
+        (t("Politique d'achat de rentes (r. 6, art. 58(11))", "Annuity purchasing policy (r. 6 s. 58(11))"),
+         t("le régime en a une", "the plan has one") if k["annuity_purchasing_policy"] else t("le régime n'en a pas", "the plan has none")),
+    ]
+    note = t(
+        "Cette valeur est une fourchette et non une valeur de transfert établie conformément aux normes de l'ICA "
+        "(NPA 3550.02) : les écarts de crédit publiés n'ont pas été utilisés. La valeur versée sera fixée avec ces écarts "
+        "et recalculée après 9 mois (NPA 3520.03). Le revenu de retraite procuré par la valeur peut être supérieur ou "
+        "inférieur à la rente du régime.",
+        "This value is a range and not a commuted value determined in accordance with the CIA standards (SOP 3550.02): "
+        "the published credit spreads were not used. The value paid will be set with them, and recomputed after 9 "
+        "months (SOP 3520.03). The retirement income the value provides may be greater or less than the plan's pension.")
+    body = (f"<h1>{t('Relevé de fin de participation active (Loi, art. 113)', 'Statement on the end of active membership (Act s. 113)')}</h1>"
+            f"<p>{t('Régime de retraite des employés salariés de Ferronnerie Val-Brume inc. (FICTIF)', 'Pension Plan for the Salaried Employees of Ferronnerie Val-Brume inc. (FICTIONAL)')}</p>"
+            "<table>" + "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in rows) + "</table>"
+            f"<p style='font-size:12px'>{note}</p>"
+            f"<p style='font-size:12px'>{t('Les numéros renvoient aux articles du texte du régime. Loi sur les régimes complémentaires de retraite (RLRQ c R-15.1) et son règlement (r. 6).', 'Numbers refer to sections of the plan text. Supplemental Pension Plans Act (CQLR c R-15.1) and its regulation (r. 6).')}</p>"
+            f"<p style='font-size:12px'>SAGIR-R {html.escape(c.get('legacy_no') or '-')} · {t('Demande', 'Request')} #{c['id']}</p>")
+    return page("Statement", body)

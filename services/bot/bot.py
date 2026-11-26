@@ -72,9 +72,15 @@ def read_member(no):
     for y, amt in screen_table("#gains")[1:]:
         earnings[y] = float(amt.replace(" ", "").replace(" ", "").replace(",", "."))
     spouse = None if f["CONJOINT"] == "*AUCUN*" else {"name": f["CONJOINT"].title(), "dob": iso(f["DATE NAISS CONJ"])}
+    goto(f"{LEGACY}/mbr/emploi?MBRNO={no}")
+    e = {k: v for k, v in screen_table("#emploi")}
+    if e.get("STATUT") not in ("ACTIF", "TERMINE") or (e["STATUT"] == "TERMINE") != bool(e.get("DERNIER JOUR EMPLOI (JJMMAAAA)")):
+        raise RuntimeError(f"the employment screen shows an unexpected record: {e}")
+    last_day = iso(e["DERNIER JOUR EMPLOI (JJMMAAAA)"]) if e["STATUT"] == "TERMINE" else None
     return {"member_no": f["NO PARTICIPANT"], "given": f["PRENOM"].title(), "surname": f["NOM"].title(),
             "sex": f["SEXE"], "dob": iso(f["DATE NAISS (JJMMAAAA)"]), "joined": iso(f["DATE ADHESION (JJMMAAAA)"]),
-            "lang": f["LANGUE"].lower(), "email": f["COURRIEL"], "spouse": spouse, "earnings": earnings}
+            "lang": f["LANGUE"].lower(), "email": f["COURRIEL"], "spouse": spouse, "earnings": earnings,
+            "employment_last_day": last_day}
 
 
 def find_case(ref):

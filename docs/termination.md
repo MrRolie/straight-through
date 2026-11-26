@@ -5,11 +5,11 @@ R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the s
 day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and R4 to R9
 and the four worked examples accepted as drafted.
 
-This page specifies how the desk handles a member who leaves employment before retirement
-(plan section 9, itself a draft the author has not yet approved). The author's rulings of 2026-11-26 are marked
-as such; every other choice is the project's reading, listed under Readings, and waits for the author's look.
-A desk and a separate calculator each implement this page without importing the other: in the spike, the
-spike's desk code (branch `spike/termination`, never merged) and `tools/termination_examples.py`.
+This page specifies how the desk handles a member who leaves employment before retirement (plan section 9,
+approved by the author on 2026-11-26). The author's rulings are marked as such; the readings listed under
+Readings were the project's, and the author approved them on 2026-11-26 (Status above). The desk
+(`services/desk/termination.py`) and the separate calculator (`verify/termination.py`) each implement this page
+without importing the other; `tools/termination_examples.py` produced the worked examples.
 
 Sources, all public: the Supplemental Pension Plans Act, CQLR c R-15.1 ("the Act"), and its regulation, CQLR c
 R-15.1, r. 6 ("r. 6"), both cited, not reproduced; the CIA Standards of Practice, Section 3500 ("SOP"), cited, not
@@ -17,15 +17,17 @@ reproduced; the Income Tax Regulations, C.R.C., c. 945, s. 8517 (Justice Laws, r
 
 ## 1. Who and when
 
-- **The termination date** is the date the member ceased to be an active member (r. 6 s. 58(1)), as the request
-  states it. Nothing else in the desk's reach confirms it (the old system holds no employment dates), so it is always
-  a reason for the reviewer to confirm it with the employer.
+- **The termination date** is the member's last day of active membership (r. 6 s. 58(1); R10 as the author
+  approved), as the request states it. The old system's employment record holds the last day of employment; a
+  stated date that the record does not show (a different date, or no end of employment on record) is a reason for
+  the reviewer to confirm it with the employer.
 - **The valuation date** is the termination date (SOP 3520.07: the date the member becomes entitled to the deferred
   pension).
 - **In scope:** a member under the s. 99 age limit at the termination date (section 4 below), who has a transfer
   right. **Not built:** a member at or over it; such a member is entitled to an immediate early pension and gets the
   r. 6 s. 58(5) statement, which the desk does not draft. The case goes to the reviewer with that reason.
-- **Every termination case goes to the reviewer** (the author's ruling 2026-11-26: every case with a transfer value).
+- **Every termination case goes to the reviewer** (plan 9.12; the author's ruling 2026-11-26: every case with a
+  transfer value).
   The desk drafts the statement; the reviewer approves it before the case is entered and the statement is sent.
 
 ## 2. The deferred pension (Act s. 69; plan 9.2)
@@ -38,7 +40,8 @@ reproduced; the Income Tax Regulations, C.R.C., c. 945, s. 8517 (Justice Laws, r
 
 ## 3. Early commencement of the deferred pension (Act s. 71, second paragraph; plan 9.3)
 
-- Commencement on the first day of any month from the first day of a month on or after the 55th birthday to `NRD`.
+- Commencement on the first day of any month from the first day of a month on or after the 55th birthday to `NRD`,
+  and strictly after the termination date (Reading R11).
 - Points at a commencement date `C` = complete months of age at `C` + `S` (service stops at termination; plan 9.3).
 - Unreduced if, at `C`, the member is at least 62 (744 months) or has at least 85 points (1,020 months).
 - Otherwise reduced by 0.25% for each complete month from `C` to the earlier of the 62nd birthday and the date the
@@ -171,10 +174,14 @@ annual statements).
 - **R8.** The QPP Maximum Pensionable Earnings equals the CPP YMPE published by the CRA; not checked against
   Retraite Québec's own publication.
 - **R9.** The s. 8504 cap uses the termination year's limit.
-- **R10.** The date the request states is taken as the date active membership ended. Whether a member's "last day"
-  is that date or the day before it is not settled; one day can move credited service by a complete month.
+- **R10.** The date the request states is the last day of active membership (approved 2026-11-26), checked against
+  the plan's employment record; one that the record does not confirm goes to review. One day can move credited
+  service by a complete month.
+- **R11.** A deferred pension cannot start on the last day of active membership: the commencement candidates are
+  the firsts of months strictly after the termination date. This differs from "on or after" only when the last day
+  is the first of a month. The project's reading (2026-11-26), pending the author's confirmation.
 
-## Rounding (seat's decision, 2026-11-26)
+## Rounding (decided 2026-11-26)
 
 Money is rounded half up to the cent once, then pieces are derived from the rounded amount, so that every figure
 on a statement adds up: the value is rounded first; the s. 143 first payment is the rounded value times the degree

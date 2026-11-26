@@ -16,7 +16,7 @@ import json
 import os
 
 DESK, GATEWAY, BOT, N8N = "http://desk:8080", "http://gateway:8080", "http://bot:8080", "http://n8n:5678"
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "workflows")
+OUT = os.environ.get("WORKFLOWS_OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "workflows")
 ERRORS, INTAKE, PROCESS = "StDeskErrors0001", "StDeskIntake0001", "StProcessCase001"
 IMAP = {"imap": {"id": "StLocalImap00001", "name": "local mail catcher (IMAP)"}}
 SMTP = {"smtp": {"id": "StLocalSmtp00001", "name": "local mail catcher (SMTP)"}}
@@ -90,6 +90,20 @@ FORM = [
     ("language", "Language / Langue", "dropdown", True),
     ("comments", "Questions or comments / Questions ou commentaires", "textarea", False),
 ]
+# The termination form: a member who has left employment asks for the statement on termination (plan 9).
+TFORM = [
+    ("member_no", "Member number / No de participant", "text", True),
+    ("given_name", "Given name / Prénom", "text", True),
+    ("surname", "Surname / Nom", "text", True),
+    ("date_of_birth", "Date of birth / Date de naissance", "date", True),
+    ("termination_date", "Last day of employment / Dernier jour d'emploi", "date", True),
+    ("spouse", "Spouse? / Conjoint ?", "dropdown", True),
+    ("spouse_name", "Spouse's name / Nom du conjoint", "text", False),
+    ("spouse_date_of_birth", "Spouse's date of birth / Date de naissance du conjoint", "date", False),
+    ("email", "Email / Courriel", "email", True),
+    ("language", "Language / Langue", "dropdown", True),
+    ("comments", "Questions or comments / Questions ou commentaires", "textarea", False),
+]
 OPTIONS = {"spouse": ["yes / oui", "no / non"], "language": ["English", "Français"]}
 
 
@@ -102,14 +116,19 @@ def form_field(key, label, kind, required):
     return f
 
 
-FORM_CODE = ("const labels = " + json.dumps({k: lbl for k, lbl, _, _ in FORM}, ensure_ascii=False) + ";\n"
+def form_code(fields, extra=""):
+    return ("const labels = " + json.dumps({k: lbl for k, lbl, _, _ in fields}, ensure_ascii=False) + ";\n"
              "return $input.all().map(item => {\n"
-             "  const f = {};\n"
+             "  const f = {};\n" + extra +
              "  for (const [k, lbl] of Object.entries(labels)) f[k] = item.json[lbl] ?? null;\n"
              "  const comments = (f.comments || '').trim();\n"
              "  delete f.comments;\n"
              "  return { json: { source: 'form', sender: f.email, subject: null, text: comments, form_fields: f } };\n"
              "});\n")
+
+
+FORM_CODE = form_code(FORM)
+TFORM_CODE = form_code(TFORM, "  f.form = 'termination';\n")
 
 intake_nodes = [
     {"parameters": {"mailbox": "INBOX", "postProcessAction": "read", "format": "simple", "options": {}},
@@ -124,6 +143,17 @@ intake_nodes = [
                                     "formSubmittedText": "Request received / Demande reçue"}}}},
      "name": "Form in", "type": "n8n-nodes-base.formTrigger", "typeVersion": 2.2, "position": [0, 240],
      "webhookId": "7c1e0b6a-2f4d-4e8b-9a35-1d0c6e2b7f41"},
+    {"parameters": {"formTitle": "Termination of employment / Fin d'emploi",
+                    "formDescription": "Ferronnerie Val-Brume inc. pension plan. FICTIONAL plan, software demonstration.",
+                    "formFields": {"values": [form_field(*f) for f in TFORM]},
+                    "responseMode": "lastNode",
+                    "options": {"path": "termination-request", "appendAttribution": False,
+                                "respondWithOptions": {"values": {"respondWith": "text",
+                                    "formSubmittedText": "Request received / Demande reçue"}}}},
+     "name": "Termination form in", "type": "n8n-nodes-base.formTrigger", "typeVersion": 2.2, "position": [0, 480],
+     "webhookId": "b2e7d4c9-81a3-4f60-9d2e-5c4a7b13e8f0"},
+    {"parameters": {"mode": "runOnceForAllItems", "language": "javaScript", "jsCode": TFORM_CODE},
+     "name": "Termination form to request", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [240, 480]},
     {"parameters": {"assignments": {"assignments": [
         {"id": "source", "name": "source", "value": "email", "type": "string"},
         {"id": "message_id", "name": "message_id", "value": "={{ $json.metadata?.['message-id'] || '' }}", "type": "string"},
@@ -143,7 +173,9 @@ intake_nodes[-1]["parameters"].update({"authentication": "genericCredentialType"
 intake_nodes[-1]["credentials"] = HOOK
 intake = workflow(INTAKE, "Desk: intake", intake_nodes, [
     ("Mail in", "Mail to request", 0), ("Form in", "Form to request", 0),
+    ("Termination form in", "Termination form to request", 0),
     ("Mail to request", "Register with desk", 0), ("Form to request", "Register with desk", 0),
+    ("Termination form to request", "Register with desk", 0),
     ("Register with desk", "Process it?", 0), ("Process it?", "Start processing", 0)])
 
 # ---------- process case ----------
@@ -183,7 +215,8 @@ proc_nodes = [
     if_node("Approved?", [2900, 520], "={{ $json.state }}", "approved"),
     # enter
     http("Enter in the old system (screens)", [3120, 300], "POST", f"{BOT}/case",
-         "={{ JSON.stringify({member_no: $json.member.member_no, type: 'R', retirement_date: $json.calc.retirement_date, "
+         "={{ JSON.stringify({member_no: $json.member.member_no, type: $json.calc.entry_type || 'R', "
+         "retirement_date: $json.calc.entry_date || $json.calc.retirement_date, "
          "form: $json.calc.form, monthly: $json.calc.monthly, ref: $json.ref}) }}", timeout=180000),
     http("Save entry", [3340, 300], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/entered",
          "={{ JSON.stringify({legacy_no: $json.legacy_no, created: $json.created}) }}"),
@@ -220,7 +253,8 @@ errors = workflow(ERRORS, "Desk: error path", [
     {"parameters": {}, "name": "On failure", "type": "n8n-nodes-base.errorTrigger", "typeVersion": 1, "position": [0, 0]},
     http("Mark the case failed", [240, 0], "POST", f"{DESK}/errors",
          "={{ JSON.stringify({execution_id: $json.execution.id, workflow: $json.workflow.name, "
-         "node: $json.execution.lastNodeExecuted, message: $json.execution.error?.message}) }}"),
+         "node: $json.execution.lastNodeExecuted, message: [$json.execution.error?.message, "
+         "$json.execution.error?.description].filter(Boolean).join(' | ')}) }}"),
 ], [("On failure", "Mark the case failed", 0)], error=False)
 
 os.makedirs(OUT, exist_ok=True)

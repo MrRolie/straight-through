@@ -125,6 +125,120 @@
   },
   {
    "parameters": {
+    "formTitle": "Termination of employment / Fin d'emploi",
+    "formDescription": "Ferronnerie Val-Brume inc. pension plan. FICTIONAL plan, software demonstration.",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "Member number / No de participant",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Given name / Prénom",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Surname / Nom",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Date of birth / Date de naissance",
+       "requiredField": true,
+       "fieldType": "date"
+      },
+      {
+       "fieldLabel": "Last day of employment / Dernier jour d'emploi",
+       "requiredField": true,
+       "fieldType": "date"
+      },
+      {
+       "fieldLabel": "Spouse? / Conjoint ?",
+       "requiredField": true,
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "yes / oui"
+         },
+         {
+          "option": "no / non"
+         }
+        ]
+       }
+      },
+      {
+       "fieldLabel": "Spouse's name / Nom du conjoint",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Spouse's date of birth / Date de naissance du conjoint",
+       "requiredField": false,
+       "fieldType": "date"
+      },
+      {
+       "fieldLabel": "Email / Courriel",
+       "requiredField": true,
+       "fieldType": "email"
+      },
+      {
+       "fieldLabel": "Language / Langue",
+       "requiredField": true,
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "English"
+         },
+         {
+          "option": "Français"
+         }
+        ]
+       }
+      },
+      {
+       "fieldLabel": "Questions or comments / Questions ou commentaires",
+       "requiredField": false,
+       "fieldType": "textarea"
+      }
+     ]
+    },
+    "responseMode": "lastNode",
+    "options": {
+     "path": "termination-request",
+     "appendAttribution": false,
+     "respondWithOptions": {
+      "values": {
+       "respondWith": "text",
+       "formSubmittedText": "Request received / Demande reçue"
+      }
+     }
+    }
+   },
+   "name": "Termination form in",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.2,
+   "position": [
+    0,
+    480
+   ],
+   "webhookId": "b2e7d4c9-81a3-4f60-9d2e-5c4a7b13e8f0"
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "const labels = {\"member_no\": \"Member number / No de participant\", \"given_name\": \"Given name / Prénom\", \"surname\": \"Surname / Nom\", \"date_of_birth\": \"Date of birth / Date de naissance\", \"termination_date\": \"Last day of employment / Dernier jour d'emploi\", \"spouse\": \"Spouse? / Conjoint ?\", \"spouse_name\": \"Spouse's name / Nom du conjoint\", \"spouse_date_of_birth\": \"Spouse's date of birth / Date de naissance du conjoint\", \"email\": \"Email / Courriel\", \"language\": \"Language / Langue\", \"comments\": \"Questions or comments / Questions ou commentaires\"};\nreturn $input.all().map(item => {\n  const f = {};\n  f.form = 'termination';\n  for (const [k, lbl] of Object.entries(labels)) f[k] = item.json[lbl] ?? null;\n  const comments = (f.comments || '').trim();\n  delete f.comments;\n  return { json: { source: 'form', sender: f.email, subject: null, text: comments, form_fields: f } };\n});\n"
+   },
+   "name": "Termination form to request",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    240,
+    480
+   ]
+  },
+  {
+   "parameters": {
     "assignments": {
      "assignments": [
       {
@@ -299,6 +413,17 @@
     ]
    ]
   },
+  "Termination form in": {
+   "main": [
+    [
+     {
+      "node": "Termination form to request",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
   "Mail to request": {
    "main": [
     [
@@ -311,6 +436,17 @@
    ]
   },
   "Form to request": {
+   "main": [
+    [
+     {
+      "node": "Register with desk",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Termination form to request": {
    "main": [
     [
      {
