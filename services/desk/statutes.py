@@ -11,6 +11,7 @@ kept in this repository. Every reading the specification leaves open is listed i
 
 A check that cannot run raises Unavailable: the caller sends the case to a person, never clean.
 """
+import calendar
 import hashlib
 import json
 import os
@@ -196,7 +197,10 @@ def interest(i7_pct, il_pct, s1, s2):
 # ---------- dates ----------
 
 def months_between(a, b):
-    return (b.year - a.year) * 12 + (b.month - a.month) - (1 if b.day < a.day else 0)
+    """Complete months from a to b. A month whose start day does not exist in the end month is complete on that
+    month's last day (the author's approval of 2026-11-25: a 29 February anniversary falls on 28 February)."""
+    last = calendar.monthrange(b.year, b.month)[1]
+    return (b.year - a.year) * 12 + (b.month - a.month) - (1 if b.day < a.day and b.day != last else 0)
 
 
 def add_months(d, n):
@@ -205,10 +209,11 @@ def add_months(d, n):
 
 
 def anniversary(d, years):
+    """29 February: 28 February in a common year (approved 2026-11-25; docs/termination.md R16)."""
     try:
         return date(d.year + years, d.month, d.day)
     except ValueError:
-        return date(d.year + years, 3, 1)
+        return date(d.year + years, 2, 28)
 
 
 def years_frac(since, t):

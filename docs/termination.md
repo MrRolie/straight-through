@@ -4,7 +4,7 @@
 R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the stated termination date is the last
 day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and R4 to R9
 and the four worked examples accepted as drafted. Added after that approval and waiting for the author: section 11 and
-Readings R11 to R16; in section 1, the two kinds of case; in section 3, the 29 February line; in section 6, the
+Readings R11 to R15; in section 1, the two kinds of case; in section 6, the
 paragraph on the SOP 3530.06 branch and the two guards; R3's last sentence; and in Rounding, the exact arithmetic.
 
 This page specifies how the desk handles a member who leaves employment before retirement (plan section 9,
@@ -51,8 +51,8 @@ reproduced; the Income Tax Regulations, C.R.C., c. 945, s. 8517 (Justice Laws, r
 - `U`, the earliest unreduced commencement date: the first candidate whose reduction is zero. A date less than a
   month before the 62nd birthday or the 85-point date counts no complete month, so it is already unreduced (plan 5.3
   as ruled: complete months).
-- A member born on 29 February reaches an age on 1 March of a common year (Reading R16), as the retirement path
-  already does.
+- A member born on 29 February reaches an age on 28 February of a common year, and a month whose start day does not
+  exist in the end month is complete on that month's last day (Reading R16, settled).
 
 ## 4. The transfer right (Act ss. 98, 99; plan 9.6)
 
@@ -227,7 +227,8 @@ statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11); e
   the firsts of months strictly after the termination date. This differs from "on or after" only when the last day
   is the first of a month. The project's reading (2026-11-26), pending the author's confirmation.
 
-The readings below were added with section 11 (2026-11-26) and are the project's, **pending the author**.
+The readings below were added with section 11 (2026-11-26) and are the project's, **pending the author**, except
+R16, settled by the author's approval of 2026-11-25.
 
 - **R12.** SOP 3520.10 has the value use the most valuable optional form "within the member's control". With a
   spouse, the guaranteed form needs the spouse's waiver, so it is not within the member's control and SOP 3530.09
@@ -245,9 +246,10 @@ The readings below were added with section 11 (2026-11-26) and are the project's
   58(8), and the statement shows no value. The options run up to and including `NRD`, as for the deferred pension
   (section 3): a last day in the month before `NRD` leaves `NRD` as the one option, the unreduced pension, and the
   desk drafts the statement.
-- **R16.** A member born on 29 February reaches an age on 1 March in a common year, as the retirement path does.
-  The separate calculator reads 28 February: for such a member whose 62nd birthday ends the reduction, every reduced
-  option then differs by one month of reduction (0.25%), and so does `U`. Open for the author.
+- **R16.** Settled, not pending: the author accepted the separate calculator's readings on 2026-11-25
+  (`verify/README.md`, reading 1, as drafted). A 29 February birthday falls on 28 February in a common year, and a
+  month whose start day does not exist in the end month is complete on that month's last day. The desk follows it
+  in both paths (`statutes.anniversary`, `statutes.months_between`); before version 1.3 it read 1 March.
 
 ## Rounding (decided 2026-11-26)
 

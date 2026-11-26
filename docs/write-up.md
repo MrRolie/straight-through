@@ -494,12 +494,13 @@ right and is entitled to a pension that may start at once. Version 1.2 sent that
 drafted. Version 1.3 specifies it first (`docs/termination.md` section 11, from r. 6 s. 58 read in the cached
 public text) and then builds it: every start date from the first of the month after the last day to the normal
 retirement date, each with its reduction and amount, and the r. 6 s. 58(5) statement (the start date, the amount
-and its reduction, the choices, and the items that are none for this plan). Section 11 and readings R12 to R16 are
+and its reduction, the choices, and the items that are none for this plan). Section 11 and readings R12 to R15 are
 the project's and wait for the author. The separate calculator was extended to the same cases by its own author,
 and the harness compares every start option with it.
 
 Four smaller changes came from the independent review of version 1.2, none from a held-out result: a 29 February
-birthday crashed the desk's termination path and now reaches an age on 1 March; the desk drafts no range when SOP
+birthday crashed the desk's termination path and now reaches an age on 28 February in a common year, the reading
+the author approved for the separate calculator on 2026-11-25 (R16); the desk drafts no range when SOP
 3530.06 would apply at one end of the band and not the other, or when the high end exceeds the low; the robot's
 reuse check also matches the dossier's type and date; a rescore no longer compares the s. 113 due date unless the
 run recorded the send days. An offline comparison of the two calculators then showed the desk rounding a true half
@@ -519,10 +520,9 @@ as-run report file, which was restored from the run's printed output (they diffe
 note and that row's label), and a rescore now always writes its own file.
 
 **What these do not show.** The page's section 11 has not been judged by the author; two calculators following one
-page agree, which is not the same as being right. Where they read the page differently, the split did not reach:
-the generator draws birthdays from days 1 to 28, so the 29 February reading (R16: the desk says 1 March, the
-calculator 28 February, which moves every reduced option by a month when the 62nd birthday ends the reduction) and
-the calculator's rounding of some exact half cents down were found offline only. No reviewer acted during the run;
+page agree, which is not the same as being right. The generator draws birthdays from days 1 to 28, so a
+29 February birthday is checked only by a constructed test case (equal to the separate calculator option by
+option), and the calculator's rounding of some exact half cents down was found offline only. No reviewer acted during the run;
 afterwards the failure drill ([drill-20261126T033409Z](measurements/drill-20261126T033409Z.md)) approved one 58(5)
 case from it, which was entered as type T (T-000007) and its one statement sent, and every other step held.
 
@@ -548,7 +548,7 @@ case from it, which was entered as type T (T-000007) and its one statement sent,
   - log retention;
   - backups of the desk's database and of n8n's;
   - a runbook for re-driving failed cases.
-- **Termination, what is left.** The author's look at section 11 and readings R11 to R16; the s. 66 refund test
+- **Termination, what is left.** The author's look at section 11 and readings R11 to R15; the s. 66 refund test
   past the transfer cutoff (R14); a record of early benefits, seizures and partitions for r. 6 s. 58(5)(b); the
   58(5) lines for a member in the month between the 55th birthday and the cutoff (R3); r. 6 s. 58(3); Act ss. 144 to 145.1; interest to the payment date and the 9-month recomputation as
   computed amounts; the actual spreads, which only paid data gives, so a reviewer sets the value paid; the

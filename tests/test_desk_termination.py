@@ -52,11 +52,16 @@ class Dates(unittest.TestCase):
             termination.published_rates(date(2026, 12, 10))
 
     def test_29_february(self):
-        """Reading R16: the 55th and 62nd birthdays of a member born on 29 February are on 1 March (no crash)."""
+        """Reading R16 (approved 2026-11-25): a 29 February birthday falls on 28 February in a common year, and a
+        month whose start day does not exist ends on the month's last day."""
         dob = date(1972, 2, 29)
         nrd = termination.normal_retirement_date(dob)
+        self.assertEqual(nrd, date(2037, 3, 1))
         self.assertEqual(termination.start_dates(dob, date(2026, 11, 20), nrd)[0], date(2027, 3, 1))
-        self.assertEqual(termination.reduction_months(dob, 200, date(2034, 2, 1)), 1)    # to 1 March 2034
+        self.assertEqual(termination.reduction_months(dob, 200, date(2034, 2, 1)), 0)    # 62 on 28 February 2034
+        self.assertEqual(calc.birthday(dob, 62), date(2034, 2, 28))
+        self.assertEqual(calc.months_between(dob, date(2034, 2, 28)), 744)
+        self.assertEqual(calc.months_between(dob, date(2034, 2, 27)), 743)
 
     def test_a_true_half_cent_rounds_up(self):
         """Rounding: VB100308, last day 2026-08-01. FAE (115,268.17 + 117,977.48 + 123,393.99) / 3 = 118,879.88;
@@ -158,6 +163,22 @@ class WorkedExamples(unittest.TestCase):
         self.assertEqual((k["earliest_start"], k["earliest_unreduced"], k["normal_retirement_date"]),
                          ("2027-03-01", "2030-12-01", "2037-03-01"))
         self.assertEqual((k["low"], k["high"]), (849730.64, 1046285.21))
+
+    def test_born_29_february_past_the_cutoff(self):
+        """R16, where the 62nd birthday ends the reduction. VB100401's record with its date of birth moved to
+        1968-02-29, last day 2026-09-10. The figures are the separate calculator's (verify/termination.py, run
+        2026-11-26 on this member and request), not the desk's."""
+        m = dict(self.members["VB100401"], dob="1968-02-29", employment_last_day="2026-09-10")
+        _, _, k = calc.assess({"request_type": "termination", "member_no": "VB100401", "surname": m["surname"],
+                               "date_of_birth": m["dob"], "termination_date": "2026-09-10",
+                               "has_spouse": "yes" if m["spouse"] else "no"}, m, date(2026, 11, 25), "form", None)
+        self.assertFalse(k["transfer_right"])
+        self.assertEqual((k["earliest_unreduced"], k["normal_retirement_date"], len(k["options"])),
+                         ("2030-02-01", "2033-03-01", 78))
+        got = {o["commencement"]: (o["reduction_months"], o["annual"]) for o in k["options"]}
+        self.assertEqual(got["2026-10-01"], (40, 46237.09))
+        self.assertEqual(got["2030-01-01"], (1, 51246.11))
+        self.assertEqual(got["2030-02-01"], (0, 51374.55))
 
     def test_ends_that_do_not_bound(self):
         """Section 6: a 3530.06 branch that differs between the ends, or a high end above the low end's value,

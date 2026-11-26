@@ -196,14 +196,15 @@ model gpt-5-nano with minimal reasoning. No reviewer acted during the run. Every
 | Model cost | 0.0031 USD for the run |
 
 What changed before this run, none of it drawn from a held-out split's results: the r. 6 s. 58(5) statement for
-members past the cutoff (`docs/termination.md` section 11 and readings R12 to R16, the project's, pending the
+members past the cutoff (`docs/termination.md` section 11 and readings R12 to R15, the project's, pending the
 author); the pension computed as an exact fraction, so a true half cent rounds up (an offline comparison found the
 desk rounding such amounts down where binary floating point put them a hair below; `tests/test_desk_termination.py`
-works one by hand: 51,349.935 exactly); a 29 February birthday reaching an age on 1 March (it crashed the desk
-before); no range and no statement when the band's ends would not bound the value; the robot's reuse check now
+works one by hand: 51,349.935 exactly); a 29 February birthday reaching an age on 28 February in a common year, as the author approved for the separate
+calculator (R16; it crashed the desk before); no range and no statement when the band's ends would not bound the value; the robot's reuse check now
 matches the dossier's type and date too. That offline comparison is not a tracked run, so it gives no counts here;
-it also found the separate calculator rounding some exact half cents down, and the two calculators reading a
-29 February birthday differently (R16). Neither occurred in this run (the generator draws days 1 to 28).
+it also found the separate calculator rounding some exact half cents down, which did not occur in this run.
+A 29 February birthday cannot occur in the labelled sets (the generator draws days 1 to 28); a test holds a
+constructed one, on which the desk equals the separate calculator option by option.
 
 The limits of version 1.2 apply. Every termination waits for the reviewer, so no statement was entered or sent in
 the run. After it, the failure drill (`docs/measurements/drill-20261126T033409Z.md`) approved one 58(5) case from

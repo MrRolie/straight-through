@@ -99,4 +99,8 @@ split; the `heldout` split is never used to change it.
   at them, and the 58(5) wording of a first start date that is already unreduced was changed ("unreduced" in place
   of "a reduction of 0 months"). That change came from looking at the held-out split's cases; it changes words
   only, and it was not scored.
+- 2026-11-26, version 1.3, not from a split's results: a 29 February birthday now falls on 28 February in a common
+  year in both the retirement and the termination paths, with a month complete on its last day when its start day
+  does not exist (R16), the reading the author approved for the separate calculator on 2026-11-25. The labelled
+  sets hold no such birthday, so no run changes.
 

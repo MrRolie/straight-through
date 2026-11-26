@@ -28,16 +28,14 @@ def d(s):
 
 
 def months_between(a, b):
-    """Complete months from a to b."""
-    return (b.year - a.year) * 12 + (b.month - a.month) - (1 if b.day < a.day else 0)
+    """Complete months from a to b (statutes.months_between: complete on the end month's last day when the start
+    day does not exist in it)."""
+    return statutes.months_between(a, b)
 
 
 def birthday(dob, years):
-    """The day the member reaches `years` of age (29 February: 1 March in a common year)."""
-    try:
-        return date(dob.year + years, dob.month, dob.day)
-    except ValueError:
-        return date(dob.year + years, 3, 1)
+    """The day the member reaches `years` of age (29 February: 28 February in a common year, approved 2026-11-25)."""
+    return statutes.anniversary(dob, years)
 
 
 def points_date(dob, joined, start, points_years=85):
