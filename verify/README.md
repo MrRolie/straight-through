@@ -221,23 +221,31 @@ limit (`rules/figures.json`). `oracle.py`'s own figure tables are tested equal t
 
 ### Readings taken for termination
 
+Where a reading states the same rule as one of the spec's readings that the author accepted or ruled on
+2026-11-26 (R1, R4 to R9 accepted as drafted; R2, R3 and R10 ruled), it is marked **approved** with the R number;
+where only part of it is, only that part is marked. Everything else is pending the author's look.
+
 T1. **Credited service** = complete months from the date of joining to the termination date itself (plan 9.1, "as
     if it were a retirement date", and spec section 2, "to the termination date"), the termination date being the
     member's last day (R10). The alternative, counting through the end of that last day (to the next day), adds a
     month whenever the next day is the joining day of the month (for example joined on the 1st, last day the 30th
-    of June).
+    of June). *That the stated date is the last day: approved (R10, 2026-11-26). Counting to that date itself
+    rather than through it: pending.*
 T2. **Valuation date, FAE years, age for s. 8517** are all taken at the termination date.
 T3. **Commencement candidates** start at the first of a month on or after the 55th birthday AND after the
-    termination date (a member active on that date cannot have started a pension), and run to the NRD.
+    termination date (a member active on that date cannot have started a pension), and run to the NRD. *The spec's
+    R11, pending the author's confirmation.*
 T4. **Form with a spouse**: the larger of the 60% joint and survivor and the guaranteed form, chosen separately at
     each commencement date and each spread corner (SOP 3520.10). Without a spouse: the guaranteed form.
 T5. **SOP 3530.06** fires when any date before NRD has a value strictly above N = V(NRD). The maximum is over all
     candidates; on a tie the earliest date. U is the first candidate whose reduction is zero.
 T6. **Lives at C**: the member and the spouse are alive at C with certainty (interest only before C, spec 5.3).
     Survival from C is the month-by-month product from C (computed once from the first candidate and taken as a
-    ratio, which is the same product).
+    ratio, which is the same product). *Approved (R1, 2026-11-26).*
 T7. **s. 8517 age with its fraction** = completed years + days since the last birthday / days in that year of age
     (as reading 13). A = P (capped). The factor interpolates only where the next age's factor is higher.
+    *A = P: approved (R5, 2026-11-26); interpolation from 49 to 50: approved (R6, 2026-11-26); the age
+    fraction counted in days: pending.*
 T8. **Cash excess** is measured on the full value at each end (not on the s. 143 first payment), against the
     prescribed amount rounded to cents.
 T9. **Rounding** (adopted as the specification, docs/termination.md "Rounding", 2026-11-26). The pension, the
@@ -247,13 +255,15 @@ T9. **Rounding** (adopted as the specification, docs/termination.md "Rounding", 
     excess and s. 143 use the rounded ends. s. 143: first payment = value x min(1, degree) rounded half-up to
     cents; balance = value - first payment, so the two add up to the value shown. The alternative, rounding each
     piece from the unrounded value, can differ by a cent and need not add up.
-T10. **s. 66 threshold** = 20% of the termination year's YMPE (R8); "under" is strict.
+T10. **s. 66 threshold** = 20% of the termination year's YMPE (R8); "under" is strict. *The YMPE as the
+    Maximum Pensionable Earnings: approved (R8, 2026-11-26); strictness: pending.*
 T11. **Member sex absent**: the value is not computed and the case says why (no fallback to both tables: there is
     no pass to bound).
 T12. **The request** (contract set 2026-11-26): `received` is taken as the day the committee learned of the
     termination, so the s. 113 statement is due 60 days after it. The R10 reason (confirm the date with the
     employer) is added only when `record_last_day` is null or differs from the stated date. Every case carries
-    the plan 9.12 reason.
+    the plan 9.12 reason. *The R10 review rule: approved (R10, 2026-11-26); the request keys and the s. 113 due
+    date: the seat's contract, pending.*
 T13. **Inner corners** outside the two ends add a review reason; nothing is clamped.
 T14. **An FAE year without earnings** stops the calculation with a review reason.
 T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `in_scope` and `transfer_right` are
@@ -263,4 +273,4 @@ T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `
     the review reason "s. 66 past the cutoff: open for the author". A last day on or after the last start before
     NRD leaves no option: postponed retirement is not built (plan 7.1), a review reason. No rates are needed: the
     figures in `rules/figures.json` alone allow termination years 2026 and 2027; the labelled set uses
-    2026-06-01 to 2026-11-30.
+    2026-06-01 to 2026-11-30. *The cutoff at NRD minus 10 years: approved (R3, 2026-11-26); the rest: pending.*
