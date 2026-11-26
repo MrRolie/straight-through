@@ -1,0 +1,262 @@
+"""Hand-checkable cases for the termination calculator. FICTIONAL plan and members; not actuarial advice.
+
+Expected values are literals or closed-form sums worked by hand. Tests needing the CIA workbook assert
+invariants only and are skipped, with a message, when it is absent.
+"""
+
+import json
+import os
+import sys
+import unittest
+from datetime import date
+from decimal import Decimal as D
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I drops the script directory
+
+import legal  # noqa: E402
+import oracle  # noqa: E402
+import termination as tm  # noqa: E402
+
+NEEDS_CPM = unittest.skipIf(legal.find_cpm_workbook() is None,
+                            "CIA CPM2014 workbook not found locally; termination value tests skipped")
+EARN = {"2023": 80000, "2024": 82000, "2025": 84000}
+
+
+def req(t, record="same", received="2026-12-01", channel="form"):
+    return {"termination_date": t, "received": received, "record_last_day": t if record == "same" else record,
+            "channel": channel}
+
+
+def member(dob, joined, sex="M", spouse=None, earnings=EARN):
+    return {"dob": dob, "joined": joined, "earnings": earnings, "spouse": spouse, "sex": sex}
+
+
+class Figures(unittest.TestCase):
+    def test_oracle_tables_agree_with_figures_file(self):
+        with open(tm.FIGURES_PATH, encoding="utf-8") as f:
+            fig = json.load(f)
+        for y, v in oracle.YMPE.items():
+            self.assertEqual(D(str(fig["ympe"][str(y)])), v)
+        for y, v in oracle.DB_LIMIT.items():
+            self.assertEqual(D(str(fig["db_limit"][str(y)])), v)
+
+
+class Deferred(unittest.TestCase):
+    def test_deferred_pension(self):
+        # S: 2005-09-01 -> 2026-06-30 = 249 months (2026-06-01 is the last anniversary) = 20.75 y.
+        # FAE (80,000 + 82,000 + 84,000)/3 = 82,000; avg YMPE (66,600 + 68,500 + 71,300)/3 = 68,800.
+        # P = 20.75 x (1.3% x 68,800 + 2% x 13,200) = 20.75 x 1,158.40 = 24,036.80.
+        # Cap 20.75 x 3,932.22 = 81,593.565.
+        r = tm.expected_termination(member("1980-05-10", "2005-09-01"), "2026-06-30", req("2026-06-30"),
+                                    cpm_path="/absent.xlsx")
+        self.assertEqual(r["service_months"], 249)
+        self.assertEqual(r["average_ympe"], "68800")
+        self.assertEqual(r["deferred_annual"], "24036.8")
+        self.assertEqual(r["s8504_limit"], "81593.565")
+        self.assertFalse(r["s8504_binds"])
+        self.assertEqual(r["normal_retirement_date"], "2045-06-01")
+        self.assertEqual(r["transfer_cutoff"], "2035-06-01")
+
+    def test_cutoff_day_and_day_after(self):
+        # dob 1971-06-01: 65th birthday 2036-06-01, NRD 2036-07-01, cutoff 2026-07-01.
+        m = member("1971-06-01", "2001-01-01")
+        r = tm.expected_termination(m, "2026-07-01", req("2026-07-01"), cpm_path="/absent.xlsx")
+        self.assertTrue(r["in_scope"])
+        r = tm.expected_termination(m, "2026-07-02", req("2026-07-02"), cpm_path="/absent.xlsx")
+        self.assertFalse(r["in_scope"])
+        self.assertFalse(r["transfer_right"])
+        self.assertTrue(any("s. 99" in x for x in r["review_reasons"]))
+
+    def test_every_case_referred(self):
+        r = tm.expected_termination(member("1980-05-10", "2005-09-01"), "2026-06-30", req("2026-06-30"),
+                                    cpm_path="/absent.xlsx")
+        self.assertTrue(any("9.12" in x for x in r["review_reasons"]))
+        self.assertFalse(any("R10" in x for x in r["review_reasons"]))  # the record confirms the date
+
+
+class Request(unittest.TestCase):
+    M = member("1980-05-10", "2005-09-01")
+
+    def run_req(self, rq, t="2026-06-30"):
+        return tm.expected_termination(self.M, t, rq, cpm_path="/absent.xlsx")
+
+    def test_statement_due_60_days_after_received(self):
+        r = self.run_req(req("2026-06-30", received="2026-07-15"))
+        self.assertEqual(r["statement_due"], "2026-09-13")  # 16 days of July + 31 of August + 13 of September
+
+    def test_r10_reason_when_record_null_or_different(self):
+        r = self.run_req(req("2026-06-30", record=None))
+        self.assertTrue(any("no last day" in x for x in r["review_reasons"]))
+        r = self.run_req(req("2026-06-30", record="2026-06-29"))
+        self.assertTrue(any("differs" in x and "2026-06-29" in x for x in r["review_reasons"]))
+
+    def test_missing_key_raises(self):
+        for k in ("termination_date", "received", "record_last_day", "channel"):
+            rq = req("2026-06-30")
+            del rq[k]
+            with self.assertRaises(ValueError):
+                self.run_req(rq)
+
+    def test_malformed_dates_raise(self):
+        for bad in ("20260630", "2026-6-30", "2026-02-30", None, 20260630):
+            with self.assertRaises(ValueError):
+                self.run_req(req("2026-06-30", received=bad))
+        with self.assertRaises(ValueError):
+            self.run_req(req("2026-06-30", record="2026/06/30"))
+
+    def test_channel_and_date_mismatch_raise(self):
+        with self.assertRaises(ValueError):
+            self.run_req(req("2026-06-30", channel="phone"))
+        with self.assertRaises(ValueError):
+            self.run_req(req("2026-06-29"), t="2026-06-30")
+        with self.assertRaises(ValueError):
+            tm.expected_termination(self.M, "2026-06-30", None)
+
+
+class Options(unittest.TestCase):
+    def test_frozen_85_point_date_and_u_less_than_a_month_before(self):
+        # dob 1971-08-20, joined 2001-06-15, T 2026-06-30: S = 300. 85 points with S frozen: dob + 720 months
+        # = 2031-08-20; 62nd birthday 2033-08-20. First candidate: 55th birthday 2026-08-20 -> 2026-09-01,
+        # reduced by complete months to 2031-08-20 = 59. On 2031-08-01 (719 + 300 = 1019 points) 0 complete
+        # months remain, so U = 2031-08-01. Candidates 2026-09 to NRD 2036-09-01: 121.
+        opts = tm.options(date(1971, 8, 20), 300, date(2026, 6, 30), date(2036, 9, 1))
+        self.assertEqual(len(opts), 121)
+        self.assertEqual((opts[0]["commencement"], opts[0]["reduction_months"]), (date(2026, 9, 1), 59))
+        u = next(o for o in opts if o["reduction_months"] == 0)
+        self.assertEqual((u["commencement"], u["points_months"]), (date(2031, 8, 1), 1019))
+        prev = opts[opts.index(u) - 1]
+        self.assertEqual(prev["reduction_months"], 1)
+
+    def test_candidates_start_after_the_termination_date(self):
+        # 55th birthday 2026-06-01 but the member is active until 2026-06-30: first candidate 2026-07-01.
+        opts = tm.options(date(1971, 6, 1), 300, date(2026, 6, 30), date(2036, 7, 1))
+        self.assertEqual(opts[0]["commencement"], date(2026, 7, 1))
+
+
+class Discount(unittest.TestCase):
+    def test_day_fraction(self):
+        # V = 2026-06-30: V' = 2026-07-01, f = 1/30; to 2035-06-01 is 107 whole months.
+        self.assertAlmostEqual(tm.months_from_valuation(date(2026, 6, 30), date(2035, 6, 1)), 107 + 1 / 30)
+        self.assertEqual(tm.months_from_valuation(date(2026, 6, 1), date(2026, 7, 1)), 1)
+        # V = 2026-06-15: V' - V = 16 days, f = 16/30.
+        self.assertAlmostEqual(tm.months_from_valuation(date(2026, 6, 15), date(2026, 7, 1)), 16 / 30)
+
+    def test_crossing_month_120(self):
+        self.assertAlmostEqual(tm.discount(121.5, 0.12, 0.0), 1.12 ** -10, places=15)
+        self.assertAlmostEqual(tm.discount(130, 0.0, 0.12), 1.12 ** (-10 / 12), places=15)
+        self.assertAlmostEqual(tm.discount(6, 0.12, 0.5), 1.12 ** -0.5, places=15)
+
+    def test_strict_rates_month(self):
+        held = {"i7": {"2026-10": D("3.7")}, "iL": {"2026-10": D("4.15")}}
+        self.assertEqual(tm.rates_month_strict(date(2026, 11, 30), held), "2026-10")
+        with self.assertRaises(tm.NotComputable):
+            tm.rates_month_strict(date(2026, 12, 1), held)  # 2026-11 not published: no fallback
+
+
+class Forms(unittest.TestCase):
+    def test_guaranteed_beats_joint_when_both_die_at_once(self):
+        # Both lives die in the first month after C; zero interest. G060: 60 certain payments = 60.
+        # JS60: only k = 0 (member alive) = 1.
+        pm = [1.0] + [0.0] * 80
+        ps = [1.0] + [0.0] * 80
+        vals = tm.value_at(1.0, 0, date(2026, 7, 1), date(2026, 7, 1), pm, ps, 80, 0.0, 0.0)
+        self.assertEqual(vals, {"G060": 60.0, "JS60": 1.0})
+
+    def test_survivor_weight(self):
+        # Member dies after k = 0; spouse lives to the end (80 payments): JS60 = 1 + 79 x 0.6 = 48.4.
+        pm = [1.0] + [0.0] * 80
+        ps = [1.0] * 81
+        vals = tm.value_at(1.0, 0, date(2026, 7, 1), date(2026, 7, 1), pm, ps, 80, 0.0, 0.0)
+        self.assertAlmostEqual(vals["JS60"], 48.4)
+
+
+class Rules(unittest.TestCase):
+    def test_3530_06_fires(self):
+        self.assertEqual(tm.sop_3530_06([10.0, 9.0, 8.0], 1), (9.5, True, 0))  # 0.5 x 10 + 0.5 x 9
+
+    def test_3530_06_does_not_fire(self):
+        self.assertEqual(tm.sop_3530_06([5.0, 7.0, 8.0], 0), (8.0, False, 2))
+
+    def test_s8517_factor(self):
+        t = json.load(open(tm.ITR8517_PATH, encoding="utf-8"))
+        self.assertEqual(tm.s8517_factor(D("45"), t), D("9.0"))
+        self.assertEqual(tm.s8517_factor(D("48.9"), t), D("9.0"))
+        self.assertEqual(tm.s8517_factor(D("49.5"), t), D("9.2"))  # 9.0 + 0.5 x 0.4
+        self.assertEqual(tm.s8517_factor(D("55.25"), t), D("10.45"))  # 10.4 + 0.25 x 0.2
+        self.assertEqual(tm.s8517_factor(D("58.5"), t), D("11.15"))  # 11.0 + 0.5 x 0.3
+        self.assertEqual(tm.s8517_factor(D("64.5"), t), D("12.4"))  # 64 and 65 both 12.4: no interpolation
+        self.assertEqual(tm.s8517_factor(D("65.5"), t), D("12.4"))  # 66 is lower: no interpolation
+        self.assertEqual(tm.s8517_factor(D("66"), t), D("12.0"))
+
+    def test_s66_three_outcomes(self):
+        th = D("14920")
+        self.assertEqual(tm.s66_right(D("14919.99"), D("10000"), th), "yes")
+        self.assertEqual(tm.s66_right(D("20000"), D("14920"), th), "no")
+        self.assertEqual(tm.s66_right(D("16000"), D("14000"), th), tm.TBD)
+
+    def test_s143(self):
+        # 100,000.01 x 0.94 = 94,000.0094 -> 94,000.01; balance 6,000.00.
+        self.assertEqual(tm.s143_split(D("100000.01"), D("0.94")), (D("94000.01"), D("6000.00")))
+        self.assertEqual(tm.s143_split(D("500"), D("1.07")), (D("500.00"), D("0.00")))
+
+
+class NotComputable(unittest.TestCase):
+    def test_month_absent(self):
+        # Valuation 2026-12-15: month 2026-11 is not in the rates held.
+        r = tm.expected_termination(member("1980-05-10", "2005-09-01"), "2026-12-15", req("2026-12-15"))
+        self.assertIsNone(r["value"])
+        self.assertTrue(any("2026-11" in x for x in r["review_reasons"]))
+
+    def test_workbook_absent(self):
+        r = tm.expected_termination(member("1980-05-10", "2005-09-01"), "2026-06-30", req("2026-06-30"),
+                                    cpm_path="/absent.xlsx")
+        self.assertIsNone(r["value"])
+        self.assertTrue(any("workbook" in x for x in r["review_reasons"]))
+
+    def test_sex_absent(self):
+        m = member("1980-05-10", "2005-09-01")
+        del m["sex"]
+        r = tm.expected_termination(m, "2026-06-30", req("2026-06-30"))
+        self.assertIsNone(r["value"])
+        self.assertTrue(any("sex" in x for x in r["review_reasons"]))
+
+
+@NEEDS_CPM
+class WithCiaTable(unittest.TestCase):
+    def test_invariants(self):
+        r = tm.expected_termination(member("1980-05-10", "2005-09-01"), "2026-06-30", req("2026-06-30"))
+        hi, lo = D(r["value"]["high"]), D(r["value"]["low"])
+        self.assertGreater(hi, lo)
+        self.assertTrue(r["value"]["inner_corners_inside"])
+        self.assertEqual(r["rates_month"], "2026-05")
+        for c in r["corners"]:
+            self.assertTrue(c["sop_3530_06_applies"])  # R2: the plan's reduction is milder than actuarial
+            self.assertGreaterEqual(D(c["max_value"]), D(c["value_at_earliest_unreduced"]))
+            self.assertGreater(D(c["value_at_earliest_unreduced"]), D(c["value_at_nrd"]))
+        s8517 = r["s8517"]
+        self.assertEqual(s8517["factor"], "9")  # age 46
+        self.assertEqual(D(s8517["cash_excess_high"]), max(hi - D(s8517["limit"]), D(0)))
+
+    def test_harsh_plan_variant_does_not_fire(self):
+        # A plan variant: unreduced only from age 65 years 1 month (100 points: out of reach), 2% a month before.
+        # dob 1980-05-01: NRD 2045-06-01; every earlier date is reduced, so no early value beats N.
+        with mock.patch.multiple("termination", REDUCTION_PER_MONTH=D("0.02"), UNREDUCED_AGE_MONTHS=781,
+                                 UNREDUCED_POINTS_MONTHS=1200):
+            r = tm.expected_termination(member("1980-05-01", "2005-09-01"), "2026-06-30", req("2026-06-30"))
+        self.assertEqual(r["earliest_unreduced"], "2045-06-01")
+        for c in r["corners"]:
+            self.assertFalse(c["sop_3530_06_applies"])
+            self.assertEqual(c["commuted_value"], c["value_at_nrd"])
+
+    def test_spouse_adds_value(self):
+        a = tm.expected_termination(member("1980-05-10", "2005-09-01"), "2026-06-30", req("2026-06-30"))
+        b = tm.expected_termination(member("1980-05-10", "2005-09-01", spouse={"name": "Fictional",
+                                                                                "dob": "1982-01-01"}),
+                                    "2026-06-30", req("2026-06-30"))
+        self.assertGreater(D(b["value"]["low"]), D(a["value"]["low"]))
+        self.assertEqual(b["spouse_table"], "blended 50% male 50% female")
+
+
+if __name__ == "__main__":
+    unittest.main()
