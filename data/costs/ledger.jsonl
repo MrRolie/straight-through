@@ -539,3 +539,8 @@
 {"ts": "2026-11-25T22:43:00Z", "run_id": "drill-20261125T224059Z", "case_id": 64, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 5.99e-05, "in": 446, "out": 94, "seconds": 0.99}
 {"ts": "2026-11-25T22:43:16Z", "run_id": "drill-20261125T224059Z", "case_id": 68, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 5.645e-05, "in": 401, "out": 91, "seconds": 0.99}
 {"ts": "2026-11-25T22:43:16Z", "run_id": "drill-20261125T224059Z", "case_id": 67, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 5.78e-05, "in": 404, "out": 94, "seconds": 1.19}
+{"ts": "2026-11-26T02:03:31Z", "run_id": "spike-term-20261126T020322Z", "case_id": 2, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.89e-05, "in": 498, "out": 110, "seconds": 2.03}
+{"ts": "2026-11-26T02:03:31Z", "run_id": "spike-term-20261126T020322Z", "case_id": 3, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.89e-05, "in": 514, "out": 108, "seconds": 2.06}
+{"ts": "2026-11-26T02:03:31Z", "run_id": "spike-term-20261126T020322Z", "case_id": 5, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 7.17e-05, "in": 514, "out": 115, "seconds": 2.18}
+{"ts": "2026-11-26T02:03:31Z", "run_id": "spike-term-20261126T020322Z", "case_id": 1, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.895e-05, "in": 499, "out": 110, "seconds": 2.22}
+{"ts": "2026-11-26T02:03:31Z", "run_id": "spike-term-20261126T020322Z", "case_id": 4, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 7.09e-05, "in": 498, "out": 115, "seconds": 2.31}

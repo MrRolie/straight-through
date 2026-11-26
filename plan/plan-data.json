@@ -1,0 +1,6 @@
+{
+ "_fictional": "FICTIONAL plan data for a software demonstration; no real plan, valuation or filing.",
+ "degree_of_solvency": {"value": 0.94, "as_at": "2025-12-31",
+                        "what": "the degree established in the plan's last actuarial valuation sent to the regulator (Act s. 143)"},
+ "annuity_purchasing_policy": false
+}

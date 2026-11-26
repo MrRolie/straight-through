@@ -5,6 +5,8 @@ real plan or employer. Nothing here is actuarial or legal advice.
 
 Approved by the author on 2026-11-25 (see `docs/worked-examples.md` for the choices made). In 5.3, "each complete month" counts whole months only.
 
+**Section 9 is a DRAFT, UNREVIEWED:** the approval above covers sections 1 to 8 only.
+
 ## 1. Registration and governing law
 1.1 The plan is a defined benefit plan registered in Québec under the Supplemental Pension Plans Act (CQLR c
 R-15.1) and with the Canada Revenue Agency as a registered pension plan under the Income Tax Act.
@@ -53,3 +55,28 @@ the spouse receives 60% of the pension for life (s. 87 of the Act). The plan pay
 8.3 The desk treats a request as the member's own when it states the member number, the surname and the date of
 birth, each matching the plan's record, and arrives through the plan's form or from the email address on record.
 Any other request is referred to a reviewer.
+
+## 9. Termination of active membership (DRAFT, UNREVIEWED)
+The author has not reviewed this section. Its specification is `docs/termination.md`.
+
+9.1 A member whose employment ends before a pension starts ceases to be an active member on the termination date.
+Credited service (2.2), FAE (2.4) and the Average YMPE (2.5) are determined at the termination date, as if it were a
+retirement date.
+9.2 The member is entitled to a deferred pension equal to the section 4 pension accrued at the termination date,
+payable from the normal retirement date (s. 69 of the Act), not indexed.
+9.3 The member may have the deferred pension start on the first day of any month from age 55 (s. 71 of the Act).
+Sections 5.2 and 5.3 apply, with points counting credited service only to the termination date.
+9.4 Section 6 applies when the pension starts.
+9.5 If the member dies before the pension starts, the spouse, or failing a spouse the member's successors, receives
+the value of the deferred pension, determined without mortality before the first payment (s. 86 of the Act).
+9.6 A member whose termination date is at least 10 years before the normal retirement date may transfer the value
+of the deferred pension to another plan or a locked-in arrangement, within the time limits of s. 99 of the Act.
+9.7 The value is determined under s. 61 of the Act and s. 67.4 of its regulation (CQLR c R-15.1, r. 6), with the
+Canadian Institute of Actuaries' Standards of Practice, subsections 3520 to 3540, including 3530.06.
+9.8 The value is paid in proportion to the plan's degree of solvency, up to 100% (s. 143 of the Act), and the
+balance within the period of s. 146 of the Act.
+9.9 The part of a transfer above the amount prescribed by s. 8517 of the Income Tax Regulations is paid in cash.
+9.10 A member whose value is less than 20% of the Maximum Pensionable Earnings of the termination year may ask for a
+refund of it instead (s. 66 of the Act).
+9.11 The plan sends the statement of s. 113 of the Act within 60 days after it learns of the termination.
+9.12 Every termination case is referred to a reviewer.

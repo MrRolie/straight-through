@@ -83,3 +83,66 @@ of s. 8503 are not checked. Termination, with the commuted value basis, comes se
 n8n in queue mode with a worker and external task runners (approved); the case-level error path and re-drive; the
 mailbox reconciliation check; an egress check that can fail behind the claim that nothing leaves the machine except model calls; the form mapped without the model; the measurement harness and its report; a README a
 stranger can run with one command and their own key; the write-up from discovery to production; the reading path.
+
+## Termination: what the spike taught (2026-11-26)
+
+The termination spike (branch `spike/termination`, never merged) ran five invented termination requests by email
+end to end on the drafted rules (plan section 9 and `docs/termination.md`, both UNREVIEWED): the model reading the
+request, the member read from the old system's screens, the deferred pension, the commuted value at the two ends of
+the spread band, the draft s. 113 statement, the reviewer's queue, and for two approved cases the entry in the old system as type T
+and the draft statement sent to the local mail catcher. The one full run of the driver failed both entries (item 8);
+after the fix, one case (T-000002) was entered by the workflow through the screens, and the other's dossier
+(T-000001) had been created by a direct call to the robot during the diagnosis and was adopted by the workflow's
+re-run, which found it by its reference. Both statements were then sent. Five model calls, 0.00035 USD.
+
+1. **The reading held; the band carries the work.** The model read `termination` and the stated date right on 5 of
+   5 (two French, three English). The desk's value range equalled the worked examples
+   (`docs/termination-examples.md`, computed by `tools/termination_examples.py`, which shares no code with the desk)
+   to the cent on all four examples; the same session wrote both from the one page, so the match shows the code
+   follows the page, not that the page is right. One outside anchor: the separate calculator's s. 72 code
+   (`verify/legal.py`) values the normal pension of VB100003 at 602,363.83 and 429,760.52 at the two ends, the
+   desk's `V(NRD)` to the cent. Swapping the member's mortality table in the desk shows 12 differences: the
+   comparison can fail.
+2. **SOP 3530.06 sets the size of every transfer.** With plan 9.3 as drafted (a deferred member keeps the 0.25% a
+   month reduction from 62 or 85 points), the value with zero spreads is 1.31 to 1.79 times the value of the pension
+   at the normal retirement date (VB100020 1.31, VB100129 1.32, VB100003 1.52, VB100018 1.79). The highest-value
+   date was the earliest one, at 55, at both ends in all four. Whether a deferred member keeps that subsidy
+   (Reading R2) is the author's choice of plan provision, and it moves every value by a third or more.
+3. **The band is wide.** The high end is 1.20 to 1.33 times the low end. The s. 8517 transfer limit fell inside the
+   range for 2 of 4 (VB100020, VB100129): whether any part is paid in cash depends on the spreads the reviewer
+   applies. The s. 66 refund was never close (lowest low end 151,474 against a 14,920 threshold); no generated
+   member has service short enough to test it. The mixed corners (0, 1.5%) and (1.5%, 0) fell inside the range in
+   all four.
+4. **Act s. 86 makes the value interest-only before the pension starts.** The pre-retirement death benefit is the
+   value itself, determined without mortality before the first payment, so the value has no survival discount
+   before commencement. This is the same shape as the s. 72 check's bounding reading, which is why the anchor in 1
+   matches. It holds only while the plan's death benefit is exactly the s. 86 minimum (Reading R1).
+5. **The age-55 boundary splits two readings and two statements.** VB100139 terminated 13 days after the 55th
+   birthday. Read as "termination no later than the normal retirement date minus 10 years" (R3, as built), the
+   member has a transfer right until 2026-11-01 and got a transfer statement; read as "under 55", none. Either way
+   the member may start an immediate early pension on 2026-11-01, which calls for the r. 6 s. 58(5) statement the spike
+   does not draft. The product must decide the reading and draft both statements.
+6. **The termination date has one source, and one day moves a month of service.** Only the request states it; the
+   old system holds no employment dates. "My last day was the 31st" and "ended on the 1st" differ by a complete
+   month of credited service (plan 2.2). Every case carries "confirm it with the employer" (R10); the product needs
+   the employer's notice as an input, not the member's word.
+7. **Values need the exact month of rates.** The s. 72 check falls back to the latest published month; a value
+   cannot (SOP 3540.02). A termination dated in December 2026 waits for November's yields and goes to the reviewer
+   with that reason.
+8. **The exported workflow is what runs.** The first two approvals failed at "Enter in the old system" with "Bad
+   gateway": `n8n/build_workflows.py` was changed but the tracked export `n8n/workflows/process-case.json` was not
+   regenerated, so the robot received no date. The desk recorded only "Bad gateway", not the robot's own error.
+   Fixed by regenerating and re-driving the two cases; the product needs a check that fails when the export
+   differs from the build, and the robot's error text carried to the case.
+9. **The old system takes a type T entry with nowhere to put a value.** The robot sends the termination date in
+   the entry screen's date field and the deferred monthly pension in its amount field (the old system's records
+   hold T, 30092026, G060, 1387.10 for T-000002); the value range lives only on the desk and the statement.
+10. **Not measured.** No labelled termination set exists: the gateway's new `termination_date` field and its prompt
+   line are not covered by any held-out evidence, and the web form still hard-codes a retirement request. Four of
+   five messages were flagged "the member asks" for asking for their statement: harmless while every termination
+   goes to the reviewer, noise if that ever changes.
+
+**Not built, for the product:** the r. 6 s. 58(5) statement (55 and over); r. 6 s. 58(3); Act ss. 144 to 145.1;
+interest to the payment date and the 9-month recomputation as computed amounts (the statement states the rules
+only); a termination labelled set; the oracle's own implementation of `docs/termination.md` (the worked-example
+calculator is its seed).

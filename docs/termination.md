@@ -1,0 +1,170 @@
+# Termination of active membership: the specification
+
+**DRAFT, UNREVIEWED.** This page specifies how the desk handles a member who leaves employment before retirement
+(plan section 9, itself a draft the author has not yet approved). The author's rulings of 2026-11-26 are marked
+as such; every other choice is the project's reading, listed under Readings, and waits for the author's look.
+A desk and a separate calculator each implement this page without importing the other: in the spike, the
+spike's desk code (branch `spike/termination`, never merged) and `tools/termination_examples.py`.
+
+Sources, all public: the Supplemental Pension Plans Act, CQLR c R-15.1 ("the Act"), and its regulation, CQLR c
+R-15.1, r. 6 ("r. 6"), both cited, not reproduced; the CIA Standards of Practice, Section 3500 ("SOP"), cited, not
+reproduced; the Income Tax Regulations, C.R.C., c. 945, s. 8517 (Justice Laws, reproduced under SI/97-5, unofficial).
+
+## 1. Who and when
+
+- **The termination date** is the date the member ceased to be an active member (r. 6 s. 58(1)), as the request
+  states it. Nothing else in the desk's reach confirms it (the old system holds no employment dates), so it is always
+  a reason for the reviewer to confirm it with the employer.
+- **The valuation date** is the termination date (SOP 3520.07: the date the member becomes entitled to the deferred
+  pension).
+- **In scope:** a member under the s. 99 age limit at the termination date (section 4 below), who has a transfer
+  right. **Not built:** a member at or over it; such a member is entitled to an immediate early pension and gets the
+  r. 6 s. 58(5) statement, which the desk does not draft. The case goes to the reviewer with that reason.
+- **Every termination case goes to the reviewer** (the author's ruling 2026-11-26: every case with a transfer value).
+  The desk drafts the statement; the reviewer approves it before the case is entered and the statement is sent.
+
+## 2. The deferred pension (Act s. 69; plan 9.2)
+
+- Credited service `S`: complete months from the date of joining to the termination date (plan 2.2).
+- FAE and average YMPE over the three calendar years before the termination year (plan 2.4, 2.5).
+- Annual pension `P = S/12 × (1.3% × min(FAE, avg YMPE) + 2.0% × max(FAE − avg YMPE, 0))` (plan 4.1), capped at
+  `S/12 ×` the s. 8504 defined-benefit limit of the termination year (plan 4.2). A binding cap is a review reason.
+- `P` is payable from the normal retirement date `NRD` (plan 2.1), not indexed.
+
+## 3. Early commencement of the deferred pension (Act s. 71, second paragraph; plan 9.3)
+
+- Commencement on the first day of any month from the first day of a month on or after the 55th birthday to `NRD`.
+- Points at a commencement date `C` = complete months of age at `C` + `S` (service stops at termination; plan 9.3).
+- Unreduced if, at `C`, the member is at least 62 (744 months) or has at least 85 points (1,020 months).
+- Otherwise reduced by 0.25% for each complete month from `C` to the earlier of the 62nd birthday and the date the
+  member reaches 85 points with `S` frozen (the date `1020 − S` months after the date of birth).
+- `U`, the earliest unreduced commencement date: the first candidate whose reduction is zero. A date less than a
+  month before the 62nd birthday or the 85-point date counts no complete month, so it is already unreduced (plan 5.3
+  as ruled: complete months).
+
+## 4. The transfer right (Act ss. 98, 99; plan 9.6)
+
+- The member has the right if the termination date is no later than `NRD` minus 10 years (s. 99, first paragraph:
+  "at least 10 years under the normal retirement age set by the plan"; Reading R3).
+- Windows (s. 99, second paragraph): within 90 days of receiving the s. 113 statement; then within 90 days after each
+  fifth anniversary of the termination date; and within 90 days of reaching the age 10 years under normal retirement
+  age. The committee has 60 days from the application to make the transfer (s. 99, fourth paragraph).
+- Value transferred: at least the s. 61 value at the termination date if applied for within the first window
+  (s. 98(2)(a)); otherwise the value on the day of application (s. 98(2)(b)). Interest from the valuation date to the
+  first day of the payment month at the rates used for the value (SOP 3520.04).
+- The plan does not use the s. 99 prohibition for members entitled to an early pension at least equal to the normal
+  pension (moot below age 55).
+
+## 5. The commuted value (Act s. 61; r. 6 s. 67.4; SOP 3520, 3530, 3540)
+
+Computed at each spread corner `(s1, s2)`; the statement shows the range (section 6).
+
+1. **Rates.** The month `M` before the valuation date's month (SOP 3540.02). i7 and iL from Statistics Canada
+   v122542 and v122544 (`rules/rates-statcan.json`), annualized `(1 + y/200)² − 1` (SOP 3540.05). First 10 years
+   `r1 = i7 + s1`; after, `r2 = iL + 0.5 × (iL − i7) + s2` (SOP 3540.09), each floored at 0 and rounded to the
+   nearest 0.10%, half up (SOP 3540.14). **If month `M` is not published, the value cannot be computed: the desk
+   says so and the reviewer gets the case** (no fallback to an earlier month, unlike the s. 72 check).
+2. **Discount.** Payments fall on the first day of a month. Time from the valuation date `V` to a payment date `D`,
+   in months: `T = f + m`, where `m` is the whole number of months from `V'` (the first day of a month on or after
+   `V`) to `D`, and `f = (V' − V) in days / the number of days in `V`'s month` (0 when `V` is a first of the month).
+   The payment is discounted by `(1 + r1)^−(min(T, 120)/12) × (1 + r2)^−(max(T − 120, 0)/12)`.
+3. **Before commencement: interest only.** The plan's death benefit before commencement is the s. 86 value of the
+   deferred pension, determined "without reference to the assumptions as to survival or mortality for the period
+   prior to the first payment" (Act s. 86, second paragraph). SOP 3520.05 requires the commuted value to include it.
+   A benefit that pays the value itself on death leaves the value unchanged by pre-commencement mortality, so the
+   value is the payments from `C` on, discounted for interest to the valuation date, with the member (and the
+   spouse) alive at `C`. Reading R1.
+4. **After commencement.** Monthly payments in advance from `C`. Survival from `C` month by month: for the month
+   starting at date `d`, `p ← p × (1 − q)^(1/12)` with `q` the rate at the integer age completed at `d` and the
+   calendar year of `d`. Mortality: CPM2014 (composite) with improvement scale CPM-B, `q(age, year) = q2014(age) ×
+   Π_{y=2015..year} (1 − CPM-B(age, min(y, 2030)))`; the table's rate at 115 is 1 (r. 6 s. 67.4; premise in
+   `docs/legal-checks.md`). The member's own sex (r. 6 s. 67.4: sex-specific); the spouse 50% male, 50% female rates
+   (the record holds no spouse sex; SOP 3530.01). Sums run until both lives have passed 116.
+5. **Form.** Without a spouse on record: life, 60 monthly payments guaranteed from `C` (plan 6.2). With one: the
+   larger of the 60% joint and survivor pension, unreduced (plan 6.1), and the guaranteed form (SOP 3520.10: the
+   most valuable option). The spouse is the one on record at the termination date, at their actual age (SOP 3530.04;
+   Reading R4).
+6. **Value at a commencement date** `V(C) = P × (1 − reduction(C)) / 12 × Σ_k disc(t_k) × a_k`, where `t_k` is the
+   time from the valuation date to `C` plus `k` months and `a_k` is the form's payment weight (life: `x_k`, or 1 for
+   `k < 60` in the guaranteed form; joint: `x_k + 0.6 × (1 − x_k) × y_k`).
+7. **Retirement age (SOP 3530.06; the author's ruling 2026-11-26 that it applies here).** Let `N = V(NRD)`. If some
+   `C` before `NRD` gives `V(C) > N` (the early pension exceeds the actuarial equivalent of the normal pension), the
+   commuted value is `0.5 × max_C V(C) + 0.5 × V(U)`; otherwise it is `N`. The search is over every first-of-month
+   candidate in section 3, at each spread corner separately.
+
+## 6. The range at the band ends (the author's ruling 2026-11-26)
+
+- The FTSE index yields behind s1 and s2 (SOP 3540.07, .08) are paid data and are not used. Each spread lies in
+  [0, 1.5%]. The value is computed at `(0, 0)` and `(1.5%, 1.5%)`. Higher rates lower every discount factor and
+  `max` and averages of decreasing functions decrease, so these two corners bound the value over the whole box; the
+  worked-example calculator also computes `(0, 1.5%)` and `(1.5%, 0)` and checks they fall inside.
+- The statement shows the range. It is not a commuted value determined in accordance with the standards (SOP
+  3550.02): the statement says so, and says the reviewer sets the value with the published spreads before payment.
+
+## 7. Payment conditions
+
+- **Degree of solvency (Act s. 143).** The value is paid in proportion to the plan's most recent degree of solvency,
+  up to 100%. The degree is plan data (`plan/plan-data.json`, FICTIONAL). The statement shows the first payment
+  `value × min(1, degree)` and the balance at both ends.
+- **Balance (Act s. 146).** Paid within 5 years of the first payment, or by the normal retirement age if earlier.
+- **Ss. 144 to 145.1** are not read for the spike; the statement says the reviewer applies them if relevant.
+
+## 8. The tax limit on a transfer (ITR s. 8517)
+
+- Prescribed amount `A × B`. `A`: the normalized pension (s. 8517(5)): `P` with no reduction, as if starting at the
+  time of transfer at 65 (Reading R5: the plan's lifetime pension is the same in both forms, so `A = P`). `B`: the
+  table factor for the age attained at the time of transfer; where that factor is less than the next age's, it is
+  interpolated by the age in years with its fraction (s. 8517(1)(b)). "Under 50" is 9.0, so between 49 and 50 the
+  factor interpolates from 9.0 to 9.4, and below 49 it is 9.0 (Reading R6).
+- The time of transfer is not known when the statement is drafted: the statement uses the age at the valuation date
+  and says the limit is recomputed at the transfer (it rises with age until 64). The table is in
+  `rules/itr-8517.json`.
+- The part of the transfer above `A × B` cannot go to a locked-in plan tax-free; the statement shows it at both ends
+  as an amount paid in cash, subject to tax (Reading R7).
+
+## 9. The small-benefit refund (Act s. 66)
+
+- A refund right exists if the value is under 20% of the Maximum Pensionable Earnings of the termination year
+  (QPP). The figure used is the YMPE from `rules/figures.json` (Reading R8: the QPP MPE equals the CPP YMPE).
+- Tested at both ends: below at the high end → the right exists; at or above at the low end → it does not; between →
+  "to be determined with the published spreads", a review item.
+- Windows: within 90 days of receiving the statement, then every 5 years (s. 66). The committee must first ask the
+  member's instructions (s. 66, second paragraph).
+
+## 10. The s. 113 statement (Act s. 113; r. 6 s. 58)
+
+Due within 60 days after the committee learns of the termination. The draft carries: the termination date
+(58(1)); the refund right and amount at both ends (58(2)); the deferred pension, its start date, its form and the
+early commencement options with `U` (Act s. 113: "the nature of ... other benefits"); the value of the deferred pension
+as a range (58(8)(a)); the transfer rules, the degree of solvency, the s. 143 rule and the s. 146 balance rule
+(58(9)); the personal information used, with a mention that the member may have errors corrected (58(10)); that the
+plan has no annuity purchasing policy (58(11); plan data). The SOP 3550.01 disclosures: the entitlements; the basis
+and the rate credited to the payment date; the 9-month period before recomputation (SOP 3520.03, no other period set
+by the plan); the payment condition and balance schedule; that the retirement income bought may be more or less than
+the pension; and that the range is not in accordance with the standards because the spreads are not used.
+**Not built:** r. 6 s. 58(3), the accrual information since the last annual statement (the old system holds no
+annual statements).
+
+## Readings (the project's, for the author)
+
+- **R1.** Before commencement, no mortality: the s. 86 death benefit equals the value itself. Valid only while the
+  plan's pre-retirement death benefit is exactly the s. 86 minimum.
+- **R2.** A deferred member keeps the plan's section 5 reduction (0.25% a month, 62 or 85 points) with points from
+  age only after termination. This is a plan provision the author decides (plan 9.3); with it, SOP 3530.06 fires for
+  every case, since 3% a year is milder than an actuarial reduction.
+- **R3.** "At least 10 years under the normal retirement age set by the plan" is read as a termination date no later
+  than `NRD` minus 10 years (the plan sets a date, not an age); the alternative is the 55th birthday. A member who
+  terminates between the two has a transfer right under this reading and is also entitled to an immediate early
+  pension, whose r. 6 s. 58(5) statement is not built.
+- **R4.** The spouse on record at the termination date is assumed to be the spouse at commencement (SOP 3530.05
+  asks for an assumption on the likelihood of a spouse at death; none is made here), and a member with none on
+  record is assumed to have none.
+- **R5.** `A` in s. 8517 is the deferred pension `P` (both plan forms pay the same lifetime amount).
+- **R6.** The s. 8517 factor interpolates between 49 and 50, by the text of s. 8517(1)(b).
+- **R7.** The excess over the s. 8517 amount is paid in cash; whether the plan offers any other route is the author's
+  to say.
+- **R8.** The QPP Maximum Pensionable Earnings equals the CPP YMPE published by the CRA; not checked against
+  Retraite Québec's own publication.
+- **R9.** The s. 8504 cap uses the termination year's limit.
+- **R10.** The date the request states is taken as the date active membership ended. Whether a member's "last day"
+  is that date or the day before it is not settled; one day can move credited service by a complete month.

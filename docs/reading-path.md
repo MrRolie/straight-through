@@ -75,3 +75,10 @@ need; this page is the map for reading the code behind it.
     by address from each service; a probe that did not run fails), `drill.sh` (failure drill, with
     `harness/drill.py`); **`tools/check_secrets.py`**: the pre-commit secret check, which also refuses any
     spreadsheet and any file with the CIA workbook's sha256.
+13. **Termination (DRAFT, UNREVIEWED).** Plan section 9; **`docs/termination.md`**, the specification a desk and a
+    separate calculator would each follow, with the readings (R1 to R10) the author has not yet judged;
+    **`docs/termination-examples.md`**, four worked cases with every intermediate number, produced by
+    **`tools/termination_examples.py`**, which imports no desk code (its mortality table comes from `verify/`'s
+    loader); `plan/plan-data.json`, the plan's FICTIONAL degree of solvency; `rules/itr-8517.json`, the transfer
+    limit's factor table. The section "Termination: what the spike taught" in `docs/problem.md` is what the first,
+    throwaway version showed.
