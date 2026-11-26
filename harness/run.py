@@ -120,8 +120,37 @@ def termination_row(r, c, members):
                                                 "agrees": str(lo) == f"{k['low']:.2f}" and str(hi) == f"{k['high']:.2f}"}
         except BaseException as e:      # it exits when it cannot value: not compared, never a match
             out["worked_example_calculator"] = {"agrees": None, "refused": f"{e.__class__.__name__}: {e}"}
-    out["oracle"] = "not compared: verify/README.md gives no termination function yet"
+    out["oracle"] = compare_termination(k, r, members)
     return out
+
+
+# The desk's field -> the oracle's (verify/README.md, "Termination"); values in cents as strings there.
+TERM_FIELDS = [("transfer_right", "transfer_right", "exact"), ("service_months", "service_months", "exact"),
+               ("deferred_annual", "deferred_annual", "cents"), ("earliest_unreduced", "earliest_unreduced", "exact"),
+               ("rates_month", "rates_month", "exact"), ("low", "low", "cents"), ("high", "high", "cents")]
+
+
+def compare_termination(k, r, members):
+    """The oracle on the label's member and the label's request (never the desk's inputs). "agree" when every
+    mapped field is equal (money to the cent); a field present on one side only is a difference."""
+    try:
+        import termination as oracle_term      # verify/termination.py, the separate calculator
+        m = members[r["member_no"]]
+        o = oracle_term.expected_termination({"dob": m["dob"], "joined": m["joined"], "earnings": m["earnings"],
+                                              "spouse": m["spouse"], "sex": m["sex"]},
+                                             r["request"]["termination_date"], r["request"])
+    except Exception as e:
+        return {"verdict": "not compared", "refused": f"{e.__class__.__name__}: {e}"}
+    flat = dict(o)
+    flat.update({"low": (o.get("value") or {}).get("low"), "high": (o.get("value") or {}).get("high")})
+    # Out of scope (past the transfer cutoff) the oracle stops before the pension (README, T14): only the transfer
+    # right is compared there; the desk's own figures for the old system's entry are not checked.
+    fields = TERM_FIELDS if o.get("in_scope") is not False else TERM_FIELDS[:1]
+    bad = [f for f, g, kind in fields if differ(kind, k or {}, f, flat, g)]
+    return {"verdict": "agree" if not bad else "disagree: " + ", ".join(bad),
+            "oracle": {g: flat.get(g) for _, g, _ in TERM_FIELDS} | {"in_scope": o.get("in_scope"),
+                                                                     "statement_due": o.get("statement_due"),
+                                                                     "review_reasons": o.get("review_reasons")}}
 
 
 _MORT = []
@@ -165,6 +194,8 @@ S72_CORNER_FIELDS = [("rate_10y", "i_first_10", "rate"), ("rate_after", "i_after
 def _same(kind, x, y):
     if kind == "exact":
         return str(x) == str(y)
+    if kind == "cents":                      # to the cent exactly, no slack
+        return cents(Decimal(str(x))) == cents(Decimal(str(y)))
     if kind == "rate":
         return abs(Decimal(str(x)) - Decimal(str(y))) < Decimal("0.00001")
     return money_eq(x, y)
@@ -319,7 +350,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
                                         < x["termination"]["desk"]["high"]),
               "worked_example_calculator": dict(Counter(str(x["termination"].get("worked_example_calculator", {}).get("agrees"))
                                                         for x in terms if "worked_example_calculator" in x["termination"])),
-              "oracle": "not compared"}
+              "oracle": dict(Counter(x["termination"]["oracle"]["verdict"].split(":")[0] for x in terms))}
     channels = {}
     for ch in ("email", "form"):
         rs = [x for x in rows if x["channel"] == ch]
@@ -386,7 +417,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
               f"| &nbsp; transfer right as the label's rule says (s. 99, cutoff NRD - 10 years) | {tcount['transfer_right_agrees']}/{tcount['requests']} |",
               f"| &nbsp; valued (a range computed) / refund right / s. 8517 limit inside the range | {tcount['valued']} / {tcount['refund_yes']} / {tcount['limit_inside_range']} |",
               f"| &nbsp; range vs the worked-example calculator (same author: a regression, not the oracle) | {fmt(tcount['worked_example_calculator'])} |",
-              f"| &nbsp; range vs the oracle | {tcount['oracle']} |",
+              f"| &nbsp; against the oracle (label's member and request): transfer right, service, P, U, rates month, both ends to the cent | {fmt(tcount['oracle'])} |",
               f"| Mailbox reconciliation | {ok(st_m)}: {mail.get('messages')} messages, {mail.get('mapped')} mapped |",
               f"| Queue reconciliation | {ok(st_q)}: {queue.get('in_review')} in review, {queue.get('waiting_runs')} waiting runs, "
               f"strays {queue.get('runs_without_case')}, orphans {queue.get('cases_without_run')} |",

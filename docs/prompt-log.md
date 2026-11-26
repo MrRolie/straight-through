@@ -64,3 +64,14 @@ split; the `heldout` split is never used to change it.
   `mutated-heldout7-20261125T224054Z`: the same 27 clean members and dates on a plan with no reduction (s. 8503
   fails on both sides for 5) and with 1% a month (s. 72 fails on both sides for 5), all 27 agreeing field by
   field in both.
+- 2026-11-26, version 1.2 (termination; not from a split's results): the schema gains `termination_date` and the
+  prompt one line ("only for a termination, the last day of employment as the text states it; else null"). The
+  termination form maps without the model.
+- 2026-11-26, `eval-term_tune-20261126T022737Z` (seed 909, members 301-340): the termination tuning split. Last day
+  of employment 0 / 35 errors; language 10 / 40 (English read as French), as in earlier runs; the desk uses the
+  language on record. No prompt change followed. Rescored after the separate calculator's termination landed:
+  31 / 31 terminations agree.
+- 2026-11-26, `eval-term_heldout-20261126T023148Z` (seed 1010, members 341-400, never used before, 52 emails and 8
+  forms, stack started from empty): the run the README cites. Four dates of birth written 09/02/1967 were read
+  month first; each sent its case to review as a mismatch with the record. `term_heldout` is now spent.
+

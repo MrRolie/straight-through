@@ -7,9 +7,15 @@ calculated, the case is entered in the old system through its screens, and a PDF
 automation cannot settle goes to a reviewer's queue with its reasons. "Straight-through" is the share of requests
 that go from arrival to statement with no human touch.
 
+Since version 1.2 the desk also handles a member who leaves employment before retirement (plan section 9): it
+checks the stated last day against the old system's employment record, computes the deferred pension and, for a
+member with a transfer right, the commuted value as a range at the two ends of the credit-spread band, and drafts
+the statement the Act requires (s. 113). Every termination goes to the reviewer, as the plan says (9.12).
+
 **Everything here is invented: the plan, its sponsor, its members and their requests.** The public rules and
 figures it applies are real and cited (`docs/data-licences.md`). The calculations illustrate an automation; they
-are not actuarial or legal advice. The plan's rules (`plan/plan-text.md`) were approved by the author on 2026-11-25 (`docs/worked-examples.md`).
+are not actuarial or legal advice. The plan's rules (`plan/plan-text.md`) were approved by the author on 2026-11-25 (`docs/worked-examples.md`);
+section 9, termination, on 2026-11-26 (`docs/termination.md`, `docs/termination-examples.md`).
 
 ## Run it
 
@@ -33,6 +39,7 @@ Then:
 
 ```
 docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60   # measure
+docker compose run --rm tools python -I harness/run.py --split term_heldout --n 60   # measure terminations
 docker compose run --rm tools python -I harness/mutated.py --split heldout7       # legal checks on a broken plan
 scripts/drill.sh                                                                  # failure drill
 ```
@@ -62,6 +69,16 @@ scripts/drill.sh                                                                
   of Canada bond yields from Statistics Canada, at the four corners of the spreads that are not public. A check that fails or cannot run sends the case to a person
   with the rule cited. The CIA's workbook is not redistributed: `scripts/up.sh` fetches it on first run and
   refuses a file whose sha256 differs from `rules/sources.json`.
+- **Termination** (`docs/termination.md`, `services/desk/termination.py`): the request comes by email or by its own
+  web form (the last day of employment); the robot reads the old system's employment screen, and a stated last
+  day the record does not confirm is a review reason. A member whose last day is no later than the normal
+  retirement date minus 10 years (Act s. 99) has a transfer right: the desk values the deferred pension on the
+  basis of Act s. 61 and its regulation (CIA SOP 3520 to 3540, including 3530.06, with a death benefit before the
+  pension starts that leaves only interest before it, Act s. 86), at the two ends of the spread band, and shows
+  the range with the degree of solvency (s. 143), the tax limit (ITR s. 8517) and the small-benefit refund test
+  (s. 66). The range is not a commuted value under the standards (SOP 3550.02), and the statement says so. A member
+  past that date is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) the desk does not draft:
+  that case goes to the reviewer to answer by hand, and the queue offers no approval for it.
 - **The old system** (SAGIR-R, invented) has only screens: login, cryptic field codes, DDMMYYYY dates, a confirm
   step, and occasional "system busy" errors. **The robot** (Playwright) operates it like a clerk would. It
   refuses to treat a dossier found under the case's reference as already entered unless it is the same member
@@ -104,8 +121,14 @@ The story from discovery to production is `docs/write-up.md`; read the code in t
   files carrying credentials, pinned data or instance identifiers, any spreadsheet, and any file whose sha256 is
   the CIA workbook's are refused. The desk and the separate calculator both refuse a workbook whose sha256
   differs from `rules/sources.json`.
-- **Unit tests**: `python3 -I tests/test_calc.py`, `python3 -I tests/test_statutes.py`,
-  `python3 -I tests/test_gateway.py`, `python3 -I tests/test_harness.py`, `python3 -I verify/test_oracle.py`.
+- **Termination** is compared, case by case, with the separate calculator's own implementation of
+  `docs/termination.md` (`verify/termination.py`), on the label's member and request, never the desk's inputs: the
+  transfer right, credited service, the deferred pension, the earliest unreduced date, the month of rates and both
+  ends of the range, to the cent. `tests/test_desk_termination.py` holds the desk to the four worked examples the author
+  accepted; without the CIA workbook those tests are reported skipped, not passed.
+- **The workflow export** must equal what `n8n/build_workflows.py` builds (`tests/test_workflows.py`).
+- **Unit tests**: `RULES=rules python3 -I -m unittest discover -s tests` (set `CPM_WORKBOOK` to the workbook's
+  path for the value tests), and `python3 -I verify/test_oracle.py`.
 
 ## Measured
 
@@ -148,6 +171,35 @@ the same readings, not that the readings are right.
 The model's reading of the message's language is unreliable (8 / 60), so statements use the language on the
 member's record. Every run, including the ones whose results changed the desk, is in `docs/measurements/` and
 `docs/prompt-log.md`; the failure drill's last run is `docs/measurements/drill-20261125T224059Z.md`.
+
+### Terminations (version 1.2)
+
+From `docs/measurements/eval-term_heldout-20261126T023148Z.md`: held-out split `term_heldout` (seed 1010, never
+used before), 60 requests (52 by email, 8 by the termination form), drawn only from members 341 to 400, whom no
+earlier split used, including the termination tuning split; 43 terminations, 6 retirement requests from active
+members, 2 retirement requests from members whose employment had ended, 9 other requests. Run on a stack started
+from empty, 2026-11-26, model gpt-5-nano with minimal reasoning. No reviewer acted during the run. Every
+reconciliation passed.
+
+| Measure | Result |
+|---|---|
+| Terminations sent to the reviewer (plan 9.12) | 43 / 43; straight-through for terminations is 0 by the plan's rule |
+| Stated last day flagged exactly when the record does not confirm it | 43 / 43 (13 not confirmed: 7 differ from the record, 6 with no end on record) |
+| Transfer right as the label's rule gives it (last day no later than the normal retirement date minus 10 years) | 43 / 43; 15 with a transfer right, all 15 valued |
+| Against the separate calculator: transfer right, service, deferred pension, earliest unreduced date, rates month, both ends of the range, to the cent | 43 / 43 agree (for the 28 past the cutoff the calculator stops before the pension, so only the transfer right is compared) |
+| s. 8517 limit inside the range / small-benefit refund right | 8 of 15 / 0 of 15 |
+| Retirement requests | 6 / 6 clean and sent, amounts equal to the separate calculator; both from members whose employment had ended went to review |
+| Needed review but went out clean | 0 / 60 |
+| Extraction errors, by field | request type, member number, last day of employment (51 scored), retirement date: 0; surname 1 / 60; date of birth 4 / 60 (dates written 09/02/1967 read month first); language 11 / 60 |
+| Model cost | 0.0036 USD for the run, about 0.006 USD per hundred requests |
+
+The same limits apply, plus these. The agreement with the separate calculator shows two implementations of one
+page agree; the four worked examples are what the author looked at. The separate calculator's author read the
+same page, and its readings (`verify/README.md`, T1 to T14) were not compared with the desk's by reading code.
+No refund case arose here: the short-service members with a transfer right were all above the threshold (the
+nearest, 11 months of service, at 15,792.94 against 14,920.00); the tuning split had one, whose range the separate
+calculator matched.
+Every termination case waits for the reviewer, so no termination statement was entered or sent during the run.
 
 ## How it was made
 

@@ -3,9 +3,9 @@
  "split": "term_tune",
  "requests": 40,
  "skipped_duplicate_forms": [],
- "seconds": 37,
+ "seconds": null,
  "note": "",
- "trusted": true,
+ "trusted": false,
  "channels": {
   "email": {
    "requests": 35,
@@ -21,7 +21,7 @@
    "to_review": 5,
    "missed_review": 0,
    "lost": 0,
-   "failed": 0
+   "failed": 1
   }
  },
  "straight_through": 3,
@@ -65,9 +65,11 @@
   "worked_example_calculator": {
    "True": 9
   },
-  "oracle": "not compared"
+  "oracle": {
+   "agree": 31
+  }
  },
- "failed": 0,
+ "failed": 1,
  "lost": 0,
  "field_errors": {
   "request_type": [
@@ -196,8 +198,8 @@
  },
  "queue_reconciliation": {
   "ok": true,
-  "in_review": 37,
-  "waiting_runs": 37,
+  "in_review": 35,
+  "waiting_runs": 35,
   "cases_without_run": [],
   "runs_without_case": []
  },
@@ -250,7 +252,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -294,7 +313,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -338,7 +374,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -347,7 +400,7 @@
    "channel": "form",
    "truth_route": "review",
    "case": 1,
-   "state": "in_review",
+   "state": "sent",
    "failed": false,
    "route": "review",
    "reasons": [
@@ -394,7 +447,24 @@
      "high": "696191.69",
      "agrees": true
     },
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "service_months": 276,
+      "deferred_annual": "48426.82813333333333333333333333333333332",
+      "earliest_unreduced": "2033-08-01",
+      "rates_month": "2026-07",
+      "low": "555562.80",
+      "high": "696191.69",
+      "in_scope": true,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
    }
   },
   {
@@ -452,7 +522,24 @@
      "high": "55228.18",
      "agrees": true
     },
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "service_months": 29,
+      "deferred_annual": "4758.017916666666666666666666666666666667",
+      "earliest_unreduced": "2038-09-01",
+      "rates_month": "2026-10",
+      "low": "41179.60",
+      "high": "55228.18",
+      "in_scope": true,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
    }
   },
   {
@@ -496,7 +583,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -539,7 +643,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -548,14 +669,14 @@
    "channel": "form",
    "truth_route": "review",
    "case": 2,
-   "state": "in_review",
-   "failed": false,
+   "state": "mailing",
+   "failed": true,
    "route": "review",
    "reasons": [
     "termination: every termination case goes to the reviewer (plan 9.12)",
     "the last day 2026-08-07 is after the transfer cutoff 2022-10-01 (Act s. 99): the member is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk"
    ],
-   "last_error": null,
+   "last_error": "Print statement: Bad gateway - the service failed to handle your request | Page.goto: net::ERR_EMPTY_RESPONSE at http://desk:8080/cases/2/statement\nCall log:\n  - navigating to \"http://desk:8080/cases/2/statement\", waiting until \"load\"\n",
    "termination": {
     "request": {
      "termination_date": "2026-08-07",
@@ -582,7 +703,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -626,7 +764,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -670,7 +825,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -715,7 +887,25 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the stated termination date differs from the record's last day (2026-10-13); confirm with the employer (r. 6 s. 58(1))",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -758,7 +948,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -802,7 +1009,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -846,7 +1070,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -903,7 +1144,24 @@
      "high": "12839.97",
      "agrees": true
     },
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "service_months": 11,
+      "deferred_annual": "934.4950388888888888888888888888888888886",
+      "earliest_unreduced": "2034-12-01",
+      "rates_month": "2026-06",
+      "low": "10085.27",
+      "high": "12839.97",
+      "in_scope": true,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
    }
   },
   {
@@ -946,7 +1204,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -990,7 +1265,25 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -1034,7 +1327,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -1116,7 +1426,24 @@
      "high": "624818.39",
      "agrees": true
     },
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "service_months": 298,
+      "deferred_annual": "46980.9582222222222222222222222222222222",
+      "earliest_unreduced": "2035-04-01",
+      "rates_month": "2026-09",
+      "low": "478912.19",
+      "high": "624818.39",
+      "in_scope": true,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
    }
   },
   {
@@ -1174,7 +1501,25 @@
      "high": "310556.31",
      "agrees": true
     },
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "service_months": 181,
+      "deferred_annual": "24356.69236111111111111111111111111111112",
+      "earliest_unreduced": "2037-08-01",
+      "rates_month": "2026-05",
+      "low": "232022.96",
+      "high": "310556.31",
+      "in_scope": true,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the stated termination date differs from the record's last day (2026-06-18); confirm with the employer (r. 6 s. 58(1))",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
    }
   },
   {
@@ -1267,7 +1612,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -1361,7 +1723,25 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the stated termination date differs from the record's last day (2026-06-19); confirm with the employer (r. 6 s. 58(1))",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -1405,7 +1785,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -1464,7 +1861,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -1507,7 +1921,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -1580,7 +2011,24 @@
      "high": "171989.32",
      "agrees": true
     },
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "service_months": 137,
+      "deferred_annual": "13096.60709444444444444444444444444444445",
+      "earliest_unreduced": "2036-07-01",
+      "rates_month": "2026-05",
+      "low": "131032.88",
+      "high": "171989.32",
+      "in_scope": true,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
    }
   },
   {
@@ -1623,7 +2071,24 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -1667,7 +2132,25 @@
     },
     "date_flag_right": true,
     "transfer_right_agrees": true,
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "service_months": null,
+      "deferred_annual": null,
+      "earliest_unreduced": null,
+      "rates_month": null,
+      "low": null,
+      "high": null,
+      "in_scope": false,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the stated termination date differs from the record's last day (2026-07-16); confirm with the employer (r. 6 s. 58(1))",
+       "Act s. 99: within 10 years of the normal retirement date; immediate early pension and the r. 6 s. 58(5) statement are not built"
+      ]
+     }
+    }
    }
   },
   {
@@ -1724,7 +2207,25 @@
      "high": "393169.82",
      "agrees": true
     },
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "service_months": 184,
+      "deferred_annual": "27652.32551111111111111111111111111111112",
+      "earliest_unreduced": "2034-10-01",
+      "rates_month": "2026-06",
+      "low": "307682.07",
+      "high": "393169.82",
+      "in_scope": true,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
    }
   },
   {
@@ -1781,7 +2282,24 @@
      "high": "255539.70",
      "agrees": true
     },
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "service_months": 216,
+      "deferred_annual": "21133.83119999999999999999999999999999999",
+      "earliest_unreduced": "2038-02-01",
+      "rates_month": "2026-05",
+      "low": "191308.36",
+      "high": "255539.70",
+      "in_scope": true,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
    }
   },
   {
@@ -1889,7 +2407,25 @@
      "high": "204168.02",
      "agrees": true
     },
-    "oracle": "not compared: verify/README.md gives no termination function yet"
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "service_months": 197,
+      "deferred_annual": "16775.5153",
+      "earliest_unreduced": "2036-07-01",
+      "rates_month": "2026-10",
+      "low": "158048.20",
+      "high": "204168.02",
+      "in_scope": true,
+      "statement_due": "2027-01-24",
+      "review_reasons": [
+       "plan 9.12: every termination case is referred",
+       "R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))",
+       "SOP 3550.02: the value is a range, not determined with the published spreads"
+      ]
+     }
+    }
    }
   }
  ]
