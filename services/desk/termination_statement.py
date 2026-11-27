@@ -112,7 +112,7 @@ def render(c, page, money):
             "<table>" + "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in rows) + "</table>"
             f"<p style='font-size:12px'>{note}</p>"
             f"<p style='font-size:12px'>{t('Les numéros renvoient aux articles du texte du régime. Loi sur les régimes complémentaires de retraite (RLRQ c R-15.1) et son règlement (r. 6).', 'Numbers refer to sections of the plan text. Supplemental Pension Plans Act (CQLR c R-15.1) and its regulation (r. 6).')}</p>"
-            f"<p style='font-size:12px'>SAGIR-R {html.escape(c.get('legacy_no') or '-')} · {t('Demande', 'Request')} #{c['id']}</p>")
+            f"<p style='font-size:12px'>ENCLUME {html.escape(c.get('legacy_no') or '-')} · {t('Demande', 'Request')} #{c['id']}</p>")
     return page("Statement", body)
 
 
@@ -187,5 +187,5 @@ def render_immediate(c, page, money):
             "<table>" + "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in rows) + "</table>"
             f"<p style='font-size:12px'>{t('Votre fin de participation est survenue moins de 10 ans avant la date normale de retraite : la valeur de votre rente ne peut pas être transférée (Loi, art. 99). Pour demander le début de votre rente, écrivez au comité.', 'Your active membership ended less than 10 years before the normal retirement date: the value of your pension cannot be transferred (Act s. 99). To start your pension, write to the committee.')}</p>"
             f"<p style='font-size:12px'>{t('Les numéros renvoient aux articles du texte du régime. Loi sur les régimes complémentaires de retraite (RLRQ c R-15.1) et son règlement (r. 6).', 'Numbers refer to sections of the plan text. Supplemental Pension Plans Act (CQLR c R-15.1) and its regulation (r. 6).')}</p>"
-            f"<p style='font-size:12px'>SAGIR-R {html.escape(c.get('legacy_no') or '-')} · {t('Demande', 'Request')} #{c['id']}</p>")
+            f"<p style='font-size:12px'>ENCLUME {html.escape(c.get('legacy_no') or '-')} · {t('Demande', 'Request')} #{c['id']}</p>")
     return page("Statement", body)

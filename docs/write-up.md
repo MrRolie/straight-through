@@ -43,7 +43,7 @@ from arrival to statement sent with no human touch. The author decided that a cl
 untouched; only flagged cases reach the reviewer.
 
 The administration system is old: screens, no API. A clerk signs in, reads field codes, types dates as DDMMYYYY,
-confirms, and sometimes meets a "system busy" screen. Here that system (called SAGIR-R) is a simulation this project
+confirms, and sometimes meets a "system busy" screen. Here that system (called ENCLUME) is a simulation this project
 wrote, so the hard part of real screen automation, screens nobody here controls, is not tested.
 
 **The plan** (`plan/plan-text.md`, invented): the Pension Plan for the Salaried Employees of Ferronnerie Val-Brume
@@ -452,7 +452,7 @@ was sent.
 
 - **Desk.** The administration desk of the plan, and the Python service (`services/desk/`) that does its work.
 - **Robot.** The Playwright service that drives the old system's screens.
-- **Old system, SAGIR-R.** The simulated administration system, screens only.
+- **Old system, ENCLUME.** The simulated administration system, screens only.
 - **Gateway.** The service that holds the model key and makes every model call.
 - **Edge.** The small forwarder that publishes the screens' ports.
 - **Separate calculator, oracle.** The second implementation, in `verify/`, written by separate agent sessions of

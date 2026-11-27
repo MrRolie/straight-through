@@ -381,7 +381,7 @@ def statement(c):
             f"<p>{t('Régime de retraite des employés salariés de Ferronnerie Val-Brume inc. (FICTIF)', 'Pension Plan for the Salaried Employees of Ferronnerie Val-Brume inc. (FICTIONAL)')}</p>"
             "<table>" + "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in rows) + "</table>"
             f"<p style='font-size:12px'>{t('Les numéros renvoient aux articles du texte du régime. Loi sur les régimes complémentaires de retraite (RLRQ c R-15.1), art. 71, 72, 87. MGA et plafond : Agence du revenu du Canada.', 'Numbers refer to sections of the plan text. Supplemental Pension Plans Act (CQLR c R-15.1), ss. 71, 72, 87. YMPE and limit: Canada Revenue Agency.')}</p>"
-            f"<p style='font-size:12px'>SAGIR-R {html.escape(c.get('legacy_no') or '-')} · {t('Demande', 'Request')} #{c['id']}</p>")
+            f"<p style='font-size:12px'>ENCLUME {html.escape(c.get('legacy_no') or '-')} · {t('Demande', 'Request')} #{c['id']}</p>")
     return page("Statement", body)
 
 
