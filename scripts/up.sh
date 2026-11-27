@@ -13,73 +13,129 @@ envget() { grep -m1 "^$1=" .env | cut -d= -f2- || true; }     # .env is read, ne
 # made, while the project's volumes exist (they hold data encrypted or protected by the old one).
 N8N_IMAGE="$N8N_IMAGE" python3 -I - <<'PY'
 import os, re, secrets, subprocess, sys
-def refuse(msg):
-    sys.exit(f"up.sh: {msg}; nothing was changed.")
-def read(path):
-    return [x.rstrip("\n") for x in open(path, encoding="utf-8")]
-had = os.path.exists(".env")
-lines = read(".env" if had else ".env.example")
-cur = {x.split("=", 1)[0]: x.split("=", 1)[1] for x in lines if "=" in x and not x.startswith("#")}
-defaults = {"COMPOSE_PROJECT_NAME": "straight-through-desk", "BIND_ADDR": "127.0.0.1", "N8N_PORT": "8866",
-            "DESK_PORT": "8867", "LEGACY_PORT": "8868", "MODEL_KEY_FILE": "",
-            "ST_CONFIG": os.path.expanduser("~/.config/straight-through"), "COST_LEDGER_DIR": "", "CPM_WORKBOOK": ""}
-new = dict(cur)
-for k, d in defaults.items():
-    new[k] = os.environ.get(k) or cur.get(k) or d
-if had and cur.get("ST_CONFIG") and new["ST_CONFIG"] != cur["ST_CONFIG"]:
-    refuse("ST_CONFIG in the environment differs from the one in .env; it is set once (a new folder would mean new "
-           "secrets for the existing data)")
-for k, v in new.items():
-    if k != "N8N_OWNER_PASSWORD_HASH" and re.search(r"[\s'\"#$`]", v):
-        refuse(f"{k} holds a quote, '#', whitespace, '$' or a backtick, which .env cannot carry as is")
-cfg, here = new["ST_CONFIG"], os.path.realpath(".")
-if not os.path.isabs(cfg):
-    refuse("ST_CONFIG must be an absolute path")
-if os.path.commonpath([os.path.realpath(cfg), here]) == here:
-    refuse("ST_CONFIG must be outside this checkout")
-key = new["MODEL_KEY_FILE"]
-if not (key and os.path.isfile(key) and os.access(key, os.R_OK)):
-    refuse("set MODEL_KEY_FILE (in .env or the environment) to the path of a readable file holding your model key")
-new["RUNNERS_TOKEN"] = new.get("RUNNERS_TOKEN") or secrets.token_urlsafe(24)
-new["HOST_UID"] = new.get("HOST_UID") or str(os.getuid())
-new["HOST_GID"] = new.get("HOST_GID") or str(os.getgid())
+NAMES = ["n8n_encryption_key", "owner_password", "pg_password", "webhook_token", "reviewer_password"]
 
-names = ["n8n_encryption_key", "owner_password", "pg_password", "webhook_token", "reviewer_password"]
-missing = [n for n in names if not os.path.isfile(os.path.join(cfg, n)) or not os.path.getsize(os.path.join(cfg, n))]
-if missing:
-    vols = subprocess.run(["docker", "volume", "ls", "-q", "--filter",
-                           f"label=com.docker.compose.project={new['COMPOSE_PROJECT_NAME']}"],
-                          capture_output=True, text=True, check=True).stdout.split()
-    if vols:
+
+class Refused(Exception):
+    pass
+
+
+def refuse(msg):
+    raise Refused(msg + "; nothing was changed")
+
+
+def parse(path):
+    """KEY=value lines, comments and blank lines; anything else, or a key set twice, is refused by name."""
+    try:
+        lines = open(path, encoding="utf-8").read().splitlines()
+    except FileNotFoundError:
+        refuse(f"{path} is missing")
+    except UnicodeDecodeError:
+        refuse(f"{path} is not UTF-8 text")
+    vals = {}
+    for i, x in enumerate(lines, 1):
+        if not x.strip() or x.startswith("#"):
+            continue
+        m = re.fullmatch(r"([A-Z_][A-Z0-9_]*)=(.*)", x)
+        if not m:
+            refuse(f"{path} line {i} is not KEY=value (no 'export', no space before '=')")
+        if m[1] in vals:
+            refuse(f"{path} sets {m[1]} twice")
+        vals[m[1]] = m[2]
+    return lines, vals
+
+
+def volumes(project):
+    r = subprocess.run(["docker", "volume", "ls", "-q", "--filter", f"label=com.docker.compose.project={project}"],
+                       capture_output=True, text=True)
+    if r.returncode:
+        refuse("could not list the project's Docker volumes (is Docker running?)")
+    return r.stdout.split()
+
+
+def main():
+    _, known = parse(".env.example")
+    had = os.path.lexists(".env")
+    lines, cur = parse(".env" if had else ".env.example")
+    unknown = sorted(set(cur) - set(known))
+    if unknown:
+        refuse(f".env sets {', '.join(unknown)}, which .env.example does not name")
+    defaults = {"COMPOSE_PROJECT_NAME": "straight-through-desk", "BIND_ADDR": "127.0.0.1", "N8N_PORT": "8866",
+                "DESK_PORT": "8867", "LEGACY_PORT": "8868", "MODEL_KEY_FILE": "",
+                "ST_CONFIG": os.path.expanduser("~/.config/straight-through"), "COST_LEDGER_DIR": "", "CPM_WORKBOOK": ""}
+    new = dict(cur)
+    for k, d in defaults.items():
+        new[k] = os.environ.get(k) or cur.get(k) or d
+    project = new["COMPOSE_PROJECT_NAME"]
+    if had and cur.get("ST_CONFIG") and new["ST_CONFIG"] != cur["ST_CONFIG"]:
+        refuse("ST_CONFIG in the environment differs from the one in .env; it is set once (a new folder would mean "
+               "new secrets for the existing data)")
+    for k, v in new.items():
+        if k != "N8N_OWNER_PASSWORD_HASH" and re.search(r"[\s'\"#$`]", v):
+            refuse(f"{k} holds a quote, '#', whitespace, '$' or a backtick, which .env cannot carry as is")
+    cfg, here = new["ST_CONFIG"], os.path.realpath(".")
+    if not os.path.isabs(cfg):
+        refuse("ST_CONFIG must be an absolute path")
+    if os.path.commonpath([os.path.realpath(cfg), here]) == here:
+        refuse("ST_CONFIG must be outside this checkout")
+    if os.path.realpath(cfg) == os.path.realpath(os.path.expanduser("~")):
+        refuse("ST_CONFIG must not be the home folder")
+    if os.path.exists(cfg) and not os.path.isdir(cfg):
+        refuse("ST_CONFIG names a file, not a folder")
+    others = sorted(set(os.listdir(cfg)) - set(NAMES)) if os.path.isdir(cfg) else []
+    if others:
+        refuse(f"ST_CONFIG already holds {len(others)} other entr{'y' if len(others) == 1 else 'ies'} "
+               f"({', '.join(others[:3])}); give the secrets a folder of their own")
+    key = new["MODEL_KEY_FILE"]
+    if not (key and os.path.isfile(key) and os.access(key, os.R_OK)):
+        refuse("set MODEL_KEY_FILE (in .env or the environment) to the path of a readable file holding your model key")
+    if not had and volumes(project):
+        refuse(f"there is no .env, but the Compose project {project} has volumes; restore the .env they were made "
+               f"with, or remove them (docker compose -p {project} down -v) to start empty")
+    missing = [n for n in NAMES if not os.path.isfile(os.path.join(cfg, n)) or not os.path.getsize(os.path.join(cfg, n))]
+    if missing and volumes(project):
         refuse(f"{', '.join(missing)} missing from ST_CONFIG while the project's volumes exist; restore the files, "
                "or remove the volumes (docker compose down -v) to start empty")
-os.makedirs(cfg, mode=0o700, exist_ok=True)
-os.chmod(cfg, 0o700)
-old = os.umask(0o077)
-for n in missing:
-    with open(os.path.join(cfg, n), "w") as f:
-        f.write(secrets.token_urlsafe(32 if n == "n8n_encryption_key" else 18))
-os.umask(old)
-for n in names:   # the database's own user reads pg_password in its container; the folder keeps it from others
-    os.chmod(os.path.join(cfg, n), 0o644 if n == "pg_password" else 0o600)
-if not re.match(r"'?\$2", new.get("N8N_OWNER_PASSWORD_HASH", "")):
-    with open(os.path.join(cfg, "owner_password"), "rb") as pw:
-        h = subprocess.run(["docker", "run", "--rm", "-i", "--network", "none", "--entrypoint", "node", os.environ["N8N_IMAGE"],
-                            "-e", "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(require("
-                            "'/usr/local/lib/node_modules/n8n/node_modules/bcryptjs').hashSync(s.trim(),10)))"],
-                           stdin=pw, capture_output=True, text=True, check=True).stdout.strip()
-    if not h.startswith("$2"):
-        sys.exit("up.sh: the n8n image gave no password hash")
-    new["N8N_OWNER_PASSWORD_HASH"] = f"'{h}'"
+    new["RUNNERS_TOKEN"] = new.get("RUNNERS_TOKEN") or secrets.token_urlsafe(24)
+    new["HOST_UID"] = new.get("HOST_UID") or str(os.getuid())
+    new["HOST_GID"] = new.get("HOST_GID") or str(os.getgid())
 
-out = [f"{x.split('=', 1)[0]}={new[x.split('=', 1)[0]]}" if "=" in x and not x.startswith("#") else x for x in lines]
-out += [f"{k}={v}" for k, v in new.items() if k not in cur]
-old = os.umask(0o077)
-with open(".env.tmp", "w", encoding="utf-8") as f:
-    f.write("\n".join(out) + "\n")
-os.umask(old)
-os.chmod(".env.tmp", 0o600)
-os.replace(".env.tmp", ".env")
+    # Every check has passed: from here on, write.
+    os.makedirs(cfg, mode=0o700, exist_ok=True)
+    os.chmod(cfg, 0o700)
+    old = os.umask(0o077)
+    for n in missing:
+        with open(os.path.join(cfg, n), "w") as f:
+            f.write(secrets.token_urlsafe(32 if n == "n8n_encryption_key" else 18))
+    os.umask(old)
+    for n in NAMES:   # the database's own user reads pg_password in its container; the folder keeps it from others
+        os.chmod(os.path.join(cfg, n), 0o644 if n == "pg_password" else 0o600)
+    if not re.match(r"'?\$2", new.get("N8N_OWNER_PASSWORD_HASH", "")):
+        with open(os.path.join(cfg, "owner_password"), "rb") as pw:
+            h = subprocess.run(["docker", "run", "--rm", "-i", "--network", "none", "--entrypoint", "node",
+                                os.environ["N8N_IMAGE"], "-e", "let s='';process.stdin.on('data',d=>s+=d).on('end',"
+                                "()=>console.log(require('/usr/local/lib/node_modules/n8n/node_modules/bcryptjs')"
+                                ".hashSync(s.trim(),10)))"], stdin=pw, capture_output=True, text=True).stdout.strip()
+        if not h.startswith("$2"):
+            raise Refused("the n8n image gave no password hash; the secrets are in place, .env is not yet written")
+        new["N8N_OWNER_PASSWORD_HASH"] = f"'{h}'"
+    out = [f"{x.split('=', 1)[0]}={new[x.split('=', 1)[0]]}" if "=" in x and not x.startswith("#") else x
+           for x in lines]
+    out += [f"{k}={v}" for k, v in new.items() if k not in cur]
+    old = os.umask(0o077)
+    with open(".env.tmp", "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n")
+    os.umask(old)
+    os.chmod(".env.tmp", 0o600)
+    os.replace(".env.tmp", ".env")
+
+
+try:
+    main()
+except Refused as e:
+    sys.exit(f"up.sh: {e}.")
+except OSError as e:
+    sys.exit(f"up.sh: stopped: {e.strerror or e} ({e.filename or 'no file named'}).")
 PY
 ST_CONFIG="$(envget ST_CONFIG)"
 
