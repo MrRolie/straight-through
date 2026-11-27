@@ -187,7 +187,8 @@ class ExactArithmetic(unittest.TestCase):
 
 class MembershipWeightedFae(unittest.TestCase):
     """R18: the author ruled "salary paid while a member, averaged over the membership time in the three years"
-    (2026-11-26); the month weights, applied to the YMPE too, are the project's drafting, waiting for his look."""
+    (2026-11-26); the month weights, applied to the YMPE too, are the project's drafting, approved by the author
+    on 2026-11-27."""
 
     def test_joined_mid_window(self):
         # Joined 2025-07-01, start 2027-03-01: weights 2024 0, 2025 6, 2026 12.
