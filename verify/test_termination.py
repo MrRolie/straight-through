@@ -173,8 +173,10 @@ class PastCutoff(unittest.TestCase):
 
 
 class Rulings20261126(unittest.TestCase):
-    """R17 (start options after the day the request is received) and R18 (FAE weighted by months of
-    membership), ruled by the author on 2026-11-26."""
+    """R17 and R18. The author ruled (2026-11-26) "the first of a month after the day the request is received"
+    and "salary paid while a member, averaged over the membership time in the three years"; the details tested
+    here (month weights on the YMPE too, no amount when no month, the value on the R11 candidates) are the
+    project's drafting, waiting for his look."""
     VB100480 = {"sex": "M", "dob": "1969-02-09", "joined": "2024-12-01", "spouse": {"dob": "1972-01-19"},
                 "earnings": {"2023": 121093.68, "2024": 123168.77, "2025": 123581.46}}
 
