@@ -4,14 +4,16 @@
 R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the stated termination date is the last
 day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and R4 to R9
 and the four worked examples accepted as drafted. R16 rests on the author's approval of the separate calculator's
-readings on 2026-11-25. Added after those approvals and **waiting for the author**: section 11 and its worked
-examples (`docs/termination-examples.md`, "Section 11"); Readings R11 to R15, R17 and R18; in section 1, the two kinds of
-case; in section 6, the paragraph on the SOP 3530.06 branch and the two guards; R3's last sentence; and in
-Rounding, the exact arithmetic.
+readings on 2026-11-25. Also approved on 2026-11-26: section 11, its four worked examples (`docs/termination-examples.md`,
+"Section 11") and Readings R11 to R15, accepted as drafted; and two rulings that changed the plan text, R17 (plan
+9.3: a pension starts after the day the request is received) and R18 (plan 2.4: only salary paid while a member
+counts). Still **waiting for the author**: in section 1, the two kinds of case; in section 6, the paragraph on the
+SOP 3530.06 branch and the two guards; R3's last sentence; and in Rounding, the exact arithmetic.
 
 This page specifies how the desk handles a member who leaves employment before retirement (plan section 9,
 approved by the author on 2026-11-26). The author's rulings are marked as such. The readings are the project's:
-the author approved R1 to R10 on 2026-11-26 and R16 on 2026-11-25; see Status for what waits. The desk
+the author approved R1 to R15 on 2026-11-26 and R16 on 2026-11-25, and ruled R17 and R18 on 2026-11-26; see
+Status for what waits. The desk
 (`services/desk/termination.py`) and the separate calculator (`verify/termination.py`) each implement this page
 without importing the other; `tools/termination_examples.py` produced the worked examples.
 
@@ -37,7 +39,10 @@ reproduced; the Income Tax Regulations, C.R.C., c. 945, s. 8517 (Justice Laws, r
 ## 2. The deferred pension (Act s. 69; plan 9.2)
 
 - Credited service `S`: complete months from the date of joining to the termination date (plan 2.2).
-- FAE and average YMPE over the three calendar years before the termination year (plan 2.4, 2.5).
+- FAE and average YMPE over the three calendar years before the termination year (plan 2.4, 2.5), counting only
+  salary paid while a member (R18, as ruled): each year weighs `m_y / Σm`, `m_y` its complete months on or after
+  the date of joining (salary taken as paid evenly), and the YMPE takes the same weights; three full years give
+  1/3 each. No month of membership in the three years: no amount, review.
 - Annual pension `P = S/12 × (1.3% × min(FAE, avg YMPE) + 2.0% × max(FAE − avg YMPE, 0))` (plan 4.1), capped at
   `S/12 ×` the s. 8504 defined-benefit limit of the termination year (plan 4.2). A binding cap is a review reason.
 - `P` is payable from the normal retirement date `NRD` (plan 2.1), not indexed.
@@ -55,6 +60,9 @@ reproduced; the Income Tax Regulations, C.R.C., c. 945, s. 8517 (Justice Laws, r
   as ruled: complete months).
 - A member born on 29 February reaches an age on 28 February of a common year, and a month whose start day does not
   exist in the end month is complete on that month's last day (Reading R16, settled).
+- **The dates a statement offers** (section 10's early-start line and section 11's options) are also strictly after
+  the day the committee receives the request (plan 9.3 as ruled, R17), from `E`, the earliest such date. The value
+  (sections 5 and 6) keeps the candidates above: it is determined at the termination date.
 
 ## 4. The transfer right (Act ss. 98, 99; plan 9.6)
 
@@ -173,19 +181,17 @@ statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11); e
 (plan 9.12).
 
 - **The deferred pension** `P`: section 2, unchanged. No value is computed, so sections 5 to 9 do not apply.
-- **Start options:** every first of a month strictly after the termination date (R11) and from the first of a month
-  on or after the 55th birthday, up to and including `NRD`. For each, the reduction months of section 3 (points from
+- **Start options:** every first of a month strictly after both the termination date (R11) and the day the request
+  was received (plan 9.3, R17), from the first of a month on or after the 55th birthday, up to and including `NRD`;
+  no arrears. For each, the reduction months of section 3 (points from
   age only after termination) and the annual pension `P × (1 − 0.25% × months)`, rounded half up to the cent. `E`,
   the earliest option, is the date the pension may start; `U` as in section 3.
-- **A last day in the month before `NRD`** leaves `NRD` as the only option: the unreduced pension at the normal
-  retirement date (Reading R15). A last day on or after `NRD` leaves none: a postponed pension (plan 7.1), which the
-  desk refers to the reviewer with no statement.
+- **A last day or a receipt in the month before `NRD`** leaves `NRD` as the only option: the unreduced pension at
+  the normal retirement date (Reading R15). A last day, or a receipt, on or after `NRD` leaves none: a postponed
+  pension (plan 7.1), which the desk refers to the reviewer with no statement.
 - **The statement:**
   - 58(1): the termination date.
-  - 58(5)(a): `E`. When `E` is not after the day the request was received, the plan has no retroactive start
-    (Reading R17): the statement says beside the date that it has passed and that the committee will say whether
-    the pension can start then, with arrears, or only later; the (b) and (c) lines point to that note, and the
-    reviewer gets the reason. 58(5)(b): the pension at `E`, yearly and monthly, with its early-payment reduction (months ×
+  - 58(5)(a): `E`. 58(5)(b): the pension at `E`, yearly and monthly, with its early-payment reduction (months ×
     0.25%). The other adjustments 58(5)(b) names (an early benefit, a seizure, a transfer or partition of benefits,
     integration, postponement) are shown as none: the plan's formula has no integration adjustment (4.1), and
     **not built:** the old system holds no record of an early benefit, seizure or partition, so the reviewer
@@ -234,10 +240,10 @@ statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11); e
   service by a complete month.
 - **R11.** A deferred pension cannot start on the last day of active membership: the commencement candidates are
   the firsts of months strictly after the termination date. This differs from "on or after" only when the last day
-  is the first of a month. The project's reading (2026-11-26), pending the author's confirmation.
+  is the first of a month. The project's reading, approved by the author on 2026-11-26.
 
-The readings below were added with section 11 (2026-11-26) and are the project's, **pending the author**, except
-R16, settled by the author's approval of 2026-11-25.
+The readings below were added with section 11. The author approved R12 to R15 as drafted on 2026-11-26, settled
+R16 by the approval of 2026-11-25, and ruled R17 and R18 on 2026-11-26.
 
 - **R12.** SOP 3520.10 has the value use the most valuable optional form "within the member's control". With a
   spouse, the guaranteed form needs the spouse's waiver, so it is not within the member's control and SOP 3530.09
@@ -259,30 +265,23 @@ R16, settled by the author's approval of 2026-11-25.
   (`verify/README.md`, reading 1, as drafted). A 29 February birthday falls on 28 February in a common year, and a
   month whose start day does not exist in the end month is complete on that month's last day. The desk follows it
   in both paths (`statutes.anniversary`, `statutes.months_between`); before version 1.3 it read 1 March.
-- **R17.** A member whose earliest start `E` is not after the day the request was received: past the cutoff when
-  the committee learns of the termination on or after the first of the month that follows it, and with a transfer
-  right when the member is 55 or over (the early-start line of the transfer statement). "Not after", as the
-  retirement path refers a start date that is not after the request. The plan provides no retroactive start. Two
-  readings: the
-  pension may start at `E` with the arrears paid; or the options run only from the first of a month after the
-  statement. The desk takes neither: it shows `E`, says beside it that the date has passed, and gives the reviewer
-  the reason. Its flag tests the day received, not the day the statement is sent: under the second reading a start
-  that falls between the two would also be past, and the desk does not flag it. **Pending the author.**
-- **R18.** Earnings before the date of joining (plan 2.3, 2.4; applies to retirement as well as termination).
-  Plan 2.3 defines pensionable earnings as "the member's base salary paid in a calendar year", and 2.4 averages them
-  over the three calendar years before the year the pension starts (here, the termination year); 2.2 counts
-  membership from the date of joining. The text does not say whether salary paid before joining counts, nor what
-  applies with fewer than three calendar years of membership. (a) **As built:** every year's salary on the record
-  counts, so a recent joiner's FAE averages three full years. (b) Only salary paid while a member counts; then the
-  rule for fewer than three years (average over the years of membership, over months, or something else) is an open
-  question in itself. The generator writes a salary for every year 2018 to 2026 whatever the joining date, and both
-  calculators average what the record holds, so their agreement does not settle it. Affected labelled cases (a
-  joining date after 1 January of the first FAE year): terminations, term_tune 0005, 0007, 0009, 0015 (the only
-  refund case), 0016, 0027, 0030; term_heldout 0014, 0017, 0026, 0029, 0038, 0041, 0042 (the nearest to the refund
-  threshold), 0043, 0047, 0054; term_heldout2 0001, 0005, 0007, 0011, 0032, 0039, 0043, 0057, 0059; and three clean
-  retirements, term_heldout 0048 and 0057 and term_heldout2 0002. Also the section 11 example VB100480. Not
-  affected: the four approved termination examples and the approved retirement examples. Whichever way the author
-  rules, the plan text, the generator and perhaps the labelled sets follow. **Pending the author.**
+- **R17.** Ruled by the author on 2026-11-26, now plan 9.3: "A pension starts on the first day of a month that is
+  after the day the committee receives the member's request." The dates a statement offers are therefore firsts of
+  months strictly after both the termination date and the day received, from the 55th birthday, up to and including
+  `NRD`; `E` is the earliest; no arrears. A request received on or after `NRD` leaves no option: a postponed pension
+  (plan 7.1), review. The value is unchanged (sections 5 and 6, at the termination date). The retirement path keeps
+  referring a requested start that is not after the request.
+- **R18.** Ruled by the author on 2026-11-26, now plan 2.4: only salary paid while a member counts. Each FAE year
+  enters the average with weight `m_y / Σm` instead of 1/3, `m_y` the complete months of year `y` on or after the
+  date of joining (salary taken as paid evenly), for the earnings and the YMPE alike; with full membership in all
+  three years nothing changes; `Σm = 0` gives no amount and a review with that reason. Retirement and termination
+  alike, exact and rounded half up once. The generator is unchanged: it still writes a salary for every year,
+  and the record's full-year salary for a year of partial membership is weighted by its months. The labelled cases
+  it moves (a joining date after 1 January of the first FAE year): terminations term_tune 0005, 0007, 0009, 0015,
+  0016, 0027, 0030; term_heldout 0014, 0017, 0026, 0029, 0038, 0041, 0042, 0043, 0047, 0054; term_heldout2 0001, 0005,
+  0007, 0011, 0032, 0039, 0043, 0057, 0059; clean retirements term_heldout 0048 and 0057 and term_heldout2 0002; and
+  the section 11 example VB100480. Not moved: the four approved termination examples and the approved retirement
+  examples (their members joined before the FAE years).
 
 ## Rounding (decided 2026-11-26)
 

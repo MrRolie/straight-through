@@ -1,7 +1,7 @@
 """Retirement pension calculation and rule checks for the FICTIONAL plan.
 
-Each rule cites its source: the plan text (plan/plan-text.md, fictional, unreviewed
-draft), the Supplemental Pension Plans Act (CQLR c R-15.1), or the Income Tax
+Each rule cites its source: the plan text (plan/plan-text.md, fictional, approved by the
+author), the Supplemental Pension Plans Act (CQLR c R-15.1), or the Income Tax
 Regulations. Public figures come from rules/figures.json (CRA, cited there).
 
 `assess` returns the route and every reason. The model's own view of the request
@@ -84,21 +84,34 @@ def written(text, iso_date):
     return any(f in t for f in forms)
 
 
+def fae_months(joined, years):
+    """Plan 2.4 as ruled 2026-11-26 (R18): the months of each FAE year on or after the date of joining, complete
+    months counted from the later of the joining date and 1 January to the next 1 January (0 to 12)."""
+    return [max(0, min(12, months_between(max(joined, date(y, 1, 1)), date(y + 1, 1, 1)))) for y in years]
+
+
 def accrual(member, ret, service_m):
     """Plan 2.4, 2.5, 4.1 and 4.2, exactly: the one implementation of the formula. The figures are decimals taken
     from their text, so the arithmetic is rational and the half-up rounding (docs/termination.md, Rounding) sees a
-    true half cent as one (binary floats do not)."""
+    true half cent as one (binary floats do not). Plan 2.4 as ruled 2026-11-26 (R18): only salary paid while a
+    member counts, salary taken as paid evenly over the year, so each FAE year enters with weight m_y / sum(m) (m_y
+    its months of membership), earnings and YMPE alike; with full membership in all three years each weight is 1/3.
+    None when no FAE year has a month of membership."""
     years = [ret.year - 3, ret.year - 2, ret.year - 1]
+    months = fae_months(d(member["joined"]), years)
+    if not sum(months):
+        return None
+    w = [Fraction(n, sum(months)) for n in months]
     q = lambda x: Fraction(str(x))                                              # noqa: E731
-    fae = sum(q(member["earnings"][str(y)]) for y in years) / 3                  # plan 2.4
-    avg = sum(q(FIGURES["ympe"][str(y)]) for y in years) / 3                     # plan 2.5
+    fae = sum(wy * q(member["earnings"][str(y)]) for wy, y in zip(w, years))     # plan 2.4 (R18)
+    avg = sum(wy * q(FIGURES["ympe"][str(y)]) for wy, y in zip(w, years))        # plan 2.5, the same weights
     lower = Fraction(13, 1000) * min(fae, avg)                                   # plan 4.1
     upper = Fraction(2, 100) * max(fae - avg, 0)
     normal = Fraction(service_m, 12) * (lower + upper)
     limit = FIGURES["db_limit"].get(str(ret.year))                               # ITR s. 8504, plan 4.2
     cap = Fraction(service_m, 12) * q(limit) if limit else None
     return {"fae": fae, "avg_ympe": avg, "lower": lower, "upper": upper, "normal": normal, "cap": cap,
-            "capped": min(normal, cap) if cap is not None else normal}
+            "capped": min(normal, cap) if cap is not None else normal, "fae_months": months}
 
 
 def exact_pension(member, ret, service_m):
@@ -118,6 +131,9 @@ def calculate(member, ret):
     age_m = months_between(dob, ret)
     points_m = age_m + service_m                                                 # plan 2.6
     x = accrual(member, ret, service_m)                                          # plan 2.4, 2.5, 4.1, 4.2
+    if x is None:
+        return None, [f"no month of membership in the FAE years {years} (plan 2.4 as ruled 2026-11-26, R18): no "
+                      "amount is computed"]
     unreduced = age_m >= 62 * 12 or points_m >= 85 * 12                          # plan 5.2
     b62 = birthday(dob, 62)
     d85 = ret if unreduced else points_date(dob, joined, ret)
@@ -127,7 +143,8 @@ def calculate(member, ret):
     annual = capped * (1 - Fraction(str(REDUCTION_PER_MONTH)) * red_m)          # then the 5.3 reduction
     c = lambda v: float(termination.cents(v))                                    # noqa: E731  half up, exactly
     return {
-        "retirement_date": ret.isoformat(), "fae_years": years, "fae": c(x["fae"]), "avg_ympe": c(x["avg_ympe"]),
+        "retirement_date": ret.isoformat(), "fae_years": years, "fae_months": x["fae_months"],
+        "fae": c(x["fae"]), "avg_ympe": c(x["avg_ympe"]),
         "service_months": service_m, "service_years": round(service_m / 12, 4), "age_months": age_m,
         "points_months": points_m, "accrual_lower": c(x["lower"]), "accrual_upper": c(x["upper"]),
         "normal_annual": c(x["normal"]), "birthday_62": b62.isoformat(),

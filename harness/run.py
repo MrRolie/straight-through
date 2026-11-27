@@ -108,7 +108,7 @@ def termination_row(r, c, members, due=True):
                "termination_date", "service_months", "deferred_annual", "transfer_right", "transfer_cutoff",
                "earliest_unreduced", "rates_month", "low", "high", "first_payment", "balance", "limit_8517",
                "cash_above_limit", "refund", "statement_due", "normal_retirement_date", "immediate",
-               "earliest_start", "earliest_annual", "earliest_monthly", "earliest_before_received", "options")},
+               "earliest_start", "earliest_annual", "earliest_monthly", "received", "fae_months", "options")},
            "date_flag_right": flagged == (not want["date_confirmed"]),
            "transfer_right_agrees": k.get("transfer_right") == want["transfer_right"] if k else None}
     # A same-session regression (tools/termination_examples.py, written by the desk's author): never the oracle.
