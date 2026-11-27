@@ -27,8 +27,12 @@ MODEL_KEY_FILE=/path/to/your.key scripts/up.sh
 
 Settings live in `.env` (never committed). Copy `.env.example` to `.env` and edit it, or let `up.sh` make it;
 either way `up.sh` fills each empty setting with its default and each empty generated value (the n8n owner's
-password hash, the task runners' token), and never replaces a value that is set, except with one you give on its
-command line, as `MODEL_KEY_FILE` above, which it writes into `.env`. `.env.example` says what each setting is.
+password hash, the task runners' token, `HOST_UID` and `HOST_GID`), and never replaces a value that is set, except
+with one set in its environment: a variable on its command line, as `MODEL_KEY_FILE` above, or one exported in your
+shell profile, wins and is written into `.env`. `ST_CONFIG`, the folder of generated secrets, is set once: a
+different one in the environment is refused, as is a relative one or one inside the checkout. A value holding a
+quote, `#`, whitespace, `$` or a backtick is refused, and nothing is written until every value passes.
+`.env.example` says what each setting is.
 
 This generates local secrets (in `~/.config/straight-through/`, or `ST_CONFIG`; mode 700), fetches the CIA's
 workbook (below) into `data/runtime/sources/cia/`, generates the invented members into
