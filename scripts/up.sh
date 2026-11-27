@@ -117,6 +117,10 @@ def main():
     key = new["MODEL_KEY_FILE"]
     if not (key and os.path.isfile(key) and os.access(key, os.R_OK)):
         refuse("set MODEL_KEY_FILE (in .env or the environment) to the path of a readable file holding your model key")
+    led = new["COST_LEDGER_DIR"]        # no default: the month's cap sees only the ledger it is given
+    if not os.path.isabs(led):
+        refuse("set COST_LEDGER_DIR (in .env or the environment) to an absolute folder for the cost ledger, outside "
+               "this checkout; every checkout that uses the same model key must name the same folder")
     if not had and volumes(project):
         refuse(f"there is no .env, but the Compose project {project} has volumes; restore the .env they were made "
                f"with, or remove them (docker compose -p {project} down -v) to start empty")
@@ -184,7 +188,7 @@ fi
 got=$(sha256sum "$wb" | cut -d' ' -f1)
 [ "$got" = "$want" ] || { echo "$wb has sha256 $got, not $want (rules/sources.json): refused" >&2; exit 1; }
 
-mkdir -p data/runtime/{seed,legacy,desk,shots,costs}
+mkdir -p data/runtime/{seed,legacy,desk,shots} "$(envget COST_LEDGER_DIR)"   # made as you, before Docker would make it
 # Two checkouts must never drive one stack: refuse a project name another directory's compose file already uses.
 project=$(envget COMPOSE_PROJECT_NAME)
 other=$(docker compose ls -a --format json | python3 -I -c 'import json, sys
