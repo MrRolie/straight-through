@@ -266,7 +266,7 @@ at every step (`docs/measurements/drill-20261126T024554Z.md`).
 
 **Second run of `term_heldout`** (`docs/measurements/eval-term_heldout-20261126T025201Z.md`), after two changes not
 drawn from its results: commencement dates strictly after the last day (`docs/termination.md` R11, the project's
-reading pending the author's confirmation; a case built on the boundary, `tests/test_desk_termination.py`, now
+reading, then pending and approved by the author on 2026-11-26; a case built on the boundary, `tests/test_desk_termination.py`, now
 equals the separate calculator: 863,826.37 to 1,063,027.43; the desk took the calculator's reading there, so that
 agreement is not independent evidence), and the label's `received` set to the day each request
 was sent, so the s. 113 due date is compared. 52 requests (the 8 forms were skipped as already submitted), on the

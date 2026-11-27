@@ -79,7 +79,7 @@ need; this page is the map for reading the code behind it.
     first: it is why the product has this shape. Then plan section 9 and **`docs/termination.md`**, the
     specification the desk and the separate calculator each follow, approved by the author on 2026-11-26 with its
     readings (R1 to R10) and the Rounding rule; section 11 (past the transfer cutoff), its four examples and readings R11 to R15
-    were approved on 2026-11-26, and R17 (plan 9.3) and R18 (plan 2.4) ruled the same day; **`docs/termination-examples.md`**,
+    were approved on 2026-11-26, R17 (plan 9.3) and R18 (plan 2.4) ruled the same day, and their drafting and the page's last items approved on 2026-11-27; **`docs/termination-examples.md`**,
     four approved worked cases with every intermediate number (from `tools/termination_examples.py`) and, after
     them, the section 11 examples, whose figures the tool takes from the separate calculator; `plan/plan-data.json`, the plan's FICTIONAL degree of
     solvency; `rules/itr-8517.json`, the transfer limit's factor table.

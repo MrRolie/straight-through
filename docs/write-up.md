@@ -447,7 +447,7 @@ taught"). Three of its lessons shaped the product:
   export did not. A test now fails when they differ, and the robot's own error text reaches the case.
 
 **What was built.** The author approved plan section 9, the page's readings R1 to R10 and four worked examples
-on 2026-11-26 (what was added later waits: see the page's Status), and a Rounding rule was added the same day. The desk's termination code was written anew from the page (the
+on 2026-11-26 (what was added later was approved on 2026-11-26 and 2026-11-27: see the page's Status), and a Rounding rule was added the same day. The desk's termination code was written anew from the page (the
 spike's code was not copied): the transfer cutoff (the normal retirement date minus 10 years), the deferred
 pension, the reduction with points frozen at termination, every commencement date from 55 with the value at each
 (interest only before it, because the Act's s. 86 death benefit is the value itself), SOP 3530.06 at each end of
@@ -496,8 +496,8 @@ date grounding check flagged each. The drill held at every step
 ([drill-20261126T024554Z](measurements/drill-20261126T024554Z.md)).
 
 A boundary case then showed a reading the page left open: whether a deferred pension can start on the last day of
-active membership, when that day is the first of a month. The project now reads that it cannot (R11, pending the
-author's confirmation), as the separate calculator does (its T3); the desk changed to that reading, so the
+active membership, when that day is the first of a month. The project now reads that it cannot (R11, then pending; the
+author approved it on 2026-11-26), as the separate calculator does (its T3); the desk changed to that reading, so the
 agreement on this case is not independent evidence. On the built case the desk's range moved from
 864,879.11 to 1,063,797.85 to the calculator's 863,826.37 to 1,063,027.43. A second run of term_heldout
 ([eval-term_heldout-20261126T025201Z](measurements/eval-term_heldout-20261126T025201Z.md)) compared the s. 113 due
@@ -513,8 +513,8 @@ right and is entitled to a pension that may start at once. Version 1.2 sent that
 drafted. Version 1.3 specifies it first (`docs/termination.md` section 11, from r. 6 s. 58 read in the cached
 public text) and then builds it: every start date from the first of the month after the last day to the normal
 retirement date, each with its reduction and amount, and the r. 6 s. 58(5) statement (the start date, the amount
-and its reduction, the choices, and the items that are none for this plan). Section 11 and readings R12 to R15, R17 and R18 are
-the project's and wait for the author. The separate calculator was extended to the same cases by its own author,
+and its reduction, the choices, and the items that are none for this plan). Section 11 and readings R12 to R15, R17 and R18 were
+then the project's and waited for the author (approved on 2026-11-26 and 2026-11-27: section 7b). The separate calculator was extended to the same cases by its own author,
 and the harness compares every start option with it.
 
 Four smaller changes came from the agent review of version 1.2 (the fourth), none from a held-out result: a 29 February
@@ -557,7 +557,8 @@ plan 2.4: in the author's words, "only salary paid while a member, averaged over
 years". The project drafted how: each FAE year weighted by its months of membership, the average YMPE on the same
 weights, salary taken as paid evenly, a referral when no year has a month of membership, for retirement and
 termination alike; that drafting, R17's "the value is unchanged" and the statements' "earliest unreduced start
-offered" (the later of `U` and `E`) wait for the author's look. The desk and the separate calculator were changed apart, each from the ruling's text, and
+offered" (the later of `U` and `E`) were accepted as drafted by the author on 2026-11-27, with the specification's
+last waiting items and the separate calculator's readings 12 to 29 (its reading 23 staying the project's bounding reading). The desk and the separate calculator were changed apart, each from the ruling's text, and
 compared offline before any run; the four approved termination examples and the approved retirement examples did
 not move, and one section 11 example (VB100480) did.
 

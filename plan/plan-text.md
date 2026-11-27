@@ -21,8 +21,8 @@ years immediately before the calendar year in which the pension starts. Only sal
 averaged over the membership time in the three years. *(Added and approved by the author on 2026-11-26.)* Salary is
 taken as paid evenly over the year: each of the three years enters the average in proportion to its months of
 membership, and the Average YMPE (2.5) takes the same weights. If none of the three years has a month of membership,
-the request is referred to a reviewer. *(The project's drafting of the approved sentence: waiting for the author's
-look.)*
+the request is referred to a reviewer. *(The project's drafting of the approved sentence, accepted as drafted and
+approved by the author on 2026-11-27.)*
 2.5 **Average YMPE**: the average of the Year's Maximum Pensionable Earnings for the same three calendar years.
 2.6 **Points**: the member's age plus credited service, both in complete months, at the retirement date.
 
