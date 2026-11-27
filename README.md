@@ -25,20 +25,17 @@ Needs Docker with Compose, Python 3, `curl`, `sha256sum` and `ss`, and a file ho
 MODEL_KEY_FILE=/path/to/your.key scripts/up.sh
 ```
 
-Run it as it stands, without making a `.env` first. On its first run `up.sh` writes `.env` from `.env.example`
-with values it generates (the n8n owner's password hash and the task runners' token); a `.env` copied by hand
-lacks them. Any setting you want other than the default goes on the same line as the key, for example
-`BIND_ADDR=127.0.0.1 N8N_PORT=8866 DESK_PORT=8867 LEGACY_PORT=8868` (the defaults), `COMPOSE_PROJECT_NAME`,
-`COST_LEDGER_DIR` or `CPM_WORKBOOK` (`.env.example` says what each is). `up.sh` reads them from that first run's
-environment only, except `ST_CONFIG` (the folder of generated secrets), which it never reads from `.env`: if you
-set it, set it on every run of `up.sh`.
+Settings live in `.env` (never committed). Copy `.env.example` to `.env` and edit it, or let `up.sh` make it;
+either way `up.sh` fills each empty setting with its default and each empty generated value (the n8n owner's
+password hash, the task runners' token), and never replaces a value that is set, except with one you give on its
+command line, as `MODEL_KEY_FILE` above, which it writes into `.env`. `.env.example` says what each setting is.
 
 This generates local secrets (in `~/.config/straight-through/`, or `ST_CONFIG`; mode 700), fetches the CIA's
 workbook (below) into `data/runtime/sources/cia/`, generates the invented members into
 `data/runtime/seed/members.json`, builds and starts the services, loads
 the workflows, then runs two checks that can fail: no port listens on all interfaces, and no service but the
 gateway can open a connection out (the edge forwarder is the one other container with a route out; see below).
-It prints the addresses: the request form, the reviewer's screens (sign in as `reviewer` with the generated local
+It prints the addresses: the two request forms, the reviewer's screens (sign in as `reviewer` with the generated local
 password), the old system's screens, and the n8n editor (owner account with a generated local password).
 Everything binds `127.0.0.1` unless you set `BIND_ADDR`. `up.sh` refuses a Compose project name that another
 checkout's stack already uses. The cost ledger defaults to `data/costs/ledger.jsonl`, a tracked file that holds
@@ -50,7 +47,7 @@ on a shared LAN address without TLS.
 **One request by hand.** Take a member from `data/runtime/seed/members.json` (member number, given name, surname,
 date of birth, email, spouse): the desk checks the stated facts against the record. Retirement:
 `http://127.0.0.1:8866/form/retirement-request`; termination: `http://127.0.0.1:8866/form/termination-request`
-(`up.sh` prints only the first). A clean retirement goes straight through: the desk's list
+A clean retirement goes straight through: the desk's list
 (`http://127.0.0.1:8867/`) shows it `sent` with the old system's number, and `http://127.0.0.1:8867/cases/<n>/statement`
 shows the statement mailed. Every termination waits in the reviewer's queue, its statement drafted at the same
 address. The mail catcher publishes no port: email requests come from the harness (below), which sends them inside
