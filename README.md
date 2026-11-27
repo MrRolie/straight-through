@@ -31,8 +31,10 @@ password hash, the task runners' token, `HOST_UID` and `HOST_GID`), and never re
 with one set in its environment: a variable on its command line, as `MODEL_KEY_FILE` above, or one exported in your
 shell profile, wins and is written into `.env`. `ST_CONFIG`, the folder of generated secrets, is set once: a
 different one in the environment is refused, as is a relative one, one inside the checkout, the home folder, or
-a folder holding anything but its secrets. A value holding a
-quote, `#`, whitespace, `$` or a backtick is refused, and nothing is written until every value passes.
+a folder holding anything but its secrets. Each value must have its setting's shape: a path in printable ASCII
+without spaces or quotes, a port number, a project name of `[a-z0-9_-]`, a bind address that is an IPv4 or IPv6
+address (not `0.0.0.0` or `::`) or a host name. Anything else is refused, and nothing is written until every
+value passes.
 `.env` holds only `KEY=value` lines with the keys `.env.example` names, each once. `up.sh` rewrites it as a
 regular file, so a symlinked `.env` stops being shared with the file it pointed to.
 `.env.example` says what each setting is.
