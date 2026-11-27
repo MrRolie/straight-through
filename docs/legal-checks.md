@@ -2,7 +2,9 @@
 
 Decided by the author on 2026-11-25: both checks are built now. This page is the specification. The desk
 (`services/desk`) and the separate calculator (`verify/`) each implement it on their own; neither reads the
-other's code. A case that fails either check goes to the reviewer with the rule cited.
+other's code. A case that fails either check goes to the reviewer with the rule cited. The separate calculator's
+readings 12 to 27 for these checks (`verify/README.md`) were accepted as drafted and approved by the author on 2026-11-27; its reading
+23, survival to the normal retirement date (below), stays the project's bounding reading.
 
 ## 1. Income Tax Regulations, s. 8503(3)(c)(ii): early retirement
 
@@ -70,5 +72,5 @@ Expected: passes with a wide margin for this plan, whose reduction (3% a year) i
 - **Survival to the normal retirement date (the project's reading, bounding).** The normal pension is valued with
   the member and the spouse surviving to the normal retirement date with certainty: before that date the only
   discount is interest. This value is at least as large as under any reading that values a pre-retirement death
-  benefit (SOP 3520.05), so a pass under it holds under all of them. It is the project's reading, not a ruling of
-  the author's.
+  benefit (SOP 3520.05), so a pass under it holds under all of them. It stays the project's bounding reading, not a
+  ruling of the author's on how such a benefit is valued; the author accepted it as drafted on 2026-11-27.

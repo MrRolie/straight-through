@@ -61,7 +61,7 @@ def deferred(m, term):
     dob, joined = date.fromisoformat(m["dob"]), date.fromisoformat(m["joined"])
     S = months(joined, term)
     yrs = [term.year - 3, term.year - 2, term.year - 1]
-    # plan 2.4 (R18, ruled 2026-11-26; these weights are the project's drafting, waiting for the author): a year
+    # plan 2.4 (R18, ruled 2026-11-26; these weights are the project's drafting, approved 2026-11-27): a year
     # weighs its months of membership (firsts of months on or after the joining date); three full years weigh 1/3
     # each, computed as before
     mo = [sum(1 for k in range(1, 13) if date(y, k, 1) >= joined) for y in yrs]

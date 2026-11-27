@@ -87,7 +87,7 @@ def written(text, iso_date):
 def fae_months(joined, years):
     """Plan 2.4 (R18): the months of each FAE year on or after the date of joining, complete months counted from the
     later of the joining date and 1 January to the next 1 January (0 to 12). The project's drafting of the author's
-    ruling of 2026-11-26, waiting for the author (docs/termination.md, Status)."""
+    ruling of 2026-11-26, approved by the author on 2026-11-27 (docs/termination.md, Status)."""
     return [max(0, min(12, months_between(max(joined, date(y, 1, 1)), date(y + 1, 1, 1)))) for y in years]
 
 
@@ -96,7 +96,7 @@ def accrual(member, ret, service_m):
     from their text, so the arithmetic is rational and the half-up rounding (docs/termination.md, Rounding) sees a
     true half cent as one (binary floats do not). Plan 2.4, the author's ruling of 2026-11-26 (R18): "only salary
     paid while a member, averaged over the membership time in the three years". The project's drafting of it,
-    waiting for the author: salary taken as paid evenly over the year, so each FAE year enters with weight
+    approved by the author on 2026-11-27: salary taken as paid evenly over the year, so each FAE year enters with weight
     m_y / sum(m) (m_y its months of membership), earnings and YMPE alike, and None when no FAE year has a month of
     membership. With full membership in all three years each weight is 1/3."""
     years = [ret.year - 3, ret.year - 2, ret.year - 1]
