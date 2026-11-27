@@ -25,24 +25,52 @@ Needs Docker with Compose, Python 3, `curl`, `sha256sum` and `ss`, and a file ho
 MODEL_KEY_FILE=/path/to/your.key scripts/up.sh
 ```
 
-This generates local secrets (in `~/.config/straight-through/`, mode 700), builds and starts the services, loads
+Run it as it stands, without making a `.env` first. On its first run `up.sh` writes `.env` from `.env.example`
+with values it generates (the n8n owner's password hash and the task runners' token); a `.env` copied by hand
+lacks them. Any setting you want other than the default goes on the same line as the key, for example
+`BIND_ADDR=127.0.0.1 N8N_PORT=8866 DESK_PORT=8867 LEGACY_PORT=8868` (the defaults), `COMPOSE_PROJECT_NAME`,
+`COST_LEDGER_DIR` or `CPM_WORKBOOK` (`.env.example` says what each is). `up.sh` reads them from that first run's
+environment only, except `ST_CONFIG` (the folder of generated secrets), which it never reads from `.env`: if you
+set it, set it on every run of `up.sh`.
+
+This generates local secrets (in `~/.config/straight-through/`, or `ST_CONFIG`; mode 700), fetches the CIA's
+workbook (below) into `data/runtime/sources/cia/`, generates the invented members into
+`data/runtime/seed/members.json`, builds and starts the services, loads
 the workflows, then runs two checks that can fail: no port listens on all interfaces, and no service but the
 gateway can open a connection out (the edge forwarder is the one other container with a route out; see below).
 It prints the addresses: the request form, the reviewer's screens (sign in as `reviewer` with the generated local
 password), the old system's screens, and the n8n editor (owner account with a generated local password).
-Everything binds `127.0.0.1` unless you set `BIND_ADDR`. The Compose project name and the cost ledger's folder
-come from `.env` (`.env.example`); `up.sh` refuses a project name that another checkout's stack already uses.
+Everything binds `127.0.0.1` unless you set `BIND_ADDR`. `up.sh` refuses a Compose project name that another
+checkout's stack already uses. The cost ledger defaults to `data/costs/ledger.jsonl`, a tracked file that holds
+the author's own runs; the gateway's monthly cap counts every row of the current month, so set `COST_LEDGER_DIR`
+to a folder of your own to count only your spend.
 The reviewer's sign-in is HTTP basic authentication over plain HTTP: fine on loopback or a tailnet address, not
 on a shared LAN address without TLS.
 
-Then:
+**One request by hand.** Take a member from `data/runtime/seed/members.json` (member number, given name, surname,
+date of birth, email, spouse): the desk checks the stated facts against the record. Retirement:
+`http://127.0.0.1:8866/form/retirement-request`; termination: `http://127.0.0.1:8866/form/termination-request`
+(`up.sh` prints only the first). A clean retirement goes straight through: the desk's list
+(`http://127.0.0.1:8867/`) shows it `sent` with the old system's number, and `http://127.0.0.1:8867/cases/<n>/statement`
+shows the statement mailed. Every termination waits in the reviewer's queue, its statement drafted at the same
+address. The mail catcher publishes no port: email requests come from the harness (below), which sends them inside
+the stack. The forms make no model call.
+
+Then (each harness run makes up to 60 model calls, one per email request, through the gateway):
 
 ```
 docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60   # measure
 docker compose run --rm tools python -I harness/run.py --split term_heldout2 --n 60  # measure terminations
 docker compose run --rm tools python -I harness/mutated.py --split heldout7       # legal checks on a broken plan
 scripts/drill.sh                                                                  # failure drill
+scripts/check-listeners.sh; scripts/check-egress.sh                               # the two checks again
+docker compose down                                                               # stop (-v also deletes the data)
 ```
+
+The harness writes its reports into `docs/measurements/`; the drill prints its steps to the terminal (the drill
+reports in `docs/measurements/` were saved from that output) and approves one case in the reviewer's queue. The
+desk's and the old system's files sit under `data/runtime/` and survive `docker compose down -v`: move them aside
+for an empty start.
 
 ## How it is built
 
@@ -113,7 +141,7 @@ The story from discovery to production is `docs/write-up.md`; read the code in t
   published screens refusing anyone not signed in as the reviewer, an approval without its token, and the
   desk's API; the webhook refusing a missing or wrong token; a reviewer's approval and a double submit; a message
   the trigger skipped (the mailbox reconciliation refuses); queue reconciliation. Last run:
-  `docs/measurements/drill-20261126T024554Z.md` (version 1.2), every step held.
+  `docs/measurements/drill-20261127T022552Z.md` (version 1.3), every step held.
 - **The egress check** (`scripts/check-egress.sh`): every service but the gateway and edge must be attached to
   the internal network only, and a connection to the model host's address, resolved by the gateway, is tried
   from every service. It must connect from the gateway and be blocked from the others; a probe that did not run
@@ -128,9 +156,10 @@ The story from discovery to production is `docs/write-up.md`; read the code in t
   ends of the range, to the cent. `tests/test_desk_termination.py` holds the desk to the four worked examples the author
   accepted; without the CIA workbook those tests are reported skipped, not passed.
 - **The workflow export** must equal what `n8n/build_workflows.py` builds (`tests/test_workflows.py`).
-- **Unit tests**: `RULES=rules python3 -I -m unittest discover -s tests` (set `CPM_WORKBOOK` to the workbook's
-  path for the value tests: without it, the five that compute a commuted value are reported as skipped, never as
-  passed), and `python3 -I verify/test_oracle.py`.
+- **Unit tests**: `RULES=rules python3 -I -m unittest discover -s tests` (the value tests read the workbook from
+  `CPM_WORKBOOK`, by default `data/runtime/sources/cia/cpm2014-tables1.xlsx`, where `up.sh` puts it: without it,
+  the five that compute a commuted value are reported as skipped, never as passed), and the separate
+  calculator's, `python3 -I -m unittest discover -s verify` (retirement, legal checks and termination).
 
 ## Measured
 
