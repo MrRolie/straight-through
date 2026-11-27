@@ -226,6 +226,16 @@ Exact decimals as strings; values in cents as strings. When the value cannot be 
 published (2026-05 to 2026-10 are held), the three FAE years need a YMPE and the termination year a defined benefit
 limit (`rules/figures.json`). `oracle.py`'s own figure tables are tested equal to that file.
 
+### What the calculator does not check
+
+The calculator checks amounts, dates, options and scope (`in_scope`); review reasons are the desk's. It does not
+check: section 6's two guards (no range when SOP 3530.06 applies at one end only, or when the high-spread value
+exceeds the zero-spread value; by the spec's own argument they never fire for this plan); the R13 reason (a member
+already unreduced at the valuation date); the R3-window reason (a member between the 55th birthday and the cutoff,
+whose 58(5)(a) and (b) lines are not built); section 11's record reasons (no record of an early benefit, seizure,
+partition, transfer in or past-service purchase); and the printed earliest unreduced start offered, the later of
+U and E (the calculator returns U and E). Those rest on the desk's own tests alone.
+
 ### Readings taken for termination
 
 All of `docs/termination.md` is approved by the author: R1 to R16 and most of the text on 2026-11-26, and on
