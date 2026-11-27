@@ -176,60 +176,53 @@ member's record. Every run, including the ones whose results changed the desk, i
 
 ### Terminations (version 1.3)
 
-From `docs/measurements/eval-term_heldout2-20261126T032542Z.md`: held-out split `term_heldout2` (seed 1111, never
-used before), 60 requests (46 by email, 14 by the termination form), drawn only from members 401 to 500, added for
-this split, whom no earlier split used; 49 terminations, 3 retirement requests from active members, 4 retirement
-requests from members whose employment had ended, 4 other requests. Run on a stack started from empty, 2026-11-26,
-model gpt-5-nano with minimal reasoning. No reviewer acted during the run. Every reconciliation passed.
+**After the author's rulings of 2026-11-26** (section 11 approved; plan 9.3, R17: a pension starts after the day
+the request is received; plan 2.4, R18: only salary paid while a member counts, each FAE year weighted by its
+months of membership). From `docs/measurements/eval-term_heldout2-20261127T022332Z.md`: `term_heldout2` (seed
+1111, members 401 to 500) **run a second time, as a rerun after a rules change**: the prompt and the model are
+unchanged, so this is not a new held-out measurement of the model's reading; the split was first run on
+2026-11-26 (below, kept as dated history). Stack started from empty, 2026-11-27 (UTC), model gpt-5-nano with
+minimal reasoning; no reviewer acted; every reconciliation passed.
 
 | Measure | Result |
 |---|---|
 | Terminations sent to the reviewer (plan 9.12) | 49 / 49 |
-| Stated last day flagged exactly when the record does not confirm it | 49 / 49 (7 not confirmed: 5 differ from the record, 2 with no end on record) |
-| Transfer right as the label's rule gives it | 49 / 49; 12 with a transfer right, all 12 valued; 37 past the cutoff |
-| Past the cutoff: a r. 6 s. 58(5) statement drafted | 35 of 37; the other 2 left employment after the normal retirement date (a postponed pension, plan 7.1: review, no statement), and the separate calculator also gives them no option |
-| Against the separate calculator, on the label's member and request: transfer right and s. 113 due date (`received` = the day sent); in scope also service, deferred pension, earliest unreduced date, rates month and both ends; past the cutoff also service, deferred pension, earliest unreduced date, normal retirement date and every start option's date, reduction and amount | 49 / 49 agree, to the cent; 2,176 start options compared (`...-rescored.md`, the same records scored again to print these counts) |
-| The Rounding rule's pieces against the separate calculator (`docs/measurements/term-pieces-term_heldout2-20261126.md`) | 12 of 12 valued cases agree on all eight figures |
-| s. 8517 limit inside the range / small-benefit refund right | 6 of 12 / 0 of 12 |
-| Retirement requests | 3 / 3 clean and sent, amounts and both legal checks equal to the separate calculator; the 4 from members whose employment had ended went to review |
+| Stated last day flagged exactly when the record does not confirm it | 49 / 49 |
+| Transfer right as the label's rule gives it | 49 / 49; 12 valued, 37 past the cutoff |
+| Past the cutoff: a r. 6 s. 58(5) statement drafted | 35 of 37; the other 2 left employment after the normal retirement date (postponed, plan 7.1), and the separate calculator also gives them no option |
+| Against the separate calculator (its version with the same rulings), on the label's member and request: transfer right and s. 113 due date; in scope also service, deferred pension, earliest unreduced date, rates month and both ends; past the cutoff also service, deferred pension, earliest unreduced date, normal retirement date and every start option's date, reduction, annual and monthly amount | 49 / 49 agree, to the cent; 2,100 start options compared, every one after the day the request was received (2026-11-27) |
+| Terminations whose FAE years include months before joining (R18 weights) | 9, all agreeing with the separate calculator |
+| The Rounding rule's pieces against the separate calculator (`docs/measurements/term-pieces-term_heldout2-20261127.md`) | 12 of 12 valued cases agree on all eight figures |
+| Retirement requests | 3 / 3 clean and sent, amounts and both legal checks equal to the separate calculator |
 | Needed review but went out clean | 0 / 60 |
-| Extraction errors, by field | request type, member number, surname, last day of employment (56 scored), retirement date: 0; date of birth 2 / 60 (written day first, read month first; each a mismatch with the record, so review); language 15 / 60 |
+| Extraction errors, by field | last day of employment 0 / 56; date of birth 2 / 60 (day first read month first, each a mismatch, so review); language 13 / 60 |
 | Model cost | 0.0031 USD for the run |
 
-What changed before this run, none of it drawn from a held-out split's results: the r. 6 s. 58(5) statement for
-members past the cutoff (`docs/termination.md` section 11 and readings R12 to R15, R17 and R18, the project's, pending the
-author); the pension computed as an exact fraction, so a true half cent rounds up (an offline comparison found the
-desk rounding such amounts down where binary floating point put them a hair below; `tests/test_desk_termination.py`
-works one by hand: 51,349.935 exactly); a 29 February birthday reaching an age on 28 February in a common year, as the author approved for the separate
-calculator (R16; it crashed the desk before); no range and no statement when the band's ends would not bound the value; the robot's reuse check now
-matches the dossier's type and date too. That offline comparison is not a tracked run, so it gives no counts here;
-it also found the separate calculator rounding some exact half cents down (none occurred in this run). The
-calculator has since moved to exact arithmetic, rounding half up once; the harness reads its cents fields
-(`deferred_annual_cents`, `annual_cents`), and the same offline comparison, rerun, found no difference.
-A 29 February birthday cannot occur in the labelled sets (the generator draws days 1 to 28); a test holds a
-constructed one, and runs the separate calculator on it to compare all 78 start options (date, reduction and
-amount).
+`heldout7` was also rerun after the rules change, on the same stack (`docs/measurements/eval-heldout7-20261127T022435Z.md`,
+the prompt unchanged): 27 / 60 straight-through as before, 0 missed, 27 of 27 amounts and both legal checks equal to
+the separate calculator; its members joined long before their FAE years, so R18 moves none of them. The two
+"leaving at the end of the month" messages now get an invented last day of 2026-11-30 (the model's reading, not
+in the text); the date grounding check flagged both, and both went to review. The failure drill on this stack (`docs/measurements/drill-20261127T022552Z.md`) held at every step; it approved a
+58(5) case from the rerun, entered as type T (T-000034), one statement to the member.
 
-The limits of version 1.2 apply. Every termination waits for the reviewer, so no statement was entered or sent in
-the run. After it, the failure drill (`docs/measurements/drill-20261126T033409Z.md`) approved one 58(5) case from
-it: entered as type T through the screens (T-000007), one statement to the member's mailbox; every step held. The 58(5)
-statement says "none" for early benefits, seizures and partitions because the old system holds no such record; the
-reviewer confirms it on each case, and likewise for transfers in and purchases of service.
+**The first run of `term_heldout2`** (`docs/measurements/eval-term_heldout2-20261126T032542Z.md`, 2026-11-26,
+before the rulings; kept as dated history, and the file says it was restored after a rescore overwrote it): 46
+emails and 14 forms, never used before; 49 / 49 terminations to review and agreeing with the separate calculator
+as it then stood (2,176 start options); 3 / 3 retirements clean and equal; date of birth 2 / 60, language 15 / 60;
+0.0031 USD. Between that run and the rulings an agent review found that its 58(5) statements offered 27 of 35
+members a start date already past when the request arrived; the author's R17 settled it (plan 9.3), and R18 moved
+the deferred pension of the 9 members who joined during their FAE years. Other changes since that run, none drawn
+from a held-out result: plan 4.1 implemented once, exactly, so the retirement annual also rounds half up exactly
+(a true half cent such as 24,190.435 had printed as .43); a 29 February birthday reaches an age on 28 February
+(R16); the annuity-purchase line read from the plan data; the spouse's waiver (Act s. 88.1) named; French
+termination statements write numbers the French way (20,50 %, 2 849,29 $); the harness compares each start
+option's monthly amount. Four section 11 worked examples, figures from the separate calculator, are in
+`docs/termination-examples.md`. A 29 February birthday cannot occur in the labelled sets (the generator draws days
+1 to 28); a test holds a constructed one and compares all its start options with the separate calculator.
 
-**After the run** (the fifth agent review, none of it scored by a run): that statement told 27 of the 35 members
-past the cutoff that the pension "may start" on a date already past when the request arrived, and the drill mailed
-one such statement. The desk now says beside the date that it has passed, gives the reviewer a reason, and the
-choice between a retroactive start with arrears and options only from a later date waits for the author (R17).
-Also: the annuity-purchase line is read from the plan data; the member who is 55 or over but before the cutoff
-gets a reason for the 58(5) lines the transfer statement lacks; plan 4.1 has one implementation, exact, and the
-retirement annual now rounds half up exactly (a true half cent such as 24,190.435 had printed as .43); the spouse's
-waiver (Act s. 88.1) is named; French termination statements write numbers the French way (20,50 %,
-2 849,29 $); the harness compares each 58(5)
-option's monthly amount too. Four section 11 worked examples, with figures from the separate calculator, are in
-`docs/termination-examples.md` and wait for the author. The transfer statement's early-start line gets the same
-R17 note and reason when its first date is already past. Reading R18 puts a question the plan text leaves open to
-the author: whether salary paid before the date of joining counts in the final average earnings (as built, it
-does), which touches 26 labelled terminations and three clean retirements, listed in `docs/termination.md`.
+Every termination waits for the reviewer, so no statement was entered or sent in a run; the drill approves one.
+The 58(5) statement says "none" for early benefits, seizures, partitions, transfers in and purchases of service
+because the old system holds no such record; the reviewer confirms it on each case.
 
 ### Terminations (version 1.2)
 

@@ -109,4 +109,9 @@ split; the `heldout` split is never used to change it.
   58(5) statement flags an earliest start already past at receipt (R17, pending); plan 4.1 computed once, exactly,
   for both paths, so the retirement annual rounds half up exactly; section 11 worked examples drafted from the
   separate calculator; the restored as-run report marks itself restored.
+- 2026-11-27 (UTC), after the author's rulings of 2026-11-26 (plan 9.3, R17; plan 2.4, R18), no prompt change:
+  `eval-term_heldout2-20261127T022332Z` and `eval-heldout7-20261127T022435Z`, reruns after a rules change on a
+  stack started from empty, so that no stored case predates the rulings. Not new held-out measurements: both
+  splits had been run before. heldout7's two "end of the month" messages got an invented last day of 2026-11-30;
+  the date grounding check flagged both.
 

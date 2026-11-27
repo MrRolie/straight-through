@@ -547,6 +547,27 @@ difference. No reviewer acted during the run;
 afterwards the failure drill ([drill-20261126T033409Z](measurements/drill-20261126T033409Z.md)) approved one 58(5)
 case from it, which was entered as type T (T-000007) and its one statement sent, and every other step held.
 
+## 7b. The author's rulings of 2026-11-26, and a rerun
+
+The author accepted section 11, its four examples and readings R11 to R15 as drafted, and ruled on the two
+questions the reviews had raised. **R17** became plan 9.3: a pension starts on the first of a month after the day
+the committee receives the request. The statements now offer only such dates (the value is still determined at the
+termination date), so the past-start note of the fifth review could no longer fire and was removed. **R18** became
+plan 2.4: only salary paid while a member counts, each FAE year weighted by its months of membership, for retirement
+and termination alike. The desk and the separate calculator were changed apart, each from the ruling's text, and
+compared offline before any run; the four approved termination examples and the approved retirement examples did
+not move, and one section 11 example (VB100480) did.
+
+So that no stored case predates the rulings, the stack was started again from empty and two splits were **rerun
+after the rules change**, with the prompt unchanged: `term_heldout2`
+([eval-term_heldout2-20261127T022332Z](measurements/eval-term_heldout2-20261127T022332Z.md)), 49 of 49
+terminations agreeing with the separate calculator, 2,100 start options all after the day received, 9 members
+with R18 weights; and `heldout7` ([eval-heldout7-20261127T022435Z](measurements/eval-heldout7-20261127T022435Z.md)),
+27 of 60 straight-through and 27 of 27 amounts equal, as before. These are reruns, not new held-out measurements:
+both splits had been run before, and the earlier reports stay as dated history. The failure drill on the same stack held at every step
+([drill-20261127T022552Z](measurements/drill-20261127T022552Z.md)) and approved a 58(5) case, entered as type T and
+sent.
+
 ## 8. What a production run would still need
 
 - **Real mail.** The mailbox here is a local catcher. A production desk needs a real mailbox, with its own
@@ -569,7 +590,7 @@ case from it, which was entered as type T (T-000007) and its one statement sent,
   - log retention;
   - backups of the desk's database and of n8n's;
   - a runbook for re-driving failed cases.
-- **Termination, what is left.** The author's look at section 11, its worked examples and readings R11 to R15, R17 and R18 (earnings before joining); the s. 66 refund test
+- **Termination, what is left.** The author's look at the parts the page's Status still lists; the s. 66 refund test
   past the transfer cutoff (R14); a record of early benefits, seizures and partitions for r. 6 s. 58(5)(b); the
   58(5) lines for a member in the month between the 55th birthday and the cutoff (R3); r. 6 s. 58(3); Act ss. 144 to 145.1; interest to the payment date and the 9-month recomputation as
   computed amounts; the actual spreads, which only paid data gives, so a reviewer sets the value paid; the
