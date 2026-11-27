@@ -86,9 +86,10 @@ The gates are checked in the order of this table; the first that applies returns
 
 Readings 1 to 11 below were the oracle's own; the author approved them on 2026-11-25 ("the rest as drafted",
 which covers reading 1, the 29 February birthday), after ruling reading 3 (complete months) the same day.
-The later readings, 12 to 27 (legal checks) and T1 to T15 (termination), are pending the author's look unless
-marked otherwise. A disagreement with the automation on a pending reading is a reading difference to be ruled
-on, not a bug on either side.
+Readings 12 to 27 (legal checks) and 28 and 29 (R17, R18) were approved by the author on 2026-11-27 ("accept as
+drafted"), except reading 23, which stays the project's bounding reading. The termination readings T1 to T15 are
+marked one by one; what no ruling covers is pending (listed at the head of that section). A disagreement with the
+automation on a pending reading is a reading difference to be ruled on, not a bug on either side.
 
 1. **Month arithmetic at month ends (29 February births, joins on the 29th to 31st).** The plan counts
    "complete months" but does not say when a month is complete if the start day does not exist in the end
@@ -153,7 +154,9 @@ in this repository.
 
 ### Readings taken for the legal checks
 
-None of these has been checked by an actuary; the ones marked *unverified* rest on no text at all.
+Approved by the author on 2026-11-27 (accepted as drafted), except reading 23, which stays the project's
+bounding reading. None of these has been checked by an actuary; the ones marked *unverified* rest on no text
+at all.
 
 12. **Y of s. 8503 counts complete months** from the start date to the earliest of A, B and C (the
     specification's stated reading). A date already passed gives Y = 0. C is searched from the start date
@@ -227,7 +230,10 @@ limit (`rules/figures.json`). `oracle.py`'s own figure tables are tested equal t
 
 Where a reading states the same rule as one of the spec's readings that the author accepted or ruled on
 2026-11-26 (R1, R4 to R9 and R11 to R15 accepted as drafted; R2, R3 and R10 ruled), it is marked **approved** with the R number;
-where only part of it is, only that part is marked. Everything else is pending the author's look.
+where only part of it is, only that part is marked; the R17 and R18 drafting the author approved on 2026-11-27
+is marked the same way. Pending, because no ruling covers them: T1's counting to the last day itself, T2, T4, T5,
+T7's age fraction in days, T8, T10's strict "under", T11, T12's request keys and s. 113 due date, T13, T14's
+missing earnings record, and T15 apart from its cutoff and its start options.
 
 T1. **Credited service** = complete months from the date of joining to the termination date itself (plan 9.1, "as
     if it were a retirement date", and spec section 2, "to the termination date"), the termination date being the
@@ -272,7 +278,8 @@ T12. **The request** (contract set 2026-11-26): `received` is taken as the day t
 T13. **Inner corners** outside the two ends add a review reason; nothing is clamped.
 T14. **An FAE year without earnings** stops the calculation with a review reason. *(Since R18, 2026-11-26: only
     a year with at least one month of membership; with no month in all three years there is no FAE and no amount,
-    with a review reason.)*
+    with a review reason; approved by the author on 2026-11-27 as part of the R18 drafting. A missing earnings
+    record for a year with months of membership: pending.)*
 T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `in_scope` and `transfer_right` are
     false; the deferred pension (service and FAE frozen at the last day), the options (every first of a month
     strictly after the last day, from the 55th birthday, up to NRD, with frozen-points reductions as within the
@@ -280,12 +287,14 @@ T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `
     the review reason "s. 66 past the cutoff: open for the author". A last day on or after the last start before
     NRD leaves no option: postponed retirement is not built (plan 7.1), a review reason. No rates are needed: the
     figures in `rules/figures.json` alone allow termination years 2026 and 2027; the labelled set uses
-    2026-06-01 to 2026-11-30. *The cutoff at NRD minus 10 years: approved (R3, 2026-11-26); the rest: pending.*
+    2026-06-01 to 2026-11-30. *The cutoff at NRD minus 10 years: approved (R3, 2026-11-26); the start options:
+    approved (R17 drafting, 2026-11-27); the rest: pending.*
 
 ## R17 and R18: the author's rulings of 2026-11-26 and the project's drafting
 
-**R18 (plan 2.4).** The author ruled, in his words: "salary paid while a member, averaged over the membership time
-in the three years". The rest is the project's drafting, waiting for his look: each of the three FAE years enters
+**R18 (plan 2.4).** The author's ruling of 2026-11-26, verbatim: "salary paid while a member, averaged over the
+membership time in the three years". The project's drafting around it, approved by the author on 2026-11-27
+(accepted as drafted): each of the three FAE years enters
 plan 4.1's average with weight m_y / sum(m), where m_y is the number of months of year y on or after the date of
 joining (salary taken as paid evenly over the year); the Average YMPE takes the same weights; with full
 membership in all three years this equals the plain average; if sum(m) = 0 there is no FAE and no amount, with a
@@ -293,8 +302,8 @@ review reason. Both paths (`oracle.py`, `termination.py`); exact arithmetic, hal
 three-year average of reading 9's context and of T2 (the FAE years are still those before the termination year)
 and narrows T14.
 
-**R17 (plan 9.3).** The author ruled, in his words: "the first of a month after the day the request is
-received". The rest is the project's drafting, waiting for his look: every termination statement's start options
+**R17 (plan 9.3).** The author's ruling of 2026-11-26, verbatim: "the first of a month after the day the request
+is received". The project's drafting around it, approved by the author on 2026-11-27 (accepted as drafted): every termination statement's start options
 (the transfer statement's early-start options and the s. 58(5) options past the cutoff) are the firsts of months
 strictly after both the termination date and the day the request was received, from the 55th birthday up to and
 including the NRD; E (`earliest_start`) is the first; no arrears; a request received on or after the NRD leaves
@@ -304,6 +313,7 @@ date with the R11 candidates (T3), and U (`earliest_unreduced`) is taken from th
 
 28. **A month of membership (R18 drafting)** counts when its first day is on or after the date of joining, so a member
     who joins on the 15th earns no weight for that month. Every generated member joins on the 1st, where this is
-    exact. *Pending.*
+    exact. *Approved by the author on 2026-11-27.*
 29. **U and E (R17 drafting).** U stays the first of the value's candidates (R11) with no reduction, so it can fall before
-    E when the request arrives late; the options list shows each start's own reduction. *Pending.*
+    E when the request arrives late; the options list shows each start's own reduction. *Approved by the author
+    on 2026-11-27.*
