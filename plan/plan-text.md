@@ -17,7 +17,12 @@ R-15.1) and with the Canada Revenue Agency as a registered pension plan under th
 complete months and expressed in years (months / 12).
 2.3 **Pensionable earnings**: the member's base salary paid in a calendar year.
 2.4 **Final average earnings (FAE)**: the average of the member's pensionable earnings in the three calendar
-years immediately before the calendar year in which the pension starts.
+years immediately before the calendar year in which the pension starts. Only salary paid while a member counts,
+averaged over the membership time in the three years. *(Added and approved by the author on 2026-11-26.)* Salary is
+taken as paid evenly over the year: each of the three years enters the average in proportion to its months of
+membership, and the Average YMPE (2.5) takes the same weights. If none of the three years has a month of membership,
+the request is referred to a reviewer. *(The project's drafting of the approved sentence: waiting for the author's
+look.)*
 2.5 **Average YMPE**: the average of the Year's Maximum Pensionable Earnings for the same three calendar years.
 2.6 **Points**: the member's age plus credited service, both in complete months, at the retirement date.
 
@@ -57,7 +62,7 @@ birth, each matching the plan's record, and arrives through the plan's form or f
 Any other request is referred to a reviewer.
 
 ## 9. Termination of active membership
-The author has not reviewed this section. Its specification is `docs/termination.md`.
+Its specification is `docs/termination.md`.
 
 9.1 A member whose employment ends before a pension starts ceases to be an active member on the termination date.
 Credited service (2.2), FAE (2.4) and the Average YMPE (2.5) are determined at the termination date, as if it were a
@@ -65,7 +70,9 @@ retirement date.
 9.2 The member is entitled to a deferred pension equal to the section 4 pension accrued at the termination date,
 payable from the normal retirement date (s. 69 of the Act), not indexed.
 9.3 The member may have the deferred pension start on the first day of any month from age 55 (s. 71 of the Act).
-Sections 5.2 and 5.3 apply, with points counting credited service only to the termination date.
+Sections 5.2 and 5.3 apply, with points counting credited service only to the termination date. A pension starts on
+the first day of a month that is after the day the committee receives the member's request. *(Added and approved by
+the author on 2026-11-26.)*
 9.4 Section 6 applies when the pension starts.
 9.5 If the member dies before the pension starts, the spouse, or failing a spouse the member's successors, receives
 the value of the deferred pension, determined without mortality before the first payment (s. 86 of the Act).

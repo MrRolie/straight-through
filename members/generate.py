@@ -73,7 +73,8 @@ def main():
     # 300: the first 200 are the members every split up to heldout6 drew from (the generator draws them in
     # order, so they are unchanged); 201-300 were added for heldout7, whose members no earlier split has seen.
     # 301-400: the termination pool (see member()); no split before the termination splits drew from it.
-    ap.add_argument("--members", type=int, default=400)
+    # 401-500: a second termination pool, drawn the same way, for term_heldout2 (1-400 are unchanged).
+    ap.add_argument("--members", type=int, default=500)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     rng = random.Random(a.seed)

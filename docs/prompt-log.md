@@ -86,3 +86,32 @@ split; the `heldout` split is never used to change it.
   change.
 - 2026-11-26, `drill-20261126T024554Z`: the drill on version 1.2. A first attempt stopped at "approve" because it
   picked a termination case with no statement (approval refused, 409); the drill now picks an approvable case.
+- 2026-11-26, version 1.3 (not from a split's results): no prompt or schema change. The desk drafts the r. 6
+  s. 58(5) statement past the transfer cutoff; members 401-500 and `term_heldout2` (seed 1111) were added, with
+  members 1-400 and every earlier split byte-for-byte unchanged.
+- 2026-11-26, `eval-term_heldout2-20261126T032542Z` (seed 1111, members 401-500, never used before, 46 emails and 14
+  forms, stack started from empty): the run the README cites for version 1.3. Two dates of birth written day first
+  were read month first (each a mismatch, so review); language 15 / 60, as before. No prompt change.
+  `term_heldout2` is now spent. A rescore of the same records (`...-rescored`) adds the past-cutoff counts; it
+  overwrote the as-run report file first, which was restored from the run's printed output and the rescore (they
+  differ only in elapsed time, note and one row label). The harness now writes a rescore to its own file.
+- 2026-11-26, after `eval-term_heldout2-20261126T032542Z`: its drafted statements were rendered on the desk to look
+  at them, and the 58(5) wording of a first start date that is already unreduced was changed ("unreduced" in place
+  of "a reduction of 0 months"). That change came from looking at the held-out split's cases; it changes words
+  only, and it was not scored.
+- 2026-11-26, version 1.3, not from a split's results: a 29 February birthday now falls on 28 February in a common
+  year in both the retirement and the termination paths, with a month complete on its last day when its start day
+  does not exist (R16), the reading the author approved for the separate calculator on 2026-11-25. The labelled
+  sets hold no such birthday, so no run changes.
+- 2026-11-26, version 1.3: main's separate calculator, now exact (half up once, with `deferred_annual_cents` and
+  `annual_cents`), merged in; the harness compares against those cents fields. No run and no model call.
+- 2026-11-26, version 1.3 after the fifth agent review (not from a split's results, no run, no model call): the
+  58(5) statement flags an earliest start already past at receipt (R17, pending); plan 4.1 computed once, exactly,
+  for both paths, so the retirement annual rounds half up exactly; section 11 worked examples drafted from the
+  separate calculator; the restored as-run report marks itself restored.
+- 2026-11-27 (UTC), after the author's rulings of 2026-11-26 (plan 9.3, R17; plan 2.4, R18), no prompt change:
+  `eval-term_heldout2-20261127T022332Z` and `eval-heldout7-20261127T022435Z`, reruns after a rules change on a
+  stack started from empty, so that no stored case predates the rulings. Not new held-out measurements: both
+  splits had been run before. heldout7's two "end of the month" messages got an invented last day of 2026-11-30;
+  the date grounding check flagged both.
+

@@ -12,6 +12,11 @@ sys.path.insert(0, "verify")
 import termination as oracle_term  # noqa: E402  (verify/termination.py, the separate calculator)
 
 
+def norm66(x):
+    """The desk says "to be determined"; the separate calculator "to be determined with the published spreads"."""
+    return "to be determined" if str(x).startswith("to be determined") else x
+
+
 def cents(x):
     return Decimal(str(x)).quantize(Decimal("0.01"))
 
@@ -37,7 +42,7 @@ def main(args):
                      ("s. 8517 limit", d["limit_8517"], o["s8517"]["limit"]),
                      ("cash excess, low", d["cash_above_limit"][0], o["s8517"]["cash_excess_low"]),
                      ("cash excess, high", d["cash_above_limit"][1], o["s8517"]["cash_excess_high"])]
-            bad = [w for w, a, b in pairs if cents(a) != cents(b)] + (["s. 66"] if d["refund"] != o["s66"]["right"] else [])
+            bad = [w for w, a, b in pairs if cents(a) != cents(b)] + (["s. 66"] if norm66(d["refund"]) != norm66(o["s66"]["right"]) else [])
             n += 1
             agree += not bad
             lines.append(f"| {split} {x['id']} | {d['refund']} | {'agree' if not bad else 'differ: ' + ', '.join(bad)} |")

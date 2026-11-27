@@ -17,7 +17,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import legal
-from oracle import add_months, cents, complete_months, exact, fmt, round_cents
+from oracle import add_months, cents, complete_months, exact, fae_months, fmt, round_cents, weighted
 
 ROOT = Path(__file__).resolve().parent.parent
 FIGURES_PATH = ROOT / "rules" / "figures.json"
@@ -263,8 +263,9 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
     out["in_scope"] = in_scope
     out["transfer_right"] = in_scope
     if not in_scope:
-        reasons.append("Act s. 99: within 10 years of the normal retirement date; immediate early pension and "
-                       "the r. 6 s. 58(5) statement are not built")
+        reasons.append("Act s. 99: within 10 years of the normal retirement date, so no transfer right; the "
+                       "member is entitled to an immediate early pension (r. 6 s. 58(5)): start options only, "
+                       "no value")
 
     # Deferred pension (spec 2).
     s_months = complete_months(joined, t)
@@ -276,12 +277,16 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
     if str(t.year) not in figures["db_limit"]:
         raise NotComputable(f"no defined benefit limit for {t.year} in rules/figures.json")
     earnings = {int(k): _d(v) for k, v in (member.get("earnings") or {}).items()}
-    out.update({"service_months": s_months, "fae_years": years})
-    if any(y not in earnings for y in years):
+    months = fae_months(joined, years)  # R18: weights m_y / sum(m)
+    out.update({"service_months": s_months, "fae_years": years, "fae_months": {str(y): m for y, m in months.items()}})
+    if sum(months.values()) == 0:
+        reasons.append("plan 2.4 (R18): no month of membership in the FAE years, so no FAE; no amount")
+        return out
+    if any(months[y] and y not in earnings for y in years):
         reasons.append("plan 2.4: an FAE year has no earnings record; not computed")
         return out
-    fae = sum(earnings[y] for y in years) / 3
-    avg_ympe = sum(_d(ympe[str(y)]) for y in years) / 3
+    fae = weighted(earnings, months)
+    avg_ympe = weighted({y: ympe[str(y)] for y in years}, months)
     # Exact arithmetic (fractions); money is rounded half up to the cent once, where shown in cents.
     sy = Fraction(s_months, 12)
     uncapped = sy * (exact(ACCRUAL_BELOW) * min(fae, avg_ympe)
@@ -294,19 +299,23 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
     if uncapped > limit:
         reasons.append("plan 4.2 / ITR s. 8504: the defined benefit limit binds")
 
-    # Early commencement options (spec 3).
+    # Commencement dates (spec 3). The value's candidates follow R11 (strictly after the termination date);
+    # the statement's start options follow R17 (strictly after both the termination date and the day the
+    # request was received); E is the earliest option.
     opts = options(dob, s_months, t, nrd)
+    stmt = options(dob, s_months, max(t, req["received"]), nrd)
     u = next((o for o in opts if o["reduction_months"] == 0), None)
     out["options"] = [{"commencement": o["commencement"].isoformat(), "age_months": o["age_months"],
                        "points_months": o["points_months"], "reduction_months": o["reduction_months"],
                        "reduction": _s(o["reduction"]), "annual": _s(p * (1 - o["reduction"])),
-                       "annual_cents": _cents(p * (1 - o["reduction"]))} for o in opts]
+                       "annual_cents": _cents(p * (1 - o["reduction"]))} for o in stmt]
+    out["earliest_start"] = stmt[0]["commencement"].isoformat() if stmt else None
     out["earliest_unreduced"] = u["commencement"].isoformat() if u else None
+    if not stmt:
+        reasons.append("no start date after both the termination date and the day the request was received, up "
+                       "to the normal retirement date: postponed retirement is not built (plan 7.1; R17)")
     if not in_scope:
         # Past the cutoff: options only, no value (T15).
-        if u is None:
-            reasons.append("no start date after the termination date up to the normal retirement date: "
-                           "postponed retirement is not built (plan 7.1)")
         reasons.append("s. 66 past the cutoff: open for the author")
         out.update({"value": None, "s8517": None, "s143": None, "s66": {"threshold": None, "right": "not computed"}})
         return out

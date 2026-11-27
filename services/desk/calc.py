@@ -1,7 +1,7 @@
 """Retirement pension calculation and rule checks for the FICTIONAL plan.
 
-Each rule cites its source: the plan text (plan/plan-text.md, fictional, unreviewed
-draft), the Supplemental Pension Plans Act (CQLR c R-15.1), or the Income Tax
+Each rule cites its source: the plan text (plan/plan-text.md, fictional, approved by the
+author), the Supplemental Pension Plans Act (CQLR c R-15.1), or the Income Tax
 Regulations. Public figures come from rules/figures.json (CRA, cited there).
 
 `assess` returns the route and every reason. The model's own view of the request
@@ -14,6 +14,7 @@ import unicodedata
 import statutes
 import termination
 from datetime import date, timedelta
+from fractions import Fraction
 
 FIGURES = json.load(open(os.environ.get("FIGURES", "/rules/figures.json")))
 REDUCTION_PER_MONTH = 0.0025          # plan 5.3; harness/mutated.py changes it to show the legal checks failing
@@ -27,16 +28,14 @@ def d(s):
 
 
 def months_between(a, b):
-    """Complete months from a to b."""
-    return (b.year - a.year) * 12 + (b.month - a.month) - (1 if b.day < a.day else 0)
+    """Complete months from a to b (statutes.months_between: complete on the end month's last day when the start
+    day does not exist in it)."""
+    return statutes.months_between(a, b)
 
 
 def birthday(dob, years):
-    """The day the member reaches `years` of age (29 February: 1 March in a common year)."""
-    try:
-        return date(dob.year + years, dob.month, dob.day)
-    except ValueError:
-        return date(dob.year + years, 3, 1)
+    """The day the member reaches `years` of age (29 February: 28 February in a common year, approved 2026-11-25)."""
+    return statutes.anniversary(dob, years)
 
 
 def points_date(dob, joined, start, points_years=85):
@@ -85,43 +84,81 @@ def written(text, iso_date):
     return any(f in t for f in forms)
 
 
+def fae_months(joined, years):
+    """Plan 2.4 (R18): the months of each FAE year on or after the date of joining, complete months counted from the
+    later of the joining date and 1 January to the next 1 January (0 to 12). The project's drafting of the author's
+    ruling of 2026-11-26, waiting for the author (docs/termination.md, Status)."""
+    return [max(0, min(12, months_between(max(joined, date(y, 1, 1)), date(y + 1, 1, 1)))) for y in years]
+
+
+def accrual(member, ret, service_m):
+    """Plan 2.4, 2.5, 4.1 and 4.2, exactly: the one implementation of the formula. The figures are decimals taken
+    from their text, so the arithmetic is rational and the half-up rounding (docs/termination.md, Rounding) sees a
+    true half cent as one (binary floats do not). Plan 2.4, the author's ruling of 2026-11-26 (R18): "only salary
+    paid while a member, averaged over the membership time in the three years". The project's drafting of it,
+    waiting for the author: salary taken as paid evenly over the year, so each FAE year enters with weight
+    m_y / sum(m) (m_y its months of membership), earnings and YMPE alike, and None when no FAE year has a month of
+    membership. With full membership in all three years each weight is 1/3."""
+    years = [ret.year - 3, ret.year - 2, ret.year - 1]
+    months = fae_months(d(member["joined"]), years)
+    if not sum(months):
+        return None
+    w = [Fraction(n, sum(months)) for n in months]
+    q = lambda x: Fraction(str(x))                                              # noqa: E731
+    # a year of weight 0 (no month of membership) is not read: its salary was not paid while a member
+    fae = sum(wy * q(member["earnings"][str(y)]) for wy, y in zip(w, years) if wy)   # plan 2.4 (R18)
+    avg = sum(wy * q(FIGURES["ympe"][str(y)]) for wy, y in zip(w, years) if wy)      # plan 2.5, the same weights
+    lower = Fraction(13, 1000) * min(fae, avg)                                   # plan 4.1
+    upper = Fraction(2, 100) * max(fae - avg, 0)
+    normal = Fraction(service_m, 12) * (lower + upper)
+    limit = FIGURES["db_limit"].get(str(ret.year))                               # ITR s. 8504, plan 4.2
+    cap = Fraction(service_m, 12) * q(limit) if limit else None
+    return {"fae": fae, "avg_ympe": avg, "lower": lower, "upper": upper, "normal": normal, "cap": cap,
+            "capped": min(normal, cap) if cap is not None else normal, "fae_months": months}
+
+
+def exact_pension(member, ret, service_m):
+    """The plan 4.1 pension capped by 4.2, as an exact rational (accrual())."""
+    return accrual(member, ret, service_m)["capped"]
+
+
 def calculate(member, ret):
     dob, joined = d(member["dob"]), d(member["joined"])
     years = [ret.year - 3, ret.year - 2, ret.year - 1]                         # plan 2.4
-    missing = [y for y in years if str(y) not in member["earnings"] or str(y) not in FIGURES["ympe"]]
+    weighted = [y for y, n in zip(years, fae_months(joined, years)) if n]        # R18: only years of membership
+    missing = [y for y in weighted if str(y) not in member["earnings"] or str(y) not in FIGURES["ympe"]]
     if missing:
         return None, [f"earnings or YMPE missing for {missing} (plan 2.4, 2.5)"]
     if joined >= ret:
         return None, ["joined the plan on or after the retirement date: no credited service (plan 2.2)"]
-    fae = sum(member["earnings"][str(y)] for y in years) / 3                     # plan 2.4
-    avg_ympe = sum(FIGURES["ympe"][str(y)] for y in years) / 3                  # plan 2.5
     service_m = months_between(joined, ret)                                      # plan 2.2
     age_m = months_between(dob, ret)
     points_m = age_m + service_m                                                 # plan 2.6
-    lower = 0.013 * min(fae, avg_ympe)                                           # plan 4.1
-    upper = 0.020 * max(fae - avg_ympe, 0)
-    normal = service_m / 12 * (lower + upper)
+    x = accrual(member, ret, service_m)                                          # plan 2.4, 2.5, 4.1, 4.2
+    if x is None:
+        return None, [f"no month of membership in the FAE years {years} (plan 2.4, R18 as the project drafted it): no "
+                      "amount is computed"]
     unreduced = age_m >= 62 * 12 or points_m >= 85 * 12                          # plan 5.2
     b62 = birthday(dob, 62)
     d85 = ret if unreduced else points_date(dob, joined, ret)
     # plan 5.3: complete months from the retirement date to the earlier end date (the author's ruling, 2026-11-25)
     red_m = 0 if unreduced else months_between(ret, min(b62, d85))
-    db_limit = FIGURES["db_limit"].get(str(ret.year))                            # ITR s. 8504, plan 4.2
-    cap = service_m / 12 * db_limit if db_limit else None
-    capped = min(normal, cap) if cap is not None else normal                    # the cap applies to the 4.1 pension,
-    annual = capped * (1 - REDUCTION_PER_MONTH * red_m)                         # then the 5.3 reduction
+    capped, cap = x["capped"], x["cap"]                                          # the cap applies to the 4.1 pension,
+    annual = capped * (1 - Fraction(str(REDUCTION_PER_MONTH)) * red_m)          # then the 5.3 reduction
+    c = lambda v: float(termination.cents(v))                                    # noqa: E731  half up, exactly
     return {
-        "retirement_date": ret.isoformat(), "fae_years": years, "fae": round(fae, 2), "avg_ympe": round(avg_ympe, 2),
+        "retirement_date": ret.isoformat(), "fae_years": years, "fae_months": x["fae_months"],
+        "fae": c(x["fae"]), "avg_ympe": c(x["avg_ympe"]),
         "service_months": service_m, "service_years": round(service_m / 12, 4), "age_months": age_m,
-        "points_months": points_m, "accrual_lower": round(lower, 2), "accrual_upper": round(upper, 2),
-        "normal_annual": round(normal, 2), "birthday_62": b62.isoformat(),
+        "points_months": points_m, "accrual_lower": c(x["lower"]), "accrual_upper": c(x["upper"]),
+        "normal_annual": c(x["normal"]), "birthday_62": b62.isoformat(),
         "points_85_date": None if unreduced else d85.isoformat(),
         "reduction_months": red_m, "reduction_pct": round(0.25 * red_m, 2),
-        "annual": round(annual, 2), "monthly": round(annual / 12, 2),
-        "capped_exact": capped, "annual_exact": annual,                         # unrounded, for the legal checks
+        "annual": c(annual), "monthly": c(annual / 12),
+        "capped_exact": float(capped), "annual_exact": float(annual),           # unrounded, for the legal checks
         "form": "JS60" if member.get("spouse") else "G060",                     # plan 6.1, 6.2
-        "ita_cap_annual": round(cap, 2) if cap is not None else None,
-        "ita_cap_binds": cap is None or normal > cap,
+        "ita_cap_annual": c(cap) if cap is not None else None,
+        "ita_cap_binds": cap is None or x["normal"] > cap,
     }, []
 
 
@@ -249,6 +286,7 @@ def assess_termination(x, member, received, reasons):
     accrued, errs = calculate(member, last)
     if not accrued:
         return "review", reasons + errs, None
+    accrued = dict(accrued, capped_fraction=exact_pension(member, last, accrued["service_months"]))
     k, more = termination.assess(member, last, received, accrued)
     reasons += more
     if k["ita_cap_binds"]:

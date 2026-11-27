@@ -1,16 +1,21 @@
-"""Termination of active membership: plan section 9 and docs/termination.md (approved by the author 2026-11-26).
+"""Termination of active membership: plan section 9 and docs/termination.md.
 
-Written from that page. Every termination case goes to the reviewer (plan 9.12). For a member with a transfer
+Written from that page, which the author approved: sections 1 to 10, readings R1 to R10, the Rounding rule and
+four worked examples on 2026-11-26; R16 with the separate calculator's readings on 2026-11-25; section 11 (below in
+immediate()), its four examples and readings R11 to R15 on 2026-11-26, with plan 9.3's start rule (R17) and plan
+2.4's earnings rule (R18) ruled the same day. The parts the page's Status lists as waiting are the project's,
+among them the drafting of R18's weights and R17's "the value is unchanged". Every termination case goes to the reviewer (plan 9.12). For a member with a transfer
 right the desk computes the deferred pension, the commuted value at the two ends of the spread band (SOP
 3540.07-.08 at 0 and 1.5%) with SOP 3530.06, the payment conditions (Act ss. 143, 146), the ITR s. 8517 limit and
 the Act s. 66 refund test, and drafts the s. 113 statement. A member past the transfer cutoff is entitled to an
-immediate pension, whose statement (r. 6 s. 58(5)) is not drafted: the case goes to the reviewer with that reason.
+immediate pension: the desk computes its start options and drafts the r. 6 s. 58(5) statement (section 11).
 """
 import calendar
 import json
 import os
 from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
+from fractions import Fraction
 
 import statutes
 
@@ -22,7 +27,10 @@ LAST_AGE = 116            # the table's rate at 115 is 1
 
 
 def cents(x):
-    """Half up to the cent (docs/termination.md, Rounding)."""
+    """Half up to the cent (docs/termination.md, Rounding). An exact rational is rounded exactly."""
+    if isinstance(x, Fraction):
+        n = x * 100
+        return (Decimal((n.numerator * 2 + n.denominator) // (2 * n.denominator)) / 100).quantize(Decimal("0.01"))
     return Decimal(repr(x)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
@@ -54,13 +62,13 @@ def reduction_months(dob, service, start):
     age = whole_months(dob, start)
     if age >= 62 * 12 or age + service >= 85 * 12:
         return 0
-    return whole_months(start, min(date(dob.year + 62, dob.month, dob.day), shift(dob, 85 * 12 - service)))
+    return whole_months(start, min(statutes.anniversary(dob, 62), shift(dob, 85 * 12 - service)))
 
 
 def start_dates(dob, last_day, nrd):
     """Every first of a month from age 55, strictly after the last day of active membership (R11: a deferred
     pension cannot start on a day the member is still active), to the normal retirement date."""
-    d = max(next_first(date(dob.year + 55, dob.month, dob.day)), shift(date(last_day.year, last_day.month, 1), 1))
+    d = max(next_first(statutes.anniversary(dob, 55)), shift(date(last_day.year, last_day.month, 1), 1))
     out = []
     while d <= nrd:
         out.append(d)
@@ -155,7 +163,8 @@ def assess(member, last_day, received, accrued):
     dob = date.fromisoformat(member["dob"])
     nrd = normal_retirement_date(dob)
     cutoff = date(nrd.year - 10, nrd.month, nrd.day)                         # s. 99; R3 as the author approved
-    annual = accrued["capped_exact"]
+    exact = accrued["capped_fraction"]                                        # the rational pension (calc)
+    annual = float(exact)
     k = {"kind": "termination", "termination_date": last_day.isoformat(), "valuation_date": last_day.isoformat(),
          "statement_due": (received + timedelta(days=60)).isoformat(),        # Act s. 113
          "fae_years": accrued["fae_years"], "fae": accrued["fae"], "avg_ympe": accrued["avg_ympe"],
@@ -163,19 +172,42 @@ def assess(member, last_day, received, accrued):
          "accrual_lower": accrued["accrual_lower"], "accrual_upper": accrued["accrual_upper"],
          "normal_annual": accrued["normal_annual"], "ita_cap_annual": accrued["ita_cap_annual"],
          "ita_cap_binds": accrued["ita_cap_binds"],
-         "deferred_annual": round(annual, 2), "deferred_monthly": round(annual / 12, 2),
+         "deferred_annual": float(cents(exact)), "deferred_monthly": float(cents(exact / 12)),
          "normal_retirement_date": nrd.isoformat(), "transfer_cutoff": cutoff.isoformat(),
          "transfer_right": last_day <= cutoff, "form": "JS60" if member.get("spouse") else "G060",
          # the old system's type T entry: the last day in its date field, the deferred monthly pension as amount
-         "entry_type": "T", "entry_date": last_day.isoformat(), "monthly": round(annual / 12, 2)}
+         "entry_type": "T", "entry_date": last_day.isoformat(), "monthly": float(cents(exact / 12))}
     reasons = []
-    if not k["transfer_right"]:
-        reasons.append(f"the last day {last_day} is after the transfer cutoff {cutoff} (Act s. 99): the member is "
-                       "entitled to an immediate pension, whose statement (r. 6 s. 58(5)) is not drafted by the desk")
-        return k, reasons
     starts = start_dates(dob, last_day, nrd)
+    if not starts:
+        reasons.append(f"the last day {last_day} is on or after the normal retirement date {nrd}: a postponed pension "
+                       "(plan 7.1), for which the desk drafts no statement")
+        return k, reasons
     unreduced = next(d for d in starts if reduction_months(dob, accrued["service_months"], d) == 0)
-    k.update({"earliest_start": starts[0].isoformat(), "earliest_unreduced": unreduced.isoformat()})
+    # plan 9.3 as ruled 2026-11-26 (R17): a pension starts on the first of a month after the day the committee
+    # receives the request, so the statement's start options are also strictly after the received day; the value
+    # keeps the candidates above (valued at the termination date, R11: the project's drafting, waiting)
+    offered = start_dates(dob, max(last_day, received), nrd)
+    k.update({"earliest_unreduced": unreduced.isoformat(), "received": received.isoformat(),
+              "fae_months": accrued.get("fae_months")})
+    if not offered:
+        reasons.append(f"the request was received on {received}, on or after the normal retirement date {nrd}: no start "
+                       "date can be offered (plan 9.3, R17); a postponed pension (plan 7.1), for which the desk drafts "
+                       "no statement")
+        return k, reasons
+    k["earliest_start"] = offered[0].isoformat()
+    # the statements print the earliest unreduced start offered: U can fall before E when the request is late
+    k["unreduced_offered"] = max(unreduced, offered[0]).isoformat()
+    if not k["transfer_right"]:
+        return immediate(k, reasons, dob, accrued["service_months"], exact, offered, unreduced, cutoff, last_day)
+    if age_at_least(dob, last_day, 55):
+        reasons.append(f"the member was 55 or over on the last day and is before the transfer cutoff {cutoff} (Reading "
+                       "R3): also entitled to an immediate pension, whose r. 6 s. 58(5)(a) and (b) lines (the date it "
+                       "may start and its amount) the transfer statement does not carry; the reviewer adds them")
+    if age_at_least(dob, last_day, 55) and reduction_months(dob, accrued["service_months"], last_day) == 0:
+        reasons.append("SOP 3530.06, last sentence: the member is already entitled to an unreduced pension at the "
+                       "valuation date, which it takes as the retirement date; the desk values from the first start "
+                       f"date {starts[0]} instead (Reading R13): the reviewer confirms the value")
     try:
         tab = statutes.table()
         month, i7, il = published_rates(last_day)
@@ -190,8 +222,16 @@ def assess(member, last_day, received, accrued):
         ends.append({"s1": float(s1), "s2": float(s2), "rate_10y": float(r1), "rate_after": float(r2),
                      "cv": float(cents(cv)), "cv_exact": cv, **detail})
     high, low = cents(ends[0]["cv_exact"]), cents(ends[1]["cv_exact"])     # Rounding: the value first
+    if ends[0]["sop_3530_06"] != ends[1]["sop_3530_06"]:
+        k["ends"] = ends
+        reasons.append("SOP 3530.06 applies at one end of the band and not at the other: the two ends do not bound the "
+                       "value (section 6), so no range and no statement are drafted")
+        return k, reasons
     if low > high:
-        reasons.append("the value at the high end of the band exceeds the value at zero spreads: no range is shown")
+        k["ends"] = ends
+        reasons.append("the value at the high end of the band exceeds the value at zero spreads: no range and no "
+                       "statement are drafted")
+        return k, reasons
     with open(os.environ.get("PLAN_DATA", "/plan/plan-data.json")) as f:
         plan = json.load(f)
     dos = min(Decimal(1), Decimal(str(plan["degree_of_solvency"]["value"])))
@@ -220,4 +260,35 @@ def assess(member, last_day, received, accrued):
                        "(Act s. 66); the committee first asks for instructions")
     elif refund == "to be determined":
         reasons.append("the Act s. 66 refund threshold lies inside the value range")
+    return k, reasons
+
+
+def age_at_least(dob, d, years):
+    return d >= statutes.anniversary(dob, years)
+
+
+def immediate(k, reasons, dob, service, annual, starts, unreduced, cutoff, last_day):
+    """A member past the transfer cutoff (docs/termination.md section 11): the immediate early pension and its
+    options, for the r. 6 s. 58(5) statement. No value is computed, so no s. 66 test (Reading R14)."""
+    options = []
+    for d in starts:
+        red = reduction_months(dob, service, d)
+        amount = annual * (1 - Fraction(red, 400))                           # plan 5.3: 0.25% a month, exactly
+        options.append({"commencement": d.isoformat(), "reduction_months": red, "annual": float(cents(amount)),
+                        "monthly": float(cents(amount / 12))})
+    first = options[0]
+    with open(os.environ.get("PLAN_DATA", "/plan/plan-data.json")) as f:
+        plan = json.load(f)
+    k.update({"immediate": True, "options": options, "earliest_reduction_months": first["reduction_months"],
+              "earliest_annual": first["annual"], "earliest_monthly": first["monthly"],
+              "refund": "not computed",
+              "annuity_purchasing_policy": bool(plan.get("annuity_purchasing_policy"))})
+    reasons.append(f"the last day {last_day} is after the transfer cutoff {cutoff} (Act s. 99): no transfer right; the "
+                   "member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement")
+    reasons.append("the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): "
+                   "the reviewer checks it (Reading R14)")
+    reasons.append("r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of "
+                   "benefits; the statement says none, and the reviewer confirms none applies")
+    reasons.append("r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; "
+                   "the reviewer confirms none applies")
     return k, reasons

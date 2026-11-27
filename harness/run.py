@@ -37,7 +37,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 DESK, N8N = "http://desk:8080", "http://n8n:5678"
 LEDGER = os.environ.get("LEDGER", "/ledger/ledger.jsonl")
 SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5", "heldout6", "heldout7",
-          "term_tune", "term_heldout"]
+          "term_tune", "term_heldout", "term_heldout2"]
 FIELDS = ["request_type", "member_no", "surname", "date_of_birth", "requested_retirement_date", "termination_date",
           "has_spouse", "has_question", "language"]
 TFORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "termination_date", "spouse", "spouse_name",
@@ -97,7 +97,7 @@ def req_form_key(r):
     return form_key(f, comments)
 
 
-def termination_row(r, c, members):
+def termination_row(r, c, members, due=True):
     """A termination case: what the desk decided, kept whole so another calculator can be compared later
     without resending; and the checks the label decides (the date's confirmation, the transfer right)."""
     k = c.get("calc") or {}
@@ -107,7 +107,8 @@ def termination_row(r, c, members):
     out = {"request": r["request"], "desk": {x: k.get(x) for x in (
                "termination_date", "service_months", "deferred_annual", "transfer_right", "transfer_cutoff",
                "earliest_unreduced", "rates_month", "low", "high", "first_payment", "balance", "limit_8517",
-               "cash_above_limit", "refund", "statement_due")},
+               "cash_above_limit", "refund", "statement_due", "normal_retirement_date", "immediate",
+               "earliest_start", "earliest_annual", "earliest_monthly", "received", "fae_months", "options")},
            "date_flag_right": flagged == (not want["date_confirmed"]),
            "transfer_right_agrees": k.get("transfer_right") == want["transfer_right"] if k else None}
     # A same-session regression (tools/termination_examples.py, written by the desk's author): never the oracle.
@@ -120,18 +121,39 @@ def termination_row(r, c, members):
                                                 "agrees": str(lo) == f"{k['low']:.2f}" and str(hi) == f"{k['high']:.2f}"}
         except BaseException as e:      # it exits when it cannot value: not compared, never a match
             out["worked_example_calculator"] = {"agrees": None, "refused": f"{e.__class__.__name__}: {e}"}
-    out["oracle"] = compare_termination(k, r, members)
+    out["oracle"] = compare_termination(k, r, members, due)
+    out["due_compared"] = due
     return out
 
 
 # The desk's field -> the oracle's (verify/README.md, "Termination"); values in cents as strings there.
 TERM_FIELDS = [("transfer_right", "transfer_right", "exact"), ("statement_due", "statement_due", "exact"),
                ("service_months", "service_months", "exact"),
-               ("deferred_annual", "deferred_annual", "cents"), ("earliest_unreduced", "earliest_unreduced", "exact"),
+               ("deferred_annual", "deferred_annual_cents", "cents"), ("earliest_unreduced", "earliest_unreduced", "exact"),
                ("rates_month", "rates_month", "exact"), ("low", "low", "cents"), ("high", "high", "cents")]
+# Past the cutoff (README T15): no value; the deferred pension, U, the NRD and every start option.
+PAST_FIELDS = [("transfer_right", "transfer_right", "exact"), ("statement_due", "statement_due", "exact"),
+               ("service_months", "service_months", "exact"), ("deferred_annual", "deferred_annual_cents", "cents"),
+               ("earliest_unreduced", "earliest_unreduced", "exact"),
+               ("normal_retirement_date", "normal_retirement_date", "exact")]
 
 
-def compare_termination(k, r, members):
+def options_differ(desk, oracle):
+    """Every start date, its reduction months, its annual pension in cents (the calculator's `annual_cents`, rounded
+    once from its exact value) and its monthly pension in cents (the calculator gives none: its exact annual / 12,
+    rounded half up once), both sides in the same order."""
+    import fractions
+    d = [(o["commencement"], o["reduction_months"], cents(Decimal(str(o["annual"]))), cents(Decimal(str(o["monthly"]))))
+         for o in desk or []]
+    g = []
+    for o in oracle or []:
+        m = fractions.Fraction(Decimal(str(o["annual"]))) / 12 * 100
+        g.append((o["commencement"], o["reduction_months"], cents(Decimal(str(o["annual_cents"]))),
+                  Decimal((m.numerator * 2 + m.denominator) // (2 * m.denominator)) / 100))
+    return d != g
+
+
+def compare_termination(k, r, members, due=True):
     """The oracle on the label's member and the label's request (never the desk's inputs). "agree" when every
     mapped field is equal (money to the cent); a field present on one side only is a difference."""
     try:
@@ -144,14 +166,22 @@ def compare_termination(k, r, members):
         return {"verdict": "not compared", "refused": f"{e.__class__.__name__}: {e}"}
     flat = dict(o)
     flat.update({"low": (o.get("value") or {}).get("low"), "high": (o.get("value") or {}).get("high")})
-    # Out of scope (past the transfer cutoff) the oracle stops before the pension (README, T14): only the transfer
-    # right is compared there; the desk's own figures for the old system's entry are not checked.
-    fields = TERM_FIELDS if o.get("in_scope") is not False else TERM_FIELDS[:2]
+    past = o.get("in_scope") is False
+    fields = PAST_FIELDS if past else TERM_FIELDS
+    if not due:                     # a rescore without the send dates: the s. 113 due date is not compared
+        fields = [f for f in fields if f[0] != "statement_due"]
     bad = [f for f, g, kind in fields if differ(kind, k or {}, f, flat, g)]
+    if past and options_differ((k or {}).get("options"), o.get("options")):
+        bad.append("options")
+    if past and (k or {}).get("options") and "earliest_monthly" in k \
+            and k["earliest_monthly"] != k["options"][0].get("monthly"):
+        bad.append("earliest_monthly")             # the 58(5)(b) monthly amount is the first option's
     return {"verdict": "agree" if not bad else "disagree: " + ", ".join(bad),
             "oracle": {g: flat.get(g) for _, g, _ in TERM_FIELDS} | {"in_scope": o.get("in_scope"),
                                                                      "statement_due": o.get("statement_due"),
-                                                                     "review_reasons": o.get("review_reasons")}}
+                                                                     "review_reasons": o.get("review_reasons")}
+                      | ({"normal_retirement_date": o.get("normal_retirement_date"), "options": len(o.get("options") or []),
+                          "first_option": (o.get("options") or [None])[0]} if past else {})}
 
 
 _MORT = []
@@ -262,7 +292,7 @@ def collect(run, reqs, skipped):
     return out
 
 
-def score(run, split, reqs, found, skipped, members, elapsed, note):
+def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=None, out=None):
     field_err, field_n, field_examples = Counter(), Counter(), defaultdict(list)
     rows = []
     for r in reqs:
@@ -307,9 +337,12 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
             except Exception as e:  # the oracle refuses what it was not given: unverified, never a match
                 row["amount"] = {"verdict": "unverified", "oracle_refused": f"{e.__class__.__name__}: {e}"}
         if r.get("request"):
-            if elapsed is None:          # a rescore: the send date was not kept; the desk's receipt day stands for it
-                r["request"] = dict(r["request"], received=c["received"][:10])
-            row["termination"] = termination_row(r, c, members)
+            sent = (sent_days or {}).get(r["id"]) if elapsed is None else r["request"]["received"]
+            if sent:
+                r["request"] = dict(r["request"], received=sent)
+            # a rescore takes each request's send day from the run's own earlier report; without it, the s. 113 due
+            # date is not compared (the desk's receipt day would compare the desk with itself)
+            row["termination"] = termination_row(r, c, members, due=bool(sent))
         if c.get("calc") and c["calc"].get("kind") != "termination":   # the desk's own legal checks, as recorded
             k = c["calc"]
             row["legal"] = {x: ({"pass": k[x]["pass"], **({"min_margin": k[x]["min_margin"], "rates_month": k[x]["rates_month"]}
@@ -354,8 +387,13 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
               "worked_example_calculator": dict(Counter(str(x["termination"].get("worked_example_calculator", {}).get("agrees"))
                                                         for x in terms if "worked_example_calculator" in x["termination"])),
               "oracle": dict(Counter(x["termination"]["oracle"]["verdict"].split(":")[0] for x in terms)),
+              "past_cutoff": sum(1 for x in terms if ((x["termination"]["oracle"].get("oracle") or {}).get("in_scope")) is False),
+              "options_compared": sum(len(x["termination"]["desk"].get("options") or []) for x in terms
+                                      if ((x["termination"]["oracle"].get("oracle") or {}).get("in_scope")) is False),
               "received_days": sorted({x["termination"]["request"]["received"] for x in terms}),
-              "statement_due_agrees": sum(1 for x in terms if x["termination"]["desk"]["statement_due"] is not None
+              "due_compared": sum(1 for x in terms if x["termination"].get("due_compared")),
+              "statement_due_agrees": sum(1 for x in terms if x["termination"].get("due_compared")
+                                          and x["termination"]["desk"]["statement_due"] is not None
                                           and x["termination"]["desk"]["statement_due"]
                                           == (x["termination"]["oracle"].get("oracle") or {}).get("statement_due"))}
     channels = {}
@@ -384,15 +422,16 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
            "model_calls": len(spend), "model_calls_ok": sum(1 for x in spend if x["outcome"] == "ok"),
            "usd": round(usd, 6), "usd_per_100_cases": round(usd / n * 100, 6) if n else None, "rows": rows}
     os.makedirs("docs/measurements", exist_ok=True)
-    with open(f"docs/measurements/{run}.json", "w", encoding="utf-8") as f:
+    name = out or run               # a rescore never replaces the run's own report
+    with open(f"docs/measurements/{name}.json", "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
     pct = lambda k, d: f"{k}/{d} ({100 * k / d:.1f}%)" if d else f"{k}/0"
     fmt = lambda c: ", ".join(f"{v} {k}" for k, v in sorted(c.items())) or "none"
     ok = lambda st: "ok" if st == 200 else "FAILED"
-    lines = [f"# Measurement {run}", "",
+    lines = [f"# Measurement {name}", "",
              f"Split `{split}`, {n} requests" + (f" ({len(skipped)} web forms skipped as already submitted)" if skipped else "")
              + (f", {elapsed} s" if elapsed is not None else "") + ". No reviewer acted during the run. Every number below "
-             f"is counted from this run's cases, `docs/measurements/{run}.json`, and the cost ledger.", ""]
+             f"is counted from this run's cases, `docs/measurements/{name}.json`, and the cost ledger.", ""]
     if note:
         lines += [note, ""]
     lines += [f"**Run {'trusted' if trusted else 'NOT TRUSTED'}**: every reconciliation passed and no case was lost, "
@@ -424,8 +463,8 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
               f"| &nbsp; transfer right as the label's rule says (s. 99, cutoff NRD - 10 years) | {tcount['transfer_right_agrees']}/{tcount['requests']} |",
               f"| &nbsp; valued (a range computed) / refund right / s. 8517 limit inside the range | {tcount['valued']} / {tcount['refund_yes']} / {tcount['limit_inside_range']} |",
               f"| &nbsp; range vs the worked-example calculator (same author: a regression, not the oracle) | {fmt(tcount['worked_example_calculator'])} |",
-              f"| &nbsp; s. 113 statement due (received + 60 days), desk = oracle, with `received` the day each request was sent ({', '.join(tcount['received_days']) or '-'}) | {tcount['statement_due_agrees']}/{tcount['requests']} |",
-              f"| &nbsp; against the oracle (label's member and request, `received` = the day sent): transfer right, s. 113 due date; when in scope also service, P, U, rates month, both ends to the cent | {fmt(tcount['oracle'])} |",
+              f"| &nbsp; s. 113 statement due (received + 60 days), desk = oracle, with `received` the day each request was sent ({', '.join(tcount['received_days']) or '-'}) | {tcount['statement_due_agrees']}/{tcount['due_compared']} compared ({tcount['requests'] - tcount['due_compared']} not compared) |",
+              f"| &nbsp; against the oracle (label's member and request, `received` = the day sent): transfer right, s. 113 due date; when in scope also service, P, U, rates month, both ends to the cent; past the cutoff ({tcount['past_cutoff']} cases) also service, P, U, NRD and every start option's date, reduction and annual and monthly amounts to the cent ({tcount['options_compared']} options) | {fmt(tcount['oracle'])} |",
               f"| Mailbox reconciliation | {ok(st_m)}: {mail.get('messages')} messages, {mail.get('mapped')} mapped |",
               f"| Queue reconciliation | {ok(st_q)}: {queue.get('in_review')} in review, {queue.get('waiting_runs')} waiting runs, "
               f"strays {queue.get('runs_without_case')}, orphans {queue.get('cases_without_run')} |",
@@ -439,7 +478,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note):
         lines.append(f"- {x['id']} ({x['kind']}, {x['channel']}): label {x['truth_route']}, desk {x.get('route')}"
                      f"{'; ' + '; '.join(x.get('reasons') or []) if x.get('reasons') else ''}"
                      f"{'; failed: ' + str(x.get('last_error')) if x.get('failed') else ''}")
-    with open(f"docs/measurements/{run}.md", "w", encoding="utf-8") as f:
+    with open(f"docs/measurements/{name}.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines[:30]))
     return trusted
@@ -463,7 +502,13 @@ def main():
                    if c["source"] == "form" and first is not None and c["id"] < first}
         skipped = {r["id"] for r in reqs if r["message"]["channel"] == "form" and req_form_key(r) in earlier}
         found = collect(run, reqs, skipped)
-        return 0 if score(run, a.split, reqs, found, skipped, members, None, a.note) else 1
+        sent_days = {}
+        if os.path.exists(f"docs/measurements/{run}.json"):          # the run's own report keeps each send day
+            for x in json.load(open(f"docs/measurements/{run}.json", encoding="utf-8"))["rows"]:
+                got = ((x.get("termination") or {}).get("request") or {}).get("received")
+                if got and (x.get("termination") or {}).get("due_compared"):   # older reports: not compared
+                    sent_days[x["id"]] = got
+        return 0 if score(run, a.split, reqs, found, skipped, members, None, a.note, sent_days, f"{run}-rescored") else 1
 
     seen = {form_key(c["form_fields"] or {}, c["text"]) for c in call("GET", f"{DESK}/report/cases")[1]
             if c["source"] == "form" and c["form_fields"]}

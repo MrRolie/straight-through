@@ -28,12 +28,13 @@ import random
 from datetime import date
 
 SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808,
-         "term_tune": 909, "term_heldout": 1010}
+         "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111}
 # Which members a split may draw from, by member number: every split before heldout7 used the first 200.
-# The termination splits draw from the termination pool (members 301-400, see members/generate.py), in two
-# disjoint parts: no earlier split has seen any of them, and the held-out part is never used to tune.
-POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 400)}
-TERM_SPLITS = ("term_tune", "term_heldout")
+# The termination splits draw from the termination pools (members 301-400 and 401-500, see members/generate.py),
+# in disjoint parts: no earlier split has seen any of them, and the held-out parts are never used to tune.
+# term_heldout2 (401-500) was added with version 1.3, after term_heldout had been run.
+POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 400), "term_heldout2": (401, 500)}
+TERM_SPLITS = ("term_tune", "term_heldout", "term_heldout2")
 # The oracle values only last days whose preceding month's rates are held (rules/rates-statcan.json: 2026-05 to
 # 2026-10), so every stated last day falls in this window.
 TERM_WINDOW = (date(2026, 6, 1), date(2026, 11, 20))

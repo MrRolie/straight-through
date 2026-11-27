@@ -98,15 +98,18 @@ def amount_text(x):
 
 def enter_case(c):
     amount = amount_text(c["monthly"])
+    y, m, d = c["retirement_date"].split("-")
     existing, shown = find_case(c["ref"])
     if existing:
-        # A rerun finds its own earlier entry. A dossier under this reference for another member or another
+        # A rerun finds its own earlier entry. A dossier under this reference for another member, type, date or
         # amount is not ours: stop, never report it as entered.
-        if f"PARTICIPANT {c['member_no']}" not in shown or f"RENTE {amount}" not in " ".join(shown.split()):
+        flat = " ".join(shown.split())
+        ours = (existing.startswith(f"{c.get('type', 'R')}-") and f"PARTICIPANT {c['member_no']}" in flat
+                and f"DATE {d}{m}{y}" in flat and f"RENTE {amount}" in flat)
+        if not ours:
             raise ValueError(f"dossier {existing} already carries reference {c['ref']} but shows '{shown.strip()}'")
         return {"legacy_no": existing, "created": False}
     goto(f"{LEGACY}/dos/new")
-    y, m, d = c["retirement_date"].split("-")
     for k, v in (("F01", c["member_no"]), ("F02", c.get("type", "R")), ("F03", f"{d}{m}{y}"),
                  ("F04", c["form"]), ("F05", amount), ("F06", c["ref"])):
         page.fill(f"input[name={k}]", v)

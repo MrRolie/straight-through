@@ -138,6 +138,19 @@ def cents(x) -> str:
     return f"{'-' if n < 0 else ''}{abs(n) // 100}.{abs(n) % 100:02d}"
 
 
+def fae_months(joined: date, years: list) -> dict:
+    """R18: the author ruled "salary paid while a member, averaged over the membership time in the three years"
+    (2026-11-26). The project's drafting, waiting for his look: the months of each FAE year on or after the date
+    of joining; a month counts when its first day is on or after that date (README reading 28)."""
+    return {y: sum(1 for mo in range(1, 13) if date(y, mo, 1) >= joined) for y in years}
+
+
+def weighted(values: dict, weights: dict) -> Fraction:
+    """Average of values[y] with weight weights[y] / sum(weights) (R18); years of weight 0 are not read."""
+    total = sum(weights.values())
+    return sum(Fraction(weights[y]) * exact(values[y]) for y in weights if weights[y]) / total
+
+
 def _s(x):
     """JSON-safe form of a value: exact amount -> plain decimal text, date -> ISO string."""
     if x is None or isinstance(x, bool):
@@ -189,6 +202,7 @@ def _expected(member: dict, retirement_date: str, cpm_path: str | None) -> dict:
         "reduction_months": None,
         "reduction": None,
         "fae_years": None,
+        "fae_months": None,
         "fae": None,
         "average_ympe": None,
         "normal_annual": None,
@@ -238,11 +252,16 @@ def _expected(member: dict, retirement_date: str, cpm_path: str | None) -> dict:
         raise UnsupportedYear(f"no YMPE supplied for {missing_ympe}")
     if r.year not in DB_LIMIT:
         raise UnsupportedYear(f"no defined benefit limit supplied for {r.year}")
-    out["average_ympe"] = sum(exact(YMPE[y]) for y in years) / FAE_YEARS
-    if any(y not in earnings for y in years):
+    months = fae_months(joined, years)  # R18: weights m_y / sum(m)
+    out["fae_months"] = {str(y): m for y, m in months.items()}
+    if sum(months.values()) == 0:
+        out["referrals"].append("plan 2.4 (R18): no month of membership in the FAE years, so no FAE")
+        return _finish(out)
+    out["average_ympe"] = weighted(YMPE, months)
+    if any(months[y] and y not in earnings for y in years):
         out["referrals"].append("plan 2.4")
         return _finish(out)
-    fae = sum(earnings[y] for y in years) / FAE_YEARS
+    fae = weighted(earnings, months)
     out["fae"] = fae
 
     # Normal pension (4.1).

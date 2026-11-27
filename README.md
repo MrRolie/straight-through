@@ -39,7 +39,7 @@ Then:
 
 ```
 docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60   # measure
-docker compose run --rm tools python -I harness/run.py --split term_heldout --n 60   # measure terminations
+docker compose run --rm tools python -I harness/run.py --split term_heldout2 --n 60  # measure terminations
 docker compose run --rm tools python -I harness/mutated.py --split heldout7       # legal checks on a broken plan
 scripts/drill.sh                                                                  # failure drill
 ```
@@ -77,8 +77,9 @@ scripts/drill.sh                                                                
   pension starts that leaves only interest before it, Act s. 86), at the two ends of the spread band, and shows
   the range with the degree of solvency (s. 143), the tax limit (ITR s. 8517) and the small-benefit refund test
   (s. 66). The range is not a commuted value under the standards (SOP 3550.02), and the statement says so. A member
-  past that date is entitled to an immediate pension, whose statement (r. 6 s. 58(5)) the desk does not draft:
-  that case goes to the reviewer to answer by hand, and the queue offers no approval for it.
+  past that date is entitled to an immediate pension: the desk lists every start date with its reduction and
+  amount and drafts the r. 6 s. 58(5) statement (`docs/termination.md` section 11, approved by the author). Every
+  termination goes to the reviewer before anything is entered or sent.
 - **The old system** (SAGIR-R, invented) has only screens: login, cryptic field codes, DDMMYYYY dates, a confirm
   step, and occasional "system busy" errors. **The robot** (Playwright) operates it like a clerk would. It
   refuses to treat a dossier found under the case's reference as already entered unless it is the same member
@@ -128,7 +129,8 @@ The story from discovery to production is `docs/write-up.md`; read the code in t
   accepted; without the CIA workbook those tests are reported skipped, not passed.
 - **The workflow export** must equal what `n8n/build_workflows.py` builds (`tests/test_workflows.py`).
 - **Unit tests**: `RULES=rules python3 -I -m unittest discover -s tests` (set `CPM_WORKBOOK` to the workbook's
-  path for the value tests), and `python3 -I verify/test_oracle.py`.
+  path for the value tests: without it, the five that compute a commuted value are reported as skipped, never as
+  passed), and `python3 -I verify/test_oracle.py`.
 
 ## Measured
 
@@ -172,6 +174,56 @@ The model's reading of the message's language is unreliable (8 / 60), so stateme
 member's record. Every run, including the ones whose results changed the desk, is in `docs/measurements/` and
 `docs/prompt-log.md`; the failure drill's last run is `docs/measurements/drill-20261125T224059Z.md`.
 
+### Terminations (version 1.3)
+
+**After the author's rulings of 2026-11-26** (section 11 approved; plan 9.3, R17: a pension starts after the day
+the request is received; plan 2.4, R18: only salary paid while a member counts, each FAE year weighted by its
+months of membership). From `docs/measurements/eval-term_heldout2-20261127T022332Z.md`: `term_heldout2` (seed
+1111, members 401 to 500) **run a second time, as a rerun after a rules change**: the prompt and the model are
+unchanged, so this is not a new held-out measurement of the model's reading; the split was first run on
+2026-11-26 (below, kept as dated history). Stack started from empty, 2026-11-27 (UTC), model gpt-5-nano with
+minimal reasoning; no reviewer acted; every reconciliation passed.
+
+| Measure | Result |
+|---|---|
+| Terminations sent to the reviewer (plan 9.12) | 49 / 49 |
+| Stated last day flagged exactly when the record does not confirm it | 49 / 49 |
+| Transfer right as the label's rule gives it | 49 / 49; 12 valued, 37 past the cutoff |
+| Past the cutoff: a r. 6 s. 58(5) statement drafted | 35 of 37; the other 2 left employment after the normal retirement date (postponed, plan 7.1), and the separate calculator also gives them no option |
+| Against the separate calculator (its version with the same rulings), on the label's member and request: transfer right and s. 113 due date; in scope also service, deferred pension, earliest unreduced date, rates month and both ends; past the cutoff also service, deferred pension, earliest unreduced date, normal retirement date and every start option's date, reduction, annual and monthly amount | 49 / 49 agree, to the cent; 2,100 start options compared, every one after the day the request was received (2026-11-27) |
+| Terminations whose FAE years include months before joining (R18 weights) | 9, all agreeing with the separate calculator |
+| The Rounding rule's pieces against the separate calculator (`docs/measurements/term-pieces-term_heldout2-20261127.md`) | 12 of 12 valued cases agree on all eight figures |
+| Retirement requests | 3 / 3 clean and sent, amounts and both legal checks equal to the separate calculator |
+| Needed review but went out clean | 0 / 60 |
+| Extraction errors, by field | last day of employment 0 / 56; date of birth 2 / 60 (day first read month first, each a mismatch, so review); language 13 / 60 |
+| Model cost | 0.0031 USD for the run |
+
+`heldout7` was also rerun after the rules change, on the same stack (`docs/measurements/eval-heldout7-20261127T022435Z.md`,
+the prompt unchanged): 27 / 60 straight-through as before, 0 missed, 27 of 27 amounts and both legal checks equal to
+the separate calculator; its members joined long before their FAE years, so R18 moves none of them. The two
+"leaving at the end of the month" messages now get an invented last day of 2026-11-30 (the model's reading, not
+in the text); the date grounding check flagged both, and both went to review. The failure drill on this stack (`docs/measurements/drill-20261127T022552Z.md`) held at every step; it approved a
+58(5) case from the rerun, entered as type T (T-000034), one statement to the member.
+
+**The first run of `term_heldout2`** (`docs/measurements/eval-term_heldout2-20261126T032542Z.md`, 2026-11-26,
+before the rulings; kept as dated history, and the file says it was restored after a rescore overwrote it): 46
+emails and 14 forms, never used before; 49 / 49 terminations to review and agreeing with the separate calculator
+as it then stood (2,176 start options); 3 / 3 retirements clean and equal; date of birth 2 / 60, language 15 / 60;
+0.0031 USD. Between that run and the rulings an agent review found that its 58(5) statements offered 27 of 35
+members a start date already past when the request arrived; the author's R17 settled it (plan 9.3), and R18 moved
+the deferred pension of the 9 members who joined during their FAE years. Other changes since that run, none drawn
+from a held-out result: plan 4.1 implemented once, exactly, so the retirement annual also rounds half up exactly
+(a true half cent such as 24,190.435 had printed as .43); a 29 February birthday reaches an age on 28 February
+(R16); the annuity-purchase line read from the plan data; the spouse's waiver (Act s. 88.1) named; French
+termination statements write numbers the French way (20,50 %, 2 849,29 $); the harness compares each start
+option's monthly amount. Four section 11 worked examples, figures from the separate calculator, are in
+`docs/termination-examples.md`. A 29 February birthday cannot occur in the labelled sets (the generator draws days
+1 to 28); a test holds a constructed one and compares all its start options with the separate calculator.
+
+Every termination waits for the reviewer, so no statement was entered or sent in a run; the drill approves one.
+The 58(5) statement says "none" for early benefits, seizures, partitions, transfers in and purchases of service
+because the old system holds no such record; the reviewer confirms it on each case.
+
 ### Terminations (version 1.2)
 
 From `docs/measurements/eval-term_heldout-20261126T023148Z.md`: held-out split `term_heldout` (seed 1010, never
@@ -198,8 +250,9 @@ The same limits apply, plus these. The agreement with the separate calculator sh
 page agree; the four worked examples are what the author looked at. The separate calculator's author read the
 same page, and its readings (`verify/README.md`, T1 to T14) were not compared with the desk's by reading code.
 No refund case arose here: the short-service members with a transfer right were all above the threshold (the
-nearest, 11 months of service, at 15,792.94 against 14,920.00); the tuning split had one, whose range the separate
-calculator matched.
+nearest, 11 months of service, at 15,792.94 against 14,920.00). The tuning split had one (term_tune 0015): its
+refund right agrees with the separate calculator in the offline pieces comparison; its range was compared with the
+calculator only in a rescore whose report is marked not trusted.
 Every termination case waits for the reviewer, so no termination statement was entered or sent during the run;
 the failure drill below approved one with a value, which was entered as type T and sent (T-000041).
 
@@ -214,10 +267,12 @@ at every step (`docs/measurements/drill-20261126T024554Z.md`).
 **Second run of `term_heldout`** (`docs/measurements/eval-term_heldout-20261126T025201Z.md`), after two changes not
 drawn from its results: commencement dates strictly after the last day (`docs/termination.md` R11, the project's
 reading pending the author's confirmation; a case built on the boundary, `tests/test_desk_termination.py`, now
-equals the separate calculator: 863,826.37 to 1,063,027.43), and the label's `received` set to the day each request
+equals the separate calculator: 863,826.37 to 1,063,027.43; the desk took the calculator's reading there, so that
+agreement is not independent evidence), and the label's `received` set to the day each request
 was sent, so the s. 113 due date is compared. 52 requests (the 8 forms were skipped as already submitted), on the
 same stack. The due date agreed for 34 of 35 terminations (the 35th has no calculation, see next). Against the
-separate calculator 33 of 35 agree; the 2 others trace to the model's reading, not to either calculator: one
+separate calculator 33 of 35 agree (for the cases past the cutoff that meant two fields, the transfer right and
+the due date, since the calculator then stopped before the pension); the 2 others trace to the model's reading, not to either calculator: one
 message read as "other", and one last day written 05/09/2026 read month first (the date grounding check flagged it).
 Both went to review. Model cost 0.0036 USD.
 

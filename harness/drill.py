@@ -217,18 +217,25 @@ def main():
                      f"screens without sign-in / wrong password / approve unsigned {st0}/{st0b}/{st0c}, signed in {st0d}; "
                      f"approve without token {st1}, API on the UI port {st2}/{st3}, webhook without/with wrong token {st4}/{st5}")
     if step == "approve":                     # a reviewer approves: n8n resumes and the statement is sent
-        # a case the reviewer can approve: one with a drafted statement (a termination past the transfer cutoff has none)
+        # a case the reviewer can approve: one with a drafted statement (a value range, or past the transfer cutoff
+        # the start options of the r. 6 s. 58(5) statement); a 58(5) case first when there is one
         cs = [c for c in cases() if c["state"] == "in_review" and c["calc"] and not c["failed"]
-              and (c["calc"].get("kind") != "termination" or c["calc"].get("low") is not None)
+              and (c["calc"].get("kind") != "termination" or c["calc"].get("low") is not None
+                   or c["calc"].get("immediate"))
               and not any("possible duplicate" in x for x in c["reasons"] or [])]
         if not cs:
             return check(False, "no reviewable case with a calculation")
-        c = cs[0]
+        c = sorted(cs, key=lambda c: not c["calc"].get("immediate"))[0]
+        addr = (c.get("member") or {}).get("email")
+        before = statements_to(addr) if addr else None
         st, _ = call("POST", f"{DESK}/queue/{c['id']}/decide", form="decision=approve&note=drill")
         st2, _ = call("POST", f"{DESK}/queue/{c['id']}/decide", form="decision=approve&note=again")
         c = wait(c["request_id"], lambda x: x["state"] == "sent")
-        return check(st == 200 and st2 == 409 and c["state"] == "sent",
-                     f"approved {st}, second submit {st2}, case {c['id']} {c['state']} {c['legacy_no']}")
+        got = statements_to(addr) - before if addr else None
+        kind = "58(5)" if c["calc"].get("immediate") else c["calc"].get("kind", "retirement")
+        return check(st == 200 and st2 == 409 and c["state"] == "sent" and got == 1,
+                     f"approved {st}, second submit {st2}, case {c['id']} ({kind}) {c['state']} {c['legacy_no']}, "
+                     f"statements to the member {got}")
     if step == "lost-message":                # a message the trigger skipped: the reconciliation refuses until it is taken
         mid = f"<drill-lost-{uuid.uuid4().hex[:8]}@harness.example.test>"
         m = imaplib.IMAP4("mail", 3143)
