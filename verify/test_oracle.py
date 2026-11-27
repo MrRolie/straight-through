@@ -185,6 +185,33 @@ class ExactArithmetic(unittest.TestCase):
         self.assertTrue(fmt(Fraction(1, 3)).startswith("0.3333333333"))  # repeating: 40 digits
 
 
+class MembershipWeightedFae(unittest.TestCase):
+    """R18, ruled by the author on 2026-11-26: each FAE year weighs its months of membership."""
+
+    def test_joined_mid_window(self):
+        # Joined 2025-07-01, start 2027-03-01: weights 2024 0, 2025 6, 2026 12.
+        # FAE = (6 x 61,000 + 12 x 62,000)/18 = 1,110,000/18 = 61,666.67; avg YMPE = (6 x 71,300 + 12 x 74,600)/18
+        # = 1,323,000/18 = 73,500 (FAE below it). Age 744 (62): unreduced. S = 20 months.
+        # 1.3% x 1,110,000/18 x 20/12 = 288,600/216 = 1,336.111...; /12 = 111.3425... -> 111.34.
+        r = expected(m("1965-03-01", "2025-07-01"), "2027-03-01", cpm_path=os.devnull + "-absent")
+        self.assertEqual(r["fae_months"], {"2024": 0, "2025": 6, "2026": 12})
+        self.assertEqual(r["average_ympe"], "73500")
+        self.assertEqual(r["service_months"], 20)
+        self.assertEqual(r["monthly"], "111.34")
+
+    def test_full_membership_unchanged(self):
+        r = expected(m("1965-03-01", "2012-03-01"), "2027-03-01", cpm_path=os.devnull + "-absent")
+        self.assertEqual(r["fae_months"], {"2024": 12, "2025": 12, "2026": 12})
+        self.assertEqual(r["monthly"], "991.25")
+
+    def test_no_membership_month(self):
+        # Joined 2027-01-01, start 2027-03-01: 2024 to 2026 have 0 months: no FAE, no amount.
+        r = expected(m("1965-03-01", "2027-01-01"), "2027-03-01", cpm_path=os.devnull + "-absent")
+        self.assertIsNone(r["fae"])
+        self.assertIsNone(r["monthly"])
+        self.assertTrue(any("R18" in x for x in r["referrals"]))
+
+
 class ExactHalfCent(unittest.TestCase):
     def test_vb100105_dob_changed_to_29_february(self):
         # Generated member VB100105 (FICTIONAL) with only the date of birth changed to 1968-02-29.
