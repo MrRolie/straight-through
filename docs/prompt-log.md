@@ -112,6 +112,10 @@ split; the `heldout` split is never used to change it.
 - 2026-11-27 (UTC), after the author's rulings of 2026-11-26 (plan 9.3, R17; plan 2.4, R18), no prompt change:
   `eval-term_heldout2-20261127T022332Z` and `eval-heldout7-20261127T022435Z`, reruns after a rules change on a
   stack started from empty, so that no stored case predates the rulings. Not new held-out measurements: both
-  splits had been run before. heldout7's two "end of the month" messages got an invented last day of 2026-11-30;
-  the date grounding check flagged both.
+  splits had been run before. Of heldout7's three "end of the month" messages, two got an invented last day of
+  2026-11-30; the date grounding check flagged both.
+- 2026-11-27 (UTC), no prompt change: `eval-term_heldout2-20261127T190408Z`, `eval-heldout7-20261127T190508Z` and
+  `mutated-heldout7-20261127T190641Z`, a reproduction from a fresh clone of commit f863fc6 through the README's own
+  commands, on a new stack. Same routes, amounts and legal checks as the reruns; reading errors as listed in
+  `docs/measurements/history.md`.
 

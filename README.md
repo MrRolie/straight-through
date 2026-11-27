@@ -34,13 +34,17 @@ Every termination goes to the reviewer (plan 9.12). The public rules and figures
 
 Results come from a labelled set: requests generated together with their truth (what each request says, whether it
 should go to review, and the member it names), never from the model under test. Expected amounts come from a
-separate calculator (`verify/`), written by other agent sessions from the same specification. "Held out" means the
-set's results were never used to change how the model is asked to read.
+separate calculator (`verify/`, described below). "Held out" means the set's results were never used to change how
+the model is asked to read.
+
+The runs below are a reproduction: a fresh clone of commit f863fc6, started and measured with the commands in "Run
+it" on a new stack, on 2026-11-27. They match the runs made earlier that day ([history](docs/measurements/history.md)).
+A run's id is the time it started, in UTC.
 
 **Retirement requests: `heldout7`**, 60 requests (50 by email, 10 by the form): 56 retirement requests, 3
 terminations and 1 other. By design 27 are clean and 33 carry a fault the desk must catch, such as a wrong sender, a
-question, a member under 55, or a name or date that does not match the record. Run of 2026-11-27,
-[eval-heldout7-20261127T022435Z](docs/measurements/eval-heldout7-20261127T022435Z.md).
+question, a member under 55, or a name or date that does not match the record.
+[eval-heldout7-20261127T190508Z](docs/measurements/eval-heldout7-20261127T190508Z.md).
 
 | Result | Count |
 |---|---|
@@ -53,14 +57,12 @@ question, a member under 55, or a name or date that does not match the record. R
 
 Straight-through overall is 27 of 60 (45%) only because the set is half faulty by design. 0 misses in 33 faulty
 requests is consistent with a true miss rate of up to about 9% (95% confidence), and the rules that catch faults were
-shaped by what six earlier held-out sets from the same generator showed (`docs/prompt-log.md`). `heldout7` was
-generated on 2026-11-25 and its labels have not changed since; no change came from its results. It has been run
-three times, and this is the third.
+shaped by what six earlier held-out sets from the same generator showed (`docs/prompt-log.md`). `heldout7`'s labels
+date from 2026-11-25 and no change came from its results, but this is its fourth run.
 
 **Terminations: `term_heldout2`**, 60 requests (46 by email, 14 by the form): 49 terminations, 7 retirements and 4
-other. Run of 2026-11-27, [eval-term_heldout2-20261127T022332Z](docs/measurements/eval-term_heldout2-20261127T022332Z.md).
-This set is no longer held out: after its first run, the wording of one statement line was changed from looking at
-its cases.
+other. [eval-term_heldout2-20261127T190408Z](docs/measurements/eval-term_heldout2-20261127T190408Z.md). This set is
+no longer held out: after its first run, the wording of one statement line was changed from looking at its cases.
 
 | Result | Count |
 |---|---|
@@ -68,17 +70,13 @@ its cases.
 | Equal to the separate calculator, exactly to the cent: transfer right and due date for all 49; pension and value range for the 12 with a transfer value; every start option for the 37 too close to retirement to transfer | 49 of 49; 2,100 start options |
 | A stated last day flagged when the old system's record does not confirm it (7 cases), and not flagged when it does (42) | 49 of 49 right |
 | Of the 7 retirements: completed / sent to review, all needing it | 3 / 4 |
-| Model cost | 0.0031 USD for 46 calls (the 46 emails; no form had a comment) |
-
-Both runs are reruns after a rules change on 2026-11-26, with the model's instructions unchanged, on one stack
-started empty. A run's id is the time it started, in UTC; each took about a minute. Every earlier run is in
-[docs/measurements/history.md](docs/measurements/history.md).
+| Model cost | 0.0032 USD for 46 calls (the 46 emails; no form had a comment) |
 
 ## Production-shaped: what that means here
 
-Sixty requests do not need any of this. What makes it production-shaped is how it fails, and each item below is a
-step of a failure drill that fails when the behaviour does not hold
-([drill-20261127T022552Z](docs/measurements/drill-20261127T022552Z.md)):
+Sixty requests do not need any of this. What makes it production-shaped is how it fails. The failure drill
+([drill-20261127T190643Z](docs/measurements/drill-20261127T190643Z.md)) fails when any of the first, second and last
+items below does not hold; the unit tests (`tests/test_gateway.py`) and the checks at each start cover the other two.
 
 - **A duplicate in the same second.** One email delivered twice within a second gives one case, one model call and
   one statement.
@@ -86,8 +84,9 @@ step of a failure drill that fails when the behaviour does not hold
   "member not found", and is run again from its recorded state to a sent statement.
 - **Spend reserved before the call.** The gateway holds the model key, reserves each call's worst-case cost before
   making it, and refuses past 5 USD a run or 25 USD a month.
-- **Network lock-down.** Every service but the gateway sits on a network with no route out, every port is bound to
-  loopback, and two checks at each start fail if that does not hold.
+- **Network lock-down.** Every port is bound to loopback by default, and no service but the gateway may reach out:
+  the others sit only on a network with no route out, except the edge, which publishes the ports and opens no
+  connection. Two checks at each start fail if that does not hold.
 - **Lost cases are found.** Every email maps to exactly one case, every case waiting for the reviewer has a waiting
   n8n run, and a case with no progress for ten minutes is marked failed.
 
@@ -114,8 +113,8 @@ by hand), with a note.*
 ```
 
 - **n8n 2.49.6** orchestrates: the mail trigger and two web forms, a "process case" workflow that calls each service
-  over HTTP in turn, waits for the reviewer and mails the statement, and an error workflow. Its node types are the
-  email and form triggers, Error Trigger, HTTP Request, If, Switch, Wait, Webhook, Set, Code and Send Email. The workflows are
+  over HTTP in turn, waits for the reviewer and mails the statement, and an error workflow. Its node types are the email
+  and form triggers, Error Trigger, HTTP Request, If, Switch, Wait, Webhook, Set, Code and Send Email. The workflows are
   generated by `n8n/build_workflows.py` and imported as files; n8n holds no rule and no model credential.
 - **The desk** (a Python service) holds each case's state, decides what is clean, calculates, runs the legal checks,
   writes the statement and serves the reviewer's screens.
@@ -138,7 +137,8 @@ MODEL_KEY_FILE=/path/to/your.key COST_LEDGER_DIR=$HOME/.local/state/straight-thr
 `up.sh` checks every setting before writing anything, generates local passwords into `~/.config/straight-through/`,
 fetches the Canadian Institute of Actuaries' mortality workbook (or stops and says where to place it by hand),
 generates the invented members, builds and starts the stack, loads the workflows, checks the ports and the network,
-and prints the addresses. The first start pulls about 5 GB of images.
+and prints the addresses. The first start pulls about 5 GB of images; with the images already present it took 63
+seconds. The running stack used about 1.6 GB of memory idle and at most about 2.6 GB during a split.
 
 **One clean request.** Open `http://127.0.0.1:8866/form/retirement-request` and fill in member `VB100034`, Alain
 Leblanc, born 1964-09-18, retiring on 2027-01-01, no spouse, `alain.leblanc.34@members.example.test`. The desk's list
@@ -180,7 +180,7 @@ scripts/up.sh
 Every setting, the secrets, the ports and the outbound routes are in [docs/running.md](docs/running.md).
 
 **What counts as a successful reproduction.** The model is not deterministic, so its reading errors vary from run to
-run: on the same 60 requests, dates of birth read wrongly went 0, 1 and 0 across three runs. Since the date grounding
+run: on the same 60 requests, dates of birth read wrongly went 0, 1, 0 and 0 across four runs. Since the date grounding
 check and the question-mark rule were added (from `heldout4` on), no misreading has sent a faulty request or a wrong
 amount: a misread fact sends the case to review, and a misread language does not change the statement, which uses
 the language on the member's record. Before those checks, two misreadings went out
@@ -231,8 +231,9 @@ s. 58 of its regulation.
 - **A simulated old system.** The robot drives screens this project wrote, so a real system's screen changes and
   access rules are untested.
 - **One model, one worker.** Only `gpt-5-nano` with minimal reasoning was run, and n8n ran one worker.
-- **A model that misreads.** It read a message's language wrongly 6 to 9 times in 60 across the three runs of
-  `heldout7`. Statements use the language on the member's record instead.
+- **A model that misreads.** It read a message's language wrongly 3 to 9 times in 60 across the four runs of
+  `heldout7`, and some dates written day first as month first. Statements use the language on the member's record,
+  and a date counts only in its day-first reading, so a misread date sends the case to review.
 - **No actuary.** The value basis rests on the project's readings and on premises with no primary source
   (`docs/legal-checks.md`).
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image

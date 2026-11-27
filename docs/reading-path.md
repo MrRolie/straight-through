@@ -62,10 +62,10 @@ short videos, six stills and the two statements as mailed.
    - A check that fails, or cannot run, sends the case to a person with the rule cited; the statement names the
      month of rates used. Every reading the specification leaves open is listed in `READINGS`. `tests/test_statutes.py`
      uses synthetic tables.
-9. **`services/legacy/legacy.py`** and **`services/bot/bot.py`**: the simulated old system, which has screens and
-   no API, and the robot that reads and writes through those screens. The robot searches by the case's reference
-   before entering a case, so a rerun never enters it twice, and refuses a dossier under that reference whose
-   member, amount, type or date differ.
+9. **`services/legacy/legacy.py`** and **`services/bot/bot.py`**: the simulated old system (ENCLUME, an invented
+   name), which has screens and no API, and the robot that reads and writes through those screens. The robot
+   searches by the case's reference before entering a case, so a rerun finds the dossier it already entered, and
+   refuses a dossier under that reference whose member, amount, type or date differ.
 10. **`verify/`**: the separate calculator that gives the expected amounts and its own legal checks. Separate agent
     sessions of the same model family wrote it from the same specification, without reading the desk's code. It
     shares no code with the desk, and refuses a CIA workbook whose sha256 differs from `rules/sources.json`.
@@ -87,7 +87,8 @@ short videos, six stills and the two statements as mailed.
     `check-egress.sh` (structure, then a TCP probe by address from each service; a probe that did not run fails),
     `drill.sh` (the failure drill, with `harness/drill.py`). **`tools/check_secrets.py`**: the pre-commit secret
     check, which also refuses any spreadsheet and any file with the CIA workbook's sha256.
-    **`tools/demo_capture.py`**: the script that recorded `docs/demo/` on a fresh stack.
+    **`tools/demo_capture.py`**: the script that recorded `docs/demo/` on a fresh stack. **`tools/fetch_mail.py`**:
+    saves one member's mail and PDF statements from the local mail catcher.
 13. **Termination (versions 1.2 and 1.3).** Read the section "Termination: what the spike taught" in
     `docs/problem.md` first: it is why the product has this shape. Then plan section 9 and
     **`docs/termination.md`**, the specification the desk and the separate calculator each follow. The author

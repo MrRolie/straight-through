@@ -6,6 +6,8 @@ The README shows only the current runs. The project was built and measured over 
 
 ## Terms used here
 
+- **Run id:** `eval-<split>-<time>`, where the time is when the harness run started, in UTC. A run of 60 requests
+  takes about a minute, so runs on one stack can be a minute apart.
 - **Split:** a labelled set of requests generated from one seed. A held-out split is never used to change the
   reading prompt. A split whose results led to any change is retired.
 - **Separate calculator:** the code in `verify/`. The run pages call it "the oracle".
@@ -31,6 +33,7 @@ The README shows only the current runs. The project was built and measured over 
 | [heldout7 224005Z](eval-heldout7-20261125T224005Z.md) | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003412 |
 | [heldout7 023826Z](eval-heldout7-20261126T023826Z.md), version 1.2 | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003634 |
 | [heldout7 022435Z](eval-heldout7-20261127T022435Z.md), rerun after the rules change | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003637 |
+| [heldout7 190508Z](eval-heldout7-20261127T190508Z.md), reproduction from a fresh clone at f863fc6 | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003628 |
 
 How to read the table:
 
@@ -54,28 +57,33 @@ How to read the table:
   recompute is recorded in `docs/prompt-log.md`, not as a tracked run.
 - **heldout5** came before the calculator had legal checks. Comparing the two on its members found a rounding
   fault in a desk change before that change was measured, so heldout5 was retired.
-- **heldout7** is the first set whose members (201 to 300) no earlier split used. It was run three times:
+- **heldout7** is the first set whose members (201 to 300) no earlier split used. Its labels were generated on
+  2026-11-25 and have not changed since. It was run four times:
   - on version 1.1, from an empty stack;
   - on version 1.2, on a stack that was not empty;
-  - on version 1.3, after the author's rules change of 2026-11-26, on a stack started empty, after `term_heldout2`.
+  - on version 1.3, after the author's rules change of 2026-11-26, on a stack started empty, after `term_heldout2`;
+  - from a fresh clone of commit f863fc6, through the README's commands, on a new stack, after `term_heldout2`.
 
-  No change came from its results, so it is still held out on the reading prompt. Its routes and amounts were the
-  same in all three runs. Its reading errors varied:
+  No change came from its results, so it is still held out on the reading prompt; the rules change came from an
+  agent review and the author's decisions. Its routes and amounts were the same in all four runs. Its reading
+  errors varied:
 
-  | Run | Dates of birth | Language |
-  |---|---|---|
-  | version 1.1 | 0 / 60 | 8 / 60 |
-  | version 1.2 | 1 / 60 | 9 / 60 |
-  | version 1.3 | 0 / 60 | 6 / 60 |
+  | Run | Dates of birth | Language | Last days invented |
+  |---|---|---|---|
+  | version 1.1 | 0 / 60 | 8 / 60 | not scored |
+  | version 1.2 | 1 / 60 | 9 / 60 | 3 |
+  | version 1.3 | 0 / 60 | 6 / 60 | 2 |
+  | reproduction | 0 / 60 | 3 / 60 | 2 |
 
   Three of its requests are terminations that say only "leaving at the end of the month" (requests 0017, 0040 and
-  0060). The model invented a last day for all three in the version 1.2 run (2024-11-30). In the version 1.3 run
-  it invented one for two of them (2026-11-30), and read request 0017 correctly. The date grounding check flagged
-  every invented date, and those cases went to review.
+  0060). The model invented a last day for all three in the version 1.2 run (2024-11-30), for 0040 and 0060 in the
+  version 1.3 run (2026-11-30), and for 0017 and 0040 in the reproduction (2022-11-30 and 2024-11-30). The date
+  grounding check flagged every invented date, and those cases went to review.
 
-The broken-plan run on heldout7's 27 clean members and dates is
-[mutated-heldout7-20261125T224054Z](mutated-heldout7-20261125T224054Z.md). It changed plan 5.3 on both the desk and
-the separate calculator at once:
+The broken-plan run on heldout7's 27 clean members and dates changes plan 5.3 on both the desk and the separate
+calculator at once. It ran on version 1.1
+([mutated-heldout7-20261125T224054Z](mutated-heldout7-20261125T224054Z.md)) and again in the reproduction at
+f863fc6 ([mutated-heldout7-20261127T190641Z](mutated-heldout7-20261127T190641Z.md)), with the same result:
 
 | Plan 5.3 changed to | Check that failed | Cases where both sides failed | Agreement on both checks |
 |---|---|---|---|
@@ -91,6 +99,7 @@ the separate calculator at once:
 | [term_heldout 025201Z](eval-term_heldout-20261126T025201Z.md), second run | 52, email (forms skipped as already submitted) | 35 | due date 34 of 35; 33 of 35 agree on every field (2 model misreadings, both sent to review); its 6 clean retirements went to review as possible duplicates of the first run's sent cases on the same stack | 0.003597 |
 | [term_heldout2 032542Z](eval-term_heldout2-20261126T032542Z.md), version 1.3 | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,176 start options (counted by its rescore) | 0.003138 |
 | [term_heldout2 022332Z](eval-term_heldout2-20261127T022332Z.md), rerun after the rules change | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,100 start options, every one after the day received | 0.003136 |
+| [term_heldout2 190408Z](eval-term_heldout2-20261127T190408Z.md), reproduction from a fresh clone at f863fc6 | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,100 start options | 0.003164 |
 
 Notes:
 
@@ -116,6 +125,8 @@ Notes:
   - the author decided that only salary paid while a member counts in final average earnings (plan 2.4, R18).
 
   R18 moved the deferred pension of the 9 members who joined during their final-average-earnings years.
+- **term_heldout2 is no longer held out.** After its first run an agent rendered its drafted statements to look at
+  them and changed the wording of one line (`docs/prompt-log.md`). Its later runs are reruns of a spent set.
 - **The rounding rule's pieces** are compared offline in [term-pieces-20261126](term-pieces-20261126.md) (24 of 24
   valued cases from the two version 1.2 runs) and
   [term-pieces-term_heldout2-20261126](term-pieces-term_heldout2-20261126.md) and
@@ -135,4 +146,5 @@ Notes:
 | [drill-20261125T224059Z](drill-20261125T224059Z.md) | after heldout7 224005Z, version 1.1 | every step held |
 | [drill-20261126T024554Z](drill-20261126T024554Z.md) | version 1.2 | every step held; approved a valued termination, entered as T-000041 |
 | [drill-20261126T033409Z](drill-20261126T033409Z.md) | version 1.3 | every step held; approved a case past the cutoff, T-000007 |
-| [drill-20261127T022552Z](drill-20261127T022552Z.md) | version 1.3 after the rules change, the current stack | every step held; approved a case past the cutoff, T-000034 |
+| [drill-20261127T022552Z](drill-20261127T022552Z.md) | version 1.3 after the rules change | every step held; approved a case past the cutoff, T-000034 |
+| [drill-20261127T190643Z](drill-20261127T190643Z.md) | the reproduction from a fresh clone at f863fc6 | every step held; approved a case past the cutoff, T-000034 |

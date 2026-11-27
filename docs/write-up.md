@@ -1,4 +1,4 @@
-# Write-up: a pension desk's retirement and termination requests, as a production-shaped prototype
+# Write-up: a pension desk's retirement and termination requests, a production-shaped prototype orchestrated by n8n
 
 **What is real and what is not.** The plan, its sponsor, its members and their requests are invented, and so is
 the old administration system the robot drives: it is a simulation written for this project. The public rules and
@@ -9,7 +9,7 @@ not actuarial or legal advice.
 days (2026-11-25 to 2026-11-27). Agents wrote the code, the specifications and this page. The author set the
 requirements and made the decisions the plan and the law left open, each as a choice among options an agent stated
 (section 3 gives examples). No person reviewed the code line by line, and no actuary has reviewed anything here.
-What validates it are the checks in section 5. A behaviour marked *(by reading)* is one an agent stated from reading
+What checks it is described in section 5. A behaviour marked *(by reading)* is one an agent stated from reading
 the code, which no test, drill step or run has been seen to exercise. The terms used are explained in section 9.
 
 Contents:
@@ -110,21 +110,31 @@ unit-tested and compared with a separate calculator. n8n holds no model credenti
   statement PDFs.
 - **The gateway** (`services/gateway/`) is the only holder of the model key, as a mounted file. It makes every
   model call, prices it and keeps the one cost ledger.
-- **The edge** (`services/edge/`) publishes the screens. Every other service sits on a Docker network with no route
-  out; the edge is the one bridge in.
+- **The edge** (`services/edge/`) publishes the screens. It and the gateway are the only services on a network with
+  a route out: the gateway to call the model, the edge because Docker publishes ports only from such a network. The
+  edge's code opens no outbound connection, which is known by reading it, not enforced. Every other service sits
+  only on a network with no route out.
 
 **Why it is this size.** Sixty requests do not need it. n8n runs here in queue mode: a main process takes the
-triggers and a separate worker runs the executions, joined by Redis, with PostgreSQL for n8n's own data. The author
-approved that design for the product (`docs/problem.md`) so that the prototype has the shape of a deployment that can
-add workers. The task runners are external because n8n's documentation calls its internal mode "not recommended for
-production" (`docs/n8n-notes.md`).
+triggers and a separate worker runs the executions, joined by Redis, with PostgreSQL for n8n's own data. An agent
+proposed that arrangement for the product and the author approved it (`docs/problem.md`), so that the prototype has
+a deployment's shape. Only one worker was ever run, and the guard against two passes over one case is incomplete
+(section 4), which is where more workers would matter. The code that n8n runs for its nodes (task runners) runs in
+separate containers because n8n's documentation says the internal mode "isn't recommended for production"
+(`docs/n8n-notes.md`). What production-shaped means here is section 4's failure handling.
 
 **Why a model, and why the smallest.** Emails are free text in two languages, with dates in words, typos and
-questions. A form needs no model, and only its comment box reaches one. The rule set for the project was to use the
-cheapest model that passes the labelled set: `gpt-5-nano` with minimal reasoning did, at about 0.0036 USD for 60
-requests. It makes mistakes (it misreads a message's language, and reads some day-first dates month first), and the
-design does not depend on it being right: every field it reads is checked against the old system's record. No
-larger model was run, so there is no comparison.
+questions. A form needs no model, and only its comment box reaches one. The project's rule was to use the cheapest
+model that passes the labelled set. `gpt-5-nano` with minimal reasoning is the lowest-priced of the four models the
+gateway has prices for (`services/gateway/prices.json`, read from the provider's price page on 2026-11-25); it was
+tried first, and on the labelled sets no faulty request went out because of it once the checks below were in place.
+No other model was tried, so there is no comparison. It costs under half a cent per 60 requests. It makes mistakes,
+and the design does not depend on it being right:
+- the member number, surname and date of birth it reads are checked against the old system's record;
+- every date it reads must be written in the request (the date grounding check). A slash date counts as written
+  only in its day-first reading, so a month-first reading of 05/06/2027 is not found and the case goes to review;
+- a question mark in the member's text sends the case to review, whatever the model read;
+- its reading of the message's language is not used: statements use the language on the member's record.
 
 ## 3. Rules and sources
 
@@ -141,17 +151,21 @@ and never committed. The sources:
 - the CIA's Standards of Practice, Section 3500 (cited), and its CPM2014 mortality tables;
 - n8n's documentation and its Sustainable Use License (`docs/n8n-notes.md`).
 
-**The author's part.** Where the plan or the law left a choice, an agent wrote the options and the author chose. For
-example:
+**The author's part.** The author set the requirements; agents proposed the rest. Where the plan or the law left a
+choice, an agent wrote the options, usually with one recommended, and the author chose, sometimes in the author's own
+words. For example:
 
-- the early-retirement reduction counts **complete months** (plan 5.3, 2026-11-25). The two calculators had
-  differed by one month on several cases until then;
-- a pension starts on **the first of a month after the request is received** (plan 9.3, 2026-11-26), after an agent
-  review found drafted statements offering start dates already past;
-- **only salary paid while a member** counts in final average earnings (plan 2.4, 2026-11-26).
+- the two calculators differed by one month on several cases; an agent put counting complete or partial months to
+  the author, who chose **complete months** (plan 5.3, 2026-11-25);
+- an agent review found drafted statements offering start dates already past; an agent put the options, and the
+  author chose that a pension starts on **the first of a month after the request is received** (plan 9.3,
+  2026-11-26);
+- plan 2.4 is the author's own wording: "only salary paid while a member, averaged over the membership time in the
+  three years" (2026-11-26); an agent drafted how to apply it, and the author approved that drafting the next day.
 
-The plan text, the worked examples and the termination specification's readings were approved the same way, as
-choices among stated options, over the three days. That is a decision record, not an independent review.
+Agents drafted the plan text, worked the examples out step by step and wrote the termination specification's
+readings; the author approved them the same way, by choosing among stated options, over the three days. That is a
+decision record: it says what the author chose, not that the author checked the arithmetic.
 
 **The specifications.**
 
@@ -173,10 +187,13 @@ opinion.
   The plan's 0.25% a month is smaller than an actuarial reduction, so this passes too. The value uses the basis r. 6
   names: the mortality table the Actuarial Standards Board promulgated on 9 June 2015, which this project takes to be
   CPM2014 with improvement scale CPM-B (a premise resting on secondary sources), and Government of Canada bond yields.
-- The bond spreads the CIA standard needs come from paid index data and are not used. The check therefore runs at
-  the four combinations of the two spreads at 0 and at 1.5% (the four corners) and passes only if it passes at all
-  four. That a pass at the corners implies a pass everywhere in between is an argument, not a run
-  (`docs/legal-checks.md`).
+- The CIA standard discounts at bond yields plus two spreads, which come from paid index data and are not used.
+  An agent proposed assuming each spread lies between 0 and 1.5%, and the author chose that option. The check runs
+  at the four combinations of the two spreads at 0 and at 1.5% (the four corners) and passes only if it passes at
+  all four. That a pass at the corners implies a pass everywhere in between is an argument, not a run
+  (`docs/legal-checks.md`). A termination value needs only two of those points, (0, 0) and (1.5%, 1.5%), because a
+  single value falls as either rate rises; the s. 72 check compares two values, whose difference need not move
+  that way, so it uses all four.
 - The normal pension is valued as if both lives reach the normal retirement date. That is the project's bounding
   reading: it can only make the normal pension worth more, so a pass under it is a pass under any reading that
   values a death benefit *(by argument)*.
@@ -188,9 +205,9 @@ opinion.
   at termination.
 - **The transfer right** (ss. 98, 99): only for a member who leaves at least ten years before the normal retirement
   date (the cutoff).
-- **The value** (s. 61, r. 6 s. 67.4, CIA standards 3520 to 3540) is computed at both ends of the spread band, (0, 0)
-  and (1.5%, 1.5%), and shown as a range. It is not a commuted value determined under the standards (SOP 3550.02),
-  and the statement says so: the reviewer sets the value with the published spreads before payment. Before the
+- **The value** (s. 61, r. 6 s. 67.4, CIA standards 3520 to 3540) is computed at both ends of the assumed spread band,
+  (0, 0) and (1.5%, 1.5%), and shown as a range. It is not a commuted value determined under the standards (SOP
+  3550.02), and the statement says so: the reviewer sets the value with the published spreads before payment. Before the
   pension starts there is no mortality discount, because the s. 86 death benefit before retirement equals the value
   itself, so the value only earns interest until then (reading R1).
 - **The split of the payment** (s. 143), the tax limit on a transfer (ITR s. 8517), and the small-benefit refund
@@ -226,7 +243,7 @@ Each item is one choice and the reason for it.
   - The guard is not complete: the steps after the start do not check which pass holds the lease *(by reading)*.
   - A duplicate message resumes a case only when the case has failed, or when it is still at intake and nothing has
     touched it for a full lease period.
-- **A rerun never acts twice.**
+- **A rerun searches before it acts.**
   - The robot searches the old system by the case's reference before entering. The reference is derived from the
     request itself, so a rerun finds its own dossier, and a desk whose case numbers restart cannot reuse another
     request's reference.
@@ -313,66 +330,73 @@ Each item is one choice and the reason for it.
   - the reconciliations.
 - **Unit tests** (`tests/`, `verify/`), standard library only. The tests that compute a value need the CIA workbook
   and are reported as skipped without it, never as passed.
-- **AI agent reviews.** Fresh agent sessions, not those that wrote the code, reviewed it in seven rounds, then
-  checked each round's fixes. They read the code and ran the tests and their own probes. Each round named what had
-  to change before a merge (appendix).
+- **AI agent review.** One reviewer agent, separate from the sessions that wrote the code but of the same model
+  family, reviewed it over eight rounds, each followed by a check of its fixes. Its context carried from round to
+  round, so it shares the builders' training and its own earlier view. It read the code and ran the tests and its
+  own probes. Each round named what had to change before the coordinating agent session merged the branch
+  (appendix).
 
 ## 6. Results
 
-Both current runs are reruns after the rules change of 2026-11-26, on one stack started empty for them, with the
-reading prompt unchanged. Every earlier run is in `docs/measurements/history.md`.
+The results below are a reproduction: a fresh clone of commit f863fc6, started and measured through the README's own
+commands on a new stack, on 2026-11-27, with the model's instructions unchanged since 2026-11-25. They match the
+reruns made earlier that day on version 1.3 (`docs/measurements/history.md`). A run's id is the time it started, in
+UTC; each split took about a minute.
 
 **Retirement: `heldout7`**
-([eval-heldout7-20261127T022435Z](measurements/eval-heldout7-20261127T022435Z.md)). 60 requests: 50 by email, 10
+([eval-heldout7-20261127T190508Z](measurements/eval-heldout7-20261127T190508Z.md)). 60 requests: 50 by email, 10
 by the form. 56 are retirement requests, 3 are terminations and 1 is another kind. By the label, 27 are clean and 33
-carry a fault the desk must catch.
+carry a fault the desk must catch. Its labels date from 2026-11-25; no change came from its results, so it is still
+held out with respect to the reading prompt, but this is its fourth run.
 
 | Measure | Result |
 |---|---|
 | Straight-through | 27 of 60: email 22 of 50, form 5 of 10 |
 | Sent to review | 33; the label says all 33 needed it |
-| Needed review but went out clean | 0 of 33 |
+| Faulty requests that went out clean | 0 of 33 |
 | Lost, failed, stalled | 0, 0, 0; all three reconciliations passed |
-| Fields read wrongly, on the 56 retirement requests | retirement date, spouse, question: 0 |
-| Fields read wrongly, on all 60 | request type, member number, surname, date of birth: 0; language 6 |
-| Last day of employment, on the 59 that are not "other" | 2 dates invented (below), both caught |
-| Amounts equal to the separate calculator, to the cent | 27 of the 27 sent |
+| Fields the model read wrongly, on the 50 emails | language 3; request type, member number, surname, date of birth, retirement date, spouse, question: 0 |
+| Last day of employment, on the 3 terminations | 2 dates invented (below), both caught |
+| Pensions equal to the separate calculator, exactly to the cent | 27 of the 27 sent |
 | Legal checks on the desk | s. 8503 and s. 72 run on all 56 retirement requests, all pass (bond yields of October 2026) |
-| Legal checks equal to the separate calculator's, field by field | 27 of the 27 sent |
-| Model cost | 0.003637 USD for 55 calls: 50 emails and 5 forms with a comment |
+| Legal checks equal to the separate calculator's: pass or fail, dates and rates exactly, money and values within one cent | 27 of the 27 sent |
+| Model cost | 0.003628 USD for 55 calls: 50 emails and 5 forms with a comment |
 
-The run page's "cost per hundred" divides by the 60 requests, not by the calls. All three terminations say only
-"leaving at the end of the month" (requests 0017, 0040 and 0060). The model read 0017 correctly and invented a last
-day (2026-11-30) for the other two; the date grounding check flagged both, and they went to review.
+The 10 forms' fields are not read by the model, and their 5 comment boxes were read without error. The run page
+also counts each field over all 60 requests (or the 56 retirement requests), and its "cost per hundred" divides by
+the 60 requests, not by the calls. All three terminations say only "leaving at the end of the month" (requests
+0017, 0040 and 0060). The model invented a last day for 0017 and 0040 and read 0060 correctly; the date grounding
+check flagged both, and they went to review.
 
 **Terminations: `term_heldout2`**
-([eval-term_heldout2-20261127T022332Z](measurements/eval-term_heldout2-20261127T022332Z.md)). 60 requests: 46 by
-email, 14 by the form. 49 are terminations, 7 retirements, 4 other.
+([eval-term_heldout2-20261127T190408Z](measurements/eval-term_heldout2-20261127T190408Z.md)). 60 requests: 46 by
+email, 14 by the form. 49 are terminations, 7 retirements, 4 other. This set is no longer held out: after its first
+run an agent changed the wording of one statement line from looking at its cases.
 
 | Measure | Result |
 |---|---|
 | Terminations to review (plan 9.12) | 49 of 49 |
-| Last day flagged exactly when the old system's record does not confirm it | 49 of 49 |
-| Equal to the separate calculator: transfer right and s. 113 due date for all; service, pension and range for the 12 with a transfer value; every start option for the 37 past the cutoff | 49 of 49, to the cent; 2,100 start options, each after the day received |
-| Retirements in the set | 3 clean, sent, amounts equal; 4 to review, all needed it |
-| Needed review but went out clean | 0 of 60 |
-| Model cost | 0.003136 USD for 46 calls, the 46 emails (no form had a comment) |
+| Stated last day flagged when the old system's record does not confirm it (7), and not flagged when it does (42) | 49 of 49 right |
+| Equal to the separate calculator, exactly to the cent: transfer right and s. 113 due date for all 49; service, pension and range for the 12 with a transfer value; every start option for the 37 past the cutoff | 49 of 49; 2,100 start options, each after the day received |
+| The 7 retirements | 3 clean, sent, amounts equal; 4 to review, all needing it |
+| Requests that could go out with no reviewer, and went out wrong | 0 of the 3 that went out |
+| Fields the model read wrongly, on the 46 emails | language 17; date of birth 2 (written day first, read month first; the date grounding check and the record both flagged each, and both cases needed review anyway) |
+| Model cost | 0.003164 USD for 46 calls, the 46 emails (no form had a comment) |
 
 A member who left after the normal retirement date gets no start option from either calculator, and the desk
 refers the case with no statement. The 12 valued cases also agree on every piece of the rounding rule (the
-s. 143 split, the s. 8517 limit and the s. 66 refund right) in an offline comparison
+s. 143 split, the s. 8517 limit and the s. 66 refund right) in an offline comparison of the earlier rerun's records
 ([term-pieces-term_heldout2-20261127](measurements/term-pieces-term_heldout2-20261127.md)). No reviewer acted during
 the run.
 
-**The broken-plan run** on heldout7's 27 clean members
-([mutated-heldout7-20261125T224054Z](measurements/mutated-heldout7-20261125T224054Z.md)): with no reduction,
+**The broken-plan run** on heldout7's 27 clean members, at f863fc6
+([mutated-heldout7-20261127T190641Z](measurements/mutated-heldout7-20261127T190641Z.md)): with no reduction,
 s. 8503 failed on both sides for 5 cases; with 1% a month, s. 72 failed on both sides for 5 cases; all 27 agreed
-field by field in both. It ran on version 1.1, before the rules change, and has not been run since.
+field by field in both, as on version 1.1.
 
-**The failure drill** on the current stack
-([drill-20261127T022552Z](measurements/drill-20261127T022552Z.md)) held at every step. It approved a member past
-the cutoff, whose case the robot entered in the old system as a termination dossier (T-000034), and whose statement
-was sent.
+**The failure drill** at f863fc6 ([drill-20261127T190643Z](measurements/drill-20261127T190643Z.md)) held at every
+step, in 170 seconds. It approved a member past the cutoff, whose case the robot entered in the old system as a
+termination dossier (T-000034), and whose statement was sent.
 
 **What these numbers do not show.**
 
@@ -382,21 +406,24 @@ was sent.
 - **The set is generated,** so it is only as varied as its generator. 60 requests per set give wide margins.
 - **The review share is high by design,** because about half the requests carry a fault.
 - **Only clean requests have expected amounts,** so the amount comparison covers the clean cases.
-- **Agreement is between two implementations of one specification,** written by the same model family (section 5).
-  Several readings are marked unverified, and no actuary has checked any of them.
-- **Amounts are compared with a tolerance of one cent.**
-- **The model is not deterministic.** On the same 60 requests, dates of birth read wrongly went 0, 1 and 0 across
-  three runs, and language errors 8, 9 and 6. In every run so far a misreading showed up as a case sent to review,
-  never as a wrong statement.
+- **Agreement is between two implementations of one specification** (section 5). Several readings are marked
+  unverified, and no actuary has checked any of them.
+- **Pensions and termination amounts are compared exactly to the cent; the legal checks' money fields, such as
+  the s. 72 values, within one cent.**
+- **The model is not deterministic.** On the same 60 requests, dates of birth read wrongly went 0, 1, 0 and 0
+  across four runs, and language errors 8, 9, 6 and 3. Since the date grounding check and the question-mark rule
+  were added (from `heldout4` on), no misreading has sent a faulty request or a wrong amount: a misread fact sends
+  the case to review, and a misread language does not change the statement. Before those checks, two misreadings
+  went out (`docs/measurements/history.md`).
 
 ## 7. Limits
 
 - **A simulated old system.** The robot drives screens this project wrote. A real system's screen changes, access
   rules and rate limits are untested.
 - **Generated requests and members.** No real request, member or system was involved.
-- **One model.** Only `gpt-5-nano` with minimal reasoning was run.
-- **No actuary.** The value basis rests on readings, some marked unverified, and on four premises with no primary
-  source or decision behind them (section 8).
+- **One model, one worker.** Only `gpt-5-nano` with minimal reasoning was run, and n8n ran one worker.
+- **No actuary.** The value basis rests on the project's readings, some marked unverified, and on premises listed
+  in section 8.
 - **Not everything is built for termination** (section 8).
 - **What leaves the machine:**
   - **at run time,** only the gateway's model calls, which carry invented requests and public text;
@@ -432,12 +459,15 @@ was sent.
   - interest to the payment date and the nine-month recomputation as computed amounts;
   - the actual spreads, which only paid data gives, so that the value is a single figure;
   - the employer's notice of termination as an input, in place of a record given to the old system.
-- **The legal premises of the value basis** (`docs/legal-checks.md`), each needing a primary source or a decision:
-  - that the table promulgated on 9 June 2015 is CPM2014 with CPM-B (no agent read the Actuarial Standards Board's
-    own notice);
-  - that SOP 3530.06 does not apply to s. 72;
-  - that the normal pension may be valued with both lives reaching the normal retirement date;
-  - several unverified readings of how the table and the interest rates are applied.
+- **The premises of the value basis** (`docs/legal-checks.md`), each needing an actuary's or a primary source's
+  confirmation:
+  - which table: that the one promulgated on 9 June 2015 is CPM2014 with CPM-B, from secondary sources (no agent
+    read the Actuarial Standards Board's own notice);
+  - that the four corners suffice: an argument, not a run;
+  - two of the agents' readings the author chose to accept: that SOP 3530.06 does not apply to s. 72, and that the
+    normal pension may be valued with both lives reaching the normal retirement date (the bounding reading);
+  - several readings marked unverified, of how the table and the interest rates are applied;
+  - the assumed spread band of 0 to 1.5%.
 - **Transport security.** The reviewer's sign-in is HTTP basic authentication over plain HTTP: fine on loopback, not
   on a shared network. Production needs TLS and the organisation's own sign-in.
 - **An actuary.** A real plan's calculations would be the plan actuary's to certify.
@@ -455,9 +485,9 @@ was sent.
 - **Old system, ENCLUME.** The simulated administration system, screens only.
 - **Gateway.** The service that holds the model key and makes every model call.
 - **Edge.** The small forwarder that publishes the screens' ports.
-- **Separate calculator, oracle.** The second implementation, in `verify/`, written by separate agent sessions of
-  the same model family (section 5). **Worked-example calculator:** `tools/termination_examples.py`, written by
-  the desk's own agent sessions; the run pages compare with it as a regression only, never as evidence.
+- **Separate calculator, oracle.** The second implementation, in `verify/` (section 5). **Worked-example calculator:**
+  `tools/termination_examples.py`, written by the desk's own agent sessions; the run pages compare with it as a
+  regression only, never as evidence.
 - **Pass.** One run of the process-case workflow over a case. **Lease:** a pass's claim on its case, which keeps a
   second pass out. **Stall sweep:** the check that marks failed a case with no step for ten minutes and no live
   lease. **Re-drive:** run a failed case again from its recorded state.
@@ -465,8 +495,8 @@ was sent.
 - **Split.** One labelled set of generated requests. **Held out:** never used to change the reading prompt.
   **Retired:** a held-out split whose results led to a change, no longer cited.
 - **Trusted run.** Every reconciliation passed and no case was lost, failed or stalled.
-- **Rescore.** The same recorded cases scored again by a later harness, with no request sent. **Rerun:** the same
-  split sent again to a later version.
+- **Rescore** (used in the run history). The same recorded cases scored again by a later harness, with no request
+  sent. **Rerun:** the same split sent again to a later version.
 - **Spike.** A first, throwaway build, kept on its own branch and never merged, made to learn the problem.
 - **Date grounding check.** Every date the model reads must be written in the request.
 - **Readings.** The project's numbered interpretations of what the plan or the law leaves open: R1 to R18 in
@@ -474,15 +504,24 @@ was sent.
 - **Rounding rule.** The specification's rule for rounding the value, then splitting it into its pieces: the
   s. 143 first payment and balance, the s. 8517 limit and cash excess, and the s. 66 refund right.
 - **Bounding reading.** A reading chosen because it can only make a check harder to pass.
-- **FAE.** Final average earnings. **YMPE:** the year's maximum pensionable earnings. **NRD:** the normal
-  retirement date, the first of the month after the member's 65th birthday.
-- **`U` and `E`.** The earliest start date with no reduction, and the earliest start date allowed (the first of a
-  month after the request is received).
+- **FAE.** Final average earnings. **YMPE:** the year's maximum pensionable earnings (in Québec, the MGA, maximum
+  des gains admissibles). **NRD:** the normal retirement date, the first of the month after the member's 65th
+  birthday.
+- **Points.** Age plus years of service. **Subsidised:** a joint and survivor pension paid at the same amount as a
+  life pension, the plan bearing the survivor's cost.
+- **`U` and `E`** (used in the specification and the run pages). The earliest start date with no reduction, and the
+  earliest start date allowed (the first of a month after the request is received).
+- **Queue mode, worker, task runners.** n8n's arrangement in which a main process receives the triggers and a worker
+  process runs the executions, passed through Redis; task runners run the code of n8n's Code nodes in a separate
+  process.
+- **UIDVALIDITY.** The number an IMAP mailbox gives itself, which changes when the mailbox is recreated.
+- **Tune split.** A labelled set that may be used to change the reading prompt, unlike a held-out one.
+- ***(by argument)*.** A claim that rests on reasoning written down in the specification, not on a run.
 - **Cutoff, past the cutoff.** The normal retirement date minus ten years. A member who leaves later has no
   transfer right and may start a pension at once.
 - **Valued.** A termination case with a transfer value computed (a range).
-- **Band, both ends, four corners.** The spreads over bond yields lie between 0 and 1.5%. "Both ends" are (0, 0) and
-  (1.5%, 1.5%); "the four corners" add (0, 1.5%) and (1.5%, 0).
+- **Band, both ends, four corners.** The CIA standard adds two spreads to the bond yields; the project assumes each
+  lies between 0 and 1.5%. "Both ends" are (0, 0) and (1.5%, 1.5%); "the four corners" add (0, 1.5%) and (1.5%, 0).
 - **r. 6, s. 58(5).** The regulation under the Act (CQLR c R-15.1, r. 6), and its section 58, paragraph 5: what
   the statement must give a member entitled to a pension that may start at once.
 - **Type T.** The old system's code for a termination dossier.
@@ -513,10 +552,11 @@ The lessons:
 
 ### The termination spike
 
-On 2026-11-26 the author asked for termination requests: values at both ends of the spread band, every case with a
-transfer value to the reviewer, and SOP 3530.06 applied. Agent sessions read the Act's termination sections, r. 6
-ss. 58 and 67.4, CIA standards 3520 to 3550 and ITR s. 8517 from cached public text, drafted plan section 9 and
-`docs/termination.md`, and ran five invented requests end to end on a spike. Three lessons shaped the product:
+On 2026-11-26 the author asked for termination requests. With no public source for the spreads, an agent proposed
+valuing at both ends of an assumed 0 to 1.5% band and sending every case with a value to the reviewer, and read SOP
+3530.06 as applying to termination values; the author chose those options. Agent sessions read the Act's termination
+sections, r. 6 ss. 58 and 67.4, CIA standards 3520 to 3550 and ITR s. 8517 from cached public text, drafted plan section
+9 and `docs/termination.md`, and ran five invented requests end to end on a spike. Three lessons shaped the product:
 
 - **SOP 3530.06 sets the size of every transfer.** With the plan's subsidised reduction kept for deferred members,
   the value is 1.3 to 1.8 times the value of the pension at the normal retirement date. The author kept it (R2).
@@ -538,13 +578,16 @@ ss. 58 and 67.4, CIA standards 3520 to 3550 and ITR s. 8517 from cached public t
 - **1.4 to 1.7 (2026-11-27): running it.** The author's approvals recorded; then a fresh clone, started by an agent
   following the README, showed what the README did not say; then `scripts/up.sh` learned to check every setting
   before writing anything.
+- **The public text (2026-11-27).** The documents rewritten for an outside reader, the cost ledger's folder made a
+  required setting, the simulated old system renamed to ENCLUME (its earlier name matched a real system's), and the
+  headline runs reproduced from a fresh clone (section 6).
 
 Every run, with how to read the changes in method between them, is in `docs/measurements/history.md`.
 
 ### The reviews
 
-Seven rounds of AI agent review, each by fresh sessions that had not written the code, each followed by a check of
-its fixes.
+Eight rounds of AI agent review by one reviewer agent, separate from the sessions that wrote the code and of the
+same model family, its context carried from round to round; each round was followed by a check of its fixes.
 
 - **Round 1 (version 1.0).**
   - The README cited a run made of emails only, and one run had no report.
@@ -582,8 +625,14 @@ its fixes.
 - **Round 7 (versions 1.5 to 1.7, the start script).** Five settings inputs broke `scripts/up.sh`, three of them by
   putting a secret where it must not be: a quoted path wrote the generated secrets inside the checkout, a folder
   that already existed left the database password readable by other users, and a key given in place of its path
-  was written into `.env`. The settings step
-  now checks every value against the shape its setting allows, and refuses before writing anything. The reviewers
-  probed it with a fake `docker`; those probes are not in this repository.
+  was written into `.env`. The settings step now checks every value against the shape its setting allows, and
+  refuses before writing anything. The reviewer probed it with a fake `docker`; those probes are not in this
+  repository.
+- **Round 8 (the public text).**
+  - A sentence said every misreading so far had gone to review; two had gone out before the date grounding check
+    and the question-mark rule existed. It now says what the run files show.
+  - The cost ledger had a default folder, so a new checkout started its own count at zero and the month's cap could
+    not see the month. There is no default now.
+  - The reviews had been called fresh sessions each round.
 
-In rounds 3 and 6 the reviewers also traced the cited figures to the run files and the cost ledger.
+In rounds 3, 6 and 8 the reviewer also traced the cited figures to the run files and the cost ledger.
