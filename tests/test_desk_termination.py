@@ -327,8 +327,9 @@ def separate_calculator():
 
 
 class EarningsWhileAMember(unittest.TestCase):
-    """Plan 2.4 as ruled 2026-11-26 (R18): only salary paid while a member counts, taken as paid evenly over the year,
-    so each FAE year weighs its months of membership; YMPE takes the same weights. Retirement and termination."""
+    """Plan 2.4 (R18, the author's ruling of 2026-11-26: only salary paid while a member counts), as the project
+    drafted it, waiting for the author: salary taken as paid evenly over the year, so each FAE year weighs its months
+    of membership; YMPE takes the same weights. Retirement and termination."""
     @classmethod
     def setUpClass(cls):
         cls.members = members()

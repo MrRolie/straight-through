@@ -18,9 +18,11 @@ complete months and expressed in years (months / 12).
 2.3 **Pensionable earnings**: the member's base salary paid in a calendar year.
 2.4 **Final average earnings (FAE)**: the average of the member's pensionable earnings in the three calendar
 years immediately before the calendar year in which the pension starts. Only salary paid while a member counts,
-salary being taken as paid evenly over the year: each of the three years enters the average in proportion to its
-months of membership, and the Average YMPE (2.5) takes the same weights. If none of the three years has a month of
-membership, the request is referred to a reviewer. *(Added and approved by the author on 2026-11-26.)*
+averaged over the membership time in the three years. *(Added and approved by the author on 2026-11-26.)* Salary is
+taken as paid evenly over the year: each of the three years enters the average in proportion to its months of
+membership, and the Average YMPE (2.5) takes the same weights. If none of the three years has a month of membership,
+the request is referred to a reviewer. *(The project's drafting of the approved sentence: waiting for the author's
+look.)*
 2.5 **Average YMPE**: the average of the Year's Maximum Pensionable Earnings for the same three calendar years.
 2.6 **Points**: the member's age plus credited service, both in complete months, at the retirement date.
 

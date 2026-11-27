@@ -7,7 +7,9 @@ and the four worked examples accepted as drafted. Four figures were then correct
 rule below was fixed (2026-11-26): see `docs/termination.md`, Rounding. Section 11 and its four examples (at the end)
 were accepted as drafted on 2026-11-26; the author's rulings of the same day on plan 9.3 (R17, a pension starts after
 the day the request is received) and plan 2.4 (R18, only salary paid while a member counts) then moved the figures
-of one of them, VB100480, and the start dates of none of the others. The four transfer examples above do not move:
+of one of them, VB100480, and the start dates of none of the others (the weights by months of membership, and the
+average YMPE on the same weights, are the project's drafting of R18, waiting for the author: `docs/termination.md`,
+Status). The four transfer examples below do not move:
 their members have three full years of membership, and their values, the dates searched and the best date are
 computed at the termination date (R11), which no received day enters.
 

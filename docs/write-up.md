@@ -552,9 +552,12 @@ case from it, which was entered as type T (T-000007) and its one statement sent,
 The author accepted section 11, its four examples and readings R11 to R15 as drafted, and ruled on the two
 questions the reviews had raised. **R17** became plan 9.3: a pension starts on the first of a month after the day
 the committee receives the request. The statements now offer only such dates (the value is still determined at the
-termination date), so the past-start note of the fifth review could no longer fire and was removed. **R18** became
-plan 2.4: only salary paid while a member counts, each FAE year weighted by its months of membership, for retirement
-and termination alike. The desk and the separate calculator were changed apart, each from the ruling's text, and
+termination date, which is the project's drafting), so the past-start note of the fifth review could no longer fire and was removed. **R18** became
+plan 2.4: in the author's words, "only salary paid while a member, averaged over the membership time in the three
+years". The project drafted how: each FAE year weighted by its months of membership, the average YMPE on the same
+weights, salary taken as paid evenly, a referral when no year has a month of membership, for retirement and
+termination alike; that drafting, R17's "the value is unchanged" and the statements' "earliest unreduced start
+offered" (the later of `U` and `E`) wait for the author's look. The desk and the separate calculator were changed apart, each from the ruling's text, and
 compared offline before any run; the four approved termination examples and the approved retirement examples did
 not move, and one section 11 example (VB100480) did.
 
