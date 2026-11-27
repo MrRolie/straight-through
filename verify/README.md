@@ -57,6 +57,7 @@ decimals, rounded half up from the exact value.
 | `reduction_months` | int or null | complete months of 5.3 |
 | `reduction` | decimal string or null | 0.0025 x reduction months |
 | `fae_years` | list of int or null | the three calendar years of 2.4 |
+| `fae_months` | object or null | months of membership in each FAE year, the weights of R18 |
 | `fae`, `average_ympe` | decimal string or null | exact; 40 significant digits when the decimal repeats |
 | `normal_annual` | decimal string or null | 4.1, unrounded, before the cap and the reduction |
 | `s8504_limit` | decimal string or null | defined benefit limit x credited service years |
@@ -83,9 +84,11 @@ The gates are checked in the order of this table; the first that applies returns
 
 ## Ambiguities and the readings chosen
 
-These readings are the oracle's own. The plan's judge has not ruled on them; any of them may be changed by that
-ruling, and a disagreement with the automation on one of them is a reading difference to be ruled on, not a bug
-on either side.
+Readings 1 to 11 below were the oracle's own; the author approved them on 2026-11-25 ("the rest as drafted",
+which covers reading 1, the 29 February birthday), after ruling reading 3 (complete months) the same day.
+The later readings, 12 to 27 (legal checks) and T1 to T15 (termination), are pending the author's look unless
+marked otherwise. A disagreement with the automation on a pending reading is a reading difference to be ruled
+on, not a bug on either side.
 
 1. **Month arithmetic at month ends (29 February births, joins on the 29th to 31st).** The plan counts
    "complete months" but does not say when a month is complete if the start day does not exist in the end
@@ -119,7 +122,8 @@ on either side.
 8. **Rounding.** Intermediates are exact (fractions), never rounded. The monthly amount is `annual / 12`
    rounded half up to cents, once, from the exact value (so an exact half cent always rounds up). Rounding the annual pension to cents first can change the monthly cent (a test shows
    972.59 against 972.60).
-9. **FAE when a year has no earnings record.** The plan does not say whether a missing year counts as zero or
+9. **FAE when a year has no earnings record.** *(Since R18, 2026-11-26: only a year with at least one month of
+   membership needs an earnings record; a year of weight 0 is not read.)* The plan does not say whether a missing year counts as zero or
    is dropped from the average. Reading: neither; the case is referred under 2.4 with no amount.
 10. **`eligible` for postponed retirement and a binding limit.** Reading: the plan permits these pensions, so
     `eligible` is true; the referral list carries the reviewer step.
@@ -206,7 +210,9 @@ argument raises. Keys: `termination_date`, `valuation_date`, `received`, `channe
 `statement_due` (received + 60 days, Act s. 113), `normal_retirement_date`, `transfer_cutoff`, `in_scope`, `transfer_right`,
 `service_months`, `fae_years`, `fae`, `average_ympe`, `deferred_annual_uncapped`, `s8504_limit`, `s8504_binds`,
 `deferred_annual` (P, exact) and `deferred_annual_cents`, `options` (every commencement date with age and points
-in months, reduction months, reduction, and annual pension exact as `annual` and in cents as `annual_cents`), `earliest_unreduced` (U), `forms_valued`, `rates_month`, `i7_annual`, `iL_annual`,
+in months, reduction months, reduction, and annual pension exact as `annual` and in cents as `annual_cents`; the
+statement's start options of R17), `earliest_start` (E, the first option), `earliest_unreduced` (U, from the
+value's candidates of R11), `fae_months`, `forms_valued`, `rates_month`, `i7_annual`, `iL_annual`,
 `member_table`, `spouse_table`, `corners` (for each spread corner: rates, value at NRD, the maximum value and its
 date, the value at U, each with its form, whether SOP 3530.06 applies, and the commuted value), `value` (`high` at
 spreads (0, 0), `low` at (1.5%, 1.5%), `inner_corners_inside`), `s8517`, `s66`, `s143` and `review_reasons`.
@@ -219,23 +225,32 @@ limit (`rules/figures.json`). `oracle.py`'s own figure tables are tested equal t
 
 ### Readings taken for termination
 
+Where a reading states the same rule as one of the spec's readings that the author accepted or ruled on
+2026-11-26 (R1, R4 to R9 accepted as drafted; R2, R3 and R10 ruled), it is marked **approved** with the R number;
+where only part of it is, only that part is marked. Everything else is pending the author's look.
+
 T1. **Credited service** = complete months from the date of joining to the termination date itself (plan 9.1, "as
     if it were a retirement date", and spec section 2, "to the termination date"), the termination date being the
     member's last day (R10). The alternative, counting through the end of that last day (to the next day), adds a
     month whenever the next day is the joining day of the month (for example joined on the 1st, last day the 30th
-    of June).
+    of June). *That the stated date is the last day: approved (R10, 2026-11-26). Counting to that date itself
+    rather than through it: pending.*
 T2. **Valuation date, FAE years, age for s. 8517** are all taken at the termination date.
-T3. **Commencement candidates** start at the first of a month on or after the 55th birthday AND after the
-    termination date (a member active on that date cannot have started a pension), and run to the NRD.
+T3. *(For the value only since R17, 2026-11-26; the statement's start options follow R17, below.)*
+    **Commencement candidates** start at the first of a month on or after the 55th birthday AND after the
+    termination date (a member active on that date cannot have started a pension), and run to the NRD. *The spec's
+    R11, pending the author's confirmation.*
 T4. **Form with a spouse**: the larger of the 60% joint and survivor and the guaranteed form, chosen separately at
     each commencement date and each spread corner (SOP 3520.10). Without a spouse: the guaranteed form.
 T5. **SOP 3530.06** fires when any date before NRD has a value strictly above N = V(NRD). The maximum is over all
     candidates; on a tie the earliest date. U is the first candidate whose reduction is zero.
 T6. **Lives at C**: the member and the spouse are alive at C with certainty (interest only before C, spec 5.3).
     Survival from C is the month-by-month product from C (computed once from the first candidate and taken as a
-    ratio, which is the same product).
+    ratio, which is the same product). *Approved (R1, 2026-11-26).*
 T7. **s. 8517 age with its fraction** = completed years + days since the last birthday / days in that year of age
     (as reading 13). A = P (capped). The factor interpolates only where the next age's factor is higher.
+    *A = P: approved (R5, 2026-11-26); interpolation from 49 to 50: approved (R6, 2026-11-26); the age
+    fraction counted in days: pending.*
 T8. **Cash excess** is measured on the full value at each end (not on the s. 143 first payment), against the
     prescribed amount rounded to cents.
 T9. **Rounding** (adopted as the specification, docs/termination.md "Rounding", 2026-11-26). The pension, the
@@ -245,15 +260,19 @@ T9. **Rounding** (adopted as the specification, docs/termination.md "Rounding", 
     excess and s. 143 use the rounded ends. s. 143: first payment = value x min(1, degree) rounded half-up to
     cents; balance = value - first payment, so the two add up to the value shown. The alternative, rounding each
     piece from the unrounded value, can differ by a cent and need not add up.
-T10. **s. 66 threshold** = 20% of the termination year's YMPE (R8); "under" is strict.
+T10. **s. 66 threshold** = 20% of the termination year's YMPE (R8); "under" is strict. *The YMPE as the
+    Maximum Pensionable Earnings: approved (R8, 2026-11-26); strictness: pending.*
 T11. **Member sex absent**: the value is not computed and the case says why (no fallback to both tables: there is
     no pass to bound).
 T12. **The request** (contract set 2026-11-26): `received` is taken as the day the committee learned of the
     termination, so the s. 113 statement is due 60 days after it. The R10 reason (confirm the date with the
     employer) is added only when `record_last_day` is null or differs from the stated date. Every case carries
-    the plan 9.12 reason.
+    the plan 9.12 reason. *The R10 review rule: approved (R10, 2026-11-26); the request keys and the s. 113 due
+    date: the seat's contract, pending.*
 T13. **Inner corners** outside the two ends add a review reason; nothing is clamped.
-T14. **An FAE year without earnings** stops the calculation with a review reason.
+T14. **An FAE year without earnings** stops the calculation with a review reason. *(Since R18, 2026-11-26: only
+    a year with at least one month of membership; with no month in all three years there is no FAE and no amount,
+    with a review reason.)*
 T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `in_scope` and `transfer_right` are
     false; the deferred pension (service and FAE frozen at the last day), the options (every first of a month
     strictly after the last day, from the 55th birthday, up to NRD, with frozen-points reductions as within the
@@ -261,4 +280,28 @@ T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `
     the review reason "s. 66 past the cutoff: open for the author". A last day on or after the last start before
     NRD leaves no option: postponed retirement is not built (plan 7.1), a review reason. No rates are needed: the
     figures in `rules/figures.json` alone allow termination years 2026 and 2027; the labelled set uses
-    2026-06-01 to 2026-11-30.
+    2026-06-01 to 2026-11-30. *The cutoff at NRD minus 10 years: approved (R3, 2026-11-26); the rest: pending.*
+
+## The author's rulings of 2026-11-26: R17 and R18
+
+**R18 (plan 2.4): FAE counts only salary paid while a member.** Each of the three FAE years enters plan 4.1's
+average with weight m_y / sum(m), where m_y is the number of months of year y on or after the date of joining
+(salary taken as paid evenly over the year), applied to the earnings and the YMPE alike; with full membership in
+all three years this equals the plain average. If sum(m) = 0 there is no FAE and no amount, with the reason. Both
+paths (`oracle.py`, `termination.py`); exact arithmetic, half up once. It replaces the plain three-year average
+of reading 9's context, of T2 (the FAE years are still those before the termination year) and narrows T14.
+
+**R17 (plan 9.3): a pension starts on the first day of a month after the day the committee receives the
+request.** Every termination statement's start options (the transfer statement's early-start options and the
+s. 58(5) options past the cutoff) are the firsts of months strictly after both the termination date and the day
+the request was received, from the 55th birthday up to and including the NRD; E (`earliest_start`) is the first.
+No arrears. A request received on or after the NRD leaves no option: postponed retirement, plan 7.1, a review
+reason. The commuted value is unchanged: valued at the termination date with candidates per R11 (T3), and U
+(`earliest_unreduced`) is taken from those candidates. It replaces T15's "strictly after the last day" for the
+options past the cutoff, and T3 for the statement's options.
+
+28. **A month of membership (R18)** counts when its first day is on or after the date of joining, so a member
+    who joins on the 15th earns no weight for that month. Every generated member joins on the 1st, where this is
+    exact. *Pending.*
+29. **U and E (R17).** U stays the first of the value's candidates (R11) with no reduction, so it can fall before
+    E when the request arrives late; the options list shows each start's own reduction. *Pending.*

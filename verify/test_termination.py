@@ -23,9 +23,10 @@ NEEDS_CPM = unittest.skipIf(legal.find_cpm_workbook() is None,
 EARN = {"2023": 80000, "2024": 82000, "2025": 84000}
 
 
-def req(t, record="same", received="2026-12-01", channel="form"):
-    return {"termination_date": t, "received": received, "record_last_day": t if record == "same" else record,
-            "channel": channel}
+def req(t, record="same", received="same", channel="form"):
+    """Received on the last day itself by default, so the R17 options equal the R11 candidates."""
+    return {"termination_date": t, "received": t if received == "same" else received,
+            "record_last_day": t if record == "same" else record, "channel": channel}
 
 
 def member(dob, joined, sex="M", spouse=None, earnings=EARN):
@@ -169,6 +170,63 @@ class PastCutoff(unittest.TestCase):
         with self.assertRaises(ValueError):
             tm.expected_termination(member("1966-03-15", "2016-01-01"), "2026-07-31",
                                     {"termination_date": "2026-07-31", "received": "2026-08-02"})
+
+
+class Rulings20261126(unittest.TestCase):
+    """R17 (start options after the day the request is received) and R18 (FAE weighted by months of
+    membership), ruled by the author on 2026-11-26."""
+    VB100480 = {"sex": "M", "dob": "1969-02-09", "joined": "2024-12-01", "spouse": {"dob": "1972-01-19"},
+                "earnings": {"2023": 121093.68, "2024": 123168.77, "2025": 123581.46}}
+
+    def test_vb100480_joined_mid_window_and_received_after_e(self):
+        # Generated member VB100480 (FICTIONAL). Last day 2026-08-13; NRD 2034-03-01, cutoff 2024-03-01: past it.
+        # R18 weights for 2023, 2024, 2025: 0, 1, 12 (joined 2024-12-01).
+        # FAE = (123,168.77 + 12 x 123,581.46)/13 = 1,606,146.29/13; avg YMPE = (68,500 + 12 x 71,300)/13
+        # = 924,100/13. Accrual = (1.3% x 924,100 + 2% x 682,046.29)/13 = (12,013.30 + 13,640.9258)/13
+        # = 25,654.2258/13. S = 20 months: P = 20/12 x 25,654.2258/13 = 3,289.00330... -> 3,289.00
+        # (limit 20/12 x 3,932.22 = 6,553.70).
+        # R17: received 2026-11-26, so starts are strictly after it: E = 2026-12-01 (R11 alone: 2026-09-01).
+        # At E: age 693 months, points 713; 50 complete months to the 62nd birthday 2031-02-09: 12.5%,
+        # 3,289.0033 x 0.875 = 2,877.8779 -> 2,877.88. Options 2026-12 .. NRD 2034-03: 88.
+        t = "2026-08-13"
+        r = tm.expected_termination(self.VB100480, t, req(t, received="2026-11-26"), cpm_path="/absent.xlsx")
+        self.assertEqual(r["fae_months"], {"2023": 0, "2024": 1, "2025": 12})
+        self.assertEqual(r["service_months"], 20)
+        self.assertTrue(r["fae"].startswith("123549.7146153846"))
+        self.assertTrue(r["average_ympe"].startswith("71084.6153846153"))
+        self.assertEqual(r["deferred_annual_cents"], "3289.00")
+        self.assertEqual(r["earliest_start"], "2026-12-01")
+        self.assertEqual(len(r["options"]), 88)
+        first = r["options"][0]
+        self.assertEqual((first["commencement"], first["age_months"], first["reduction_months"],
+                          first["annual_cents"]), ("2026-12-01", 693, 50, "2877.88"))
+        self.assertEqual(r["options"][-1]["commencement"], "2034-03-01")
+
+    def test_received_on_the_last_day_keeps_r11_start(self):
+        t = "2026-08-13"
+        r = tm.expected_termination(self.VB100480, t, req(t), cpm_path="/absent.xlsx")
+        self.assertEqual(r["earliest_start"], "2026-09-01")
+
+    def test_no_membership_month_in_window(self):
+        # Joined 2026-01-01, last day 2026-07-31: 2023 to 2025 have 0 months; no FAE, no amount.
+        m = member("1966-03-15", "2026-01-01")
+        r = tm.expected_termination(m, "2026-07-31", req("2026-07-31"), cpm_path="/absent.xlsx")
+        self.assertEqual(r["fae_months"], {"2023": 0, "2024": 0, "2025": 0})
+        self.assertNotIn("deferred_annual", r)
+        self.assertTrue(any("R18" in x and "no FAE" in x for x in r["review_reasons"]))
+
+    def test_received_on_or_after_nrd_leaves_no_option(self):
+        # dob 1971-06-01: NRD 2036-07-01. Received 2036-07-01: no first of a month after it up to NRD.
+        m = member("1971-06-01", "2001-01-01")
+        r = tm.expected_termination(m, "2026-07-01", req("2026-07-01", received="2036-07-01"),
+                                    cpm_path="/absent.xlsx")
+        self.assertEqual(r["options"], [])
+        self.assertIsNone(r["earliest_start"])
+        self.assertEqual(r["earliest_unreduced"], "2030-12-01")  # the value's candidates (R11) are unchanged
+        self.assertTrue(any("R17" in x and "postponed" in x for x in r["review_reasons"]))
+        r = tm.expected_termination(m, "2026-07-01", req("2026-07-01", received="2036-06-30"),
+                                    cpm_path="/absent.xlsx")
+        self.assertEqual([o["commencement"] for o in r["options"]], ["2036-07-01"])
 
 
 class ExactHalfCents(unittest.TestCase):
