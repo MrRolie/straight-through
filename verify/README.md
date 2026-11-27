@@ -228,58 +228,80 @@ limit (`rules/figures.json`). `oracle.py`'s own figure tables are tested equal t
 
 ### Readings taken for termination
 
-Where a reading states the same rule as one of the spec's readings that the author accepted or ruled on
-2026-11-26 (R1, R4 to R9 and R11 to R15 accepted as drafted; R2, R3 and R10 ruled), it is marked **approved** with the R number;
-where only part of it is, only that part is marked; the R17 and R18 drafting the author approved on 2026-11-27
-is marked the same way. Pending, because no ruling covers them: T1's counting to the last day itself, T2, T4, T5,
-T7's age fraction in days, T8, T10's strict "under", T11, T12's request keys and s. 113 due date, T13, T14's
-missing earnings record, and T15 apart from its cutoff and its start options.
+All of `docs/termination.md` is approved by the author: R1 to R16 and most of the text on 2026-11-26, and on
+2026-11-27 the rest, with the R17 and R18 drafting. A reading that restates the spec is marked **approved** with
+the section and line it restates (line numbers as of main 3e1d0dc) or its R number; where only part of it does,
+only that part is marked. Pending, because they go beyond the spec text:
+- T4: the larger form is chosen separately at each commencement date and each spread corner.
+- T5: on a tie for the largest value, the earliest date is reported as `max_at` (the value is the same).
+- T7: the fraction of the year of age is counted in days (days since the last birthday / days to the next).
+- T11: a record without the member's sex gets no value and a review reason (no fallback).
+- T12: the request keys and their checks, and `received` taken as the day the committee learned of the
+  termination for the s. 113 due date.
+- T13: an inner spread corner outside the two ends adds a review reason.
+- T14: a missing earnings record for a year with months of membership stops the calculation with a review reason
+  (it is not read as zero).
 
 T1. **Credited service** = complete months from the date of joining to the termination date itself (plan 9.1, "as
     if it were a retirement date", and spec section 2, "to the termination date"), the termination date being the
     member's last day (R10). The alternative, counting through the end of that last day (to the next day), adds a
     month whenever the next day is the joining day of the month (for example joined on the 1st, last day the 30th
-    of June). *That the stated date is the last day: approved (R10, 2026-11-26). Counting to that date itself
-    rather than through it: pending.*
-T2. **Valuation date, FAE years, age for s. 8517** are all taken at the termination date.
+    of June). *Approved: the stated date is the last day (R10, 2026-11-26; section 1, line 32), and S counts
+    complete months "from the date of joining to the termination date" (section 2, line 47).*
+T2. **Valuation date, FAE years, age for s. 8517** are all taken at the termination date. *Approved: section 1,
+    line 36 (valuation date); section 2, line 48 (the three years before the termination year); section 8,
+    line 155 (the age at the valuation date).*
 T3. *(For the value only since R17, 2026-11-26; the statement's start options follow R17, below.)*
     **Commencement candidates** start at the first of a month on or after the 55th birthday AND after the
     termination date (a member active on that date cannot have started a pension), and run to the NRD. *Approved
     (the spec's R11, accepted as drafted with R12 to R15 on 2026-11-26).*
 T4. **Form with a spouse**: the larger of the 60% joint and survivor and the guaranteed form, chosen separately at
     each commencement date and each spread corner (SOP 3520.10). Without a spouse: the guaranteed form.
+    *Approved: the larger of the two forms (section 5.5, lines 113 to 116; R12, 2026-11-26). Choosing it at each
+    date and each corner: pending.*
 T5. **SOP 3530.06** fires when any date before NRD has a value strictly above N = V(NRD). The maximum is over all
-    candidates; on a tie the earliest date. U is the first candidate whose reduction is zero.
+    candidates; on a tie the earliest date. U is the first candidate whose reduction is zero. *Approved: "V(C) >
+    N" and "0.5 x max_C V(C) + 0.5 x V(U)" over every candidate at each corner (section 5.7, lines 120 to 123);
+    U (section 3, line 65). The earliest date on a tie: pending.*
 T6. **Lives at C**: the member and the spouse are alive at C with certainty (interest only before C, spec 5.3).
     Survival from C is the month-by-month product from C (computed once from the first candidate and taken as a
     ratio, which is the same product). *Approved (R1, 2026-11-26).*
 T7. **s. 8517 age with its fraction** = completed years + days since the last birthday / days in that year of age
     (as reading 13). A = P (capped). The factor interpolates only where the next age's factor is higher.
-    *A = P: approved (R5, 2026-11-26); interpolation from 49 to 50: approved (R6, 2026-11-26); the age
-    fraction counted in days: pending.*
+    *Approved: A = P (R5); interpolation "by the age in years with its fraction" where the next factor is
+    higher, and from 49 to 50 (R6; section 8, lines 150 to 154). The fraction counted in days: pending.*
 T8. **Cash excess** is measured on the full value at each end (not on the s. 143 first payment), against the
-    prescribed amount rounded to cents.
+    prescribed amount rounded to cents. *Approved: "the cash excess over the s. 8517 limit is the rounded value
+    minus the rounded limit" (Rounding, lines 301 to 302; section 8, line 158).*
 T9. **Rounding** (adopted as the specification, docs/termination.md "Rounding", 2026-11-26). The pension, the
     options, the s. 8517 factor and limit, the s. 66 threshold and s. 143 are exact (fractions) and rounded half
     up to cents once; the commuted values, sums of discounted survival probabilities, are computed in floating
     point and rounded half up to cents from their decimal text; the s. 66 test, the s. 8517
     excess and s. 143 use the rounded ends. s. 143: first payment = value x min(1, degree) rounded half-up to
     cents; balance = value - first payment, so the two add up to the value shown. The alternative, rounding each
-    piece from the unrounded value, can differ by a cent and need not add up.
+    piece from the unrounded value, can differ by a cent and need not add up. *Approved: Rounding, lines 299 to
+    304, the exact arithmetic approved on 2026-11-27.*
 T10. **s. 66 threshold** = 20% of the termination year's YMPE (R8); "under" is strict. *The YMPE as the
-    Maximum Pensionable Earnings: approved (R8, 2026-11-26); strictness: pending.*
+    Maximum Pensionable Earnings: approved (R8, 2026-11-26); strictness: approved, "under 20%" and "at or above
+    at the low end -> it does not" (section 9, lines 163 to 166).*
 T11. **Member sex absent**: the value is not computed and the case says why (no fallback to both tables: there is
-    no pass to bound).
+    no pass to bound). *Pending: the spec says "the member's own sex" (section 5.4, line 111) and nothing about
+    a record without one.*
 T12. **The request** (contract set 2026-11-26): `received` is taken as the day the committee learned of the
     termination, so the s. 113 statement is due 60 days after it. The R10 reason (confirm the date with the
     employer) is added only when `record_last_day` is null or differs from the stated date. Every case carries
-    the plan 9.12 reason. *The R10 review rule: approved (R10, 2026-11-26); the request keys and the s. 113 due
-    date: the seat's contract, pending.*
-T13. **Inner corners** outside the two ends add a review reason; nothing is clamped.
+    the plan 9.12 reason. *Approved: the R10 review rule (R10; section 1, lines 32 to 35), plan 9.12 (section 1,
+    line 41), and the 60 days (section 10, line 172). Pending: the request keys and their checks, and taking
+    `received` as the day the committee learned of the termination.*
+T13. **Inner corners** outside the two ends add a review reason; nothing is clamped. *Approved: the inner
+    corners are computed and checked to fall inside (section 6, line 130). The review reason when one does not:
+    pending. Not implemented here: section 6's two guards (lines 134 to 136: 3530.06 applying at one end only,
+    or the high end above the zero-spread value, gives no range).*
 T14. **An FAE year without earnings** stops the calculation with a review reason. *(Since R18, 2026-11-26: only
     a year with at least one month of membership; with no month in all three years there is no FAE and no amount,
     with a review reason; approved by the author on 2026-11-27 as part of the R18 drafting. A missing earnings
-    record for a year with months of membership: pending.)*
+    record for a year with months of membership: pending.)* *Approved: no month of membership, no amount, review
+    (section 2, line 52).*
 T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `in_scope` and `transfer_right` are
     false; the deferred pension (service and FAE frozen at the last day), the options (every first of a month
     strictly after the last day, from the 55th birthday, up to NRD, with frozen-points reductions as within the
@@ -287,8 +309,10 @@ T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `
     the review reason "s. 66 past the cutoff: open for the author". A last day on or after the last start before
     NRD leaves no option: postponed retirement is not built (plan 7.1), a review reason. No rates are needed: the
     figures in `rules/figures.json` alone allow termination years 2026 and 2027; the labelled set uses
-    2026-06-01 to 2026-11-30. *The cutoff at NRD minus 10 years: approved (R3, 2026-11-26); the start options:
-    approved (R17 drafting, 2026-11-27); the rest: pending.*
+    2026-06-01 to 2026-11-30. *Approved: the cutoff (R3; section 4, line 77); the start options (section 11,
+    lines 192 to 196; R17); no value, so sections 5 to 9 do not apply (section 11, line 191); the s. 66 test
+    not computed, open for the author (R14, lines 265 to 266; section 11, line 214); none on or after NRD,
+    postponed, to the reviewer (section 11, lines 197 to 199).*
 
 ## R17 and R18: the author's rulings of 2026-11-26 and the project's drafting
 
