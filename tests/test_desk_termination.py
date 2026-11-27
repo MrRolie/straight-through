@@ -404,6 +404,26 @@ class RetirementRounding(unittest.TestCase):
         self.assertEqual(r["annual"], 24190.44)
 
 
+class RetirementStatementLanguage(unittest.TestCase):
+    def test_french_numbers(self):
+        """The retirement statement writes numbers as the termination statement does: in French "64 052,84 $",
+        "40,0833", "0,25 %"; in English "64,052.84 $", "40.0833", "0.25%". VB100034 retiring 2027-01-01 (FAE
+        64,052.84, 481 months), its language on record French."""
+        import desk
+        m = members()["VB100034"]
+        k, _ = calc.calculate(m, date(2027, 1, 1))
+        fr = desk.statement({"member": dict(m, lang="fr"), "calc": k, "id": 1})
+        self.assertIn("64 052,84 $", fr)
+        self.assertIn("= 40,0833", fr)
+        self.assertIn("0,25 %", fr)
+        self.assertNotRegex(fr, r"\d,\d{3}\.\d{2}")                     # no English money left
+        en = desk.statement({"member": dict(m, lang="en"), "calc": k, "id": 1})
+        self.assertIn("64,052.84 $", en)
+        self.assertIn("= 40.0833", en)
+        self.assertIn("0.25%", en)
+        self.assertNotIn("0,25", en)
+
+
 class RetirementOfADeferredMember(unittest.TestCase):
     def test_goes_to_review(self):
         m = {"member_no": "VB1", "surname": "Roy", "dob": "1965-03-10", "joined": "1995-01-01", "sex": "M",

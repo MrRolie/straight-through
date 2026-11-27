@@ -345,25 +345,30 @@ def statement(c):
 
     def t(f, e):
         return f if fr else e
+    cur = termination_statement.french(money) if fr else money       # "64 052,84 $" in French, as on termination
+
+    def n(x, spec):
+        return termination_statement.num(x, spec, fr)
+    pct = t(" %", "%")
     form = {"JS60": t("rente réversible à 60 % au conjoint, sans réduction", "joint and survivor, 60% to the spouse, unreduced"),
             "G060": t("rente viagère garantie 60 mois", "life pension guaranteed for 60 months")}[k["form"]]
     rows = [
         (t("Participant", "Member"), f"{html.escape(m['given'])} {html.escape(m['surname'])} ({m['member_no']})"),
         (t("Date de retraite", "Retirement date"), k["retirement_date"]),
-        (t("Service crédité (2.2)", "Credited service (2.2)"), f"{k['service_months']} {t('mois', 'months')} = {k['service_years']:.4f}"),
-        (t("Salaire moyen final (2.4)", "Final average earnings (2.4)"), f"{money(k['fae'])} ({', '.join(map(str, k['fae_years']))})"),
-        (t("MGA moyen (2.5)", "Average YMPE (2.5)"), money(k["avg_ympe"])),
+        (t("Service crédité (2.2)", "Credited service (2.2)"), f"{k['service_months']} {t('mois', 'months')} = {n(k['service_years'], '.4f')}"),
+        (t("Salaire moyen final (2.4)", "Final average earnings (2.4)"), f"{cur(k['fae'])} ({', '.join(map(str, k['fae_years']))})"),
+        (t("MGA moyen (2.5)", "Average YMPE (2.5)"), cur(k["avg_ympe"])),
         (t("Rente normale annuelle (4.1)", "Normal annual pension (4.1)"),
-         f"{k['service_years']:.4f} × ({money(k['accrual_lower'])} + {money(k['accrual_upper'])}) = {money(k['normal_annual'])}"),
-        (t("Réduction (5.2, 5.3)", "Reduction (5.2, 5.3)"), f"{k['reduction_months']} × 0,25 % = {k['reduction_pct']:.2f} %"),
-        (t("Rente annuelle", "Annual pension"), money(k["annual"])),
-        (t("Rente mensuelle", "Monthly pension"), f"<b>{money(k['monthly'])}</b>"),
+         f"{n(k['service_years'], '.4f')} × ({cur(k['accrual_lower'])} + {cur(k['accrual_upper'])}) = {cur(k['normal_annual'])}"),
+        (t("Réduction (5.2, 5.3)", "Reduction (5.2, 5.3)"), f"{k['reduction_months']} × {n(0.25, '.2f')}{pct} = {n(k['reduction_pct'], '.2f')}{pct}"),
+        (t("Rente annuelle", "Annual pension"), cur(k["annual"])),
+        (t("Rente mensuelle", "Monthly pension"), f"<b>{cur(k['monthly'])}</b>"),
         (t("Forme (6)", "Form (6)"), form),
     ]
     if k.get("s8503"):
         rows.append((t("Règlement de l'impôt sur le revenu, art. 8503(3)c)(ii)", "Income Tax Regulations s. 8503(3)(c)(ii)"),
-                     t(f"respecté : plafond {money(k['s8503']['limit_annual'])} ({k['s8503']['y_months']} mois)",
-                       f"met: limit {money(k['s8503']['limit_annual'])} ({k['s8503']['y_months']} months)")
+                     t(f"respecté : plafond {cur(k['s8503']['limit_annual'])} ({k['s8503']['y_months']} mois)",
+                       f"met: limit {cur(k['s8503']['limit_annual'])} ({k['s8503']['y_months']} months)")
                      if k["s8503"]["pass"] else t("non respecté", "not met")))
     if k.get("s72"):
         rows.append((t("Loi RCR, art. 72 (valeur de la rente anticipée)", "SPP Act s. 72 (value of the early pension)"),
