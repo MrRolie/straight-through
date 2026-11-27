@@ -4,9 +4,14 @@ Approved by the author on 2026-11-26 (the author's choices): R2, deferred member
 R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the stated termination date is the last
 day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and R4 to R9
 and the four worked examples accepted as drafted. Four figures were then corrected by one cent each when the rounding
-rule below was fixed (2026-11-26): see `docs/termination.md`, Rounding.
+rule below was fixed (2026-11-26): see `docs/termination.md`, Rounding. Section 11 and its four examples (at the end)
+were accepted as drafted on 2026-11-26; the author's rulings of the same day on plan 9.3 (R17, a pension starts after
+the day the request is received) and plan 2.4 (R18, only salary paid while a member counts) then moved the figures
+of one of them, VB100480, and the start dates of none of the others. The four transfer examples above do not move:
+their members have three full years of membership, and their values, the dates searched and the best date are
+computed at the termination date (R11), which no received day enters.
 
-FICTIONAL plan and members. Not actuarial advice. Computed by `tools/termination_examples.py` from `docs/termination.md`, separately from the spike's desk code (branch `spike/termination`, never merged); the same session wrote both from the same page, so agreement between them shows the code follows the page, not that the page is right. The page's readings (R1 to R10) are the project's and wait for the author. Figures are shown rounded; each product is computed from the unrounded figures.
+FICTIONAL plan and members. Not actuarial advice. Computed by `tools/termination_examples.py` from `docs/termination.md`, separately from the spike's desk code (branch `spike/termination`, never merged); the same session wrote both from the same page, so agreement between them shows the code follows the page, not that the page is right. The page's readings R1 to R10 were then approved (above). Figures are shown rounded; each product is computed from the unrounded figures.
 
 Command: `python3 tools/termination_examples.py --members <generated members> --cpm <CIA workbook> --case VB100003:2026-11-01 --case VB100018:2026-10-15 --case VB100020:2026-09-30 --case VB100129:2026-08-21 --out docs/termination-examples.md`
 
@@ -194,9 +199,9 @@ Record: sex M, born 1976-12-01, joined 2005-04-01, no spouse on record.
 | Paid in cash above the limit | 0.00 at the low end, 37,225.34 at the high end | R7 |
 | s. 66 refund test | 20% × MPE 74,600.00 = 14,920.00; right to a refund: no | Act s. 66; R8 |
 
-## Section 11: past the transfer cutoff (DRAFT, waiting for the author)
+## Section 11: past the transfer cutoff
 
-FICTIONAL plan and members. Not actuarial advice. Every figure below is the separate calculator's (`verify/termination.py`, `expected_termination`, on the generated member's record and the request shown), laid out by `tools/termination_examples.py` as the r. 6 s. 58(5) statement of `docs/termination.md` section 11 must show it. Section 11 and Readings R11 to R15, R17 and R18 are the project's and **wait for the author**; so do these examples. The monthly amount is the calculator's exact annual amount divided by 12, rounded half up once.
+FICTIONAL plan and members. Not actuarial advice. Every figure below is the separate calculator's (`verify/termination.py`, `expected_termination`, on the generated member's record and the request shown), laid out by `tools/termination_examples.py` as the r. 6 s. 58(5) statement of `docs/termination.md` section 11 must show it. The author accepted section 11, Readings R11 to R15 and the four drafted examples on 2026-11-26 and ruled plan 9.3 (R17: a pension starts after the day the request is received) and plan 2.4 (R18: only salary paid while a member counts) the same day; the figures below were then computed again under those rulings. The monthly amount is the calculator's exact annual amount divided by 12, rounded half up once.
 
 Command: `python3 tools/termination_examples.py --members <generated members> --cpm <CIA workbook> --immediate VB100480:2026-08-13:2026-11-26 --immediate VB100139:2026-11-02:2026-11-25 --immediate VB100477:2026-11-16:2026-11-20 --immediate VB100074:2026-11-13:2026-11-20 --out docs/termination-examples.md --section11`
 
@@ -207,18 +212,18 @@ Record: sex M, born 1969-02-09, joined 2024-12-01, spouse born 1972-01-19.
 | Step | Value | Rule |
 |---|---|---|
 | Credited service S | 20 complete months | plan 2.2, 9.1 |
-| FAE (2023, 2024, 2025) / average YMPE | 122,614.64 / 68,800.00 (**R18:** joined 2024-12-01, so these years include salary paid before joining; pending the author) | plan 2.4, 2.5; R18 |
-| Deferred pension P | 3,284.49 a year (s. 8504 limit 6,553.70, binds: no) | plan 4.1, 4.2, 9.2 |
+| FAE (2023, 2024, 2025) / average YMPE | 123,549.71 / 71,084.62 (months of membership 0/1/12: each year weighs its months, R18) | plan 2.4, 2.5; R18 |
+| Deferred pension P | 3,289.00 a year (s. 8504 limit 6,553.70, binds: no) | plan 4.1, 4.2, 9.2 |
 | Normal retirement date NRD; transfer cutoff | 2034-03-01; 2024-03-01 | plan 2.1; Act s. 99, R3 |
 | Transfer right | no: the last day is after the cutoff | Act s. 99 |
-| Start options | 91: every first of a month from 2026-09-01 to 2034-03-01 | plan 5.1, 9.3; R11, R15 |
-| 58(5)(a): earliest start E | 2026-09-01: **before the day the request was received (2026-11-26)**: the statement says the date has passed and the committee will say whether the pension starts then with arrears or later; a review reason (R17) | r. 6 s. 58(5)(a); R17 |
-| 58(5)(b): the pension at E | 2,849.29 a year (237.44 a month), reduction 53 months × 0.25% = 13.25% (age 690 months, points 710 months at E) | plan 5.2, 5.3, 9.3 |
-| Earliest unreduced date U | 2031-02-01 | plan 5.2, 9.3 |
-| 58(5)(c): start 2026-09-01 | reduction 53 months: 2,849.29 a year | plan 5.3 |
-| 58(5)(c): start 2026-10-01 | reduction 52 months: 2,857.50 a year | plan 5.3 |
-| 58(5)(c): start 2031-02-01 | reduction 0 months: 3,284.49 a year | plan 5.3 |
-| 58(5)(c): start 2034-03-01 | reduction 0 months: 3,284.49 a year | plan 5.3 |
+| Start options | 88: every first of a month after both 2026-08-13 and 2026-11-26, from 2026-12-01 to 2034-03-01 | plan 5.1, 9.3; R11, R15, R17 |
+| 58(5)(a): earliest start E | 2026-12-01 | r. 6 s. 58(5)(a); plan 9.3 |
+| 58(5)(b): the pension at E | 2,877.88 a year (239.82 a month), reduction 50 months × 0.25% = 12.50% (age 693 months, points 713 months at E) | plan 5.2, 5.3, 9.3 |
+| Earliest unreduced date U; earliest unreduced start offered | 2031-02-01; 2031-02-01 | plan 5.2, 9.3 |
+| 58(5)(c): start 2026-12-01 | reduction 50 months: 2,877.88 a year | plan 5.3 |
+| 58(5)(c): start 2027-01-01 | reduction 49 months: 2,886.10 a year | plan 5.3 |
+| 58(5)(c): start 2031-02-01 | reduction 0 months: 3,289.00 a year | plan 5.3 |
+| 58(5)(c): start 2034-03-01 | reduction 0 months: 3,289.00 a year | plan 5.3 |
 | 58(5)(c): form | joint and survivor, 60% to the spouse, unreduced (6.1); the spouse may waive the survivor pension (Act s. 88.1; R12) | plan 6 |
 | 58(5)(d), (f) | none: no member contributions | plan 3.1 |
 | 58(5)(g); other 58(5)(b) adjustments | not held by the old system: the reviewer confirms none applies | section 11 |
@@ -236,10 +241,10 @@ Record: sex F, born 1971-10-17, joined 2004-07-01, spouse born 1973-08-13.
 | Deferred pension P | 31,666.42 a year (s. 8504 limit 87,819.58, binds: no) | plan 4.1, 4.2, 9.2 |
 | Normal retirement date NRD; transfer cutoff | 2036-11-01; 2026-11-01 | plan 2.1; Act s. 99, R3 |
 | Transfer right | no: the last day is after the cutoff | Act s. 99 |
-| Start options | 120: every first of a month from 2026-12-01 to 2036-11-01 | plan 5.1, 9.3; R11, R15 |
-| 58(5)(a): earliest start E | 2026-12-01 | r. 6 s. 58(5)(a); R17 |
+| Start options | 120: every first of a month after both 2026-11-02 and 2026-11-25, from 2026-12-01 to 2036-11-01 | plan 5.1, 9.3; R11, R15, R17 |
+| 58(5)(a): earliest start E | 2026-12-01 | r. 6 s. 58(5)(a); plan 9.3 |
 | 58(5)(b): the pension at E | 25,174.81 a year (2,097.90 a month), reduction 82 months × 0.25% = 20.50% (age 661 months, points 929 months at E) | plan 5.2, 5.3, 9.3 |
-| Earliest unreduced date U | 2033-10-01 | plan 5.2, 9.3 |
+| Earliest unreduced date U; earliest unreduced start offered | 2033-10-01; 2033-10-01 | plan 5.2, 9.3 |
 | 58(5)(c): start 2026-12-01 | reduction 82 months: 25,174.81 a year | plan 5.3 |
 | 58(5)(c): start 2027-01-01 | reduction 81 months: 25,253.97 a year | plan 5.3 |
 | 58(5)(c): start 2033-10-01 | reduction 0 months: 31,666.42 a year | plan 5.3 |
@@ -261,10 +266,10 @@ Record: sex M, born 1964-10-13, joined 1999-07-01, no spouse on record.
 | Deferred pension P | 38,264.90 a year (s. 8504 limit 107,480.68, binds: no) | plan 4.1, 4.2, 9.2 |
 | Normal retirement date NRD; transfer cutoff | 2029-11-01; 2019-11-01 | plan 2.1; Act s. 99, R3 |
 | Transfer right | no: the last day is after the cutoff | Act s. 99 |
-| Start options | 36: every first of a month from 2026-12-01 to 2029-11-01 | plan 5.1, 9.3; R11, R15 |
-| 58(5)(a): earliest start E | 2026-12-01 | r. 6 s. 58(5)(a); R17 |
+| Start options | 36: every first of a month after both 2026-11-16 and 2026-11-20, from 2026-12-01 to 2029-11-01 | plan 5.1, 9.3; R11, R15, R17 |
+| 58(5)(a): earliest start E | 2026-12-01 | r. 6 s. 58(5)(a); plan 9.3 |
 | 58(5)(b): the pension at E | 38,264.90 a year (3,188.74 a month), reduction 0 months × 0.25% = 0.00% (age 745 months, points 1073 months at E) | plan 5.2, 5.3, 9.3 |
-| Earliest unreduced date U | 2026-12-01 | plan 5.2, 9.3 |
+| Earliest unreduced date U; earliest unreduced start offered | 2026-12-01; 2026-12-01 | plan 5.2, 9.3 |
 | 58(5)(c): start 2026-12-01 | reduction 0 months: 38,264.90 a year | plan 5.3 |
 | 58(5)(c): start 2027-01-01 | reduction 0 months: 38,264.90 a year | plan 5.3 |
 | 58(5)(c): start 2029-11-01 | reduction 0 months: 38,264.90 a year | plan 5.3 |
@@ -285,10 +290,10 @@ Record: sex M, born 1961-11-16, joined 2006-06-01, spouse born 1962-02-23.
 | Deferred pension P | 26,600.59 a year (s. 8504 limit 80,282.82, binds: no) | plan 4.1, 4.2, 9.2 |
 | Normal retirement date NRD; transfer cutoff | 2026-12-01; 2016-12-01 | plan 2.1; Act s. 99, R3 |
 | Transfer right | no: the last day is after the cutoff | Act s. 99 |
-| Start options | 1: every first of a month from 2026-12-01 to 2026-12-01 | plan 5.1, 9.3; R11, R15 |
-| 58(5)(a): earliest start E | 2026-12-01 | r. 6 s. 58(5)(a); R17 |
+| Start options | 1: every first of a month after both 2026-11-13 and 2026-11-20, from 2026-12-01 to 2026-12-01 | plan 5.1, 9.3; R11, R15, R17 |
+| 58(5)(a): earliest start E | 2026-12-01 | r. 6 s. 58(5)(a); plan 9.3 |
 | 58(5)(b): the pension at E | 26,600.59 a year (2,216.72 a month), reduction 0 months × 0.25% = 0.00% (age 780 months, points 1025 months at E) | plan 5.2, 5.3, 9.3 |
-| Earliest unreduced date U | 2026-12-01 | plan 5.2, 9.3 |
+| Earliest unreduced date U; earliest unreduced start offered | 2026-12-01; 2026-12-01 | plan 5.2, 9.3 |
 | 58(5)(c): start 2026-12-01 | reduction 0 months: 26,600.59 a year | plan 5.3 |
 | 58(5)(c): form | joint and survivor, 60% to the spouse, unreduced (6.1); the spouse may waive the survivor pension (Act s. 88.1; R12) | plan 6 |
 | 58(5)(d), (f) | none: no member contributions | plan 3.1 |

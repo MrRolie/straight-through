@@ -213,17 +213,18 @@ class WithoutTheWorkbook(unittest.TestCase):
 
     def test_born_29_february_past_the_cutoff(self):
         """R16, where the 62nd birthday ends the reduction. VB100401's record with its date of birth moved to
-        1968-02-29, last day 2026-09-10. The figures are the separate calculator's (verify/termination.py, run
-        2026-11-26 on this member and request), not the desk's."""
+        1968-02-29, last day 2026-09-10, received 2026-11-25 (so the options start 2026-12-01, plan 9.3). The figures
+        are the separate calculator's (verify/termination.py at the rulings of 2026-11-26, run on this member and
+        request), not the desk's."""
         m = dict(self.members["VB100401"], dob="1968-02-29", employment_last_day="2026-09-10")
         _, _, k = calc.assess({"request_type": "termination", "member_no": "VB100401", "surname": m["surname"],
                                "date_of_birth": m["dob"], "termination_date": "2026-09-10",
                                "has_spouse": "yes" if m["spouse"] else "no"}, m, date(2026, 11, 25), "form", None)
         self.assertFalse(k["transfer_right"])
         self.assertEqual((k["earliest_unreduced"], k["normal_retirement_date"], len(k["options"])),
-                         ("2030-02-01", "2033-03-01", 78))
+                         ("2030-02-01", "2033-03-01", 76))
         got = {o["commencement"]: (o["reduction_months"], o["annual"]) for o in k["options"]}
-        self.assertEqual(got["2026-10-01"], (40, 46237.09))
+        self.assertEqual(got["2026-12-01"], (38, 46493.96))
         self.assertEqual(got["2030-01-01"], (1, 51246.11))
         self.assertEqual(got["2030-02-01"], (0, 51374.55))
         # every option, against the separate calculator run now on the same record and request
@@ -235,12 +236,13 @@ class WithoutTheWorkbook(unittest.TestCase):
                          [(x["commencement"], x["reduction_months"], f"{float(x['annual_cents']):.2f}") for x in o["options"]])
 
     def test_section11_examples(self):
-        """The four section 11 examples of docs/termination-examples.md (figures from the separate calculator; the
-        examples wait for the author): P, E, the pension at E yearly and monthly, U, the number of options, R17."""
-        cases = {("VB100480", "2026-08-13", "2026-11-26"): (3284.49, "2026-09-01", 2849.29, 237.44, "2031-02-01", 91, True),
-                 ("VB100139", "2026-11-02", "2026-11-25"): (31666.42, "2026-12-01", 25174.81, 2097.90, "2033-10-01", 120, False),
-                 ("VB100477", "2026-11-16", "2026-11-20"): (38264.90, "2026-12-01", 38264.90, 3188.74, "2026-12-01", 36, False),
-                 ("VB100074", "2026-11-13", "2026-11-20"): (26600.59, "2026-12-01", 26600.59, 2216.72, "2026-12-01", 1, False)}
+        """The four section 11 examples of docs/termination-examples.md (figures from the separate calculator,
+        approved 2026-11-26 and computed again under the rulings): P, E, the pension at E yearly and monthly, the
+        earliest unreduced start offered, the number of options."""
+        cases = {("VB100480", "2026-08-13", "2026-11-26"): (3289.00, "2026-12-01", 2877.88, 239.82, "2031-02-01", 88),
+                 ("VB100139", "2026-11-02", "2026-11-25"): (31666.42, "2026-12-01", 25174.81, 2097.90, "2033-10-01", 120),
+                 ("VB100477", "2026-11-16", "2026-11-20"): (38264.90, "2026-12-01", 38264.90, 3188.74, "2026-12-01", 36),
+                 ("VB100074", "2026-11-13", "2026-11-20"): (26600.59, "2026-12-01", 26600.59, 2216.72, "2026-12-01", 1)}
         for (no, last, received), exp in cases.items():
             m = dict(self.members[no], employment_last_day=last)
             _, _, k = calc.assess({"request_type": "termination", "member_no": no, "surname": m["surname"],
@@ -249,7 +251,7 @@ class WithoutTheWorkbook(unittest.TestCase):
                                   m, date.fromisoformat(received), "email", None)
             with self.subTest(no=no):
                 self.assertEqual((k["deferred_annual"], k["earliest_start"], k["earliest_annual"], k["earliest_monthly"],
-                                  k["earliest_unreduced"], len(k["options"]), k["earliest_before_received"]), exp)
+                                  k["unreduced_offered"], len(k["options"])), exp)
 
     def test_starts_after_receipt(self):
         """Plan 9.3 as ruled 2026-11-26 (R17): the drill's case shape (term_heldout2 row 0005), VB100480, last day

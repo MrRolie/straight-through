@@ -61,8 +61,17 @@ def deferred(m, term):
     dob, joined = date.fromisoformat(m["dob"]), date.fromisoformat(m["joined"])
     S = months(joined, term)
     yrs = [term.year - 3, term.year - 2, term.year - 1]
-    fae = sum(m["earnings"][str(y)] for y in yrs) / 3
-    aym = sum(FIG["ympe"][str(y)] for y in yrs) / 3
+    # plan 2.4 as ruled 2026-11-26 (R18): a year weighs its months of membership (firsts of months on or after the
+    # joining date); three full years weigh 1/3 each, computed as before
+    mo = [sum(1 for k in range(1, 13) if date(y, k, 1) >= joined) for y in yrs]
+    if sum(mo) == 0:
+        raise ValueError("plan 2.4 (R18): no month of membership in the FAE years")
+    if mo == [12, 12, 12]:
+        fae = sum(m["earnings"][str(y)] for y in yrs) / 3
+        aym = sum(FIG["ympe"][str(y)] for y in yrs) / 3
+    else:
+        fae = sum(n * m["earnings"][str(y)] for n, y in zip(mo, yrs)) / sum(mo)
+        aym = sum(n * FIG["ympe"][str(y)] for n, y in zip(mo, yrs)) / sum(mo)
     lower, upper = 0.013 * min(fae, aym), 0.020 * max(fae - aym, 0)
     P41 = S / 12 * (lower + upper)
     cap = S / 12 * FIG["db_limit"][str(term.year)]
@@ -261,7 +270,7 @@ def render(e):
     return "\n".join(L)
 
 
-SECTION11 = "## Section 11: past the transfer cutoff (DRAFT, waiting for the author)"
+SECTION11 = "## Section 11: past the transfer cutoff"
 
 
 def half_up(x):
@@ -277,9 +286,10 @@ def render_section11(ms, cases):
          "FICTIONAL plan and members. Not actuarial advice. Every figure below is the separate calculator's "
          "(`verify/termination.py`, `expected_termination`, on the generated member's record and the request shown), "
          "laid out by `tools/termination_examples.py` as the r. 6 s. 58(5) statement of `docs/termination.md` section 11 "
-         "must show it. Section 11 and Readings R11 to R15, R17 and R18 are the project's and **wait for the author**; so do "
-         "these examples. The monthly amount is the calculator's exact annual amount divided by 12, rounded half up "
-         "once.", "",
+         "must show it. The author accepted section 11, Readings R11 to R15 and the four drafted examples on 2026-11-26 "
+         "and ruled plan 9.3 (R17: a pension starts after the day the request is received) and plan 2.4 (R18: only "
+         "salary paid while a member counts) the same day; the figures below were then computed again under those "
+         "rulings. The monthly amount is the calculator's exact annual amount divided by 12, rounded half up once.", "",
          "Command: `python3 tools/termination_examples.py --members <generated members> --cpm <CIA workbook> "
          + " ".join(f"--immediate {c}" for c in cases) + " --out docs/termination-examples.md --section11`", ""]
     for c in cases:
@@ -296,22 +306,23 @@ def render_section11(ms, cases):
               "| Step | Value | Rule |", "|---|---|---|",
               f"| Credited service S | {o['service_months']} complete months | plan 2.2, 9.1 |",
               f"| FAE ({', '.join(map(str, o['fae_years']))}) / average YMPE | {money(float(o['fae']))} / {money(float(o['average_ympe']))}"
-              + (f" (**R18:** joined {m['joined']}, so these years include salary paid before joining; pending the "
-                 "author) | plan 2.4, 2.5; R18 |" if m["joined"] > f"{o['fae_years'][0]}-01-01" else " | plan 2.4, 2.5 |"),
+              + (" (months of membership " + "/".join(str(o["fae_months"][str(y)]) for y in o["fae_years"])
+                 + ": each year weighs its months, R18) | plan 2.4, 2.5; R18 |"
+                 if any(o["fae_months"][str(y)] != 12 for y in o["fae_years"]) else " | plan 2.4, 2.5 |"),
               f"| Deferred pension P | {money(float(o['deferred_annual_cents']))} a year (s. 8504 limit {money(float(o['s8504_limit']))}, binds: {'yes' if o['s8504_binds'] else 'no'}) | plan 4.1, 4.2, 9.2 |",
               f"| Normal retirement date NRD; transfer cutoff | {o['normal_retirement_date']}; {o['transfer_cutoff']} | plan 2.1; Act s. 99, R3 |",
               f"| Transfer right | {'yes' if o['transfer_right'] else 'no'}: the last day is after the cutoff | Act s. 99 |"]
         if not opts:
-            L += [f"| Start options | none: no first of a month after the last day up to NRD; a postponed pension, referred (plan 7.1) | plan 7.1 |", ""]
+            L += [f"| Start options | none: no first of a month after the last day and the day received up to NRD; a postponed pension, referred (plan 7.1) | plan 7.1, 9.3 |", ""]
             continue
         e = opts[0]
         exact = fractions.Fraction(Decimal(e["annual"]))
-        past = e["commencement"] < received
-        L += [f"| Start options | {len(opts)}: every first of a month from {e['commencement']} to {opts[-1]['commencement']} | plan 5.1, 9.3; R11, R15 |",
-              f"| 58(5)(a): earliest start E | {e['commencement']}" + (f": **before the day the request was received ({received})**: the statement says the date has passed and the committee will say whether the pension starts then with arrears or later; a review reason (R17)" if past else "") + " | r. 6 s. 58(5)(a); R17 |",
+        L += [f"| Start options | {len(opts)}: every first of a month after both {last} and {received}, from {e['commencement']} to {opts[-1]['commencement']} | plan 5.1, 9.3; R11, R15, R17 |",
+              f"| 58(5)(a): earliest start E | {e['commencement']} | r. 6 s. 58(5)(a); plan 9.3 |",
               f"| 58(5)(b): the pension at E | {money(float(e['annual_cents']))} a year ({money(half_up(exact / 12))} a month), reduction {e['reduction_months']} months × 0.25% = {float(e['reduction']) * 100:.2f}% (age {e['age_months']} months, points {e['points_months']} months at E) | plan 5.2, 5.3, 9.3 |",
-              f"| Earliest unreduced date U | {o['earliest_unreduced']} | plan 5.2, 9.3 |"]
-        shown = {0, len(opts) - 1} | {i for i, x in enumerate(opts) if x["commencement"] == o["earliest_unreduced"]}
+              f"| Earliest unreduced date U; earliest unreduced start offered | {o['earliest_unreduced']}; {max(o['earliest_unreduced'], e['commencement'])} | plan 5.2, 9.3 |"]
+        uo = max(o["earliest_unreduced"], e["commencement"])
+        shown = {0, len(opts) - 1} | {i for i, x in enumerate(opts) if x["commencement"] == uo}
         for i in sorted(shown | {1} if len(opts) > 2 else shown):
             x = opts[i]
             L.append(f"| 58(5)(c): start {x['commencement']} | reduction {x['reduction_months']} months: {money(float(x['annual_cents']))} a year | plan 5.3 |")
@@ -339,7 +350,7 @@ def main():
     ms = {m["member_no"]: m for m in json.loads(Path(a.members).read_text())["members"]}
     if a.section11:
         page = Path(a.out).read_text()
-        page = page.split(SECTION11)[0].rstrip("\n") + "\n\n"
+        page = page.split(SECTION11)[0].rstrip("\n") + "\n\n"          # the approved part above is kept as is
         Path(a.out).write_text(page + render_section11(ms, a.immediate))
         return
     ex = []

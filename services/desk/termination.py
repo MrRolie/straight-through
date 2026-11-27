@@ -195,6 +195,8 @@ def assess(member, last_day, received, accrued):
                        "no statement")
         return k, reasons
     k["earliest_start"] = offered[0].isoformat()
+    # the statements print the earliest unreduced start offered: U can fall before E when the request is late
+    k["unreduced_offered"] = max(unreduced, offered[0]).isoformat()
     if not k["transfer_right"]:
         return immediate(k, reasons, dob, accrued["service_months"], exact, offered, unreduced, cutoff, last_day)
     if age_at_least(dob, last_day, 55):

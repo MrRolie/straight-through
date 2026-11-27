@@ -78,7 +78,7 @@ scripts/drill.sh                                                                
   the range with the degree of solvency (s. 143), the tax limit (ITR s. 8517) and the small-benefit refund test
   (s. 66). The range is not a commuted value under the standards (SOP 3550.02), and the statement says so. A member
   past that date is entitled to an immediate pension: the desk lists every start date with its reduction and
-  amount and drafts the r. 6 s. 58(5) statement (`docs/termination.md` section 11, pending the author). Every
+  amount and drafts the r. 6 s. 58(5) statement (`docs/termination.md` section 11, approved by the author). Every
   termination goes to the reviewer before anything is entered or sent.
 - **The old system** (SAGIR-R, invented) has only screens: login, cryptic field codes, DDMMYYYY dates, a confirm
   step, and occasional "system busy" errors. **The robot** (Playwright) operates it like a clerk would. It
