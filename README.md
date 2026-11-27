@@ -1,56 +1,109 @@
 # straight-through
 
-A production-shaped prototype, built on n8n, of a pension plan's administration desk for two request types,
-retirement and termination of employment. Requests arrive by email or web form. They are read (by a small
-language model when they are free text) and checked against the member's record and the plan's rules. The
-pension is then calculated and the case entered in an old administration system through its screens. The member
-gets a PDF statement, unless the case goes to a human reviewer with its reasons. The old administration system is
-a simulation written for this project (screens only, no API), and the plan, its sponsor, its members and their
-requests are all invented; the public rules and figures it applies are real and cited (`docs/data-licences.md`).
+On 60 held-out synthetic retirement requests, all 27 clean ones were completed with no human touch, all 33 faulty
+ones went to a reviewer, and nothing wrong went out.
+
+This is a production-shaped prototype of a pension plan's administration desk, orchestrated by n8n and built with an
+AI coding agent (Claude Code) under the author's direction. The old administration system it drives through screens
+is a simulation written for it, and the plan, its sponsor, its members and their requests are all invented.
+
+See it without installing: [six stills](docs/demo/MANIFEST.md) (the form, the desk, the reviewer's queue, the
+approval and both statements), the [retirement](docs/demo/statement-retirement.pdf) and
+[termination](docs/demo/statement-termination.pdf) statements as mailed, and two short videos
+([retirement](docs/demo/video-a-retirement.webm), [termination](docs/demo/video-b-termination.webm)), which GitHub
+offers as downloads rather than playing them.
 
 The calculations illustrate an automation. They are not actuarial or legal advice.
 
+## What it does
+
+A member writes to retire, or to say they are leaving their employer, by email or through a web form, in French or
+English. For each request the desk:
+
+1. reads it: a form's fields map directly, and free text goes to a small language model;
+2. finds the member in the old system, through its screens, as a clerk would;
+3. checks the request against that record, the plan's rules and two legal rules;
+4. calculates the pension, or for a termination the transfer value and the start options;
+5. enters the case in the old system and mails the member a PDF statement;
+6. or, when anything does not check out, sends the case to a human reviewer with its reasons.
+
+Every termination goes to the reviewer (plan 9.12). The public rules and figures it applies are real and cited
+(`docs/data-licences.md`).
+
 ## Results
 
-**Retirement requests.** Held-out set `heldout7`: 60 generated requests, each with its truth (50 by email, 10 by
-the form). By design 27 are clean and 33 carry a fault the desk must catch, such as a wrong sender, a question, a
-member under 55, a name or date that does not match the record, or a request of another type. Run of 2026-11-27,
+Results come from a labelled set: requests generated together with their truth (what each request says, whether it
+should go to review, and the member it names), never from the model under test. Expected amounts come from a
+separate calculator (`verify/`), written by other agent sessions from the same specification. "Held out" means the
+set's results were never used to change how the model is asked to read.
+
+**Retirement requests: `heldout7`**, 60 requests (50 by email, 10 by the form): 56 retirement requests, 3
+terminations and 1 other. By design 27 are clean and 33 carry a fault the desk must catch, such as a wrong sender, a
+question, a member under 55, or a name or date that does not match the record. Run of 2026-11-27,
 [eval-heldout7-20261127T022435Z](docs/measurements/eval-heldout7-20261127T022435Z.md).
 
 | Result | Count |
 |---|---|
-| Clean requests that went straight through: statement sent with no human touch | 27 of the 27 clean |
+| Clean requests completed with no human touch | 27 of the 27 clean |
 | Faulty requests sent to the reviewer | 33 of the 33 faulty |
-| Went out wrong: a faulty request sent anyway, or an amount that differs from the separate calculator | 0 of 60 |
-| Amounts equal to the separate calculator, to the cent | 27 of the 27 sent |
-| Both legal checks (below) equal to the separate calculator's | 27 of the 27 sent |
-| Model cost | 0.0036 USD for 55 model calls (50 emails, and 5 forms with a comment) |
+| Faulty requests sent out anyway | 0 of 33 |
+| Pensions equal to the separate calculator, exactly to the cent | 27 of the 27 sent |
+| Both legal checks equal to the separate calculator's, values within one cent | 27 of the 27 sent |
+| Model cost | under half a cent: 0.0036 USD for 55 calls (50 emails, 5 forms with a comment) |
 
-Straight-through overall is 27 of 60 (45%) only because the set is half faulty by design. Read the zero with its
-sample: 0 misses in 33 faulty requests is consistent with a true miss rate of up to about 9% (95% confidence).
-The rules that catch faults were also shaped by what six earlier held-out sets from the same generator showed
-(`docs/prompt-log.md`).
+Straight-through overall is 27 of 60 (45%) only because the set is half faulty by design. 0 misses in 33 faulty
+requests is consistent with a true miss rate of up to about 9% (95% confidence), and the rules that catch faults were
+shaped by what six earlier held-out sets from the same generator showed (`docs/prompt-log.md`). `heldout7` was
+generated on 2026-11-25 and its labels have not changed since; no change came from its results. It has been run
+three times, and this is the third.
 
-**Terminations.** Held-out set `term_heldout2`: 60 requests (46 by email, 14 by the form), of which 49 are
-terminations, 7 are retirements and 4 are other requests. Run of 2026-11-27,
-[eval-term_heldout2-20261127T022332Z](docs/measurements/eval-term_heldout2-20261127T022332Z.md). By the plan's
-rule (9.12) every termination goes to the reviewer.
+**Terminations: `term_heldout2`**, 60 requests (46 by email, 14 by the form): 49 terminations, 7 retirements and 4
+other. Run of 2026-11-27, [eval-term_heldout2-20261127T022332Z](docs/measurements/eval-term_heldout2-20261127T022332Z.md).
+This set is no longer held out: after its first run, the wording of one statement line was changed from looking at
+its cases.
 
 | Result | Count |
 |---|---|
-| Terminations sent to the reviewer with a drafted statement or a reason | 49 of 49 |
-| Terminations equal to the separate calculator: transfer right, due date, pension, and for those with a transfer value its range; for those within ten years of the normal retirement date, every start option | 49 of 49, to the cent (2,100 start options) |
-| A stated last day flagged exactly when the old system's record does not confirm it | 49 of 49 |
-| Went out wrong | 0 of 60 |
-| Model cost | 0.0031 USD for 46 model calls |
+| Terminations sent to the reviewer with a drafted statement or a reason (plan 9.12) | 49 of 49 |
+| Equal to the separate calculator, exactly to the cent: transfer right and due date for all 49; pension and value range for the 12 with a transfer value; every start option for the 37 too close to retirement to transfer | 49 of 49; 2,100 start options |
+| A stated last day flagged when the old system's record does not confirm it (7 cases), and not flagged when it does (42) | 49 of 49 right |
+| Of the 7 retirements: completed / sent to review, all needing it | 3 / 4 |
+| Model cost | 0.0031 USD for 46 calls (the 46 emails; no form had a comment) |
 
-Both runs are reruns after a rules change, with the reading prompt unchanged, on one stack started empty for them
-(the termination set ran first). The first
-runs of both sets, and every earlier run, are in [docs/measurements/history.md](docs/measurements/history.md).
+Both runs are reruns after a rules change on 2026-11-26, with the model's instructions unchanged, on one stack
+started empty. A run's id is the time it started, in UTC; each took about a minute. Every earlier run is in
+[docs/measurements/history.md](docs/measurements/history.md).
+
+## Production-shaped: what that means here
+
+Sixty requests do not need any of this. What makes it production-shaped is how it fails, and each item below is a
+step of a failure drill that fails when the behaviour does not hold
+([drill-20261127T022552Z](docs/measurements/drill-20261127T022552Z.md)):
+
+- **A duplicate in the same second.** One email delivered twice within a second gives one case, one model call and
+  one statement.
+- **Resume after an outage.** With the old system or the robot down, the case fails visibly, is not recorded as
+  "member not found", and is run again from its recorded state to a sent statement.
+- **Spend reserved before the call.** The gateway holds the model key, reserves each call's worst-case cost before
+  making it, and refuses past 5 USD a run or 25 USD a month.
+- **Network lock-down.** Every service but the gateway sits on a network with no route out, every port is bound to
+  loopback, and two checks at each start fail if that does not hold.
+- **Lost cases are found.** Every email maps to exactly one case, every case waiting for the reviewer has a waiting
+  n8n run, and a case with no progress for ten minutes is marked failed.
+
+The guard against two parallel passes over one case is incomplete: only the first step checks it.
+
+**Why routing never trusts the model's confidence.** In the first throwaway build the model read five requests
+correctly and rated its confidence "low" on all five, with invented reasons. That is five cases on one small model,
+but it settled the design: a case is clean only on facts a reader can verify.
 
 ## How it works
 
-![The reviewer's queue](docs/demo/4-reviewer-queue.png)
+![The reviewer's queue: each flagged case with the reasons it needs a person](docs/demo/4-reviewer-queue.png)
+
+*The reviewer's queue. Opening a case shows the request, the reasons, the calculation and a link to the drafted
+statement; the reviewer approves (the case is entered and the statement sent) or rejects it (the member is answered
+by hand), with a note.*
 
 ```
  mail (local catcher) ─────┐                                ┌── gateway ── model API
@@ -60,92 +113,112 @@ runs of both sets, and every earlier run, are in [docs/measurements/history.md](
  reviewer's screens ◄── edge ◄── desk's screens (sign-in)   └── mail out (local catcher)
 ```
 
-- **n8n** carries each request through its steps: the mail trigger and two web forms, the "process case" workflow
-  that calls each service over HTTP, a wait for the reviewer, and an error workflow. The workflows are generated by
-  `n8n/build_workflows.py` and imported as files; the rules and calculations live in the Python services.
-- **The desk** (a Python service) holds each case's state, decides what is clean, calculates, runs the legal
-  checks, writes the statement and serves the reviewer's screens.
-- **The robot** (Playwright) reads and writes the simulated old system through its screens, like a clerk.
-- **The gateway** is the only holder of the model key. It makes every model call and counts their cost, with a cap
-  of 5 USD a run and 25 USD a month.
-- **The edge** publishes the screens on one address; nothing else is published.
-
-Two minutes, no install: [the retirement going straight through](docs/demo/video-a-retirement.webm), [a
-termination approved by the reviewer](docs/demo/video-b-termination.webm), and the
-[retirement](docs/demo/statement-retirement.pdf) and [termination](docs/demo/statement-termination.pdf)
-statements as mailed. The stills are in `docs/demo/` (`MANIFEST.md` lists them with their sha256).
+- **n8n 2.49.6** orchestrates: the mail trigger and two web forms, a "process case" workflow that calls each service
+  over HTTP in turn, waits for the reviewer and mails the statement, and an error workflow. Its node types are the
+  email and form triggers, Error Trigger, HTTP Request, If, Switch, Wait, Webhook, Set, Code and Send Email. The workflows are
+  generated by `n8n/build_workflows.py` and imported as files; n8n holds no rule and no model credential.
+- **The desk** (a Python service) holds each case's state, decides what is clean, calculates, runs the legal checks,
+  writes the statement and serves the reviewer's screens.
+- **The robot** (Playwright) reads and writes the simulated old system through its screens.
+- **The gateway** is the only holder of the model key and makes every model call.
+- **The edge** publishes the three screens (n8n, the reviewer's, the old system's) on one address.
 
 ## Run it
 
-Linux only: the scripts use `sha256sum` and `ss`. You need Docker with Compose, Python 3, `curl`, and a file holding
-an OpenAI API key with access to `gpt-5-nano`, the one model that was run. The first start pulls about 5 GB of
-images and builds two; its time has not been measured on a clean machine.
+Linux, with Docker and Compose, Python 3 and `curl` (the scripts use `bash`, `sha256sum` and `ss`). WSL2 is
+untested. You need a file holding an OpenAI API key with access to `gpt-5-nano`, and an absolute folder for the cost
+ledger outside the checkout; every checkout that uses the same key must name the same folder, because the month cap
+counts only that file.
 
 ```
-cp .env.example .env               # then set MODEL_KEY_FILE in it, or give it on the next line
-MODEL_KEY_FILE=/path/to/your.key scripts/up.sh
+cp .env.example .env
+MODEL_KEY_FILE=/path/to/your.key COST_LEDGER_DIR=$HOME/.local/state/straight-through/costs scripts/up.sh
 ```
 
-`up.sh` generates local passwords, fetches the Canadian Institute of Actuaries' mortality workbook (it stops if the
-download fails or its sha256 differs; place the file by hand then), generates the invented members, starts the
-stack, loads the workflows, and checks that no port listens on all interfaces and that no service but the gateway
-can reach out (the edge has a route, and its code opens no connection). It prints the addresses and where each
-generated password is kept.
+`up.sh` checks every setting before writing anything, generates local passwords into `~/.config/straight-through/`,
+fetches the Canadian Institute of Actuaries' mortality workbook (or stops and says where to place it by hand),
+generates the invented members, builds and starts the stack, loads the workflows, checks the ports and the network,
+and prints the addresses. The first start pulls about 5 GB of images.
 
-Try one request: take a member from `data/runtime/seed/members.json` and fill the retirement form it prints. A
-clean request shows as `sent` on the desk's list, with its statement. Then measure:
+**One clean request.** Open `http://127.0.0.1:8866/form/retirement-request` and fill in member `VB100034`, Alain
+Leblanc, born 1964-09-18, retiring on 2027-01-01, no spouse, `alain.leblanc.34@members.example.test`. The desk's list
+at `http://127.0.0.1:8867/` (user `reviewer`, password in `~/.config/straight-through/reviewer_password`) shows it
+`sent`, with a link to its statement. To save the mail and its PDF into `data/runtime/mail/`:
+
+```
+docker compose run --rm tools python -I tools/fetch_mail.py alain.leblanc.34@members.example.test
+```
+
+**One flagged request.** Submit the termination form (`/form/termination-request`) for `VB100003`, Luc Gagné, born
+1975-02-04. It appears in the reviewer's queue on the desk; open it and approve.
+
+**Measure.**
 
 ```
 docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60       # retirement
 docker compose run --rm tools python -I harness/run.py --split term_heldout2 --n 60  # terminations
+docker compose run --rm tools python -I harness/mutated.py --split heldout7          # legal checks, broken plan
 scripts/drill.sh                                                                     # failure drill
-docker compose down                                                                  # stop, keeping the data
 ```
 
-`docker compose down -v` also deletes the database, n8n's data and Redis. The desk's and the old system's files
-under `data/runtime/` stay; move them aside for an empty start.
+Each split takes about a minute and costs under half a cent. Run each split once per stack: a second run on the same
+stack skips the forms already submitted and sends the repeated emails to review as possible duplicates. The drill
+makes its own requests and runs on a stack that has run the splits.
 
-**What counts as a successful reproduction.** The model is not deterministic, so its reading errors vary from run
-to run. For example, on the same 60 requests, dates of birth read wrongly went 0, 1 and 0 across three runs. In
-every run so far a misreading showed up as a case sent to review, never as a wrong statement. What must hold every
-time: 0 faulty
-requests sent, every sent amount equal to the separate calculator, every reconciliation passing, and every drill
-step holding. The straight-through count can fall below 27 when the model misreads a clean request.
+**Reset to empty.** `docker compose down -v` deletes n8n's database, its data and Redis; the desk's and the old
+system's files are bind mounts and stay. For an empty start:
 
-The labelled requests carry dates in late 2026 and 2027. A retirement date that is not after the day the request is
-sent is referred, so a rerun from 2027 on sends more requests to review than the tables show. The bond yields are
-committed (May to October 2026), not fetched.
+```
+docker compose down -v
+mv data/runtime/desk data/runtime/legacy data/runtime/shots "$(mktemp -d)"
+scripts/up.sh
+```
 
-The cost ledger defaults to `data/runtime/costs/`, which git ignores. The tracked `data/costs/ledger.jsonl` is the
-record of the author's own runs. Every setting, the checks `up.sh` makes, the ports and the secrets are in
-[docs/running.md](docs/running.md).
+**Unit tests** (standard library only): `RULES=rules python3 -I -m unittest discover -s tests` and
+`python3 -I -m unittest discover -s verify`.
+
+Every setting, the secrets, the ports and the outbound routes are in [docs/running.md](docs/running.md).
+
+**What counts as a successful reproduction.** The model is not deterministic, so its reading errors vary from run to
+run: on the same 60 requests, dates of birth read wrongly went 0, 1 and 0 across three runs. Since the date grounding
+check and the question-mark rule were added (from `heldout4` on), no misreading has sent a faulty request or a wrong
+amount: a misread fact sends the case to review, and a misread language does not change the statement, which uses
+the language on the member's record. Before those checks, two misreadings went out
+([history](docs/measurements/history.md)). What must hold every time: 0 faulty requests sent, every sent amount
+equal to the separate calculator, every reconciliation passing, and every drill step holding. The straight-through
+count can fall below 27 when the model misreads a clean request.
+
+**Over time.** The labelled requests carry retirement dates from 2027 on and termination dates in 2026. A
+retirement date that is not after the day the request is sent goes to review, so from 2027 on more requests go to
+review than the tables show. The bond yields are committed (May to October 2026), not fetched.
 
 ## How it was built and checked
 
-It was built with Claude Code, an AI coding agent, under the author's direction, over three days (2026-11-25 to
-2026-11-27). The author set the requirements and decided the plan's rules wherever the plan or the law left a
-choice, choosing among options the agent stated. Two examples:
+It was built over three days (2026-11-25 to 2026-11-27) with Claude Code. Agents wrote the code, the specifications
+and these documents, and an agent session merged each branch. The author set the requirements and, wherever the plan
+or the law left a choice, chose among options an agent drafted, sometimes in the author's own words. For example:
 
-- the early-retirement reduction counts complete months;
-- a pension starts on the first of a month after the request is received.
+- an agent proposed counting either complete or partial months for the early-retirement reduction; the author chose
+  complete months;
+- an agent found that drafted statements offered start dates already past; the author chose that a pension starts on
+  the first of a month after the request is received;
+- the author's own words became plan 2.4: "only salary paid while a member, averaged over the membership time in the
+  three years".
 
-No person reviewed the code line by line, and no actuary has reviewed the plan or the readings. What validates it:
+No person reviewed the code line by line, and no actuary has reviewed the plan or the readings. What checks it:
 
-- **A separate calculator** (`verify/`) gives the expected amounts and its own legal checks. It was written by
-  separate agent sessions of the same model family, from the same written specification, without reading the
-  desk's code; the sessions that wrote the desk read the calculator's documented readings, not its code. That
-  weakens its independence: the two share their training and every reading the specification fixes, so their
-  agreement shows two implementations compute the same readings, not that the readings are right.
-- **A labelled set** generated with its truth, never from the model under test. A held-out set is never used to
-  change the reading prompt, and one whose results led to any change is retired.
+- **The separate calculator** (`verify/`), written by separate agent sessions of the same model family, from the same
+  written specification, without reading the desk's code. That limits its independence: the two share their
+  training and every reading the specification fixes, so their agreement shows two implementations compute the same
+  readings, not that the readings are right.
+- **The labelled set**, as above.
 - **A broken-plan run.** The legal checks pass by a wide margin on the real plan, so this run changes the plan on
-  both sides at once: both must fail together, and they do. It was run before the rules change of 2026-11-26 and
-  not since.
-- **A failure drill** with outages, duplicates, a stalled case, the sign-in and an approval, each step able to fail.
-  Last run: [drill-20261127T022552Z](docs/measurements/drill-20261127T022552Z.md), every step held.
-- **Unit tests and a secret check before every commit.**
-- **AI agent reviews.** Fresh agent sessions, not those that wrote the code, reviewed it in seven rounds, then
-  checked the fixes. Each round named what to fix before a merge; the findings are in `docs/write-up.md`.
+  both sides at once: both must fail together, and they do.
+- **The failure drill**, above.
+- **Unit tests, and a secret check before every commit.**
+- **AI agent review.** One reviewer agent, separate from the sessions that wrote the code but of the same model
+  family, reviewed it over eight rounds, each followed by a check of its fixes. Its context carried from round to
+  round, so it shares the builders' training and its own earlier view.
 
 The legal checks are checks of the project's reading of Income Tax Regulations s. 8503(3)(c)(ii) and of the
 Supplemental Pension Plans Act s. 72 (Québec). The termination statement is modelled on s. 113 of that Act and on
@@ -153,28 +226,25 @@ s. 58 of its regulation.
 
 ## Limits
 
-- **Generated, not real.** Every request comes from one generator, so the tests are only as varied as it is. 60
+- **Generated, not real.** Every request comes from one generator, so the tests are only as varied as it is, and 60
   requests per set give wide margins.
 - **A simulated old system.** The robot drives screens this project wrote, so a real system's screen changes and
   access rules are untested.
-- **One model.** Only `gpt-5-nano` with minimal reasoning was run. The model is one setting, but no other was tried.
+- **One model, one worker.** Only `gpt-5-nano` with minimal reasoning was run, and n8n ran one worker.
 - **A model that misreads.** It read a message's language wrongly 6 to 9 times in 60 across the three runs of
-  `heldout7`, so statements use the language on the member's record. It also reads some day-first dates month
-  first, which the checks catch.
-- **No actuary.** The value basis rests on readings, some marked unverified, and on premises that have no primary
-  source (`docs/legal-checks.md`).
-- **What leaves the machine.** At run time, only the gateway's model calls. Starting the stack also pulls images,
-  builds two of them (from PyPI), fetches the mortality workbook once, and the egress check opens one TCP
-  connection from the gateway to the model host, sending no data. n8n tries one fetch from its own servers at
-  start, with its calls home turned off, and the network blocks it. The edge container has a route out, as every
-  container that publishes a port does, but its code opens no connection.
+  `heldout7`. Statements use the language on the member's record instead.
+- **No actuary.** The value basis rests on the project's readings and on premises with no primary source
+  (`docs/legal-checks.md`).
+- **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image
+  builds (from PyPI), the workbook fetch, and two TCP connections to the model host, from the gateway and the edge,
+  made by the network check and sending no data. Details in [docs/running.md](docs/running.md).
 - **Production needs more.** Real mail and identity, a real old system's access, monitoring, TLS and an actuary
   (`docs/write-up.md`, section 8).
 
 ## Read more
 
-- [docs/write-up.md](docs/write-up.md): the whole design, the rules and sources, the checks, the results and the
-  limits.
+- [docs/write-up.md](docs/write-up.md): the whole design, the rules and sources, the checks, the results, the limits
+  and a glossary.
 - [docs/reading-path.md](docs/reading-path.md): the order to read the code in.
 - [docs/running.md](docs/running.md): settings and operations.
 - [docs/measurements/history.md](docs/measurements/history.md): every run, in order.
