@@ -113,11 +113,11 @@ unit-tested and compared with a separate calculator. n8n holds no model credenti
 - **The edge** (`services/edge/`) publishes the screens. Every other service sits on a Docker network with no route
   out; the edge is the one bridge in.
 
-**Why it is this size.** Sixty requests do not need a queue. n8n runs here in queue mode, with a main process, a
-worker, Redis, PostgreSQL and external task runners, because that is how n8n's documentation describes a production
-deployment, and the author chose a prototype with that shape. Running with a separate worker is also where a real
-concurrency fault showed up: the same message delivered twice within a second ran as two parallel passes over one
-case (section 4).
+**Why it is this size.** Sixty requests do not need it. n8n runs here in queue mode: a main process takes the
+triggers and a separate worker runs the executions, joined by Redis, with PostgreSQL for n8n's own data. The author
+approved that design for the product (`docs/problem.md`) so that the prototype has the shape of a deployment that can
+add workers. The task runners are external because n8n's documentation calls its internal mode "not recommended for
+production" (`docs/n8n-notes.md`).
 
 **Why a model, and why the smallest.** Emails are free text in two languages, with dates in words, typos and
 questions. A form needs no model, and only its comment box reaches one. The rule set for the project was to use the
@@ -341,9 +341,9 @@ carry a fault the desk must catch.
 | Legal checks equal to the separate calculator's, field by field | 27 of the 27 sent |
 | Model cost | 0.003637 USD for 55 calls: 50 emails and 5 forms with a comment |
 
-The page's "cost per hundred" divides by the 60 requests, not by the calls. Two of the three terminations say only
-"leaving at the end of the month": the model invented a last day (2026-11-30) for both, the date grounding check
-flagged them, and they went to review.
+The run page's "cost per hundred" divides by the 60 requests, not by the calls. All three terminations say only
+"leaving at the end of the month" (requests 0017, 0040 and 0060). The model read 0017 correctly and invented a last
+day (2026-11-30) for the other two; the date grounding check flagged both, and they went to review.
 
 **Terminations: `term_heldout2`**
 ([eval-term_heldout2-20261127T022332Z](measurements/eval-term_heldout2-20261127T022332Z.md)). 60 requests: 46 by
@@ -400,10 +400,11 @@ was sent.
 - **Not everything is built for termination** (section 8).
 - **What leaves the machine:**
   - **at run time,** only the gateway's model calls, which carry invented requests and public text;
-  - **at start,** pulling the images, the two image builds (which install packages from PyPI), and the one-time
-    fetch of the CIA workbook;
-  - **n8n's own calls home** (diagnostics, version notices, templates) are turned off in its settings, and the
-    network blocks what remains;
+  - **at start,** pulling the images, the two image builds (which install packages from PyPI), the one-time
+    fetch of the CIA workbook, and the egress check: the gateway looks up the model host's address and opens a TCP
+    connection to it, sending no data;
+  - **n8n's own calls home:** its diagnostics, version notices and templates are turned off. With those off it
+    still tried one fetch from its own servers at start, and the network blocked it (`docs/n8n-notes.md`);
   - **the edge** has a route out, as every container that publishes a port does, but its code opens no connection;
   - **mail** goes only to the local catcher.
 
@@ -432,8 +433,8 @@ was sent.
   - the actual spreads, which only paid data gives, so that the value is a single figure;
   - the employer's notice of termination as an input, in place of a record given to the old system.
 - **The legal premises of the value basis** (`docs/legal-checks.md`), each needing a primary source or a decision:
-  - that the table promulgated on 9 June 2015 is CPM2014 with CPM-B (the Actuarial Standards Board's own notice was
-    not read);
+  - that the table promulgated on 9 June 2015 is CPM2014 with CPM-B (no agent read the Actuarial Standards Board's
+    own notice);
   - that SOP 3530.06 does not apply to s. 72;
   - that the normal pension may be valued with both lives reaching the normal retirement date;
   - several unverified readings of how the table and the interest rates are applied.
@@ -454,7 +455,9 @@ was sent.
 - **Old system, SAGIR-R.** The simulated administration system, screens only.
 - **Gateway.** The service that holds the model key and makes every model call.
 - **Edge.** The small forwarder that publishes the screens' ports.
-- **Separate calculator, oracle.** The independent implementation in `verify/`.
+- **Separate calculator, oracle.** The second implementation, in `verify/`, written by separate agent sessions of
+  the same model family (section 5). **Worked-example calculator:** `tools/termination_examples.py`, written by
+  the desk's own agent sessions; the run pages compare with it as a regression only, never as evidence.
 - **Pass.** One run of the process-case workflow over a case. **Lease:** a pass's claim on its case, which keeps a
   second pass out. **Stall sweep:** the check that marks failed a case with no step for ten minutes and no live
   lease. **Re-drive:** run a failed case again from its recorded state.
@@ -577,7 +580,9 @@ its fixes.
     relabelled, and the author approved it on 2026-11-27.
   - On a salary record that starts at joining, the desk referred a case the calculator computed; fixed.
 - **Round 7 (versions 1.5 to 1.7, the start script).** Five settings inputs broke `scripts/up.sh`, three of them by
-  putting generated secrets where they must not be: a quoted path wrote them inside the checkout. The settings step
+  putting a secret where it must not be: a quoted path wrote the generated secrets inside the checkout, a folder
+  that already existed left the database password readable by other users, and a key given in place of its path
+  was written into `.env`. The settings step
   now checks every value against the shape its setting allows, and refuses before writing anything. The reviewers
   probed it with a fake `docker`; those probes are not in this repository.
 

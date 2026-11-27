@@ -12,6 +12,8 @@ The README shows only the current runs. The project was built and measured over 
 - **Trusted run:** every reconciliation passed and no case was lost, failed or stalled.
 - **Rescore:** the same recorded cases scored again by a later harness, with no request sent.
 - **Rerun:** the same split sent again to a later version. It is not a new held-out measurement.
+- **"Same author"** on the run pages: the worked-example calculator (`tools/termination_examples.py`) was written
+  by the same agent sessions as the desk, so its agreement is a regression check, not evidence.
 
 ## Retirement runs
 
@@ -43,7 +45,8 @@ How to read the table:
   and the harness was changed to skip a form already submitted.
 - **The queue reconciliation failed** on heldout 204545Z, heldout2 204754Z and heldout2 210009Z, and the harness
   did not yet report it. The cause was one n8n run left waiting by a fault that let two passes work one case at
-  once. That run was cancelled by hand. 204928Z's report, written afterwards, shows the reconciliation passing.
+  once. The agent session developing the desk cancelled that run by hand. 204928Z's report, written afterwards,
+  shows the reconciliation passing.
 - **heldout3** missed a question in a form's comment box. That led to the rule that a question mark in the
   member's text sends the case to review, and the split was retired.
 - **The "one month apart" amounts** were the open question on plan 5.3, the early-retirement reduction. The author
@@ -85,8 +88,8 @@ the separate calculator at once:
 |---|---|---|---|---|
 | [term_tune 022737Z](eval-term_tune-20261126T022737Z.md), version 1.2 | 40: 35 email, 5 form | 31 | tuning split; led to no prompt change | 0.002438 |
 | [term_heldout 023148Z](eval-term_heldout-20261126T023148Z.md), version 1.2 | 60: 52 email, 8 form | 43 | 43 of 43 agree; 15 valued; for the 28 past the cutoff the calculator then compared only the transfer right | 0.003626 |
-| [term_heldout 025201Z](eval-term_heldout-20261126T025201Z.md), second run | 52, email (forms skipped as already submitted) | 35 | due date 34 of 35; 33 of 35 agree on every field (2 model misreadings, both sent to review) | 0.003597 |
-| [term_heldout2 032542Z](eval-term_heldout2-20261126T032542Z.md), version 1.3 | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,176 start options | 0.003138 |
+| [term_heldout 025201Z](eval-term_heldout-20261126T025201Z.md), second run | 52, email (forms skipped as already submitted) | 35 | due date 34 of 35; 33 of 35 agree on every field (2 model misreadings, both sent to review); its 6 clean retirements went to review as possible duplicates of the first run's sent cases on the same stack | 0.003597 |
+| [term_heldout2 032542Z](eval-term_heldout2-20261126T032542Z.md), version 1.3 | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,176 start options (counted by its rescore) | 0.003138 |
 | [term_heldout2 022332Z](eval-term_heldout2-20261127T022332Z.md), rerun after the rules change | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,100 start options, every one after the day received | 0.003136 |
 
 Notes:

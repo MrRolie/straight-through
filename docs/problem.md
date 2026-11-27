@@ -81,8 +81,8 @@ of s. 8503 are not checked. Termination, with the commuted value basis, comes se
 ## What the product adds that the spike skipped
 
 n8n in queue mode with a worker and external task runners (approved); the case-level error path and re-drive; the
-mailbox reconciliation check; an egress check that can fail behind the claim that nothing leaves the machine except model calls; the form mapped without the model; the measurement harness and its report; a README a
-stranger can run with one command and their own key; the write-up from discovery to production; the reading path.
+mailbox reconciliation check; an egress check that can fail behind the claim that no service but the gateway reaches out; the form mapped without the model; the measurement harness and its report; a README a
+stranger can run with one command and their own key; the write-up; the reading path.
 
 ## Termination: what the spike taught (2026-11-26)
 

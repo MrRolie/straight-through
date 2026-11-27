@@ -111,7 +111,7 @@ def termination_row(r, c, members, due=True):
                "earliest_start", "earliest_annual", "earliest_monthly", "received", "fae_months", "options")},
            "date_flag_right": flagged == (not want["date_confirmed"]),
            "transfer_right_agrees": k.get("transfer_right") == want["transfer_right"] if k else None}
-    # A same-session regression (tools/termination_examples.py, written by the desk's author): never the oracle.
+    # A regression (tools/termination_examples.py, written by the desk's agent sessions): never the oracle.
     if want["transfer_right"] and k.get("low") is not None:
         try:
             import termination_examples as te
@@ -462,7 +462,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
               f"| &nbsp; stated last day flagged exactly when the record does not confirm it | {tcount['date_flag_right']}/{tcount['requests']} |",
               f"| &nbsp; transfer right as the label's rule says (s. 99, cutoff NRD - 10 years) | {tcount['transfer_right_agrees']}/{tcount['requests']} |",
               f"| &nbsp; valued (a range computed) / refund right / s. 8517 limit inside the range | {tcount['valued']} / {tcount['refund_yes']} / {tcount['limit_inside_range']} |",
-              f"| &nbsp; range vs the worked-example calculator (same author: a regression, not the oracle) | {fmt(tcount['worked_example_calculator'])} |",
+              f"| &nbsp; range vs the worked-example calculator (written by the desk's agent sessions: a regression, not the oracle) | {fmt(tcount['worked_example_calculator'])} |",
               f"| &nbsp; s. 113 statement due (received + 60 days), desk = oracle, with `received` the day each request was sent ({', '.join(tcount['received_days']) or '-'}) | {tcount['statement_due_agrees']}/{tcount['due_compared']} compared ({tcount['requests'] - tcount['due_compared']} not compared) |",
               f"| &nbsp; against the oracle (label's member and request, `received` = the day sent): transfer right, s. 113 due date; when in scope also service, P, U, rates month, both ends to the cent; past the cutoff ({tcount['past_cutoff']} cases) also service, P, U, NRD and every start option's date, reduction and annual and monthly amounts to the cent ({tcount['options_compared']} options) | {fmt(tcount['oracle'])} |",
               f"| Mailbox reconciliation | {ok(st_m)}: {mail.get('messages')} messages, {mail.get('mapped')} mapped |",

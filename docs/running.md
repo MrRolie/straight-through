@@ -113,8 +113,11 @@ What leaves the machine:
 - **At start:**
   - pulling the images;
   - the two image builds, which install packages from PyPI;
-  - the one-time workbook fetch.
-- **Blocked by the network:** n8n's own attempts to reach its servers.
+  - the one-time workbook fetch;
+  - the egress check: the gateway looks up the model host's address and opens a TCP connection to it on port 443,
+    sending no data.
+- **Blocked by the network:** n8n's one fetch from its own servers at start, which it tries even with its
+  diagnostics, version notices and templates turned off (`docs/n8n-notes.md`).
 - **The edge:** it has a route out, as every container that publishes a port does, but its code opens no
   connection.
 

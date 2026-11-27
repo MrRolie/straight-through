@@ -139,7 +139,8 @@ No person reviewed the code line by line, and no actuary has reviewed the plan o
 - **A labelled set** generated with its truth, never from the model under test. A held-out set is never used to
   change the reading prompt, and one whose results led to any change is retired.
 - **A broken-plan run.** The legal checks pass by a wide margin on the real plan, so this run changes the plan on
-  both sides at once: both must fail together, and they do.
+  both sides at once: both must fail together, and they do. It was run before the rules change of 2026-11-26 and
+  not since.
 - **A failure drill** with outages, duplicates, a stalled case, the sign-in and an approval, each step able to fail.
   Last run: [drill-20261127T022552Z](docs/measurements/drill-20261127T022552Z.md), every step held.
 - **Unit tests and a secret check before every commit.**
@@ -163,9 +164,10 @@ s. 58 of its regulation.
 - **No actuary.** The value basis rests on readings, some marked unverified, and on premises that have no primary
   source (`docs/legal-checks.md`).
 - **What leaves the machine.** At run time, only the gateway's model calls. Starting the stack also pulls images,
-  builds two of them (from PyPI), and fetches the mortality workbook once. n8n tries to reach its own servers at
-  start, and the network blocks it. The edge container has a route out, as every container that publishes a port
-  does, but its code opens no connection.
+  builds two of them (from PyPI), fetches the mortality workbook once, and the egress check opens one TCP
+  connection from the gateway to the model host, sending no data. n8n tries one fetch from its own servers at
+  start, with its calls home turned off, and the network blocks it. The edge container has a route out, as every
+  container that publishes a port does, but its code opens no connection.
 - **Production needs more.** Real mail and identity, a real old system's access, monitoring, TLS and an actuary
   (`docs/write-up.md`, section 8).
 
