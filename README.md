@@ -142,8 +142,9 @@ MODEL_KEY_FILE=/path/to/your.key COST_LEDGER_DIR=$HOME/.local/state/straight-thr
 `up.sh` checks every setting before writing anything, generates local passwords into `~/.config/straight-through/`,
 fetches the Canadian Institute of Actuaries' mortality workbook (or stops and says where to place it by hand),
 generates the invented members, builds and starts the stack, loads the workflows, checks the ports and the network,
-and prints the addresses. The first start pulls about 5 GB of images; with the images already present it took 63
-seconds. The running stack used about 1.6 GB of memory idle and at most about 2.6 GB during a split.
+and prints the addresses. The first start pulls about 5 GB of images; with the images present and the builds cached
+it took 63 seconds, and the stack used about 1.6 GB of memory idle and at most about 2.6 GB during a split (one
+measurement each, at f863fc6: [history](docs/measurements/history.md#start-time-and-memory)).
 
 **One clean request.** Open `http://127.0.0.1:8866/form/retirement-request` and fill in member `VB100034`, Alain
 Leblanc, born 1964-09-18, retiring on 2027-01-01, no spouse, `alain.leblanc.34@members.example.test`. The desk's list
@@ -203,14 +204,15 @@ request is sent, so from 2026-12-01 a rerun offers fewer than 2,100. The bond yi
 
 It was built over three days (2026-11-25 to 2026-11-27) with Claude Code. Agents wrote the code, the specifications
 and these documents, and an agent session merged each branch. The author set the requirements and, wherever the plan
-or the law left a choice, chose among options an agent drafted, sometimes in the author's own words. For example:
+or the law left a choice, chose among options an agent drafted. For example:
 
 - an agent proposed counting either complete or partial months for the early-retirement reduction; the author chose
   complete months;
 - an agent found that drafted statements offered start dates already past; the author chose that a pension starts on
   the first of a month after the request is received;
-- the author's own words became plan 2.4: "only salary paid while a member, averaged over the membership time in the
-  three years".
+- an agent put the options for which salary counts in final average earnings; the author chose this option, as worded on
+  the decision put to the author: "only salary paid while a member, averaged over the membership time in the three
+  years" (plan 2.4).
 
 No person reviewed the code line by line, and no actuary has reviewed the plan or the readings. What checks it:
 

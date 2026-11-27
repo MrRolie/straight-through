@@ -22,10 +22,12 @@ The README has the steps. This page is the reference behind them.
   | Redis | 0.07 GB |
 
   Every image is pinned by digest in `compose.yaml` and the two Dockerfiles.
-- Memory: the running stack used about 1,600 MB idle and at most about 2,570 MB during a measured run (sampled
-  with `docker stats` every few seconds, on the reproduction of 2026-11-27).
+- Memory: the running stack used about 1,600 MiB idle and at most about 2,570 MiB during a measured run.
 - Time: from a fresh clone, with the images already pulled and the two builds cached, `scripts/up.sh` took
   63 seconds. A first start also pulls about 5 GB and runs the two builds; that was not timed.
+
+  Both were measured once, at commit f863fc6 on 2026-11-27; how is in `docs/measurements/history.md`, "Start time
+  and memory".
 - The unit tests need only Python's standard library.
 
 ## Settings: `.env`

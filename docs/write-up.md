@@ -152,16 +152,16 @@ and never committed. The sources:
 - n8n's documentation and its Sustainable Use License (`docs/n8n-notes.md`).
 
 **The author's part.** The author set the requirements; agents proposed the rest. Where the plan or the law left a
-choice, an agent wrote the options, usually with one recommended, and the author chose, sometimes in the author's own
-words. For example:
+choice, an agent wrote the options, usually with one recommended, and the author chose. For example:
 
 - the two calculators differed by one month on several cases; an agent put counting complete or partial months to
   the author, who chose **complete months** (plan 5.3, 2026-11-25);
 - an agent review found drafted statements offering start dates already past; an agent put the options, and the
   author chose that a pension starts on **the first of a month after the request is received** (plan 9.3,
   2026-11-26);
-- plan 2.4 is the author's own wording: "only salary paid while a member, averaged over the membership time in the
-  three years" (2026-11-26); an agent drafted how to apply it, and the author approved that drafting the next day.
+- an agent put the options for which salary counts in final average earnings; the author chose this option, as worded on
+  the decision put to the author: "only salary paid while a member, averaged over the membership time in the three
+  years" (plan 2.4, 2026-11-26). An agent drafted how to apply it, and the author approved that drafting the next day.
 
 Agents drafted the plan text, worked the examples out step by step and wrote the termination specification's
 readings; the author approved them the same way, by choosing among stated options, over the three days. That is a
@@ -496,7 +496,7 @@ termination dossier (T-000034), and whose statement was sent.
   lease. **Re-drive:** run a failed case again from its recorded state.
 - **In review.** A case waiting in the reviewer's queue.
 - **Split.** One labelled set of generated requests. **Held out:** never used to change the reading prompt.
-  **Retired:** a held-out split whose results led to a change, no longer cited.
+  **Retired:** a held-out split whose results led to a change, no longer cited as held out.
 - **Trusted run.** Every reconciliation passed and no case was lost, failed or stalled.
 - **Rescore** (used in the run history). The same recorded cases scored again by a later harness, with no request
   sent. **Rerun:** the same split sent again to a later version.

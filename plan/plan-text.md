@@ -18,7 +18,8 @@ complete months and expressed in years (months / 12).
 2.3 **Pensionable earnings**: the member's base salary paid in a calendar year.
 2.4 **Final average earnings (FAE)**: the average of the member's pensionable earnings in the three calendar
 years immediately before the calendar year in which the pension starts. Only salary paid while a member counts,
-averaged over the membership time in the three years. *(Added and approved by the author on 2026-11-26.)* Salary is
+averaged over the membership time in the three years. *(Added 2026-11-26: the project's wording of the option the
+author chose, "only salary paid while a member, averaged over the membership time in the three years".)* Salary is
 taken as paid evenly over the year: each of the three years enters the average in proportion to its months of
 membership, and the Average YMPE (2.5) takes the same weights. If none of the three years has a month of membership,
 the request is referred to a reviewer. *(The project's drafting of the approved sentence, accepted as drafted and
@@ -71,8 +72,9 @@ retirement date.
 payable from the normal retirement date (s. 69 of the Act), not indexed.
 9.3 The member may have the deferred pension start on the first day of any month from age 55 (s. 71 of the Act).
 Sections 5.2 and 5.3 apply, with points counting credited service only to the termination date. A pension starts on
-the first day of a month that is after the day the committee receives the member's request. *(Added and approved by
-the author on 2026-11-26.)*
+the first day of a month that is after the day the committee receives the member's request. *(Added 2026-11-26: the
+project's wording of the option the author chose, "start on the first of a month after the request is received,
+written into plan 9.3".)*
 9.4 Section 6 applies when the pension starts.
 9.5 If the member dies before the pension starts, the spouse, or failing a spouse the member's successors, receives
 the value of the deferred pension, determined without mortality before the first payment (s. 86 of the Act).

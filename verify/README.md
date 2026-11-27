@@ -331,24 +331,24 @@ T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `
 
 ## R17 and R18: the author's rulings of 2026-11-26 and the project's drafting
 
-**R18 (plan 2.4).** The author's ruling of 2026-11-26, verbatim: "salary paid while a member, averaged over the
-membership time in the three years". The project's drafting around it, approved by the author on 2026-11-27
-(accepted as drafted): each of the three FAE years enters
-plan 4.1's average with weight m_y / sum(m), where m_y is the number of months of year y on or after the date of
-joining (salary taken as paid evenly over the year); the Average YMPE takes the same weights; with full
-membership in all three years this equals the plain average; if sum(m) = 0 there is no FAE and no amount, with a
-review reason. Both paths (`oracle.py`, `termination.py`); exact arithmetic, half up once. It changes the plain
-three-year average of reading 9's context and of T2 (the FAE years are still those before the termination year)
-and narrows T14.
+**R18 (plan 2.4).** The author's decision of 2026-11-26: the author chose this option, as worded on the decision put to
+the author: "only salary paid while a member, averaged over the membership time in the three years". The project's
+drafting around it, approved by the author on 2026-11-27 (accepted as drafted): each of the three FAE years enters plan
+4.1's average with weight m_y / sum(m), where m_y is the number of months of year y on or after the date of joining
+(salary taken as paid evenly over the year); the Average YMPE takes the same weights; with full membership in all three
+years this equals the plain average; if sum(m) = 0 there is no FAE and no amount, with a review reason. Both paths
+(`oracle.py`, `termination.py`); exact arithmetic, half up once. It changes the plain three-year average of reading 9's
+context and of T2 (the FAE years are still those before the termination year) and narrows T14.
 
-**R17 (plan 9.3).** The author's ruling of 2026-11-26, verbatim: "the first of a month after the day the request
-is received". The project's drafting around it, approved by the author on 2026-11-27 (accepted as drafted): every termination statement's start options
-(the transfer statement's early-start options and the s. 58(5) options past the cutoff) are the firsts of months
-strictly after both the termination date and the day the request was received, from the 55th birthday up to and
-including the NRD; E (`earliest_start`) is the first; no arrears; a request received on or after the NRD leaves
-no option (postponed retirement, plan 7.1, a review reason); the commuted value stays valued at the termination
-date with the R11 candidates (T3), and U (`earliest_unreduced`) is taken from those candidates. It changes T15's
-"strictly after the last day" for the options past the cutoff, and T3 for the statement's options.
+**R17 (plan 9.3).** The author's decision of 2026-11-26: the author chose this option, as worded on the decision put to
+the author: "start on the first of a month after the request is received, written into plan 9.3". The project's drafting
+around it, approved by the author on 2026-11-27 (accepted as drafted): every termination statement's start options (the
+transfer statement's early-start options and the s. 58(5) options past the cutoff) are the firsts of months strictly
+after both the termination date and the day the request was received, from the 55th birthday up to and including the
+NRD; E (`earliest_start`) is the first; no arrears; a request received on or after the NRD leaves no option (postponed
+retirement, plan 7.1, a review reason); the commuted value stays valued at the termination date with the R11 candidates
+(T3), and U (`earliest_unreduced`) is taken from those candidates. It changes T15's "strictly after the last day" for
+the options past the cutoff, and T3 for the statement's options.
 
 28. **A month of membership (R18 drafting)** counts when its first day is on or after the date of joining, so a member
     who joins on the 15th earns no weight for that month. Every generated member joins on the 1st, where this is

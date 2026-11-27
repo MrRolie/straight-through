@@ -139,6 +139,22 @@ Notes:
 - **No reviewer acted** during any termination run, so no termination was entered or sent in a run. The drill
   approves one.
 
+## Start time and memory
+
+Measured once, in the reproduction of 2026-11-27 (UTC) from a fresh clone of commit f863fc6, on the machine the
+project was built on. These are single observations, not tracked run files.
+
+- **Start time: 63 seconds.** The wall-clock time of `scripts/up.sh`, from the shell's `date +%s` before and after,
+  on the first start of the clone. Every image was already on the machine (pulled for earlier stacks), and both
+  builds (`services/desk`, `services/bot`) took every step from Docker's build cache, so neither the 5 GB pull nor
+  the PyPI installs were timed. The secrets folder was new and the mortality workbook was an existing copy named in
+  `CPM_WORKBOOK`, so the fetch was not timed either. The start after the reset, under the same conditions, took 56
+  seconds.
+- **Memory: about 1,600 MiB idle, at most about 2,570 MiB.** The sum of `docker stats --no-stream` memory use over
+  the stack's 12 containers: once right after `up.sh` finished (1,602 MiB), then every few seconds while
+  `term_heldout2` and `heldout7` ran, 38 samples, of which the largest was 2,566 MiB. A short peak between samples
+  would not be seen.
+
 ## Failure drills
 
 | Drill | Stack | Result |
