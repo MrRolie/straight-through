@@ -184,7 +184,7 @@ fi
 got=$(sha256sum "$wb" | cut -d' ' -f1)
 [ "$got" = "$want" ] || { echo "$wb has sha256 $got, not $want (rules/sources.json): refused" >&2; exit 1; }
 
-mkdir -p data/runtime/{seed,legacy,desk,shots} data/costs
+mkdir -p data/runtime/{seed,legacy,desk,shots,costs}
 # Two checkouts must never drive one stack: refuse a project name another directory's compose file already uses.
 project=$(envget COMPOSE_PROJECT_NAME)
 other=$(docker compose ls -a --format json | python3 -I -c 'import json, sys

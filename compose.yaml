@@ -170,7 +170,7 @@ services:
       COST_LEDGER: /ledger/ledger.jsonl
     volumes:
       - ./services/gateway:/app:ro
-      - ${COST_LEDGER_DIR:-./data/costs}:/ledger
+      - ${COST_LEDGER_DIR:-./data/runtime/costs}:/ledger
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8080/health')"]
       interval: 5s
@@ -257,5 +257,5 @@ services:
       CPM2014_XLSX: /sources/cpm2014-tables1.xlsx       # the separate calculator's s. 72 reads the same workbook
     volumes:
       - ./:/repo
-      - ${COST_LEDGER_DIR:-./data/costs}:/ledger:ro
+      - ${COST_LEDGER_DIR:-./data/runtime/costs}:/ledger:ro
       - ${CPM_WORKBOOK:-./data/runtime/sources/cia/cpm2014-tables1.xlsx}:/sources/cpm2014-tables1.xlsx:ro

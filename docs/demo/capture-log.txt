@@ -1,0 +1,11 @@
+2026-11-27T18:22:45Z a: retirement form
+2026-11-27T18:22:51Z a: submitted; waiting for sent
+2026-11-27T18:22:55Z a: ['1', 'form', 'alain.leblanc.34@members.example.test', 'sent', 'clean', 'R-000001']
+2026-11-27T18:22:59Z a: video closed
+2026-11-27T18:22:59Z b: termination form
+2026-11-27T18:23:06Z b: submitted; waiting for review
+2026-11-27T18:23:11Z b: approved
+2026-11-27T18:23:13Z b: ['2', 'form', 'luc.gagne.3@members.example.test', 'sent', 'review', 'T-000002']
+2026-11-27T18:23:17Z b: video closed
+2026-11-27T18:23:22Z pdf a: True
+2026-11-27T18:23:22Z pdf b: True
