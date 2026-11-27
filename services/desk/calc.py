@@ -105,8 +105,9 @@ def accrual(member, ret, service_m):
         return None
     w = [Fraction(n, sum(months)) for n in months]
     q = lambda x: Fraction(str(x))                                              # noqa: E731
-    fae = sum(wy * q(member["earnings"][str(y)]) for wy, y in zip(w, years))     # plan 2.4 (R18)
-    avg = sum(wy * q(FIGURES["ympe"][str(y)]) for wy, y in zip(w, years))        # plan 2.5, the same weights
+    # a year of weight 0 (no month of membership) is not read: its salary was not paid while a member
+    fae = sum(wy * q(member["earnings"][str(y)]) for wy, y in zip(w, years) if wy)   # plan 2.4 (R18)
+    avg = sum(wy * q(FIGURES["ympe"][str(y)]) for wy, y in zip(w, years) if wy)      # plan 2.5, the same weights
     lower = Fraction(13, 1000) * min(fae, avg)                                   # plan 4.1
     upper = Fraction(2, 100) * max(fae - avg, 0)
     normal = Fraction(service_m, 12) * (lower + upper)
@@ -124,7 +125,8 @@ def exact_pension(member, ret, service_m):
 def calculate(member, ret):
     dob, joined = d(member["dob"]), d(member["joined"])
     years = [ret.year - 3, ret.year - 2, ret.year - 1]                         # plan 2.4
-    missing = [y for y in years if str(y) not in member["earnings"] or str(y) not in FIGURES["ympe"]]
+    weighted = [y for y, n in zip(years, fae_months(joined, years)) if n]        # R18: only years of membership
+    missing = [y for y in weighted if str(y) not in member["earnings"] or str(y) not in FIGURES["ympe"]]
     if missing:
         return None, [f"earnings or YMPE missing for {missing} (plan 2.4, 2.5)"]
     if joined >= ret:
@@ -134,7 +136,7 @@ def calculate(member, ret):
     points_m = age_m + service_m                                                 # plan 2.6
     x = accrual(member, ret, service_m)                                          # plan 2.4, 2.5, 4.1, 4.2
     if x is None:
-        return None, [f"no month of membership in the FAE years {years} (plan 2.4 as ruled 2026-11-26, R18): no "
+        return None, [f"no month of membership in the FAE years {years} (plan 2.4, R18 as the project drafted it): no "
                       "amount is computed"]
     unreduced = age_m >= 62 * 12 or points_m >= 85 * 12                          # plan 5.2
     b62 = birthday(dob, 62)

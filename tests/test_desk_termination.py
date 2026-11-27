@@ -366,6 +366,28 @@ class EarningsWhileAMember(unittest.TestCase):
         self.assertIsNone(k)
         self.assertTrue(any("no month of membership" in r for r in reasons))
 
+    def test_salary_only_from_joining(self):
+        """A year with no month of membership is not read, so a record that holds salary only from joining is
+        computed: VB100480's record with joined 2025-07-01 and only the 2025 and 2026 salaries, last day 2026-08-13,
+        received 2026-11-26. Months 0, 0, 6; P 2,136.91; E 2026-12-01; every option equal to the separate
+        calculator run now on the same record and request."""
+        m = self.members["VB100480"]
+        m = dict(m, joined="2025-07-01", employment_last_day="2026-08-13",
+                 earnings={y: v for y, v in m["earnings"].items() if y >= "2025"})
+        _, reasons, k = calc.assess({"request_type": "termination", "member_no": "VB100480", "surname": m["surname"],
+                                     "date_of_birth": m["dob"], "termination_date": "2026-08-13",
+                                     "has_spouse": "yes" if m["spouse"] else "no"}, m, date(2026, 11, 26), "email", None)
+        self.assertFalse(any("missing" in r for r in reasons), reasons)
+        self.assertEqual((k["fae_months"], k["deferred_annual"], k["earliest_start"]),
+                         ([0, 0, 6], 2136.91, "2026-12-01"))
+        o = separate_calculator().expected_termination(
+            {x: m[x] for x in ("dob", "joined", "earnings", "spouse", "sex")}, "2026-08-13",
+            {"termination_date": "2026-08-13", "received": "2026-11-26", "record_last_day": "2026-08-13",
+             "channel": "email"})
+        self.assertEqual(f"{float(o['deferred_annual_cents']):.2f}", "2136.91")
+        self.assertEqual([(x["commencement"], x["reduction_months"], f"{x['annual']:.2f}") for x in k["options"]],
+                         [(x["commencement"], x["reduction_months"], f"{float(x['annual_cents']):.2f}") for x in o["options"]])
+
     def test_retirement_too(self):
         """VB100473 joined 2025-07-01 and retires 2027-05-01 (term_heldout2 0002): months 0, 6, 12."""
         r, _ = calc.calculate(self.members["VB100473"], date(2027, 5, 1))
