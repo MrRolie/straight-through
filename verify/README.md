@@ -226,7 +226,7 @@ limit (`rules/figures.json`). `oracle.py`'s own figure tables are tested equal t
 ### Readings taken for termination
 
 Where a reading states the same rule as one of the spec's readings that the author accepted or ruled on
-2026-11-26 (R1, R4 to R9 accepted as drafted; R2, R3 and R10 ruled), it is marked **approved** with the R number;
+2026-11-26 (R1, R4 to R9 and R11 to R15 accepted as drafted; R2, R3 and R10 ruled), it is marked **approved** with the R number;
 where only part of it is, only that part is marked. Everything else is pending the author's look.
 
 T1. **Credited service** = complete months from the date of joining to the termination date itself (plan 9.1, "as
@@ -238,8 +238,8 @@ T1. **Credited service** = complete months from the date of joining to the termi
 T2. **Valuation date, FAE years, age for s. 8517** are all taken at the termination date.
 T3. *(For the value only since R17, 2026-11-26; the statement's start options follow R17, below.)*
     **Commencement candidates** start at the first of a month on or after the 55th birthday AND after the
-    termination date (a member active on that date cannot have started a pension), and run to the NRD. *The spec's
-    R11, pending the author's confirmation.*
+    termination date (a member active on that date cannot have started a pension), and run to the NRD. *Approved
+    (the spec's R11, accepted as drafted with R12 to R15 on 2026-11-26).*
 T4. **Form with a spouse**: the larger of the 60% joint and survivor and the guaranteed form, chosen separately at
     each commencement date and each spread corner (SOP 3520.10). Without a spouse: the guaranteed form.
 T5. **SOP 3530.06** fires when any date before NRD has a value strictly above N = V(NRD). The maximum is over all
@@ -282,26 +282,28 @@ T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `
     figures in `rules/figures.json` alone allow termination years 2026 and 2027; the labelled set uses
     2026-06-01 to 2026-11-30. *The cutoff at NRD minus 10 years: approved (R3, 2026-11-26); the rest: pending.*
 
-## The author's rulings of 2026-11-26: R17 and R18
+## R17 and R18: the author's rulings of 2026-11-26 and the project's drafting
 
-**R18 (plan 2.4): FAE counts only salary paid while a member.** Each of the three FAE years enters plan 4.1's
-average with weight m_y / sum(m), where m_y is the number of months of year y on or after the date of joining
-(salary taken as paid evenly over the year), applied to the earnings and the YMPE alike; with full membership in
-all three years this equals the plain average. If sum(m) = 0 there is no FAE and no amount, with the reason. Both
-paths (`oracle.py`, `termination.py`); exact arithmetic, half up once. It replaces the plain three-year average
-of reading 9's context, of T2 (the FAE years are still those before the termination year) and narrows T14.
+**R18 (plan 2.4).** The author ruled, in his words: "salary paid while a member, averaged over the membership time
+in the three years". The rest is the project's drafting, waiting for his look: each of the three FAE years enters
+plan 4.1's average with weight m_y / sum(m), where m_y is the number of months of year y on or after the date of
+joining (salary taken as paid evenly over the year); the Average YMPE takes the same weights; with full
+membership in all three years this equals the plain average; if sum(m) = 0 there is no FAE and no amount, with a
+review reason. Both paths (`oracle.py`, `termination.py`); exact arithmetic, half up once. It changes the plain
+three-year average of reading 9's context and of T2 (the FAE years are still those before the termination year)
+and narrows T14.
 
-**R17 (plan 9.3): a pension starts on the first day of a month after the day the committee receives the
-request.** Every termination statement's start options (the transfer statement's early-start options and the
-s. 58(5) options past the cutoff) are the firsts of months strictly after both the termination date and the day
-the request was received, from the 55th birthday up to and including the NRD; E (`earliest_start`) is the first.
-No arrears. A request received on or after the NRD leaves no option: postponed retirement, plan 7.1, a review
-reason. The commuted value is unchanged: valued at the termination date with candidates per R11 (T3), and U
-(`earliest_unreduced`) is taken from those candidates. It replaces T15's "strictly after the last day" for the
-options past the cutoff, and T3 for the statement's options.
+**R17 (plan 9.3).** The author ruled, in his words: "the first of a month after the day the request is
+received". The rest is the project's drafting, waiting for his look: every termination statement's start options
+(the transfer statement's early-start options and the s. 58(5) options past the cutoff) are the firsts of months
+strictly after both the termination date and the day the request was received, from the 55th birthday up to and
+including the NRD; E (`earliest_start`) is the first; no arrears; a request received on or after the NRD leaves
+no option (postponed retirement, plan 7.1, a review reason); the commuted value stays valued at the termination
+date with the R11 candidates (T3), and U (`earliest_unreduced`) is taken from those candidates. It changes T15's
+"strictly after the last day" for the options past the cutoff, and T3 for the statement's options.
 
-28. **A month of membership (R18)** counts when its first day is on or after the date of joining, so a member
+28. **A month of membership (R18 drafting)** counts when its first day is on or after the date of joining, so a member
     who joins on the 15th earns no weight for that month. Every generated member joins on the 1st, where this is
     exact. *Pending.*
-29. **U and E (R17).** U stays the first of the value's candidates (R11) with no reduction, so it can fall before
+29. **U and E (R17 drafting).** U stays the first of the value's candidates (R11) with no reduction, so it can fall before
     E when the request arrives late; the options list shows each start's own reduction. *Pending.*

@@ -263,8 +263,9 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
     out["in_scope"] = in_scope
     out["transfer_right"] = in_scope
     if not in_scope:
-        reasons.append("Act s. 99: within 10 years of the normal retirement date; immediate early pension and "
-                       "the r. 6 s. 58(5) statement are not built")
+        reasons.append("Act s. 99: within 10 years of the normal retirement date, so no transfer right; the "
+                       "member is entitled to an immediate early pension (r. 6 s. 58(5)): start options only, "
+                       "no value")
 
     # Deferred pension (spec 2).
     s_months = complete_months(joined, t)
