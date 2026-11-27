@@ -73,8 +73,8 @@ API key must name the same folder, or each would start its own count at zero. Gi
 checkout, for example `/home/<you>/.local/state/straight-through/costs` (`~` is not expanded in `.env`). Both `up.sh`
 and Compose refuse an empty value; `up.sh` also refuses a relative one.
 
-The tracked `data/costs/ledger.jsonl` holds every model call this project's agent sessions made on the machine it was
-built on, in runs and outside them.
+The tracked `data/costs/ledger.jsonl` holds the model calls made for this project on the machine it was built on,
+in runs and outside them, except the first spike's 11, which that throwaway build counted in a file of its own.
 
 ## Secrets and passwords
 
@@ -153,7 +153,7 @@ so every checkout has the same ones. The desk checks stated facts against the ol
   2027-01-01 (any first of a month after the day you send it). A member under 55 at the date asked for, or any
   mismatch with the record, sends the request to review, which is the desk working, not failing.
 - **Termination form:** `http://127.0.0.1:8866/form/termination-request`. For example `VB100003`, Luc Gagné, born
-  1975-02-04, spouse Isabelle Ouellet born 1970-05-28, `luc.gagne.3@members.example.test`.
+  1975-02-04, last day 2026-11-20, spouse Isabelle Ouellet born 1970-05-28, `luc.gagne.3@members.example.test`.
 
 The form's fields go to the desk directly. Only a non-empty comment box is sent to the model, which reads it for
 questions and notes: one call.

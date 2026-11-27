@@ -188,7 +188,7 @@ opinion.
   names: the mortality table the Actuarial Standards Board promulgated on 9 June 2015, which this project takes to be
   CPM2014 with improvement scale CPM-B (a premise resting on secondary sources), and Government of Canada bond yields.
 - The CIA standard discounts at bond yields plus two spreads, which come from paid index data and are not used.
-  An agent proposed assuming each spread lies between 0 and 1.5%, and the author chose that option. The check runs
+  The standard itself floors each spread at 0 and caps it at 1.5% (SOP 3540.07, .08). The check runs
   at the four combinations of the two spreads at 0 and at 1.5% (the four corners) and passes only if it passes at
   all four. That a pass at the corners implies a pass everywhere in between is an argument, not a run
   (`docs/legal-checks.md`). A termination value needs only two of those points, (0, 0) and (1.5%, 1.5%), because a
@@ -205,8 +205,8 @@ opinion.
   at termination.
 - **The transfer right** (ss. 98, 99): only for a member who leaves at least ten years before the normal retirement
   date (the cutoff).
-- **The value** (s. 61, r. 6 s. 67.4, CIA standards 3520 to 3540) is computed at both ends of the assumed spread band,
-  (0, 0) and (1.5%, 1.5%), and shown as a range. It is not a commuted value determined under the standards (SOP
+- **The value** (s. 61, r. 6 s. 67.4, CIA standards 3520 to 3540) is computed at both ends of the standard's spread
+  band, (0, 0) and (1.5%, 1.5%), and shown as a range. It is not a commuted value determined under the standards (SOP
   3550.02), and the statement says so: the reviewer sets the value with the published spreads before payment. Before the
   pension starts there is no mortality discount, because the s. 86 death benefit before retirement equals the value
   itself, so the value only earns interest until then (reading R1).
@@ -339,15 +339,19 @@ Each item is one choice and the reason for it.
 ## 6. Results
 
 The results below are a reproduction: a fresh clone of commit f863fc6, started and measured through the README's own
-commands on a new stack, on 2026-11-27, with the model's instructions unchanged since 2026-11-25. They match the
-reruns made earlier that day on version 1.3 (`docs/measurements/history.md`). A run's id is the time it started, in
-UTC; each split took about a minute.
+commands on a new stack, on 2026-11-27, with the model's instructions unchanged since 2026-11-25. It differed from a
+stranger's first start in three ways: the secrets went to a separate folder, an existing copy of the mortality workbook
+was named (so the fetch was not exercised), and the images were already present. The single requests the README suggests
+were not typed by hand; the demo capture script sent them inside the stack's network. The results match the reruns made
+earlier that day on version 1.3 (`docs/measurements/history.md`). A run's id is the time it started, in UTC; each split
+took about a minute.
 
 **Retirement: `heldout7`**
 ([eval-heldout7-20261127T190508Z](measurements/eval-heldout7-20261127T190508Z.md)). 60 requests: 50 by email, 10
 by the form. 56 are retirement requests, 3 are terminations and 1 is another kind. By the label, 27 are clean and 33
 carry a fault the desk must catch. Its labels date from 2026-11-25; no change came from its results, so it is still
-held out with respect to the reading prompt, but this is its fourth run.
+held out with respect to the reading prompt, but this is its fourth run. Its expected amounts are computed by the
+separate calculator at each run, so they follow the rules change.
 
 | Measure | Result |
 |---|---|
@@ -466,8 +470,7 @@ termination dossier (T-000034), and whose statement was sent.
   - that the four corners suffice: an argument, not a run;
   - two of the agents' readings the author chose to accept: that SOP 3530.06 does not apply to s. 72, and that the
     normal pension may be valued with both lives reaching the normal retirement date (the bounding reading);
-  - several readings marked unverified, of how the table and the interest rates are applied;
-  - the assumed spread band of 0 to 1.5%.
+  - several readings marked unverified, of how the table and the interest rates are applied.
 - **Transport security.** The reviewer's sign-in is HTTP basic authentication over plain HTTP: fine on loopback, not
   on a shared network. Production needs TLS and the organisation's own sign-in.
 - **An actuary.** A real plan's calculations would be the plan actuary's to certify.
@@ -520,8 +523,8 @@ termination dossier (T-000034), and whose statement was sent.
 - **Cutoff, past the cutoff.** The normal retirement date minus ten years. A member who leaves later has no
   transfer right and may start a pension at once.
 - **Valued.** A termination case with a transfer value computed (a range).
-- **Band, both ends, four corners.** The CIA standard adds two spreads to the bond yields; the project assumes each
-  lies between 0 and 1.5%. "Both ends" are (0, 0) and (1.5%, 1.5%); "the four corners" add (0, 1.5%) and (1.5%, 0).
+- **Band, both ends, four corners.** The CIA standard adds two spreads to the bond yields, each floored at 0 and capped
+  at 1.5% (SOP 3540.07, .08). "Both ends" are (0, 0) and (1.5%, 1.5%); "the four corners" add (0, 1.5%) and (1.5%, 0).
 - **r. 6, s. 58(5).** The regulation under the Act (CQLR c R-15.1, r. 6), and its section 58, paragraph 5: what
   the statement must give a member entitled to a pension that may start at once.
 - **Type T.** The old system's code for a termination dossier.
@@ -552,9 +555,10 @@ The lessons:
 
 ### The termination spike
 
-On 2026-11-26 the author asked for termination requests. With no public source for the spreads, an agent proposed
-valuing at both ends of an assumed 0 to 1.5% band and sending every case with a value to the reviewer, and read SOP
-3530.06 as applying to termination values; the author chose those options. Agent sessions read the Act's termination
+On 2026-11-26 the author asked for termination requests. With no public source for the spreads, an agent put the
+options: value at both ends of the standard's 0 to 1.5% band and send every case with a value to the reviewer, use a
+public proxy, or license the paid data. The author chose the first. An agent also read SOP 3530.06 as applying to
+termination values, and the author agreed. Agent sessions read the Act's termination
 sections, r. 6 ss. 58 and 67.4, CIA standards 3520 to 3550 and ITR s. 8517 from cached public text, drafted plan section
 9 and `docs/termination.md`, and ran five invented requests end to end on a spike. Three lessons shaped the product:
 

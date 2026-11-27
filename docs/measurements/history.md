@@ -63,6 +63,8 @@ How to read the table:
   - on version 1.2, on a stack that was not empty;
   - on version 1.3, after the author's rules change of 2026-11-26, on a stack started empty, after `term_heldout2`;
   - from a fresh clone of commit f863fc6, through the README's commands, on a new stack, after `term_heldout2`.
+    It named a separate secrets folder and an existing copy of the workbook (so the fetch was not exercised), with
+    the images already present. The run pages carry no note saying so, because the README's commands pass none.
 
   No change came from its results, so it is still held out on the reading prompt; the rules change came from an
   agent review and the author's decisions. Its routes and amounts were the same in all four runs. Its reading

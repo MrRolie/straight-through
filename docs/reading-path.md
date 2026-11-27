@@ -13,12 +13,12 @@ short videos, six stills and the two statements as mailed.
    checks and the premises they rest on.
 3. **`docs/data-licences.md`**, **`rules/figures.json`**: which public sources are used, what their reuse terms
    allow, and the published figures (YMPE, defined benefit limit) with their attribution.
-4. **`compose.yaml`**: the whole system on one page. Every service sits on a network with no route out; only the
-   gateway can reach the model. The edge, a small forwarder, publishes three ports on one address: it must sit on
-   a network with a route out to publish ports, and its code opens no connection. The desk's screens are served on
-   their own port, so the edge never reaches the desk's API. n8n runs as a main process and a worker joined by
-   Redis (queue mode), each with an external task runner. The project name and the ledger's folder come from
-   `.env`; `up.sh` refuses a project name another checkout's stack already uses. **`docs/running.md`** is the
+4. **`compose.yaml`**: the whole system on one page. Every service but the gateway and the edge sits only on a network
+   with no route out; only the gateway can reach the model. The edge, a small forwarder, publishes three ports on one
+   address: it must sit on a network with a route out to publish ports, and its code opens no connection. The desk's
+   screens are served on their own port, so the edge never reaches the desk's API. n8n runs as a main process and a
+   worker joined by Redis (queue mode), each with an external task runner. The project name and the ledger's folder come
+   from `.env`; `up.sh` refuses a project name another checkout's stack already uses. **`docs/running.md`** is the
    reference for every setting, port and secret.
 5. **`services/gateway/gateway.py`**: the only holder of the model key and the one cost counter. It refuses
    before the call (unpriced model, run cap, month cap), so a refusal costs nothing and leaves no ledger row. The

@@ -1,17 +1,19 @@
 # straight-through
 
-On 60 held-out synthetic retirement requests, all 27 clean ones were completed with no human touch, all 33 faulty
-ones went to a reviewer, and nothing wrong went out.
+On 60 held-out synthetic requests to a pension desk, most of them to retire, all 27 clean ones were completed with no
+human touch, all 33 faulty ones went to a reviewer, and nothing wrong went out.
 
 This is a production-shaped prototype of a pension plan's administration desk, orchestrated by n8n and built with an
 AI coding agent (Claude Code) under the author's direction. The old administration system it drives through screens
 is a simulation written for it, and the plan, its sponsor, its members and their requests are all invented.
 
-See it without installing: [six stills](docs/demo/MANIFEST.md) (the form, the desk, the reviewer's queue, the
-approval and both statements), the [retirement](docs/demo/statement-retirement.pdf) and
-[termination](docs/demo/statement-termination.pdf) statements as mailed, and two short videos
-([retirement](docs/demo/video-a-retirement.webm), [termination](docs/demo/video-b-termination.webm)), which GitHub
-offers as downloads rather than playing them.
+See it without installing: stills of [the form](docs/demo/1-retirement-form.png),
+[the desk's list](docs/demo/2-desk-retirement-sent.png), [a statement](docs/demo/3-retirement-statement.png),
+[the reviewer's queue](docs/demo/4-reviewer-queue.png), [an approval](docs/demo/5-reviewer-approve.png) and
+[a termination statement](docs/demo/6-termination-statement.png); the [retirement](docs/demo/statement-retirement.pdf)
+and [termination](docs/demo/statement-termination.pdf) statements as mailed; and two videos of about 20 seconds
+([retirement](docs/demo/video-a-retirement.webm), [termination](docs/demo/video-b-termination.webm)), to download if
+your browser does not play them in place.
 
 The calculations illustrate an automation. They are not actuarial or legal advice.
 
@@ -38,8 +40,10 @@ separate calculator (`verify/`, described below). "Held out" means the set's res
 the model is asked to read.
 
 The runs below are a reproduction: a fresh clone of commit f863fc6, started and measured with the commands in "Run
-it" on a new stack, on 2026-11-27. They match the runs made earlier that day ([history](docs/measurements/history.md)).
-A run's id is the time it started, in UTC.
+it" on a new stack, on 2026-11-27. Two settings differed from a stranger's first start: a separate secrets folder,
+and an existing copy of the mortality workbook, so the fetch was not exercised; the images were already present.
+They match the runs made earlier that day ([history](docs/measurements/history.md)). A run's id is the time it
+started, in UTC.
 
 **Retirement requests: `heldout7`**, 60 requests (50 by email, 10 by the form): 56 retirement requests, 3
 terminations and 1 other. By design 27 are clean and 33 carry a fault the desk must catch, such as a wrong sender, a
@@ -58,7 +62,8 @@ question, a member under 55, or a name or date that does not match the record.
 Straight-through overall is 27 of 60 (45%) only because the set is half faulty by design. 0 misses in 33 faulty
 requests is consistent with a true miss rate of up to about 9% (95% confidence), and the rules that catch faults were
 shaped by what six earlier held-out sets from the same generator showed (`docs/prompt-log.md`). `heldout7`'s labels
-date from 2026-11-25 and no change came from its results, but this is its fourth run.
+date from 2026-11-25 and no change came from its results, but this is its fourth run. Its expected amounts are not
+stored: the separate calculator computes them at each run, and it changed with the rules.
 
 **Terminations: `term_heldout2`**, 60 requests (46 by email, 14 by the form): 49 terminations, 7 retirements and 4
 other. [eval-term_heldout2-20261127T190408Z](docs/measurements/eval-term_heldout2-20261127T190408Z.md). This set is
@@ -150,7 +155,7 @@ docker compose run --rm tools python -I tools/fetch_mail.py alain.leblanc.34@mem
 ```
 
 **One flagged request.** Submit the termination form (`/form/termination-request`) for `VB100003`, Luc Gagné, born
-1975-02-04. It appears in the reviewer's queue on the desk; open it and approve.
+1975-02-04, last day 2026-11-20. It appears in the reviewer's queue on the desk; open it and approve.
 
 **Measure.**
 
@@ -188,9 +193,11 @@ the language on the member's record. Before those checks, two misreadings went o
 equal to the separate calculator, every reconciliation passing, and every drill step holding. The straight-through
 count can fall below 27 when the model misreads a clean request.
 
-**Over time.** The labelled requests carry retirement dates from 2027 on and termination dates in 2026. A
-retirement date that is not after the day the request is sent goes to review, so from 2027 on more requests go to
-review than the tables show. The bond yields are committed (May to October 2026), not fetched.
+**Over time.** The labelled requests carry retirement dates from 2027-01-01 on and last days of employment in 2026.
+A retirement date that is not after the day the request is sent goes to review, so from 2027-01-01 more requests go
+to review than the tables show. A termination's start options begin on the first of the month after the day the
+request is sent, so from 2026-12-01 a rerun offers fewer than 2,100. The bond yields are committed (May to October
+2026), not fetched.
 
 ## How it was built and checked
 
@@ -233,7 +240,9 @@ s. 58 of its regulation.
 - **One model, one worker.** Only `gpt-5-nano` with minimal reasoning was run, and n8n ran one worker.
 - **A model that misreads.** It read a message's language wrongly 3 to 9 times in 60 across the four runs of
   `heldout7`, and some dates written day first as month first. Statements use the language on the member's record,
-  and a date counts only in its day-first reading, so a misread date sends the case to review.
+  and a slash date counts only in its day-first reading, so such a misread date sends the case to review. A date the
+  member wrote month first passes that check: a date of birth then fails to match the record, a first of the month
+  becomes another day and is referred, but 01/06/2027 meant as 6 January would be read as 1 June.
 - **No actuary.** The value basis rests on the project's readings and on premises with no primary source
   (`docs/legal-checks.md`).
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image
