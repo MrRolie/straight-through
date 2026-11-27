@@ -12,7 +12,30 @@ envget() { grep -m1 "^$1=" .env | cut -d= -f2- || true; }     # .env is read, ne
 # A generated value or secret is made only when missing and never replaced; a missing secret is refused, not
 # made, while the project's volumes exist (they hold data encrypted or protected by the old one).
 N8N_IMAGE="$N8N_IMAGE" python3 -I - <<'PY'
-import os, re, secrets, subprocess, sys
+import ipaddress, os, re, secrets, subprocess, sys
+PATHS = r"[A-Za-z0-9._/+,:@%=~-]*"          # printable ASCII path characters; empty means the default
+SHAPES = {                                  # what each setting may hold: an allowlist, matched whole
+    "COMPOSE_PROJECT_NAME": (r"[a-z0-9][a-z0-9_-]*", "lower-case letters, digits, '_' and '-'"),
+    "N8N_PORT": (r"[1-9][0-9]{0,4}", "a port number"), "DESK_PORT": (r"[1-9][0-9]{0,4}", "a port number"),
+    "LEGACY_PORT": (r"[1-9][0-9]{0,4}", "a port number"),
+    "MODEL_KEY_FILE": (PATHS, "a path"), "ST_CONFIG": (PATHS, "a path"), "COST_LEDGER_DIR": (PATHS, "a path"),
+    "CPM_WORKBOOK": (PATHS, "a path"),
+    "MODEL_BASE_URL": (r"https?://[A-Za-z0-9._~:/?&=%+-]+", "an http(s) URL"),
+    "MODEL_NAME": (r"[A-Za-z0-9._:-]+", "a model name"), "MODEL_REASONING_EFFORT": (r"[a-z]+", "a lower-case word"),
+    "N8N_OWNER_EMAIL": (r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+", "an email address"),
+    "RUNNERS_TOKEN": (r"[A-Za-z0-9_-]*", "a token"), "HOST_UID": (r"[0-9]*", "a number"),
+    "HOST_GID": (r"[0-9]*", "a number"),
+}
+BCRYPT = r"'?\$2[aby]?\$[0-9]{2}\$[./A-Za-z0-9]+'?"
+HOST = r"(?=.{1,253}$)[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*"
+
+
+def bind_ok(v):
+    """An IPv4 or IPv6 address (IPv6 bare or in brackets) that is not the unspecified one, or a host name."""
+    try:
+        return not ipaddress.ip_address(v[1:-1] if v.startswith("[") and v.endswith("]") else v).is_unspecified
+    except ValueError:
+        return re.fullmatch(HOST, v) is not None and not re.fullmatch(r"[0-9.]+", v)
 NAMES = ["n8n_encryption_key", "owner_password", "pg_password", "webhook_token", "reviewer_password"]
 
 
@@ -70,9 +93,14 @@ def main():
     if had and cur.get("ST_CONFIG") and new["ST_CONFIG"] != cur["ST_CONFIG"]:
         refuse("ST_CONFIG in the environment differs from the one in .env; it is set once (a new folder would mean "
                "new secrets for the existing data)")
-    for k, v in new.items():
-        if k != "N8N_OWNER_PASSWORD_HASH" and re.search(r"[\s'\"#$`]", v):
-            refuse(f"{k} holds a quote, '#', whitespace, '$' or a backtick, which .env cannot carry as is")
+    for k, v in new.items():                 # the owner hash has its own check below: refilled unless bcrypt
+        if k == "BIND_ADDR":
+            if not bind_ok(v):
+                refuse("BIND_ADDR must be an IPv4 or IPv6 address, not 0.0.0.0 or ::, or a host name")
+        elif k != "N8N_OWNER_PASSWORD_HASH":
+            shape, what = SHAPES.get(k, (PATHS, "printable ASCII without spaces or quotes"))
+            if not re.fullmatch(shape, v) or (shape.startswith("[1-9]") and int(v) > 65535):
+                refuse(f"{k} must be {what}")
     cfg, here = new["ST_CONFIG"], os.path.realpath(".")
     if not os.path.isabs(cfg):
         refuse("ST_CONFIG must be an absolute path")
@@ -110,7 +138,7 @@ def main():
     os.umask(old)
     for n in NAMES:   # the database's own user reads pg_password in its container; the folder keeps it from others
         os.chmod(os.path.join(cfg, n), 0o644 if n == "pg_password" else 0o600)
-    if not re.match(r"'?\$2", new.get("N8N_OWNER_PASSWORD_HASH", "")):
+    if not re.fullmatch(BCRYPT, new.get("N8N_OWNER_PASSWORD_HASH", "")):
         with open(os.path.join(cfg, "owner_password"), "rb") as pw:
             h = subprocess.run(["docker", "run", "--rm", "-i", "--network", "none", "--entrypoint", "node",
                                 os.environ["N8N_IMAGE"], "-e", "let s='';process.stdin.on('data',d=>s+=d).on('end',"
