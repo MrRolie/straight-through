@@ -1,21 +1,22 @@
 # Termination of active membership: the specification
 
-**Status.** Approved by the author on 2026-11-26 (the author's choices): R2, deferred members keep the section 5 reduction (plan 9.3);
-R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the stated termination date is the last
-day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and R4 to R9
-and the four worked examples accepted as drafted. R16 rests on the author's approval of the separate calculator's
-readings on 2026-11-25. Also approved on 2026-11-26: section 11, its four worked examples (`docs/termination-examples.md`,
-"Section 11") and Readings R11 to R15, accepted as drafted; and two rulings that changed the plan text, R17 (plan
-9.3, in the author's words: "start on the first of a month after the request is received") and R18 (plan 2.4, in
-the author's words: "only salary paid while a member, averaged over the membership time in the three years").
-Accepted as drafted and approved by the author on 2026-11-27: the project's drafting of R18 (each FAE year weighted by its complete
-months of membership, `m_y / Σm`; salary taken as paid evenly over the year; the average YMPE taking the same
-weights; a referral when no FAE year has a month of membership); the project's drafting of R17 (the value
-unchanged, determined at the termination date on R11's candidates; section 11's "earliest unreduced start offered",
-printed on both statements as the later of `U` and `E`, so that no statement shows a date it does not offer; a
+**Status.** Approved by the author on 2026-11-26 (the author's choices): R2, deferred members keep the section 5
+reduction (plan 9.3); R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the stated termination
+date is the last day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and
+R4 to R9 and the four worked examples accepted as drafted. R16 rests on the author's approval of the separate
+calculator's readings on 2026-11-25. Also approved on 2026-11-26: section 11, its four worked examples
+(`docs/termination-examples.md`, "Section 11") and Readings R11 to R15, accepted as drafted; and two rulings that
+changed the plan text, R17 (plan 9.3; the author chose this option, as worded on the decision put to the author: "start
+on the first of a month after the request is received, written into plan 9.3") and R18 (plan 2.4; the author chose this
+option, as worded on the decision put to the author: "only salary paid while a member, averaged over the membership time
+in the three years"). Accepted as drafted and approved by the author on 2026-11-27: the project's drafting of R18 (each
+FAE year weighted by its complete months of membership, `m_y / Σm`; salary taken as paid evenly over the year; the
+average YMPE taking the same weights; a referral when no FAE year has a month of membership); the project's drafting of
+R17 (the value unchanged, determined at the termination date on R11's candidates; section 11's "earliest unreduced start
+offered", printed on both statements as the later of `U` and `E`, so that no statement shows a date it does not offer; a
 request received on or after `NRD` referred); the separate calculator's readings 28 and 29 (`verify/README.md`); in
-section 1, the two kinds of case; in section 6, the paragraph on the SOP 3530.06 branch and its two guards; R3's
-last sentence; and in Rounding, the exact arithmetic. Nothing on this page waits for the author.
+section 1, the two kinds of case; in section 6, the paragraph on the SOP 3530.06 branch and its two guards; R3's last
+sentence; and in Rounding, the exact arithmetic. Nothing on this page waits for the author.
 
 This page specifies how the desk handles a member who leaves employment before retirement (plan section 9,
 approved by the author on 2026-11-26). The author's rulings are marked as such. The readings are the project's:
@@ -274,28 +275,29 @@ R16 by the approval of 2026-11-25, and ruled R17 and R18 on 2026-11-26.
   (`verify/README.md`, reading 1, as drafted). A 29 February birthday falls on 28 February in a common year, and a
   month whose start day does not exist in the end month is complete on that month's last day. The desk follows it
   in both paths (`statutes.anniversary`, `statutes.months_between`); before version 1.3 it read 1 March.
-- **R17.** Ruled by the author on 2026-11-26, now plan 9.3: "A pension starts on the first day of a month that is
+- **R17.** Decided by the author on 2026-11-26, now plan 9.3: "A pension starts on the first day of a month that is
   after the day the committee receives the member's request." The dates a statement offers are therefore firsts of
   months strictly after both the termination date and the day received, from the 55th birthday, up to and including
   `NRD`; `E` is the earliest; no arrears. A request received on or after `NRD` leaves no option: a postponed pension
-  (plan 7.1), review. The retirement path keeps referring a requested start that is not after the request. The
-  author's words on the question were "start on the first of a month after the request is received, written into
-  plan 9.3". The project's drafting, accepted as drafted and approved by the author on 2026-11-27: the value is unchanged
-  (sections 5 and 6, at the termination date, on R11's candidates); the statements print the later of `U` and `E`
-  as the earliest unreduced start offered; a request received on or after `NRD` is referred.
-- **R18.** Ruled by the author on 2026-11-26, now plan 2.4, in the author's words: "only salary paid while a member, averaged over the membership time in the three years".
-  The rest of this reading is the project's drafting of that ruling, accepted as drafted and approved by the author on 2026-11-27:
-  each FAE year
-  enters the average with weight `m_y / Σm` instead of 1/3, `m_y` the complete months of year `y` on or after the
-  date of joining (salary taken as paid evenly); the average YMPE takes the same weights; `Σm = 0` gives no amount
-  and a review with that reason. With full membership in all three years nothing changes. Retirement and
-  termination alike, exact and rounded half up once. The generator is unchanged: it still writes a salary for every year,
-  and the record's full-year salary for a year of partial membership is weighted by its months. The labelled cases
-  it moves (a joining date after 1 January of the first FAE year): terminations term_tune 0005, 0007, 0009, 0015,
-  0016, 0027, 0030; term_heldout 0014, 0017, 0026, 0029, 0038, 0041, 0042, 0043, 0047, 0054; term_heldout2 0001, 0005,
-  0007, 0011, 0032, 0039, 0043, 0057, 0059; clean retirements term_heldout 0048 and 0057 and term_heldout2 0002; and
-  the section 11 example VB100480. Not moved: the four approved termination examples and the approved retirement
-  examples (their members joined before the FAE years).
+  (plan 7.1), review. The retirement path keeps referring a requested start that is not after the request. The author
+  chose this option, as worded on the decision put to the author: "start on the first of a month after the request is
+  received, written into plan 9.3". The project's drafting, accepted as drafted and approved by the author on
+  2026-11-27: the value is unchanged (sections 5 and 6, at the termination date, on R11's candidates); the statements
+  print the later of `U` and `E` as the earliest unreduced start offered; a request received on or after `NRD` is
+  referred.
+- **R18.** Decided by the author on 2026-11-26, now plan 2.4: the author chose this option, as worded on the decision
+  put to the author: "only salary paid while a member, averaged over the membership time in the three years". The rest
+  of this reading is the project's drafting of that ruling, accepted as drafted and approved by the author on
+  2026-11-27: each FAE year enters the average with weight `m_y / Σm` instead of 1/3, `m_y` the complete months of year
+  `y` on or after the date of joining (salary taken as paid evenly); the average YMPE takes the same weights; `Σm = 0`
+  gives no amount and a review with that reason. With full membership in all three years nothing changes. Retirement and
+  termination alike, exact and rounded half up once. The generator is unchanged: it still writes a salary for every
+  year, and the record's full-year salary for a year of partial membership is weighted by its months. The labelled cases
+  it moves (a joining date after 1 January of the first FAE year): terminations term_tune 0005, 0007, 0009, 0015, 0016,
+  0027, 0030; term_heldout 0014, 0017, 0026, 0029, 0038, 0041, 0042, 0043, 0047, 0054; term_heldout2 0001, 0005, 0007,
+  0011, 0032, 0039, 0043, 0057, 0059; clean retirements term_heldout 0048 and 0057 and term_heldout2 0002; and the
+  section 11 example VB100480. Not moved: the four approved termination examples and the approved retirement examples
+  (their members joined before the FAE years).
 
 ## Rounding (decided 2026-11-26; the exact arithmetic approved by the author on 2026-11-27)
 

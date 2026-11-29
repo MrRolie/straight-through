@@ -1,4 +1,4 @@
-"""The screen robot: operates SAGIR-R (the old system) through its screens.
+"""The screen robot: operates ENCLUME (the old system) through its screens.
 
 - GET  /member/<no>   log in, read the member screen and the earnings screen
 - POST /case          enter a benefit case; first searches by external reference,

@@ -94,8 +94,9 @@ def fae_months(joined, years):
 def accrual(member, ret, service_m):
     """Plan 2.4, 2.5, 4.1 and 4.2, exactly: the one implementation of the formula. The figures are decimals taken
     from their text, so the arithmetic is rational and the half-up rounding (docs/termination.md, Rounding) sees a
-    true half cent as one (binary floats do not). Plan 2.4, the author's ruling of 2026-11-26 (R18): "only salary
-    paid while a member, averaged over the membership time in the three years". The project's drafting of it,
+    true half cent as one (binary floats do not). Plan 2.4 (R18): on 2026-11-26 the author chose this option, as
+    worded on the decision put to the author: "only salary paid while a member, averaged over the membership time
+    in the three years". The project's drafting of it,
     approved by the author on 2026-11-27: salary taken as paid evenly over the year, so each FAE year enters with weight
     m_y / sum(m) (m_y its months of membership), earnings and YMPE alike, and None when no FAE year has a month of
     membership. With full membership in all three years each weight is 1/3."""

@@ -1,0 +1,168 @@
+# Every run, in order
+
+Each run's page and JSON file are in this folder. The reason each run led to the next is in `docs/prompt-log.md`.
+The README shows only the current runs. The project was built and measured over three days, 2026-11-25 to
+2026-11-27, so many runs are minutes apart.
+
+## Terms used here
+
+- **Run id:** `eval-<split>-<time>`, where the time is when the harness run started, in UTC. A run of 60 requests
+  takes about a minute, so runs on one stack can be a minute apart.
+- **Split:** a labelled set of requests generated from one seed. A held-out split is never used to change the
+  reading prompt. A split whose results led to any change is retired.
+- **Separate calculator:** the code in `verify/`. The run pages call it "the oracle".
+- **Trusted run:** every reconciliation passed and no case was lost, failed or stalled.
+- **Rescore:** the same recorded cases scored again by a later harness, with no request sent.
+- **Rerun:** the same split sent again to a later version. It is not a new held-out measurement.
+- **"Same author"** on the run pages: the worked-example calculator (`tools/termination_examples.py`) was written
+  by the same agent sessions as the desk, so its agreement is a regression check, not evidence.
+
+## Retirement runs
+
+| Run | Requests | Straight-through | To review (needed) | Needed review, went clean | Amounts vs calculator | Cost USD |
+|---|---|---|---|---|---|---|
+| [tune 204150Z](eval-tune-20261125T204150Z.md) | 6 | 2 | 4 (4) | 0 | 4 on the desk's inputs, older harness: 2 one month apart, 0 other | 0.000361 |
+| [heldout 204545Z](eval-heldout-20261125T204545Z.md) | 60 | 30 | 30 (30) | 1 | 51 on the desk's inputs, older harness: 17 one month apart, 0 other | 0.003256 |
+| [heldout2 204754Z](eval-heldout2-20261125T204754Z.md) | 60 | 26 | 34 (34) | 1 (a labelling error) | 52 on the desk's inputs, older harness: 17 one month apart, 0 other | 0.003568 |
+| [heldout2 204928Z](eval-heldout2-20261125T204928Z.md) | 54, email | 22 | 32 (32) | 0 | 14 match, 8 one month apart | 0.003390 |
+| [heldout2 210009Z](eval-heldout2-20261125T210009Z.md) | 54, email | 22 | 32 (32) | 0 | 46 on the desk's inputs, older harness: 15 one month apart, 0 other | 0.003410 |
+| [heldout3 213307Z](eval-heldout3-20261125T213307Z.md) | 60: 50 email, 10 form | 23 | 37 (37) | 1 | 16 match, 6 one month apart | 0.003357 |
+| [heldout4 213843Z](eval-heldout4-20261125T213843Z.md) | 60: 51 email, 9 form | 31 | 29 (28) | 0 | 22 match, 10 one month apart | 0.003327 |
+| [heldout5 215536Z](eval-heldout5-20261125T215536Z.md) | 60: 52 email, 8 form | 26 | 34 (34) | 0 | 26 match | 0.003262 |
+| [heldout6 220228Z](eval-heldout6-20261125T220228Z.md) | 60: 53 email, 7 form | 22 | 38 (38) | 0 | 22 match | 0.003521 |
+| [heldout7 224005Z](eval-heldout7-20261125T224005Z.md) | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003412 |
+| [heldout7 023826Z](eval-heldout7-20261126T023826Z.md), version 1.2 | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003634 |
+| [heldout7 022435Z](eval-heldout7-20261127T022435Z.md), rerun after the rules change | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003637 |
+| [heldout7 190508Z](eval-heldout7-20261127T190508Z.md), reproduction from a fresh clone at f863fc6 | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003628 |
+
+How to read the table:
+
+- **The amounts column changed method.** The four runs marked "desk's inputs, older harness" compared every case
+  that had a calculation, feeding the calculator the desk's own retirement date and the member as the desk read
+  it. From 204928Z on, the harness feeds it the label's member and start date and compares clean cases only. The
+  two kinds of count are not comparable.
+- **heldout 204545Z** missed one case: the model rewrote a stated 15 July as 1 July. That led to the date
+  grounding check (every date the model reads must be written in the request), and the split was retired.
+- **heldout2 204754Z**'s miss was the generator's fault: a surname "typo" that changed nothing.
+- **heldout2 204928Z** stalled on a duplicate form. Its report was written afterwards from its recorded cases,
+  and the harness was changed to skip a form already submitted.
+- **The queue reconciliation failed** on heldout 204545Z, heldout2 204754Z and heldout2 210009Z, and the harness
+  did not yet report it. The cause was one n8n run left waiting by a fault that let two passes work one case at
+  once. The agent session developing the desk cancelled that run by hand. 204928Z's report, written afterwards,
+  shows the reconciliation passing.
+- **heldout3** missed a question in a form's comment box. That led to the rule that a question mark in the
+  member's text sends the case to review, and the split was retired.
+- **The "one month apart" amounts** were the open question on plan 5.3, the early-retirement reduction. The author
+  decided for complete months. Recomputed offline with that decision, heldout4's 10 became matches. That
+  recompute is recorded in `docs/prompt-log.md`, not as a tracked run.
+- **heldout5** came before the calculator had legal checks. Comparing the two on its members found a rounding
+  fault in a desk change before that change was measured, so heldout5 was retired.
+- **heldout7** is the first set whose members (201 to 300) no earlier split used. Its labels were generated on
+  2026-11-25 and have not changed since. It was run four times:
+  - on version 1.1, from an empty stack;
+  - on version 1.2, on a stack that was not empty;
+  - on version 1.3, after the author's rules change of 2026-11-26, on a stack started empty, after `term_heldout2`;
+  - from a fresh clone of commit f863fc6, through the README's commands, on a new stack, after `term_heldout2`.
+    It named a separate secrets folder and an existing copy of the workbook (so the fetch was not exercised), with
+    the images already present. The run pages carry no note saying so, because the README's commands pass none.
+
+  No change came from its results, so it is still held out on the reading prompt; the rules change came from an
+  agent review and the author's decisions. Its routes and amounts were the same in all four runs. Its reading
+  errors varied:
+
+  | Run | Dates of birth | Language | Last days invented |
+  |---|---|---|---|
+  | version 1.1 | 0 / 60 | 8 / 60 | not scored |
+  | version 1.2 | 1 / 60 | 9 / 60 | 3 |
+  | version 1.3 | 0 / 60 | 6 / 60 | 2 |
+  | reproduction | 0 / 60 | 3 / 60 | 2 |
+
+  Three of its requests are terminations that say only "leaving at the end of the month" (requests 0017, 0040 and
+  0060). The model invented a last day for all three in the version 1.2 run (2024-11-30), for 0040 and 0060 in the
+  version 1.3 run (2026-11-30), and for 0017 and 0040 in the reproduction (2022-11-30 and 2024-11-30). The date
+  grounding check flagged every invented date, and those cases went to review.
+
+The broken-plan run on heldout7's 27 clean members and dates changes plan 5.3 on both the desk and the separate
+calculator at once. It ran on version 1.1
+([mutated-heldout7-20261125T224054Z](mutated-heldout7-20261125T224054Z.md)) and again in the reproduction at
+f863fc6 ([mutated-heldout7-20261127T190641Z](mutated-heldout7-20261127T190641Z.md)), with the same result:
+
+| Plan 5.3 changed to | Check that failed | Cases where both sides failed | Agreement on both checks |
+|---|---|---|---|
+| no reduction | s. 8503 | 5 | 27 of 27 |
+| 1% a month | s. 72 | 5 | 27 of 27 |
+
+## Termination runs
+
+| Run | Requests | Terminations | Against the separate calculator | Cost USD |
+|---|---|---|---|---|
+| [term_tune 022737Z](eval-term_tune-20261126T022737Z.md), version 1.2 | 40: 35 email, 5 form | 31 | tuning split; led to no prompt change | 0.002438 |
+| [term_heldout 023148Z](eval-term_heldout-20261126T023148Z.md), version 1.2 | 60: 52 email, 8 form | 43 | 43 of 43 agree; 15 valued; for the 28 past the cutoff the calculator then compared only the transfer right | 0.003626 |
+| [term_heldout 025201Z](eval-term_heldout-20261126T025201Z.md), second run | 52, email (forms skipped as already submitted) | 35 | due date 34 of 35; 33 of 35 agree on every field (2 model misreadings, both sent to review); its 6 clean retirements went to review as possible duplicates of the first run's sent cases on the same stack | 0.003597 |
+| [term_heldout2 032542Z](eval-term_heldout2-20261126T032542Z.md), version 1.3 | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,176 start options (counted by its rescore) | 0.003138 |
+| [term_heldout2 022332Z](eval-term_heldout2-20261127T022332Z.md), rerun after the rules change | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,100 start options, every one after the day received | 0.003136 |
+| [term_heldout2 190408Z](eval-term_heldout2-20261127T190408Z.md), reproduction from a fresh clone at f863fc6 | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,100 start options | 0.003164 |
+
+Notes:
+
+- **term_tune's rescore** is marked not trusted. It is the only place the tuning split's one refund case had its
+  range compared. That case's refund right agrees with the separate calculator in the offline comparison of the
+  pieces (`term-pieces-20261126.md`).
+- **The second run of term_heldout** followed two changes not drawn from its results:
+  - a deferred pension may not start on the last day of employment, even when that day is the first of a month
+    (Reading R11, then the project's and later approved by the author);
+  - the label's received day became the day each request was sent, so the s. 113 due date could be compared.
+
+  For R11 the desk took the separate calculator's reading (its T3), so their agreement on that case is not
+  independent evidence. On the built boundary case the desk's range moved from 864,879.11 to 1,063,797.85 to the
+  calculator's 863,826.37 to 1,063,027.43.
+- **term_heldout2 032542Z's report file** was overwritten by a rescore and then restored from the run's printed
+  output. They differ only in the elapsed time, the note and one row's label. A rescore now always writes its own
+  `-rescored` file.
+- **Between the two term_heldout2 runs:**
+  - an agent review found that 27 of the 35 drafted statements past the cutoff offered a start date already past
+    when the request arrived;
+  - the author decided that a pension starts on the first of a month after the request is received (plan 9.3,
+    R17);
+  - the author decided that only salary paid while a member counts in final average earnings (plan 2.4, R18).
+
+  R18 moved the deferred pension of the 9 members who joined during their final-average-earnings years.
+- **term_heldout2 is no longer held out.** After its first run an agent rendered its drafted statements to look at
+  them and changed the wording of one line (`docs/prompt-log.md`). Its later runs are reruns of a spent set.
+- **The rounding rule's pieces** are compared offline in [term-pieces-20261126](term-pieces-20261126.md) (24 of 24
+  valued cases from the two version 1.2 runs) and
+  [term-pieces-term_heldout2-20261126](term-pieces-term_heldout2-20261126.md) and
+  [term-pieces-term_heldout2-20261127](term-pieces-term_heldout2-20261127.md) (12 of 12 in each run). Those pieces are:
+  - the s. 143 first payment and balance;
+  - the s. 8517 limit and cash excess;
+  - the s. 66 refund right.
+- **No reviewer acted** during any termination run, so no termination was entered or sent in a run. The drill
+  approves one.
+
+## Start time and memory
+
+Measured once, in the reproduction of 2026-11-27 (UTC) from a fresh clone of commit f863fc6, on the machine the
+project was built on. These are single observations, not tracked run files.
+
+- **Start time: 63 seconds.** The wall-clock time of `scripts/up.sh`, from the shell's `date +%s` before and after,
+  on the first start of the clone. Every image was already on the machine (pulled for earlier stacks), and both
+  builds (`services/desk`, `services/bot`) took every step from Docker's build cache, so neither the 5 GB pull nor
+  the PyPI installs were timed. The secrets folder was new and the mortality workbook was an existing copy named in
+  `CPM_WORKBOOK`, so the fetch was not timed either. The start after the reset, under the same conditions, took 56
+  seconds.
+- **Memory: about 1,600 MiB idle, at most about 2,570 MiB.** The sum of `docker stats --no-stream` memory use over
+  the stack's 12 containers: once right after `up.sh` finished (1,602 MiB), then every few seconds while
+  `term_heldout2` and `heldout7` ran, 38 samples, of which the largest was 2,566 MiB. A short peak between samples
+  would not be seen.
+
+## Failure drills
+
+| Drill | Stack | Result |
+|---|---|---|
+| [drill-20261125T214250Z](drill-20261125T214250Z.md) | after heldout4 | every step held; an earlier attempt stopped at the stalled step, and the desk was fixed |
+| [drill-20261125T221731Z](drill-20261125T221731Z.md) | after heldout6 | every step held, after two attempts that stopped (see the file) |
+| [drill-20261125T224059Z](drill-20261125T224059Z.md) | after heldout7 224005Z, version 1.1 | every step held |
+| [drill-20261126T024554Z](drill-20261126T024554Z.md) | version 1.2 | every step held; approved a valued termination, entered as T-000041 |
+| [drill-20261126T033409Z](drill-20261126T033409Z.md) | version 1.3 | every step held; approved a case past the cutoff, T-000007 |
+| [drill-20261127T022552Z](drill-20261127T022552Z.md) | version 1.3 after the rules change | every step held; approved a case past the cutoff, T-000034 |
+| [drill-20261127T190643Z](drill-20261127T190643Z.md) | the reproduction from a fresh clone at f863fc6 | every step held; approved a case past the cutoff, T-000034 |

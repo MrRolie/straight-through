@@ -239,4 +239,5 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
+    open(LEDGER, "a", encoding="utf-8").close()     # a new ledger folder: readers find an empty ledger, not none
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "8080"))), H).serve_forever()

@@ -1,4 +1,4 @@
-"""SAGIR-R 3.1: the FICTIONAL plan's old administration system.
+"""ENCLUME 3.1: the FICTIONAL plan's old administration system.
 
 It has no API by design: only HTML screens behind a login, with cryptic field
 codes, DDMMYYYY dates, comma decimals, a one-time token on each form, a confirm
@@ -85,17 +85,17 @@ def parse_money(s):
 
 
 PAGE = """<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
-<html><head><title>SAGIR-R 3.1 - {title}</title>
+<html><head><title>ENCLUME 3.1 - {title}</title>
 <style>body{{background:#c0c0c0;font-family:"Courier New",monospace;font-size:13px}}
 .hdr{{background:#000080;color:#fff;padding:3px}} .err{{color:#c00;font-weight:bold}}
 table.scr td{{border:1px solid #808080;padding:2px 6px;background:#fff}} .lbl{{background:#e0e0e0!important}}
 .fk{{background:#000080;color:#ff0;padding:2px}}</style></head>
-<body><div class="hdr">SAGIR-R 3.1 &nbsp; FERRONNERIE VAL-BRUME INC. (FICTIF) &nbsp; {title}</div>
+<body><div class="hdr">ENCLUME 3.1 &nbsp; FERRONNERIE VAL-BRUME INC. (FICTIF) &nbsp; {title}</div>
 {body}<p class="fk">{keys}</p></body></html>"""
 
 
 class H(BaseHTTPRequestHandler):
-    server_version = "SAGIR-R/3.1"
+    server_version = "ENCLUME/3.1"
 
     def log_message(self, fmt, *args):
         pass
@@ -124,7 +124,7 @@ class H(BaseHTTPRequestHandler):
 
     def user(self):
         c = SimpleCookie(self.headers.get("Cookie", ""))
-        sid = c["SAGIRSID"].value if "SAGIRSID" in c else None
+        sid = c["ENCLUMESID"].value if "ENCLUMESID" in c else None
         s = SESSIONS.get(sid)
         if not s or s[1] < time.time():
             return None
@@ -228,7 +228,7 @@ class H(BaseHTTPRequestHandler):
             if USERS.get(f.get("USERID", "").upper()) == f.get("PASSWD"):
                 sid = secrets.token_hex(16)
                 SESSIONS[sid] = (f["USERID"].upper(), time.time() + SESSION_SECONDS)
-                return self.redirect("/menu", headers=[("Set-Cookie", f"SAGIRSID={sid}; HttpOnly; Path=/")])
+                return self.redirect("/menu", headers=[("Set-Cookie", f"ENCLUMESID={sid}; HttpOnly; Path=/")])
             return self.send("CONNEXION", '<p class="err">ERR 001 USAGER OU MOT DE PASSE INVALIDE</p>'
                              '<p><a href="/login">RETOUR</a></p>')
         if not self.user():
