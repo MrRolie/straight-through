@@ -264,5 +264,6 @@ s. 58 of its regulation.
 
 ## Licences
 
-Licence: to be chosen. n8n is used unmodified under its Sustainable Use License (`docs/n8n-notes.md`). The public
+The code and documentation are under the MIT licence ([LICENSE](LICENSE)). Three data files keep their sources'
+terms, listed there (the CRA figures allow non-commercial reproduction only). n8n is used unmodified under its Sustainable Use License (`docs/n8n-notes.md`). The public
 sources and their terms are in `docs/data-licences.md`.
