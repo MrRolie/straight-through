@@ -11,7 +11,7 @@ See it without installing: stills of [the form](docs/demo/1-retirement-form.png)
 [the desk's list](docs/demo/2-desk-retirement-sent.png), [a statement](docs/demo/3-retirement-statement.png),
 [the reviewer's queue](docs/demo/4-reviewer-queue.png), [an approval](docs/demo/5-reviewer-approve.png) and
 [a termination statement](docs/demo/6-termination-statement.png); the [retirement](docs/demo/statement-retirement.pdf)
-and [termination](docs/demo/statement-termination.pdf) statements as mailed; and two videos of about 20 seconds
+and [termination](docs/demo/statement-termination.pdf) statements as mailed; and two videos of about 15 and 19 seconds
 ([retirement](docs/demo/video-a-retirement.webm), [termination](docs/demo/video-b-termination.webm)), to download if
 your browser does not play them in place.
 
@@ -46,8 +46,11 @@ They match the runs made earlier that day ([history](docs/measurements/history.m
 started, in UTC.
 
 **Retirement requests: `heldout7`**, 60 requests (50 by email, 10 by the form): 56 retirement requests, 3
-terminations and 1 other. By design 27 are clean and 33 carry a fault the desk must catch, such as a wrong sender, a
-question, a member under 55, or a name or date that does not match the record.
+terminations and 1 other. By design 27 are clean and 33 must go to a reviewer: 29 carry a fault the desk must catch,
+such as a wrong sender, a question, a member under 55, or a name or date that does not match the record, and the 3
+terminations and the 1 other request go to review by rule. The run page's termination rows read 0/0 because the
+harness scores termination details only on the termination sets' members; here the 3 count among the 33 sent to
+review.
 [eval-heldout7-20261127T190508Z](docs/measurements/eval-heldout7-20261127T190508Z.md).
 
 | Result | Count |

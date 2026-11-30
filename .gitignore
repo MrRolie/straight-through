@@ -11,3 +11,7 @@ __pycache__/
 .n8n/
 data/runtime/
 .DS_Store
+
+# Local-only agent instructions; never committed
+CLAUDE.md
+BRIEF.md

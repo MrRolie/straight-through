@@ -8,7 +8,7 @@ form had a comment, and only a form's comment box reaches the model). The old sy
 
 | file | shows | bytes | sha256 |
 |---|---|---|---|
-| video-a-retirement.webm | (a) video, 21.8 s, 1280x800: the retirement form filled for invented member VB100034 and submitted; the desk's case list showing case 1 sent, clean, old-system number R-000001; the statement the member was sent (French). | 1108782 | 8484c46bfe50d7097b8ebeb2667f28781a3eab786e06c5a236f3109387dd6bab |
+| video-a-retirement.webm | (a) video, 15.4 s, 1280x800 (trimmed on 2026-11-29: the first 6.4 s, n8n's "Problem loading form" page shown while the form registered, cut with ffmpeg and re-encoded VP9): the retirement form filled for invented member VB100034 and submitted; the desk's case list showing case 1 sent, clean, old-system number R-000001; the statement the member was sent (French). | 243889 | 26cf0125f49f922ad539265e0966b0327339ab883de78bb76a4783b8e3182fe2 |
 | video-b-termination.webm | (b) video, 19.2 s, 1280x800: the termination form for invented member VB100003; the reviewer's queue with case 2 and its two reasons; the case page, a note typed and Approve clicked; the case list showing it sent as T-000002; the statement modelled on s. 113. | 1599812 | b2d2055da06eb5b49cee0caef4f46f444edf39c3c19ab084957865559ef13e7e |
 | 1-retirement-form.png | still: the n8n retirement form, filled, before submit. | 77565 | 0cd19d840aba9221fc299d74960e8a0607b2fe9073f4c42cefe75e4991bffb61 |
 | 2-desk-retirement-sent.png | still: the desk's case list, case 1 sent straight through (route clean, R-000001). | 29135 | f5176f994e902474d663c5ac00b03d9645a6e09a1df41a31a917ddbdf7588ae5 |
