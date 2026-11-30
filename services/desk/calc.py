@@ -147,11 +147,12 @@ def calculate(member, ret):
     capped, cap = x["capped"], x["cap"]                                          # the cap applies to the 4.1 pension,
     annual = capped * (1 - Fraction(str(REDUCTION_PER_MONTH)) * red_m)          # then the 5.3 reduction
     c = lambda v: float(termination.cents(v))                                    # noqa: E731  half up, exactly
+    d4 = lambda v: float(termination.cents(v * 100) / 100)                       # noqa: E731  four places, for display
     return {
         "retirement_date": ret.isoformat(), "fae_years": years, "fae_months": x["fae_months"],
         "fae": c(x["fae"]), "avg_ympe": c(x["avg_ympe"]),
         "service_months": service_m, "service_years": round(service_m / 12, 4), "age_months": age_m,
-        "points_months": points_m, "accrual_lower": c(x["lower"]), "accrual_upper": c(x["upper"]),
+        "points_months": points_m, "accrual_lower": d4(x["lower"]), "accrual_upper": d4(x["upper"]),
         "normal_annual": c(x["normal"]), "birthday_62": b62.isoformat(),
         "points_85_date": None if unreduced else d85.isoformat(),
         "reduction_months": red_m, "reduction_pct": round(0.25 * red_m, 2),

@@ -315,6 +315,10 @@ def money(x):
     return f"{x:,.2f} $"
 
 
+def money4(x):
+    return f"{x:,.4f} $"
+
+
 def drafted(c):
     """Whether the desk has a statement to send: a calculation, and for a termination either a value range (a
     member with a transfer right) or the immediate pension's options (past the cutoff). A value that could not be
@@ -346,6 +350,7 @@ def statement(c):
     def t(f, e):
         return f if fr else e
     cur = termination_statement.french(money) if fr else money       # "64 052,84 $" in French, as on termination
+    cur4 = termination_statement.french(money4) if fr else money4
 
     def n(x, spec):
         return termination_statement.num(x, spec, fr)
@@ -359,7 +364,11 @@ def statement(c):
         (t("Salaire moyen final (2.4)", "Final average earnings (2.4)"), f"{cur(k['fae'])} ({', '.join(map(str, k['fae_years']))})"),
         (t("MGA moyen (2.5)", "Average YMPE (2.5)"), cur(k["avg_ympe"])),
         (t("Rente normale annuelle (4.1)", "Normal annual pension (4.1)"),
-         f"{n(k['service_years'], '.4f')} × ({cur(k['accrual_lower'])} + {cur(k['accrual_upper'])}) = {cur(k['normal_annual'])}"),
+         # the desk works in exact fractions and rounds once; parts printed to cents made the line recompute up to
+         # 0.35 off, four places keep it within a cent, and the line says the parts are rounded (tests/test_calc.py)
+         f"{k['service_months']}/12 × ({cur4(k['accrual_lower'])} + {cur4(k['accrual_upper'])}) = {cur(k['normal_annual'])}"
+         + t(" (composantes arrondies à l'affichage ; montant calculé exactement)",
+             " (parts rounded for display; the amount is computed exactly)")),
         (t("Réduction (5.2, 5.3)", "Reduction (5.2, 5.3)"), f"{k['reduction_months']} × {n(0.25, '.2f')}{pct} = {n(k['reduction_pct'], '.2f')}{pct}"),
         (t("Rente annuelle", "Annual pension"), cur(k["annual"])),
         (t("Rente mensuelle", "Monthly pension"), f"<b>{cur(k['monthly'])}</b>"),
