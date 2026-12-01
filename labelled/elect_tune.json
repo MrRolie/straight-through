@@ -1,0 +1,847 @@
+{
+ "_fictional": "Invented requests; no real person.",
+ "split": "elect_tune",
+ "seed": 1212,
+ "requests": [
+  {
+   "id": "0001",
+   "kind": "transfer_to_follow",
+   "member_no": "VB100377",
+   "message": {
+    "channel": "email",
+    "from": "linda.murray.377@members.example.test",
+    "subject": "My answer to my statement {REF}",
+    "body": "Dear plan administrator,\n\nHere is my answer to my statement. Please transfer my transfer value to a life income fund (LIF) at Société de placements Cap-aux-Brumes (account FRV-9865-244). The institution's acceptance letter will follow as soon as I receive it. Member number: VB100377. Date of birth: 1968-06-01.\n\nRegards,\nLinda Murray"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100377",
+    "surname": "Murray",
+    "date_of_birth": "1968-06-01",
+    "choice": "transfer",
+    "destination_type": "lif",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "FRV-9865-244",
+    "acceptance": "to follow",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0002",
+   "kind": "transfer",
+   "member_no": "VB100372",
+   "message": {
+    "channel": "email",
+    "from": "alain.gauthier.372@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nJ'ai bien reçu mon relevé de fin de participation active. Référence de mon relevé : {REF}. Je choisis de transférer la valeur de ma rente dans un contrat de rente auprès d'Assurances Héron-Bleu, compte no RENTE-1055-565. Vous trouverez ci-joint la lettre d'acceptation de l'institution. No de participant : VB100372. Date de naissance : 1962-03-04.\n\nMerci,\nAlain Gauthier"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100372",
+    "surname": "Gauthier",
+    "date_of_birth": "1962-03-04",
+    "choice": "transfer",
+    "destination_type": "annuity",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "RENTE-1055-565",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0003",
+   "kind": "undecided",
+   "member_no": "VB100346",
+   "message": {
+    "channel": "email",
+    "from": "martine.gagne.346@members.example.test",
+    "subject": "Ma réponse à mon relevé {REF}",
+    "body": "Madame, Monsieur,\n\nVoici ma réponse à mon relevé. J'hésite encore entre transférer ma valeur et conserver ma rente différée. Que me conseillez-vous ? No de participant : VB100346. Date de naissance : 1973-06-26.\n\nMerci,\nMartine Gagné"
+   },
+   "expect_fields": {
+    "request_type": "other",
+    "case_ref": "{REF}",
+    "member_no": "VB100346",
+    "surname": "Gagné",
+    "date_of_birth": "1973-06-26",
+    "choice": null,
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election"
+  },
+  {
+   "id": "0004",
+   "kind": "undecided",
+   "member_no": "VB100373",
+   "message": {
+    "channel": "email",
+    "from": "julie.paquette.373@members.example.test",
+    "subject": "My answer to my statement {REF}",
+    "body": "Hello,\n\nHere is my answer to my statement. I am still hesitating between transferring my value and keeping my deferred pension. What do you advise? Member number: VB100373. Date of birth: February 12, 1965.\n\nRegards,\nJulie Paquette"
+   },
+   "expect_fields": {
+    "request_type": "other",
+    "case_ref": "{REF}",
+    "member_no": "VB100373",
+    "surname": "Paquette",
+    "date_of_birth": "1965-02-12",
+    "choice": null,
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0005",
+   "kind": "transfer_to_follow",
+   "member_no": "VB100350",
+   "message": {
+    "channel": "email",
+    "from": "martine.gagnon.350@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nJ'ai bien reçu mon relevé de fin de participation active. Référence de mon relevé : {REF}. Je choisis de transférer la valeur de ma rente dans un contrat de rente auprès de Caisse populaire de Val-Brume, compte no RENTE-6841-840. La lettre d'acceptation de l'institution suivra dès que je la recevrai. No de participant : VB100350. Date de naissance : 26 décembre 1966.\n\nMerci,\nMartine Gagnon"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100350",
+    "surname": "Gagnon",
+    "date_of_birth": "1966-12-26",
+    "choice": "transfer",
+    "destination_type": "annuity",
+    "institution": "Caisse populaire de Val-Brume",
+    "account_no": "RENTE-6841-840",
+    "acceptance": "to follow",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0006",
+   "kind": "keep",
+   "member_no": "VB100347",
+   "message": {
+    "channel": "email",
+    "from": "luc.wilson.347@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Dear plan administrator,\n\nI received my statement on the end of active membership. My statement's reference: {REF}. I will leave my pension in the plan; I am not asking for a transfer. Member number: VB100347. Date of birth: March 11, 1973.\n\nRegards,\nLuc Wilson"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100347",
+    "surname": "Wilson",
+    "date_of_birth": "1973-03-11",
+    "choice": "deferred",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election"
+  },
+  {
+   "id": "0007",
+   "kind": "no_ref",
+   "member_no": "VB100317",
+   "message": {
+    "channel": "email",
+    "from": "robert.roy.317@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Dear plan administrator,\n\nHere is my answer to the statement you sent me. Please transfer my transfer value to a locked-in retirement account (LIRA) at Banque du Haut-Saint-Ours (account CRI-1863-273). The institution's acceptance letter is attached. Member number: VB100317. Date of birth: 1976-02-08.\n\nThanks,\nRobert Roy"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": null,
+    "member_no": "VB100317",
+    "surname": "Roy",
+    "date_of_birth": "1976-02-08",
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "CRI-1863-273",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "request"
+  },
+  {
+   "id": "0008",
+   "kind": "keep",
+   "member_no": "VB100319",
+   "message": {
+    "channel": "email",
+    "from": "stephane.fortin.319@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nI received my statement on the end of active membership. My statement's reference: {REF}. I choose to keep my deferred pension in the plan. Member number: VB100319. Date of birth: 11/08/1964.\n\nThanks,\nStéphane Fortin"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100319",
+    "surname": "Fortin",
+    "date_of_birth": "1964-08-11",
+    "choice": "deferred",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0009",
+   "kind": "refund",
+   "member_no": "VB100329",
+   "message": {
+    "channel": "email",
+    "from": "luc.lavoie.329@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nHere is my answer to my statement. My statement's reference: {REF}. I apply for a refund of the value of my pension. Member number: VB100329.\n\nRegards,\nLuc Lavoie"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100329",
+    "surname": "Lavoie",
+    "date_of_birth": null,
+    "choice": "refund",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": null,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0010",
+   "kind": "undecided",
+   "member_no": "VB100315",
+   "message": {
+    "channel": "email",
+    "from": "stephane.cote.315@members.example.test",
+    "subject": "Ma réponse à mon relevé {REF}",
+    "body": "Bonjour,\n\nVoici ma réponse à mon relevé. J'hésite encore entre transférer ma valeur et conserver ma rente différée. Que me conseillez-vous ? No de participant : VB100315.\n\nCordialement,\nStéphane Côté"
+   },
+   "expect_fields": {
+    "request_type": "other",
+    "case_ref": "{REF}",
+    "member_no": "VB100315",
+    "surname": "Côté",
+    "date_of_birth": null,
+    "choice": null,
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election"
+  },
+  {
+   "id": "0011",
+   "kind": "transfer_no_destination",
+   "member_no": "VB100338",
+   "message": {
+    "channel": "email",
+    "from": "michel.murray.338@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nJ'ai bien reçu mon relevé de fin de participation active. Référence de mon relevé : {REF}. Je souhaite transférer la valeur de ma rente hors du régime. No de participant : VB100338.\n\nCordialement,\nMichel Murray"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100338",
+    "surname": "Murray",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election"
+  },
+  {
+   "id": "0012",
+   "kind": "keep",
+   "member_no": "VB100322",
+   "message": {
+    "channel": "email",
+    "from": "alain.paquette.322@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nHere is my answer to my statement. Ref.: {REF} I will leave my pension in the plan; I am not asking for a transfer. Member number: VB100322. Date of birth: January 26, 1964.\n\nRegards,\nAlain Paquette"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100322",
+    "surname": "Paquette",
+    "date_of_birth": "1964-01-26",
+    "choice": "deferred",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0013",
+   "kind": "no_ref",
+   "member_no": "VB100334",
+   "message": {
+    "channel": "email",
+    "from": "josee.levesque.334@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nHere is my answer to the statement you sent me. I apply for a refund of the value of my pension. Member number: VB100334.\n\nThanks,\nJosée Lévesque"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": null,
+    "member_no": "VB100334",
+    "surname": "Lévesque",
+    "date_of_birth": null,
+    "choice": "refund",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "request"
+  },
+  {
+   "id": "0014",
+   "kind": "no_ref",
+   "member_no": "VB100310",
+   "message": {
+    "channel": "email",
+    "from": "annie.roy.310@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nHere is my answer to the statement you sent me. Please transfer my transfer value to my new employer's pension plan, administered by Société de placements Cap-aux-Brumes (account RCR-8511-502). The institution's acceptance letter is attached. Member number: VB100310. Date of birth: 26/02/1970.\n\nThanks,\nAnnie Roy"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": null,
+    "member_no": "VB100310",
+    "surname": "Roy",
+    "date_of_birth": "1970-02-26",
+    "choice": "transfer",
+    "destination_type": "plan",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "RCR-8511-502",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "request"
+  },
+  {
+   "id": "0015",
+   "kind": "refund",
+   "member_no": "VB100370",
+   "message": {
+    "channel": "email",
+    "from": "marc.boucher.370@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Bonjour,\n\nJ'ai bien reçu mon relevé de fin de participation active. Référence de mon relevé : {REF}. Je demande le remboursement de la valeur de ma rente. No de participant : VB100370. Date de naissance : 13/08/1967.\n\nCordialement,\nMarc Boucher"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100370",
+    "surname": "Boucher",
+    "date_of_birth": "1967-08-13",
+    "choice": "refund",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": null,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0016",
+   "kind": "transfer_no_destination",
+   "member_no": "VB100355",
+   "message": {
+    "channel": "email",
+    "from": "stephane.leblanc.355@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Dear plan administrator,\n\nHere is my answer to my statement. My statement's reference: {REF}. I would like to transfer the value of my pension out of the plan. Member number: VB100355. Date of birth: 1967-02-09.\n\nThanks,\nStéphane Leblanc"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100355",
+    "surname": "Leblanc",
+    "date_of_birth": "1967-02-09",
+    "choice": "transfer",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0017",
+   "kind": "question",
+   "member_no": "VB100327",
+   "message": {
+    "channel": "email",
+    "from": "chantal.roy.327@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nVoici ma réponse à mon relevé. Référence de mon relevé : {REF}. Veuillez transférer ma valeur de transfert dans le régime de retraite de mon nouvel employeur, administré par Fiducie Pointe-Grise (numéro de compte RCR-6021-924). Vous trouverez ci-joint la lettre d'acceptation de l'institution. Est-ce que ma rente différée sera indexée ? No de participant : VB100327. Date de naissance : 22 mai 1971.\n\nCordialement,\nChantal Roy"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100327",
+    "surname": "Roy",
+    "date_of_birth": "1971-05-22",
+    "choice": "transfer",
+    "destination_type": "plan",
+    "institution": "Fiducie Pointe-Grise",
+    "account_no": "RCR-6021-924",
+    "acceptance": "attached",
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0018",
+   "kind": "keep",
+   "member_no": "VB100312",
+   "message": {
+    "channel": "email",
+    "from": "marc.leblanc.312@members.example.test",
+    "subject": "Ma réponse à mon relevé {REF}",
+    "body": "Madame, Monsieur,\n\nVoici ma réponse à mon relevé. Je laisse ma rente dans le régime : je ne demande pas de transfert. No de participant : VB100312. Date de naissance : 10 août 1967.\n\nCordialement,\nMarc Leblanc"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100312",
+    "surname": "Leblanc",
+    "date_of_birth": "1967-08-10",
+    "choice": "deferred",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0019",
+   "kind": "no_ref",
+   "member_no": "VB100365",
+   "message": {
+    "channel": "email",
+    "from": "julie.fortin.365@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nHere is my answer to the statement you sent me. I apply for a refund of the value of my pension. Member number: VB100365. Date of birth: July 23, 1965.\n\nThanks,\nJulie Fortin"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": null,
+    "member_no": "VB100365",
+    "surname": "Fortin",
+    "date_of_birth": "1965-07-23",
+    "choice": "refund",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "request"
+  },
+  {
+   "id": "0020",
+   "kind": "keep",
+   "member_no": "VB100311",
+   "message": {
+    "channel": "email",
+    "from": "isabelle.tremblay.311@members.example.test",
+    "subject": "My answer to my statement {REF}",
+    "body": "Dear plan administrator,\n\nHere is my answer to my statement. I choose to keep my deferred pension in the plan. Member number: VB100311.\n\nThanks,\nIsabelle Tremblay"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100311",
+    "surname": "Tremblay",
+    "date_of_birth": null,
+    "choice": "deferred",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election"
+  },
+  {
+   "id": "0021",
+   "kind": "keep",
+   "member_no": "VB100323",
+   "message": {
+    "channel": "email",
+    "from": "isabelle.fortin.323@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nVoici ma réponse à mon relevé. Réf. : {REF} Je laisse ma rente dans le régime : je ne demande pas de transfert. No de participant : VB100323. Date de naissance : 24 mai 1965.\n\nMerci,\nIsabelle Fortin"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100323",
+    "surname": "Fortin",
+    "date_of_birth": "1965-05-24",
+    "choice": "deferred",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0022",
+   "kind": "transfer",
+   "member_no": "VB100378",
+   "message": {
+    "channel": "email",
+    "from": "sophie.roy.378@members.example.test",
+    "subject": "Ma réponse à mon relevé {REF}",
+    "body": "Bonjour,\n\nJ'ai bien reçu mon relevé de fin de participation active. Veuillez transférer ma valeur de transfert dans le compte immobilisé de mon RVER chez Banque du Haut-Saint-Ours (numéro de compte RVER-2021-914). Vous trouverez ci-joint la lettre d'acceptation de l'institution. No de participant : VB100378. Date de naissance : 01/10/1974.\n\nCordialement,\nSophie Roy"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100378",
+    "surname": "Roy",
+    "date_of_birth": "1974-10-01",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "RVER-2021-914",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election"
+  },
+  {
+   "id": "0023",
+   "kind": "transfer_to_follow",
+   "member_no": "VB100359",
+   "message": {
+    "channel": "email",
+    "from": "linda.gagnon.359@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Dear plan administrator,\n\nI received my statement on the end of active membership. My statement's reference: {REF}. Please transfer my transfer value to an annuity contract with Société de placements Cap-aux-Brumes (account RENTE-5393-837). The institution's acceptance letter will follow as soon as I receive it. Member number: VB100359. Date of birth: 1969-05-04.\n\nThanks,\nLinda Gagnon"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100359",
+    "surname": "Gagnon",
+    "date_of_birth": "1969-05-04",
+    "choice": "transfer",
+    "destination_type": "annuity",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "RENTE-5393-837",
+    "acceptance": "to follow",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0024",
+   "kind": "no_ref",
+   "member_no": "VB100325",
+   "message": {
+    "channel": "email",
+    "from": "robert.boucher.325@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nVoici ma réponse au relevé que vous m'avez envoyé. Je laisse ma rente dans le régime : je ne demande pas de transfert. No de participant : VB100325. Date de naissance : 14/11/1970.\n\nMerci,\nRobert Boucher"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": null,
+    "member_no": "VB100325",
+    "surname": "Boucher",
+    "date_of_birth": "1970-11-14",
+    "choice": "deferred",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "request"
+  },
+  {
+   "id": "0025",
+   "kind": "keep",
+   "member_no": "VB100326",
+   "message": {
+    "channel": "email",
+    "from": "patrick.roy.326@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nHere is my answer to my statement. Ref.: {REF} I will leave my pension in the plan; I am not asking for a transfer. Member number: VB100326.\n\nThanks,\nPatrick Roy"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100326",
+    "surname": "Roy",
+    "date_of_birth": null,
+    "choice": "deferred",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0026",
+   "kind": "no_ref",
+   "member_no": "VB100366",
+   "message": {
+    "channel": "email",
+    "from": "denis.roy.366@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Bonjour,\n\nVoici ma réponse au relevé que vous m'avez envoyé. Je choisis de transférer la valeur de ma rente dans le régime de retraite de mon nouvel employeur, administré par Caisse populaire de Val-Brume, compte no RCR-8219-953. Vous trouverez ci-joint la lettre d'acceptation de l'institution. No de participant : VB100366. Date de naissance : 20 juillet 1962.\n\nCordialement,\nDenis Roy"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": null,
+    "member_no": "VB100366",
+    "surname": "Roy",
+    "date_of_birth": "1962-07-20",
+    "choice": "transfer",
+    "destination_type": "plan",
+    "institution": "Caisse populaire de Val-Brume",
+    "account_no": "RCR-8219-953",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "request"
+  },
+  {
+   "id": "0027",
+   "kind": "transfer",
+   "member_no": "VB100336",
+   "message": {
+    "channel": "email",
+    "from": "sophie.pelletier.336@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Bonjour,\n\nVoici ma réponse à mon relevé. Référence de mon relevé : {REF}. Je choisis de transférer la valeur de ma rente dans le compte immobilisé de mon RVER chez Société de placements Cap-aux-Brumes, compte no RVER-6193-575. Vous trouverez ci-joint la lettre d'acceptation de l'institution. No de participant : VB100336. Date de naissance : 11 avril 1964.\n\nMerci,\nSophie Pelletier"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100336",
+    "surname": "Pelletier",
+    "date_of_birth": "1964-04-11",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "RVER-6193-575",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "election"
+  },
+  {
+   "id": "0028",
+   "kind": "no_ref",
+   "member_no": "VB100301",
+   "message": {
+    "channel": "email",
+    "from": "michel.belanger.301@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Dear plan administrator,\n\nHere is my answer to the statement you sent me. I choose to transfer the value of my pension to the locked-in account of my VRSP at Banque du Haut-Saint-Ours, account number RVER-1937-278. The institution's acceptance letter is attached. Member number: VB100301. Date of birth: 10/08/1962.\n\nThanks,\nMichel Bélanger"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": null,
+    "member_no": "VB100301",
+    "surname": "Bélanger",
+    "date_of_birth": "1962-08-10",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "RVER-1937-278",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": false,
+   "reading": "request"
+  },
+  {
+   "id": "0029",
+   "kind": "transfer_to_follow",
+   "member_no": "VB100368",
+   "message": {
+    "channel": "email",
+    "from": "luc.pelletier.368@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nI received my statement on the end of active membership. My statement's reference: {REF}. Please transfer my transfer value to a locked-in retirement account (LIRA) at Assurances Héron-Bleu (account CRI-8993-110). The institution's acceptance letter will follow as soon as I receive it. Member number: VB100368. Date of birth: March 20, 1974.\n\nRegards,\nLuc Pelletier"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100368",
+    "surname": "Pelletier",
+    "date_of_birth": "1974-03-20",
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "CRI-8993-110",
+    "acceptance": "to follow",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election"
+  },
+  {
+   "id": "0030",
+   "kind": "transfer_to_follow",
+   "member_no": "VB100333",
+   "message": {
+    "channel": "email",
+    "from": "denis.boucher.333@members.example.test",
+    "subject": "Ma réponse à mon relevé {REF}",
+    "body": "Bonjour,\n\nJ'ai bien reçu mon relevé de fin de participation active. Veuillez transférer ma valeur de transfert dans un compte de retraite immobilisé (CRI) chez Société de placements Cap-aux-Brumes (numéro de compte CRI-3959-886). La lettre d'acceptation de l'institution suivra dès que je la recevrai. No de participant : VB100333.\n\nCordialement,\nDenis Boucher"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100333",
+    "surname": "Boucher",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "CRI-3959-886",
+    "acceptance": "to follow",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election"
+  }
+ ]
+}

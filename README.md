@@ -38,7 +38,7 @@ statement prints. It always goes to the reviewer. Approval is impossible when th
 statement, a statement not yet sent, a choice the statement did not offer, or a closed window. Once the reviewer
 approves, the desk enters the answer in the old system and mails a confirmation, or for a refund the committee's
 notice asking for instructions. The readings these rules rest on were approved by the author on 2026-12-01
-(`docs/termination.md`, section 12). No labelled set measures this path yet.
+(`docs/termination.md`, section 12). The answer's reading is measured on a held-out set of 60 answers (below).
 
 A retirement statement sent before the last pay of a year it averages says the pension is an estimate. Once that year
 is over and the old system shows the payroll's final figure, a daily workflow recomputes the pension with the same
@@ -96,6 +96,135 @@ no longer held out: after its first run, the wording of one statement line was c
 | A stated last day flagged when the old system's record does not confirm it (7 cases), and not flagged when it does (42) | 49 of 49 right |
 | Of the 7 retirements: completed / sent to review, all needing it | 3 / 4 |
 | Model cost | 0.0032 USD for 46 calls (the 46 emails; no form had a comment) |
+
+**Answers to the termination statement: `elect_heldout`**, 60 answers by email (version 2.2, 2026-12-01): 14 to
+transfer, 4 to transfer with no destination named, 1 whose institution's acceptance will follow, 14 to keep the
+deferred pension, 2 refunds, 6 with a question, 14 undecided, and 5 that quote no reference; 29 in English, 31 in
+French. Each member first gets a sent termination statement (the harness approves those, as setup; no reviewer acts
+on the answers). The labels say, from what each answer states and the member's transfer right, whether section 12.4
+leaves the reviewer an approve control; a refund's is not labelled, since the offer depends on the value.
+[eval-elect_heldout-20261201T202604Z](docs/measurements/eval-elect_heldout-20261201T202604Z.md). The prompt was
+adjusted twice on a separate split of 30 answers from other members (`elect_tune`); this set ran once.
+
+| Result | Count |
+|---|---|
+| Approve control present or absent as the label says | 58 of 58 labelled |
+| &nbsp; absent where it must be (no reference, no choice, no destination, acceptance to follow, no transfer right) | 36 of 36 |
+| Answers the reviewer could approve (22: 14 keep, 4 keep with a question, 4 transfers) with a wrong reference, choice, destination, institution, account or acceptance | 0 of 22 |
+| A question in the answer reaches the reviewer | 12 of 12 |
+| Every field read right (the 55 that quote a reference and are read with the election prompt) | 32 of 55: 21 of 28 in French, 11 of 27 in English |
+| Model cost | 0.0050 USD for 60 calls |
+
+The misreads are in the run's page: 12 English answers read as French (the language is not used for an election:
+documents go out in the language on record), 5 destinations named where the answer names none or another one, 6
+questions missed or seen where there is none (each question still reached the reviewer through the question-mark
+rule), and 2 hesitations read with a transfer as the choice: one was stopped (no destination named, and its statement
+offered no transfer), the other was also read as not an election, so the desk made no calculation. None left an
+approve control that should not be there. The counts are small: 0 of 36 let through is consistent with a true rate
+of up to about 8%, and 0 of 22 approvable answers misread with one of up to about 13% (95% confidence). The
+transfer's own fields (destination, institution, account, acceptance) were at stake on only the 4 approvable
+transfers. One complete transfer had its vehicle misread (a VRSP account read as a LIRA); it was blocked only
+because that member had no transfer right; nothing on the desk then checked the vehicle against the text. The
+acceptance that "will follow", misread once on the tune split, appears once in this set, for a member with no
+transfer right. Both gaps led to the next change and the next set.
+
+**Transfers: `elect_transfer`**, 60 transfer answers by email (version 2.2, 2026-12-01), from the 28 members of the
+held-out pool who have a transfer right: each of the 5 vehicles with the institution's acceptance attached, to follow
+or not mentioned, in English and in French, twice each, in wordings of its own; the account numbers name no vehicle.
+By section 12.4 the approve control belongs on the 20 with the acceptance attached and on none of the other 40.
+When this set ran, the desk checked the vehicle and the acceptance the model reads against the member's own words,
+as it checks dates, and a value with no word for it in the message got a reason naming the field, not a stop. Run
+once, never used to change the prompt:
+[eval-elect_transfer-20261201T205403Z](docs/measurements/eval-elect_transfer-20261201T205403Z.md).
+
+| Result | Count |
+|---|---|
+| Vehicle read right | 54 of 60 |
+| Acceptance read right (attached, to follow, or not mentioned) | 56 of 60 |
+| Approve control as the label says | 57 of 60: present on 20 of 20, absent on 37 of 40 |
+| Misread vehicle or acceptance with a reason naming it for the reviewer | 6 of 6 vehicles, 4 of 4 acceptances |
+| Field read right but given that reason anyway | 1 of 54 vehicles, 0 of 56 acceptances |
+| Model cost | 0.0052 USD for 60 calls |
+
+The 3 answers where the control should have been absent said nothing about the acceptance, and the model read
+"attached" in all 3 (English). In that run, with the reason on their page, the reviewer could still approve them, and one more
+answer whose VRSP was read as another pension plan. The other misread vehicles were a life annuity read as a life
+income fund (3) and two French vehicles read as another pension plan, all on answers already blocked. The one reason
+given to a field read right is a French "rente viagère achetée", an annuity the desk's word list did not name.
+Every field read right: 41 of 60 (8 English answers read as French, 3 birth dates with day and month swapped).
+
+**After a desk change, a rescore of that same run (not a new held-out result).** The desk now treats a vehicle or
+acceptance the member's own words do not support as not stated: a hard stop asks the member to state it, and there is
+no approve control (`docs/termination.md` 12.4, stops 7 and 8; 12.5). The member's own words are the message less what
+it quotes, a negated word does not count, and another pension plan must be a new or other employer's plan, not the
+plan being left. "Rente viagère achetée" and its close forms were added to the annuity wording, from that run's answer.
+The run's recorded readings were judged again by the desk at commit 66cf323 with no model call, each answer against
+the run's database as it stood when the run assessed that answer:
+[eval-elect_transfer-20261201T205403Z-rescored](docs/measurements/eval-elect_transfer-20261201T205403Z-rescored.md).
+(A first version of this rescore judged every answer against the end-of-run database; 32 of its 60 rows then carried
+"another election open" reasons the run never saw, with the same counts. Now those reasons are the run's own on 60
+of 60.)
+
+| Result | Rescore | The run as recorded |
+|---|---|---|
+| Approve control as the label says | 59 of 60 | 57 of 60 |
+| &nbsp; absent where it must be | 40 of 40 | 37 of 40 |
+| &nbsp; present where nothing stops it | 19 of 20 | 20 of 20 |
+| Approvable with a misread vehicle or acceptance | 0 | 4 |
+| Field read right but stopped | 0 of 54 vehicles, 0 of 56 acceptances | (a reason then) 1 of 54, 0 of 56 |
+
+The one answer now without a control it should have is the VRSP read as another pension plan: the misread is
+stopped, so the member is asked again instead of being approved on a wrong vehicle. The 0 of 54 is on the wordings
+this set used, one of which was added to the list after this run showed it. This set has no quoted reply, no
+negation and no plan being left; the next one has.
+
+**Grounding: `elect_ground`**, 60 transfer answers by email (version 2.2, 2026-12-01), from the same 28 members, made
+after the desk change above and never used to change it: ten shapes of three English and three French answers each.
+Four are replies quoting the desk's statement mail ("is attached" / "ci-joint") as Gmail, Outlook and Apple Mail do:
+silent on the acceptance, saying it is attached, saying it will follow, and silent with the answer written under the
+quote. The others: a negated acceptance ("not attached", "pas jointe"), a negated vehicle ("a LIF, not a LIRA"), the
+plan being left with no destination, the plan being left and a vehicle, the plan being left and the new employer's
+plan, and a plain answer as a control. The approve control belongs on the 30 whose own words name a vehicle and say
+the acceptance is attached. Run once:
+[eval-elect_ground-20261201T214438Z](docs/measurements/eval-elect_ground-20261201T214438Z.md).
+
+| Result | Count |
+|---|---|
+| Approve control as the label says | 56 of 60 |
+| &nbsp; absent where it must be | 30 of 30 |
+| &nbsp; present where nothing stops it | 26 of 30 |
+| Approvable with a misread field, or where the label says no | 0 of 60 |
+| Misread vehicle stopped / acceptance stopped | 5 of 5 / 9 of 9 |
+| Field read right but stopped | 1 of 49 vehicles, 0 of 45 acceptances |
+| Model cost | 0.0053 USD for 60 calls |
+
+Silent replies that quote the desk's mail: the model read "attached" on 3 of 12 (French), and the stop on the
+member's own words is the only stop on those 3 (the run file lists each case's stops). On the 6 answers that name no
+vehicle, the model read one on 2 (a LIRA, a VRSP); both were stopped. On all 6 negated acceptances the model read "to
+follow"; the label says not mentioned, and the stop holds either way. The 4 answers missing a control: three French VRSPs ("régime
+volontaire d'épargne-retraite") read as another pension plan, each stopped because no word names a new plan, and one
+plan read right but stopped: "the registered pension plan at my new job", a wording the plan list lacks. With 0 of 30
+approve controls where the label says none, the true rate could still be up to about 10% (exact one-sided 95% bound).
+Which rule this run tested: only the quote rule decided an answer (the 3 above). The model never read the denied
+vehicle of a negated vehicle, never read "attached" on a negated acceptance, and never read "another pension plan" on
+an answer naming only the plan being left, so the negation and plan-being-left rules decided nothing here and rest on
+the unit tests; what the run shows of the plan rule is its cost (1 of 49). These 60 answers cover ten shapes only,
+written in the same session as the desk's lists: one negated acceptance is word for word a unit test's, two differ
+from one by a few words, and the quote formats are the unit tests' formats.
+
+These numbers are for the desk at d4cd6ac, the one the run measured. **Two desk changes came after the run**, each
+tested by unit tests and measured on no held-out set. 7135ffd: a French Outlook header written with a no-break space
+before the colon ("De :", "Envoyé :", "Objet :"), or an English header whose second line is "To:" or "Subject:", is
+recognised as quoted. a137eaa: a negation counts anywhere before the word in its clause, "no" before a noun counts
+("no acceptance letter attached"), "will come" / "viendra" is a word for later, an address line ending "wrote:",
+Gmail's bold "*From:*" header and a rule line start a quote, and the desk's own mail and statement sentences pasted
+with no mark are not the member's. No answer in this set has any of these. Its recorded readings judged again by the
+desk at 66cf323, with no model call (a rescore of the same run, not a new held-out result), give the same counts and
+change no approve control and no stop:
+[eval-elect_ground-20261201T214438Z-rescored](docs/measurements/eval-elect_ground-20261201T214438Z-rescored.md),
+56 of 60, absent 30 of 30, approvable and wrong 0. Its field table counts the 54 answers whose label names a vehicle,
+as the run's page does.
+Every field read right: 32 of 60 (7 English answers read as French).
 
 ## Production-shaped: what that means here
 
@@ -185,6 +314,7 @@ docker compose run --rm tools python -I tools/fetch_mail.py alain.leblanc.34@mem
 docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60       # retirement
 docker compose run --rm tools python -I harness/run.py --split term_heldout2 --n 60  # terminations
 docker compose run --rm tools python -I harness/mutated.py --split heldout7          # legal checks, broken plan
+docker compose run --rm tools python -I harness/elections.py --split elect_heldout   # answers to a statement
 scripts/drill.sh                                                                     # failure drill
 ```
 

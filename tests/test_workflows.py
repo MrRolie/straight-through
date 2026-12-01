@@ -24,5 +24,35 @@ class ExportMatchesBuild(unittest.TestCase):
                     self.assertEqual(a.read(), b.read(), f"{fn}: the export differs from the build; run n8n/build_workflows.py")
 
 
+class SubmissionTime(unittest.TestCase):
+    """A form's arrival is n8n's own `submittedAt` (docs/termination.md 12.3). n8n sets it on the server; a live probe
+    on 2026-12-01 posted a false date as an extra multipart part, as `field-submittedAt`, as `field-13` and in the
+    query string, and the desk recorded the server's time each time. The one way a submitter's text could reach that
+    key is a form field labelled with it: no form has one, and the code reads the time from nowhere else."""
+
+    def test_no_form_field_can_shadow_the_submission_time(self):
+        import contextlib
+        import importlib.util
+        import io
+        spec = importlib.util.spec_from_file_location("build_workflows_t", os.path.join(ROOT, "n8n", "build_workflows.py"))
+        b = importlib.util.module_from_spec(spec)
+        saved = os.environ.get("WORKFLOWS_OUT")
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            os.environ["WORKFLOWS_OUT"] = d                      # the builder writes its exports when loaded
+            try:
+                spec.loader.exec_module(b)
+            finally:
+                if saved is None:
+                    os.environ.pop("WORKFLOWS_OUT", None)
+                else:
+                    os.environ["WORKFLOWS_OUT"] = saved
+        for form in (b.FORM, b.TFORM, b.EFORM):
+            for key, label, _, _ in form:
+                self.assertNotIn(label.strip().lower(), ("submittedat", "formmode"), label)
+        for code in (b.FORM_CODE, b.TFORM_CODE, b.EFORM_CODE):
+            self.assertEqual(code.count("submittedAt"), 1, code)
+            self.assertIn("submitted_at: item.json.submittedAt ?? null", code)
+
+
 if __name__ == "__main__":
     unittest.main()

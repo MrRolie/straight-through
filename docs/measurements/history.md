@@ -139,6 +139,35 @@ Notes:
 - **No reviewer acted** during any termination run, so no termination was entered or sent in a run. The drill
   approves one.
 
+## Election runs (answers to the termination statement, version 2.2)
+
+`harness/elections.py`. Before the answers, the harness sends each member's termination form and approves it, so the
+member holds a sent statement (its own run id, `setup-...`, with 0 model calls in each run); no reviewer acts on the
+answers. "Fields right": the answers that quote a reference, read with the election prompt; the others are read with
+the request prompt and scored only for the approve control. One stack (st-v22), in this order; the tune runs reuse
+the statements of the first.
+
+| Run | Answers | Every field right | Approve control as labelled | Approvable and wrong | Cost USD |
+|---|---|---|---|---|---|
+| [elect_tune 202103Z](eval-elect_tune-20261201T202103Z.md), the prompt as first written | 30 | 13/23 | 26/28 | 1 | 0.002322 |
+| [elect_tune 202319Z](eval-elect_tune-20261201T202319Z.md), after change 1 | 30 | 15/23 | 27/28 | 0 | 0.002501 |
+| [elect_tune 202508Z](eval-elect_tune-20261201T202508Z.md), after change 2 | 30 | 19/23 | 28/28 | 0 | 0.002510 |
+| [elect_heldout 202604Z](eval-elect_heldout-20261201T202604Z.md), held out, run once | 60 | 32/55 | 58/58 | 0 | 0.005046 |
+| [elect_transfer 205403Z](eval-elect_transfer-20261201T205403Z.md), transfers only, held out, run once, on a new stack, with the desk's grounding of the vehicle and acceptance | 60 | 41/60 | 57/60 | 4, each with a grounding reason | 0.005224 |
+| [elect_transfer 205403Z, rescored](eval-elect_transfer-20261201T205403Z-rescored.md): a rescore of the same run's recorded readings by the desk at 66cf323 (the grounding a stop, on the member's own words), each answer against the run's database as of its own assessment; not a new held-out result, no model call | 60 | 41/60 | 59/60 | 0 | 0 |
+| [elect_ground 214438Z](eval-elect_ground-20261201T214438Z.md), quoted replies, negations and the plan being left, held out, run once, on a new stack, desk at d4cd6ac | 60 | 32/60 | 56/60 | 0 | 0.005313 |
+| [elect_ground 214438Z, rescored](eval-elect_ground-20261201T214438Z-rescored.md): a rescore of the same run's recorded readings by the desk at 66cf323 (French no-break spaces in quote headers; negations to the clause start; more quote styles; pasted desk text); not a new held-out result, no model call | 60 | 32/60 | 56/60 | 0 | 0 |
+
+A first start of the tune run was stopped during its setup, before any answer was sent: four of its members had a
+last day on or after their normal retirement date, so no statement could be sent to them. The generator now leaves
+such members out, and both splits were made again before any answer went out. That stopped setup's run id also
+counts one model call: a probe email of the arrival-date check, registered while it ran. Before elect_ground, one
+probe email in wording of its own (run id `probe-quoted-20261201T214426Z`, 1 model call, 0.000081 USD) showed that
+">" lines, attribution lines and a forwarded header reach the desk exactly as sent. After it, on a fresh stack, two
+form probes (run ids `probe-formdate-20261201T220703Z` and `probe-formdate-20261201T220732Z`, 10 answer forms, 10
+model calls, 0.000728 USD) posted a false submission time in every place a submitter controls; the desk recorded
+n8n's server time each time (docs/termination.md 12.3).
+
 ## Start time and memory
 
 Measured once, in the reproduction of 2026-11-27 (UTC) from a fresh clone of commit f863fc6, on the machine the

@@ -128,4 +128,62 @@ split; the `heldout` split is never used to change it.
   date it reads must be written there too, and a question mark goes to a person. An email that quotes a reference
   but asks something else is still read with the election prompt and goes to the reviewer (`docs/termination.md`
   12.10).
+- 2026-12-01 (version 2.2), the election prompt measured, then changed twice from the tune split only. The labelled
+  answers come from `labelled/generate.py` (`build_elect`): `elect_tune` (members 301-380, 30 answers) may be used
+  to adjust the prompt, `elect_heldout` (members 381-500, 60 answers) never is.
+  - `eval-elect_tune-20261201T202103Z`, the prompt as written on 2026-12-01: 13 of 23 read right; one acceptance
+    that "will follow" (French) was read as attached, which left an approve control on a transfer that must wait;
+    a hesitation was read as a transfer; "out of the plan" was read as a vehicle; 5 of 11 English answers were read
+    as French. Change 1: a choice is made only when stated as decided (a hesitation, a "probably", a wish for advice
+    is no choice); the vehicle is the one named; "attached" only when the acceptance is enclosed now, "to follow"
+    when it comes later, with the words in both languages; English sentences are "en" even with French names.
+  - `eval-elect_tune-20261201T202319Z`: 15 of 23; 0 approvable answers with a wrong decisive field; still 7 of 11
+    English answers read as French and "out of the plan" read as another plan. Change 2: the schema's `language`
+    lists "en" first with a description; the prompt says "out of the plan" is where the value leaves.
+  - `eval-elect_tune-20261201T202508Z`: 19 of 23 (2 English answers read as French, 2 vehicles named where none
+    is); approve control as labelled 28 of 28. The prompt was frozen.
+  - `eval-elect_heldout-20261201T202604Z`, run once: approve control as labelled 58 of 58 (36 of 36 absent where it
+    must be); 0 of the 22 approvable answers (14 keep, 4 keep with a question, 4 transfers) with a wrong reference,
+    choice, destination, institution, account or acceptance; 12 of 12 questions reach the reviewer; every field right
+    32 of 55 (21 of 28 in French, 11 of 27 in English). Errors by field: language 12 (every one English read as
+    French), has_question 6 (3 of them on "I want to talk to my adviser first", which the generator labels as no
+    question), destination_type 5, choice 2, request_type, surname and date of birth 1 each. The English-as-French
+    error is not fixed by the two changes. What the set tests thinly: the transfer's own fields were at stake on 4
+    approvable transfers; one complete transfer's vehicle was misread (VRSP as LIRA) and was blocked only because
+    the member had no transfer right; the "will follow" acceptance that change 1 addressed appears once, for a member
+    with no transfer right (read right). No change came from this run to the prompt. On the desk, it led to the
+    grounding of a transfer's vehicle and acceptance in the member's own words (`docs/termination.md` 12.5; at first a
+    reason, not a stop), and to a held-out set of transfers.
+  - `eval-elect_transfer-20261201T205403Z`, a new held-out set (`elect_transfer`, seed 1414, 60 transfer answers from
+    the 28 members of 381-500 with a transfer right: 5 vehicles x acceptance attached / to follow / not mentioned x
+    English and French, twice each), run once, same prompt: vehicle read right 54 of 60, acceptance 56 of 60;
+    approve control as labelled 57 of 60 (present 20 of 20, absent 37 of 40). The 3 misses are answers silent on the
+    acceptance, read as "attached". Every misread vehicle (6) and acceptance (4) got the grounding reason; 1 of 54
+    vehicles read right got it too (a French "rente viagère achetée", not in the desk's word list). With the
+    reason, 4 answers with a misread field still have an approve control (the 3 above and a VRSP read as another
+    pension plan). Every field right 41 of 60; language 8 (English read as French), date of birth 3 (day and month
+    swapped), destination_type 6, acceptance 4. No change came from this run to the prompt. On the desk, it led to
+    the grounding becoming a stop (`docs/termination.md` 12.4, stops 7 and 8) and to "rente viagère achetée" in the
+    annuity wording.
+  - `eval-elect_transfer-20261201T205403Z-rescored`: a rescore of that same run after the desk change, from its
+    recorded readings, with no model call; not a new held-out result. Approve control as labelled 59 of 60 (absent
+    40 of 40, present 19 of 20); approvable with a misread field 0 (was 4); field read right but stopped 0 of 54
+    vehicles, 0 of 56 acceptances. The one miss is the VRSP read as another pension plan, now stopped instead of
+    approvable. Redone at desk commit d4cd6ac (quotes, negations and the plan being left), each answer judged against
+    the run's database as of its own assessment: the same counts, and the open-election reasons are the run's own on
+    60 of 60 (the first version, on the end-of-run database, differed on 32).
+  - `eval-elect_ground-20261201T214438Z`, a new held-out set (`elect_ground`, seed 1515, 60 transfer answers from the
+    same 28 members: replies quoting the desk's statement mail, negated acceptances and vehicles, the plan being left,
+    and a plain control, three English and three French answers per shape), made after the desk change and run once,
+    same prompt. Approve control as labelled 56 of 60 (absent 30 of 30, present 26 of 30); approvable with a misread
+    field or against the label 0. The model read "attached" on 3 of 12 silent quoted replies (French), each stopped
+    on the member's own words; "to follow" on all 6 negated acceptances (label: not mentioned; stopped either way).
+    The 4 missing controls: three French VRSPs read as another pension plan (stopped), and "the registered pension
+    plan at my new job" read right but stopped (not in the plan list). Every field right 32 of 60; language 7
+    (English read as French), destination_type 7, acceptance 9. No change came from this run. After it, a desk
+    change (7135ffd) recognises quote headers with a French no-break space before the colon; a rescore of this run's
+    recorded readings at 7135ffd (not a new held-out result, no model call) gives the same counts. A second desk change
+    (a137eaa: negations to the clause start, "no" before a noun, "will come" / "viendra", three more quote styles,
+    the desk's own sentences pasted) followed; both runs' recorded readings judged again at 66cf323 change no approve
+    control and no stop.
 

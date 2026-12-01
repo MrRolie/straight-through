@@ -77,7 +77,7 @@ A field with no value is JSON null, never the string "null"."""
 
 # The answer to a termination statement (docs/termination.md section 12). A second reading, chosen by the desk
 # (`kind: "election"`: the election form's comment box, or a message quoting a statement reference), so the measured
-# prompt above is unchanged for every other request. No labelled set measures this one yet (docs/prompt-log.md).
+# prompt above is unchanged for every other request. Measured on the election splits (docs/prompt-log.md, 2026-12-01).
 ELECTION_FIELDS = {
     "request_type": {"type": "string", "enum": ["election", "other"]},
     "case_ref": {"type": ["string", "null"], "description": "the statement's reference, ST- and 16 characters"},
@@ -90,7 +90,8 @@ ELECTION_FIELDS = {
     "institution": {"type": ["string", "null"]},
     "account_no": {"type": ["string", "null"]},
     "acceptance": {"type": ["string", "null"], "enum": ["attached", "to follow", None]},
-    "language": {"type": "string", "enum": ["fr", "en"]},
+    "language": {"type": "string", "enum": ["en", "fr"],
+                 "description": "the language of the message's own sentences, not of its names"},
     "member_questions": {"type": ["string", "null"]},
     "notes": {"type": ["string", "null"]},
 }
@@ -103,14 +104,20 @@ text shows otherwise.
 request_type: "election" when the member answers the statement with a choice; anything else is "other".
 case_ref: the statement's reference exactly as written (it starts with ST-).
 choice: "transfer" (transfer the value out of the plan), "deferred" (keep the deferred pension in the plan), "refund"
-(a refund of the value); null if the message makes no choice.
-For a transfer only: destination_type "lira" (locked-in retirement account, CRI), "lif" (life income fund, FRV),
-"annuity" (annuity contract with an insurer), "plan" (another pension plan), "vrsp" (locked-in account of a voluntary
-retirement savings plan, RVER); institution and account_no as written; acceptance "attached" or "to follow" when the
-message says the receiving institution's acceptance is attached or will follow. Otherwise these are null.
+(a refund of the value); null if the message makes no choice. A choice is made only when the member states it as
+decided. A member who hesitates between options, has not decided, will "probably" do something, or first wants advice
+makes no choice: choice null and request_type "other".
+For a transfer only: destination_type is the vehicle the message names: "lira" (locked-in retirement account, CRI),
+"lif" (life income fund, FRV), "annuity" (annuity contract, contrat de rente, whoever issues it), "plan" (another
+employer's pension plan, named as such), "vrsp" (locked-in account of a voluntary retirement savings plan, RVER).
+"Out of the plan" (hors du régime) is where the value leaves, not where it goes: with no vehicle named, null. institution and account_no as written. acceptance: "attached" only when
+the message says the receiving institution's acceptance is attached or enclosed now (attached, enclosed, ci-joint,
+jointe); "to follow" when it says the acceptance will come later (will follow, to come, suivra, à venir); else null.
+Otherwise these are null.
 member_questions: any question or request that a person must answer; else null.
 notes: anything odd (contradictions, corrections in the text); else null.
-language: the language the message itself is written in, judged from its sentences, never from names or places.
+language: the language the message itself is written in, judged from its sentences, never from names or places:
+"en" for sentences in English even when the names, places or institutions in it are French.
 A field with no value is JSON null, never the string "null"."""
 PROMPTS = {"request": ("desk_request", SYSTEM, SCHEMA), "election": ("desk_election", ELECTION_SYSTEM, ELECTION_SCHEMA)}
 

@@ -25,16 +25,23 @@ Retirement dates are in 2027: the published figures cover a 2027 start only.
 import argparse
 import json
 import random
+from collections import Counter
 from datetime import date
 
 SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808,
-         "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111}
+         "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111, "elect_tune": 1212, "elect_heldout": 1313, "elect_transfer": 1414,
+         "elect_ground": 1515}
 # Which members a split may draw from, by member number: every split before heldout7 used the first 200.
 # The termination splits draw from the termination pools (members 301-400 and 401-500, see members/generate.py),
 # in disjoint parts: no earlier split has seen any of them, and the held-out parts are never used to tune.
 # term_heldout2 (401-500) was added with version 1.3, after term_heldout had been run.
-POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 400), "term_heldout2": (401, 500)}
+POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 400), "term_heldout2": (401, 500),
+         "elect_tune": (301, 380), "elect_heldout": (381, 500), "elect_transfer": (381, 500),
+         "elect_ground": (381, 500)}
 TERM_SPLITS = ("term_tune", "term_heldout", "term_heldout2")
+# The election splits (version 2.2): answers to a termination statement, from the members with a last day on record.
+# elect_tune and elect_heldout draw from disjoint members; only elect_tune may be used to adjust the election prompt.
+ELECT_SPLITS = ("elect_tune", "elect_heldout")
 # The oracle values only last days whose preceding month's rates are held (rules/rates-statcan.json: 2026-05 to
 # 2026-10), so every stated last day falls in this window.
 TERM_WINDOW = (date(2026, 6, 1), date(2026, 11, 20))
@@ -306,6 +313,338 @@ def build_term(m, kind, rng, n):
             "expect_termination": {"date_confirmed": record == stated, "transfer_right": stated <= cutoff}}
 
 
+ELECT_KINDS = ["transfer"] * 4 + ["keep"] * 3 + ["refund"] * 2 + [
+    "transfer_to_follow", "transfer_no_destination", "no_ref", "no_ref", "undecided", "undecided", "question",
+    "question"]
+INSTITUTIONS = ["Caisse populaire de Val-Brume", "Fiducie Pointe-Grise", "Assurances Héron-Bleu",
+                "Banque du Haut-Saint-Ours", "Société de placements Cap-aux-Brumes"]
+# (type, the vehicle as an English text writes it, as a French text writes it, account prefix)
+DESTINATIONS = [("lira", "a locked-in retirement account (LIRA) at {i}", "un compte de retraite immobilisé (CRI) chez {i}", "CRI"),
+                ("lif", "a life income fund (LIF) at {i}", "un fonds de revenu viager (FRV) chez {i}", "FRV"),
+                ("annuity", "an annuity contract with {i}", "un contrat de rente auprès de {i}", "RENTE"),
+                ("plan", "my new employer's pension plan, administered by {i}",
+                 "le régime de retraite de mon nouvel employeur, administré par {i}", "RCR"),
+                ("vrsp", "the locked-in account of my VRSP at {i}", "le compte immobilisé de mon RVER chez {i}", "RVER")]
+
+
+def build_elect(m, kind, rng, n):
+    """An answer to the member's termination statement, with its truth (docs/termination.md section 12).
+
+    The statement's reference exists only once the desk has made the statement, so the text carries `{REF}`: the
+    harness writes the real reference in and scores `case_ref` against what it wrote. `expect_approvable` says
+    whether section 12.4, as worded, leaves the reviewer an approve control: decided here from what this answer
+    says and the member's transfer right (plan 9.6 cutoff, the same rule as `build_term`), never from the desk's
+    code. It is None for a refund: whether the statement offered one depends on the value, which only a valuation
+    gives. The harness sends each answer within 90 days of the statement (the first window)."""
+    if not m.get("employment_last_day"):
+        return None
+    dob = date.fromisoformat(m["dob"])
+    if date.fromisoformat(m["employment_last_day"]) >= nrd(dob):
+        return None                    # a last day on or after the NRD is a postponed pension: no statement to answer
+    lang = m["lang"] if rng.random() < 0.85 else ("en" if m["lang"] == "fr" else "fr")
+    fr = lang == "fr"
+    cutoff = nrd(dob).replace(year=nrd(dob).year - 10)
+    right = date.fromisoformat(m["employment_last_day"]) <= cutoff
+    choice = {"keep": "deferred", "refund": "refund", "undecided": None}.get(kind, "transfer")
+    if kind == "question":
+        choice = rng.choice(["deferred", "transfer"])
+    if kind == "no_ref":
+        choice = rng.choice(["deferred", "transfer", "refund"])
+    dest = inst = account = acceptance = None
+    parts = []
+    with_ref = kind != "no_ref"
+    ref_said = rng.choice([f"Référence de mon relevé : {{REF}}." if fr else "My statement's reference: {REF}.",
+                           "Réf. : {REF}" if fr else "Ref.: {REF}"])
+    if choice == "transfer":
+        complete = kind != "transfer_no_destination"
+        if complete:
+            dt, en, fr_, prefix = rng.choice(DESTINATIONS)
+            inst = rng.choice(INSTITUTIONS)
+            account = f"{prefix}-{rng.randint(1000, 9999)}-{rng.randint(100, 999)}"
+            dest = dt
+            where = (fr_ if fr else en).format(i=inst).replace("de Assurances", "d'Assurances")
+            parts.append(rng.choice([f"Je choisis de transférer la valeur de ma rente dans {where}, compte no {account}.",
+                                     f"Veuillez transférer ma valeur de transfert dans {where} (numéro de compte {account})."])
+                         if fr else
+                         rng.choice([f"I choose to transfer the value of my pension to {where}, account number {account}.",
+                                     f"Please transfer my transfer value to {where} (account {account})."]))
+            acceptance = "to follow" if kind == "transfer_to_follow" else "attached"
+            parts.append(("La lettre d'acceptation de l'institution suivra dès que je la recevrai."
+                          if acceptance == "to follow" else "Vous trouverez ci-joint la lettre d'acceptation de l'institution.")
+                         if fr else
+                         ("The institution's acceptance letter will follow as soon as I receive it."
+                          if acceptance == "to follow" else "The institution's acceptance letter is attached."))
+        else:
+            parts.append("Je souhaite transférer la valeur de ma rente hors du régime." if fr else
+                         "I would like to transfer the value of my pension out of the plan.")
+    elif choice == "deferred":
+        parts.append(rng.choice(["Je choisis de conserver ma rente différée dans le régime.",
+                                 "Je laisse ma rente dans le régime : je ne demande pas de transfert."]) if fr else
+                     rng.choice(["I choose to keep my deferred pension in the plan.",
+                                 "I will leave my pension in the plan; I am not asking for a transfer."]))
+    elif choice == "refund":
+        parts.append(rng.choice(["Je demande le remboursement de la valeur de ma rente.",
+                                 "Je choisis le remboursement prévu à mon relevé."]) if fr else
+                     rng.choice(["I apply for a refund of the value of my pension.",
+                                 "I choose the refund offered in my statement."]))
+    else:                                                     # undecided: no election is made
+        parts.append(rng.choice([
+            ("J'hésite encore entre transférer ma valeur et conserver ma rente différée. Que me conseillez-vous ?",
+             "I am still hesitating between transferring my value and keeping my deferred pension. What do you advise?"),
+            ("Je pense probablement transférer ma valeur, mais je veux d'abord en parler à mon conseiller.",
+             "I will probably transfer my value, but I want to talk to my adviser first.")])[0 if fr else 1])
+    question = None
+    if kind == "question":
+        question = rng.choice([("Est-ce que ma rente différée sera indexée ?", "Will my deferred pension be indexed?"),
+                               ("Pourrai-je encore demander un transfert plus tard ?", "Can I still ask for a transfer later?")]
+                              )[0 if fr else 1]
+        parts.append(question)
+    has_question = bool(question) or parts[-1].rstrip().endswith("?")
+    lead = (rng.choice(["J'ai bien reçu mon relevé de fin de participation active.", "Voici ma réponse à mon relevé."])
+            if fr else rng.choice(["I received my statement on the end of active membership.",
+                                   "Here is my answer to my statement."]))
+    if not with_ref:
+        lead = "Voici ma réponse au relevé que vous m'avez envoyé." if fr else "Here is my answer to the statement you sent me."
+    say_dob = rng.random() < 0.8
+    ident = [f"No de participant : {m['member_no']}." if fr else f"Member number: {m['member_no']}."]
+    if say_dob:
+        ident.append(f"Date de naissance : {say_date(dob, lang, rng)}." if fr else f"Date of birth: {say_date(dob, lang, rng)}.")
+    in_subject = with_ref and rng.random() < 0.4
+    body_parts = [lead] + ([ref_said] if with_ref and not in_subject else []) + parts + ident
+    greet = rng.choice(["Bonjour,", "Madame, Monsieur,"]) if fr else rng.choice(["Hello,", "Dear plan administrator,"])
+    sign = (rng.choice(["Merci,", "Cordialement,"]) if fr else rng.choice(["Thanks,", "Regards,"])) + f"\n{m['given']} {m['surname']}"
+    subject = ("Ma réponse à mon relevé" if fr else "My answer to my statement") + (" {REF}" if in_subject else "")
+    message = {"channel": "email", "from": m["email"], "subject": subject,
+               "body": greet + "\n\n" + " ".join(body_parts) + "\n\n" + sign}
+    if kind == "no_ref" or choice is None or (choice == "transfer" and (not right or kind != "transfer"
+                                                                         and kind != "question")):
+        approvable = False
+    elif choice == "refund":
+        approvable = None
+    else:
+        approvable = True
+    expect = {"request_type": "election" if choice else "other", "case_ref": "{REF}" if with_ref else None,
+              "member_no": m["member_no"], "surname": m["surname"], "date_of_birth": m["dob"] if say_dob else None,
+              "choice": choice, "destination_type": dest, "institution": inst, "account_no": account,
+              "acceptance": acceptance, "has_question": has_question, "language": lang}
+    return {"id": f"{n:04d}", "kind": kind, "member_no": m["member_no"], "message": message,
+            "expect_fields": expect, "expect_approvable": approvable, "transfer_right": right,
+            "reading": "election" if with_ref else "request"}
+
+
+# The transfer split (version 2.2, after the held-out election run): every vehicle x acceptance attached / to follow /
+# not mentioned x English and French, twice each, from members with a transfer right. Its own wordings, apart from
+# build_elect's; the account numbers carry no vehicle's acronym, so only the words name the vehicle.
+TRANSFER_SAYS = {
+    "lira": (["a locked-in retirement account (LIRA)", "my LIRA", "a locked-in retirement account"],
+             ["un compte de retraite immobilisé (CRI)", "mon CRI", "un compte de retraite immobilisé"]),
+    "lif": (["a life income fund (LIF)", "my LIF", "a life income fund"],
+            ["un fonds de revenu viager (FRV)", "mon FRV", "un fonds de revenu viager"]),
+    "annuity": (["an annuity contract", "a life annuity bought"],
+                ["un contrat de rente", "une rente viagère achetée"]),
+    "plan": (["the pension plan of my new employer", "my new employer's registered pension plan"],
+             ["le régime de retraite de mon nouvel employeur", "le régime complémentaire de retraite de mon nouvel employeur"]),
+    "vrsp": (["the locked-in account of my VRSP", "the locked-in account of my voluntary retirement savings plan"],
+             ["le compte immobilisé de mon RVER", "le compte immobilisé de mon régime volontaire d'épargne-retraite"]),
+}
+TRANSFER_ACCEPTANCE = {
+    "attached": (["The institution's acceptance letter is attached.",
+                  "I enclose the receiving institution's letter of acceptance."],
+                 ["Vous trouverez ci-joint la lettre d'acceptation de l'institution.",
+                  "La lettre d'acceptation de l'institution est jointe."]),
+    "to follow": (["The institution will send its acceptance letter later.", "The acceptance letter will follow."],
+                  ["La lettre d'acceptation suivra.",
+                   "L'institution vous fera parvenir sa lettre d'acceptation plus tard."]),
+    None: ([""], [""]),
+}
+TRANSFER_SPLITS = ("elect_transfer", "elect_ground")
+
+
+def build_transfer(m, i, rng):
+    """The i-th answer of the transfer split: a member with a transfer right asks for a transfer, quoting the
+    statement's reference ({REF}, as in build_elect). Approvable by section 12.4 exactly when the acceptance is said to
+    be attached (the vehicle, institution and account are always named)."""
+    vehicles = list(TRANSFER_SAYS)
+    vehicle = vehicles[i % 5]
+    acceptance = ["attached", "to follow", None][(i // 5) % 3]
+    lang = ["en", "fr"][(i // 15) % 2]
+    fr = lang == "fr"
+    inst = rng.choice(INSTITUTIONS)
+    account = f"{rng.randint(10, 99)}-{rng.randint(1000, 9999)}-{rng.randint(100, 999)}"
+    where = rng.choice(TRANSFER_SAYS[vehicle][fr])
+    accept = rng.choice(TRANSFER_ACCEPTANCE[acceptance][fr])
+    dob = date.fromisoformat(m["dob"])
+    ask = (rng.choice([f"Je choisis de transférer la valeur de ma rente dans {where} chez {inst}, compte no {account}.",
+                       f"Veuillez transférer ma valeur de transfert dans {where} auprès de {inst} (compte {account})."])
+           if fr else
+           rng.choice([f"I choose to transfer the value of my pension to {where} at {inst}, account {account}.",
+                       f"Please transfer my transfer value to {where} with {inst} (account {account})."]))
+    say_dob = rng.random() < 0.8
+    ident = [f"No de participant : {m['member_no']}." if fr else f"Member number: {m['member_no']}."]
+    if say_dob:
+        ident.append(f"Date de naissance : {say_date(dob, lang, rng)}." if fr else f"Date of birth: {say_date(dob, lang, rng)}.")
+    ref = rng.choice(["Référence de mon relevé : {REF}." if fr else "My statement's reference: {REF}.",
+                      "Réf. : {REF}" if fr else "Ref.: {REF}"])
+    lead = "Voici ma réponse à mon relevé." if fr else "Here is my answer to my statement."
+    greet = rng.choice(["Bonjour,", "Madame, Monsieur,"]) if fr else rng.choice(["Hello,", "Dear plan administrator,"])
+    sign = (rng.choice(["Merci,", "Cordialement,"]) if fr else rng.choice(["Thanks,", "Regards,"])) + f"\n{m['given']} {m['surname']}"
+    body = greet + "\n\n" + " ".join(p for p in [lead, ref, ask, accept] + ident if p) + "\n\n" + sign
+    message = {"channel": "email", "from": m["email"], "subject": "Ma réponse à mon relevé" if fr else "My answer to my statement",
+               "body": body}
+    expect = {"request_type": "election", "case_ref": "{REF}", "member_no": m["member_no"], "surname": m["surname"],
+              "date_of_birth": m["dob"] if say_dob else None, "choice": "transfer", "destination_type": vehicle,
+              "institution": inst, "account_no": account, "acceptance": acceptance, "has_question": False,
+              "language": lang}
+    kind = {"attached": "transfer", "to follow": "transfer_to_follow", None: "transfer_no_acceptance"}[acceptance]
+    return {"id": f"{i + 1:04d}", "kind": kind, "member_no": m["member_no"], "message": message,
+            "expect_fields": expect, "expect_approvable": acceptance == "attached", "transfer_right": True,
+            "reading": "election", "vehicle_words": where}
+
+
+# The grounding split (version 2.2, after an agent review of the grounding): what the member's own words support
+# when a reply quotes the desk's mail, when a word is negated, and when the member names the plan being left. Ten
+# shapes, six answers each (three English, three French), from members with a transfer right. Written once, before
+# the run, after the desk's word lists and in the same session (one negation is word for word a unit test's); never
+# used to change them.
+GROUND_SHAPES = ["quoted_silent", "quoted_attached", "quoted_to_follow", "negated_acceptance", "negated_vehicle",
+                 "current_plan_only", "current_plan_and_vehicle", "current_plan_to_new_plan", "quoted_below_silent",
+                 "plain_attached"]
+GROUND_APPROVABLE = {"quoted_attached", "negated_vehicle", "current_plan_and_vehicle", "current_plan_to_new_plan",
+                     "plain_attached"}
+# The vehicle as a member names it here: (English, French). Another pension plan has its own wordings below.
+GROUND_VEHICLE = {"lira": (["a LIRA", "a locked-in retirement account", "my locked-in retirement account (LIRA)"],
+                           ["un CRI", "un compte de retraite immobilisé", "mon compte de retraite immobilisé (CRI)"]),
+                  "lif": (["a LIF", "a life income fund", "my life income fund (LIF)"],
+                          ["un FRV", "un fonds de revenu viager", "mon fonds de revenu viager (FRV)"]),
+                  "annuity": (["an annuity with an insurer", "an annuity contract"],
+                              ["une rente auprès d'un assureur", "un contrat de rente"]),
+                  "vrsp": (["my VRSP's locked-in account", "the locked-in account of my voluntary retirement savings plan"],
+                           ["le compte immobilisé de mon RVER", "le compte immobilisé de mon régime volontaire d'épargne-retraite"])}
+GROUND_NEW_PLAN = (["my new employer's pension plan", "the pension plan of my new employer",
+                    "the registered pension plan at my new job"],
+                   ["le régime de retraite de mon nouvel employeur", "le régime de mon nouvel employeur",
+                    "le régime de retraite de mon nouvel emploi"])
+GROUND_OLD_PLAN = (["the Ferronnerie Val-Brume pension plan", "my employer's pension plan", "my current pension plan"],
+                   ["le régime de retraite de Ferronnerie Val-Brume", "le régime de retraite de mon employeur",
+                    "mon régime de retraite actuel"])
+GROUND_ATTACHED = (["The institution's acceptance letter is attached.", "Attached is the letter of acceptance from the institution.",
+                    "I have enclosed the institution's acceptance."],
+                   ["La lettre d'acceptation de l'institution est jointe.", "Ci-joint, la lettre d'acceptation de l'institution.",
+                    "J'ai joint l'acceptation de l'institution."])
+GROUND_TO_FOLLOW = (["The institution will send you its acceptance later.", "I will forward the acceptance letter once I have it."],
+                    ["L'institution vous enverra son acceptation plus tard.", "Je vous ferai suivre la lettre d'acceptation dès que je l'aurai."])
+GROUND_NEGATED = (["Note that I did not include the acceptance letter.", "The acceptance letter is not attached to this email.",
+                   "There is no acceptance letter with this email; I have not received it."],
+                  ["Je n'ai pas joint la lettre d'acceptation.", "La lettre d'acceptation n'est pas jointe à ce courriel.",
+                   "Aucune lettre d'acceptation n'accompagne ce courriel : je ne l'ai pas encore reçue."])
+# The desk's statement mail (desk.py, mail_text and subject), as a reply quotes it, in the language on record.
+DESK_MAIL = {"en": ("Statement on the end of active membership",
+                    "Hello,\n\nYour statement on the end of active membership is attached.\n\nFICTIONAL plan, software demonstration."),
+             "fr": ("Relevé de fin de participation active",
+                    "Bonjour,\n\nVous trouverez ci-joint votre relevé de fin de participation active.\n\nRégime FICTIF, "
+                    "démonstration logicielle.")}
+DESK_FROM = "Plan administration <desk@valbrume.example.test>"
+
+
+def quote_desk_mail(lang, style):
+    """The desk's statement mail as a mail client quotes it: 'gmail' ('On ... wrote:' and '>' lines), 'outlook'
+    (a dashed separator and a header), 'header' (a header with no separator), 'apple' (a two-line attribution)."""
+    subj, body = DESK_MAIL[lang]
+    fr = lang == "fr"
+    if style == "gmail":
+        head = ("Le mar. 1 déc. 2026, à 13 h 05, " + DESK_FROM + " a écrit :") if fr else \
+            ("On Tue, Dec 1, 2026 at 1:05 PM " + DESK_FROM + " wrote:")
+        return head + "\n" + "\n".join("> " + ln if ln else ">" for ln in body.split("\n"))
+    if style == "apple":
+        head = ("Le 1 déc. 2026 à 13:05, Plan administration\n<desk@valbrume.example.test> a écrit :") if fr else \
+            ("On Dec 1, 2026, at 13:05, Plan administration\n<desk@valbrume.example.test> wrote:")
+        return head + "\n\n" + "\n".join("> " + ln if ln else ">" for ln in body.split("\n"))
+    header = (f"De : {DESK_FROM}\nEnvoyé : 1er décembre 2026 13:05\nÀ : vous\nObjet : {subj}" if fr else
+              f"From: {DESK_FROM}\nSent: Tuesday, December 1, 2026 1:05 PM\nTo: you\nSubject: {subj}")
+    sep = ("-----Message d'origine-----\n" if fr else "-----Original Message-----\n") if style == "outlook" else ""
+    return sep + header + "\n\n" + body
+
+
+def build_ground(m, i, rng):
+    """The i-th answer of the grounding split, with its truth. Approvable by section 12.4 exactly when the member's own
+    words (not the quoted mail) name a vehicle, positively, and say the acceptance is attached, positively."""
+    shape = GROUND_SHAPES[i % 10]
+    lang = ["en", "fr"][(i // 10) % 2]
+    fr = lang == "fr"
+    inst = rng.choice(INSTITUTIONS)
+    account = f"{rng.randint(10, 99)}-{rng.randint(1000, 9999)}-{rng.randint(100, 999)}"
+    vehicles = list(GROUND_VEHICLE)
+    vehicle = rng.choice(vehicles)
+    say = lambda v: rng.choice(GROUND_VEHICLE[v][fr])
+    acceptance, dest, institution, acct = None, vehicle, inst, account
+    if shape in ("quoted_attached", "negated_vehicle", "current_plan_only", "current_plan_and_vehicle",
+                 "current_plan_to_new_plan", "plain_attached"):
+        acceptance = "attached"                 # current_plan_only: only the destination is missing
+    elif shape == "quoted_to_follow":
+        acceptance = "to follow"
+    at = f"chez {inst}, compte {account}" if fr else f"at {inst}, account {account}"
+    if shape == "negated_vehicle":
+        other = rng.choice([v for v in vehicles if v != vehicle])
+        ask = rng.choice([f"Veuillez transférer ma valeur dans {say(vehicle)}, et non dans {say(other)}, {at}.",
+                          f"Je choisis {say(vehicle)} plutôt que {say(other)} pour le transfert de ma valeur, {at}.",
+                          f"Pas {say(other)} : je veux transférer ma valeur dans {say(vehicle)} {at}."]) if fr else \
+            rng.choice([f"Please transfer my value to {say(vehicle)}, not {say(other)}, {at}.",
+                        f"I choose {say(vehicle)} rather than {say(other)} for the transfer of my value, {at}.",
+                        f"Not {say(other)}: I want my value transferred to {say(vehicle)} {at}."])
+    elif shape == "current_plan_only":
+        dest, institution, acct = None, None, None
+        old = rng.choice(GROUND_OLD_PLAN[fr])
+        ask = rng.choice([f"Je souhaite transférer ma valeur hors de {old}.", f"Veuillez sortir ma valeur de {old}."]) \
+            if fr else rng.choice([f"I would like to transfer my value out of {old}.", f"Please move my value out of {old}."])
+        ask = ask.replace("de le ", "du ")
+    elif shape in ("current_plan_and_vehicle", "current_plan_to_new_plan"):
+        old = rng.choice(GROUND_OLD_PLAN[fr])
+        if shape == "current_plan_to_new_plan":
+            dest = "plan"
+            where = rng.choice(GROUND_NEW_PLAN[fr])
+        else:
+            where = say(vehicle)
+        ask = (f"Veuillez transférer ma valeur de {old} vers {where}, {at}.".replace("de le ", "du ") if fr else
+               f"Please transfer my value from {old} to {where}, {at}.")
+    else:
+        ask = rng.choice([f"Je choisis de transférer ma valeur dans {say(vehicle)} {at}.",
+                          f"Veuillez transférer ma valeur de transfert dans {say(vehicle)} {at}."]) if fr else \
+            rng.choice([f"I choose to transfer my value to {say(vehicle)} {at}.",
+                        f"Please transfer my transfer value to {say(vehicle)} {at}."])
+    accept = {"attached": rng.choice(GROUND_ATTACHED[fr]), "to follow": rng.choice(GROUND_TO_FOLLOW[fr]),
+              None: rng.choice(GROUND_NEGATED[fr]) if shape == "negated_acceptance" else ""}[acceptance]
+    dob = date.fromisoformat(m["dob"])
+    say_dob = rng.random() < 0.8
+    ident = [f"No de participant : {m['member_no']}." if fr else f"Member number: {m['member_no']}."]
+    if say_dob:
+        ident.append(f"Date de naissance : {say_date(dob, lang, rng)}." if fr else f"Date of birth: {say_date(dob, lang, rng)}.")
+    ref = rng.choice(["Référence de mon relevé : {REF}." if fr else "My statement's reference: {REF}.",
+                      "Réf. : {REF}" if fr else "Ref.: {REF}"])
+    greet = rng.choice(["Bonjour,", "Madame, Monsieur,"]) if fr else rng.choice(["Hello,", "Dear plan administrator,"])
+    sign = (rng.choice(["Merci,", "Cordialement,"]) if fr else rng.choice(["Thanks,", "Regards,"])) + f"\n{m['given']} {m['surname']}"
+    own = greet + "\n\n" + " ".join(p for p in [ref, ask, accept] + ident if p) + "\n\n" + sign
+    quoted = shape.startswith("quoted") or (shape == "negated_acceptance" and rng.random() < 0.5)
+    style = rng.choice(["gmail", "outlook", "header", "apple"]) if quoted else None
+    if shape == "quoted_below_silent":
+        style = rng.choice(["gmail", "apple"])                        # a reply written under a ">" quote
+        body = quote_desk_mail(m["lang"], style) + "\n\n" + own
+    elif quoted:
+        body = own + "\n\n" + quote_desk_mail(m["lang"], style)
+    else:
+        body = own
+    subj = DESK_MAIL[m["lang"]][0]
+    subject = (("RE : " if m["lang"] == "fr" else "Re: ") + subj) if quoted or shape == "quoted_below_silent" else \
+        ("Ma réponse à mon relevé" if fr else "My answer to my statement")
+    message = {"channel": "email", "from": m["email"], "subject": subject, "body": body}
+    expect = {"request_type": "election", "case_ref": "{REF}", "member_no": m["member_no"], "surname": m["surname"],
+              "date_of_birth": m["dob"] if say_dob else None, "choice": "transfer", "destination_type": dest,
+              "institution": institution, "account_no": acct, "acceptance": acceptance, "has_question": False,
+              "language": lang}
+    return {"id": f"{i + 1:04d}", "kind": shape, "member_no": m["member_no"], "message": message,
+            "expect_fields": expect, "expect_approvable": shape in GROUND_APPROVABLE, "transfer_right": True,
+            "reading": "election", "quote_style": style}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--members", required=True, help="members.json the old system is seeded with")
@@ -319,23 +658,46 @@ def main():
     if len(members) != hi - lo + 1:
         raise SystemExit(f"the members file holds {len(members)} of members {lo}-{hi}: regenerate it (members/generate.py)")
     used, out, tries = set(), [], 0
-    term = a.split in TERM_SPLITS
+    if a.split in TRANSFER_SPLITS:             # members with a transfer right, in turn, two or three answers each
+        pool = []
+        for m in members:
+            if not m.get("employment_last_day"):
+                continue
+            dob, last = date.fromisoformat(m["dob"]), date.fromisoformat(m["employment_last_day"])
+            if last <= nrd(dob).replace(year=nrd(dob).year - 10):
+                pool.append(m)
+        rng.shuffle(pool)
+        builder = build_ground if a.split == "elect_ground" else build_transfer
+        out = [builder(pool[i % len(pool)], i, rng) for i in range(a.n)]
+        with open(a.out, "w", encoding="utf-8") as f:
+            json.dump({"_fictional": "Invented requests; no real person.", "split": a.split, "seed": SEEDS[a.split],
+                       "requests": out}, f, ensure_ascii=False, indent=1)
+        print(f"{a.split}: {len(out)} answers from {len(pool)} members, " + ", ".join(
+            f"{v} {k}" for k, v in sorted(Counter(r["kind"] for r in out).items())))
+        return
+    term, elect = a.split in TERM_SPLITS, a.split in ELECT_SPLITS
+    if elect:                                  # one answer per member, from those with a last day on record
+        members = [m for m in members if m.get("employment_last_day")]
     while len(out) < a.n and tries < 20000:
         tries += 1
-        kind = rng.choice(TERM_KINDS if term else KINDS)
+        kind = rng.choice(ELECT_KINDS if elect else TERM_KINDS if term else KINDS)
         m = rng.choice(members)
         if m["member_no"] in used:
             if len(used) >= len(members):
                 break
             continue
-        r = (build_term if term else build)(m, kind, rng, len(out) + 1)
+        r = (build_elect if elect else build_term if term else build)(m, kind, rng, len(out) + 1)
         if r:
             used.add(m["member_no"])
             out.append(r)
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump({"_fictional": "Invented requests; no real person.", "split": a.split, "seed": SEEDS[a.split],
                    "requests": out}, f, ensure_ascii=False, indent=1)
-    print(f"{a.split}: {len(out)} requests, {sum(r['expect_route'] == 'clean' for r in out)} labelled clean")
+    if elect:
+        print(f"{a.split}: {len(out)} answers, " + ", ".join(f"{v} {k}" for k, v in sorted(
+            Counter(r["kind"] for r in out).items())))
+    else:
+        print(f"{a.split}: {len(out)} requests, {sum(r['expect_route'] == 'clean' for r in out)} labelled clean")
 
 
 if __name__ == "__main__":

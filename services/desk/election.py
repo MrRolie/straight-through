@@ -36,6 +36,118 @@ SPOUSE_FOLLOWS = {"lira": "r. 6 s. 29(3), (5)", "lif": "r. 6 s. 19(4)", "annuity
 ENTRY = {"transfer": "X", "deferred": "D", "refund": "B"}       # the old system's dossier types (section 12.7)
 REF = re.compile(r"\bST\s?-?\s?([0-9A-F]{16})\b", re.IGNORECASE)
 
+# The words that support a transfer's fields as the model read them from a message (section 12.5): the vehicle's
+# names and acronyms as r. 6 and the plan's forms write them, in English and French, and the acceptance's status.
+# A value the member's own words do not support counts as not stated (a stop, section 12.4), as a date the model read
+# must be written in the message (calc.written). Matched on the member's own words (own_words), lowercased, accents
+# kept, apostrophes made plain, a negated word not counted (says).
+VEHICLE_WORDS = {
+    "lira": [r"\blira\b", r"\bcri\b", r"locked[- ]in retirement account", r"compte de retraite immobilis"],
+    "lif": [r"\blif\b", r"\bfrv\b", r"life income fund", r"fonds de revenu viager"],
+    "annuity": [r"\bannuit", r"contrat de rente", r"\bassureur\b", r"\binsurer\b",
+                # a life annuity bought (eval-elect_transfer-20261201T205403Z, answer 0048): rente(s) viagère(s)
+                # achetée(s), l'achat d'une rente viagère, acheter une rente viagère, une rente viagère que j'achète
+                r"\brentes? viagères?\b[^.;]{0,40}\bach[eè]t", r"\bachat\b[^.;]{0,20}\brentes? viagères?",
+                r"\bach[eè]t\w*[^.;]{0,20}\brentes? viagères?"],
+    # Another plan: the receiving one, never the plan being left. A plan word with a new, next, future, other or
+    # receiving employer, or a new or other plan; "my employer's pension plan" alone is the plan the member leaves.
+    "plan": [r"\b(new|next|future|other|another) employer'?s (registered )?(pension )?plan",
+             r"\b(pension )?plan (of|at|with) (my|the|a) (new|next|future|other|another) employer",
+             r"\b(another|other|new|receiving) (registered )?pension plan", r"\breceiving plan\b",
+             r"\brégime\b[^.;,:]{0,40}\b(de|d'|du) (mon |ma |un |une |l')?(nouvel|nouveau|nouvelle|futur|prochain|autre) employeur",
+             r"\b(autre|nouveau) régime (complémentaire )?de retraite", r"\brégime d'accueil\b"],
+    "vrsp": [r"\bvrsp\b", r"\brver\b", r"voluntary retirement savings plan", r"régime volontaire d'épargne[- ]retraite"],
+}
+ACCEPTANCE_WORDS = {
+    "attached": [r"\battach", r"\benclos", r"ci-joint", r"\bjointe?s?\b", r"pièce jointe", r"\bannex"],
+    "to follow": [r"\bwill follow\b", r"\bto follow\b", r"\bto come\b", r"\blater\b", r"\bwill (send|forward)",
+                  r"\bonce i (have|get|receive)", r"\bsuivra\b", r"à suivre", r"à venir", r"plus tard",
+                  r"\benverrai\b", r"dès que je l'aurai", r"dès que je la recevrai", r"fera parvenir",
+                  r"\bwill come\b", r"\bviendra\b", r"\bva venir\b"],
+}
+
+
+# What a reply quotes is not the member's own words: the desk's own mail says "is attached" / "ci-joint". A line
+# starting with ">" is quoted. The quoted original starts at an attribution line ("On ... wrote:", "Le ... a
+# écrit :", or a line with an address ending "wrote:" / "a écrit :", possibly wrapped over two lines), a forwarded
+# header ("-----Original Message-----", a From/De line followed by a Sent, Date, To or Subject line, also as Gmail
+# writes them in bold, "*From:*"), or a rule line alone (ten or more "_", "-" or "="). It runs to the end unless what
+# follows it is ">"-quoted (then only those lines are dropped, so a reply written below the quote keeps its words).
+# A space here is any space but a line break: French mail puts a no-break or narrow no-break space before a colon.
+QUOTE_START = re.compile(
+    r"^[^\S\n]*(?:"
+    r"on\b[^\n]{0,200}(?:\n[^\n]{0,200})?\bwrote[^\S\n]*:[^\S\n]*$"
+    r"|le\b[^\n]{0,200}(?:\n[^\n]{0,200})?\ba écrit[^\S\n]*:[^\S\n]*$"
+    r"|[^\n]{0,200}@[^\n]{0,200}\b(?:wrote|a écrit)[^\S\n]*:[^\S\n]*$"
+    r"|[^\n]{0,200}\n[^\S\n]*<?[^\s@<>]+@[^\n]{0,200}\b(?:wrote|a écrit)[^\S\n]*:[^\S\n]*$"
+    r"|-{2,}[^\S\n]*(?:original message|message d'origine|forwarded message|message transféré)[^\S\n]*-{2,}"
+    r"|\*?(?:from|de)\*?[^\S\n]*:\*?[^\n]*\n[^\S\n]*\*?(?:sent|envoyé|date|to|à|subject|objet)\*?[^\S\n]*:"
+    r"|(?:_{10,}|-{10,}|={10,})[^\S\n]*$"
+    r")", re.IGNORECASE | re.MULTILINE)
+# A word for the field counts only if no negation stands before it in its clause: "not attached", "pas jointe", "a
+# LIF, not a LIRA", "plutôt qu'un CRI", "no acceptance letter attached", "Je n'ai pas encore la lettre d'acceptation
+# jointe". A clause ends at punctuation or at "and", "but", "et", "mais" ("I do not want to keep it and transfer it to
+# a LIRA" names a LIRA). "no" counts unless a number, a period or "de" follows it ("compte no 12", "No de
+# participant").
+NEGATION = re.compile(r"\b(?:not|never|without|cannot|unable|neither|nor|rather than|instead of|pas|jamais|sans|"
+                      r"aucune?|ni|plutôt qu(?:e|')|au lieu d(?:e|')|non)\b|n't\b"
+                      r"|\bno\b(?![^\S\n]*[\d.:#°]|[^\S\n]+de\b)")
+CLAUSE_END = re.compile(r"[.;:!?,\n()]|\b(?:and|but|et|mais)\b")
+
+
+def desk_patterns(texts):
+    """Patterns for the desk's own sentences (its mails, the statement an answer names): a member who pastes them
+    without a quote mark has not written them. "§" in a text stands for a value that varies (a reference, a year).
+    Sentences of 20 characters or more, split at line breaks and at a sentence's end; HTML tags are line breaks."""
+    out = []
+    for text in texts or ():
+        t = html.unescape(re.sub(r"<[^>]+>", "\n", text or "")).replace("’", "'")
+        for s in re.split(r"\n+|(?<=[.!?])\s+", t):
+            words = s.split()
+            if len(" ".join(words)) >= 20:
+                out.append(r"[^\S\n]*\n?[^\S\n]*".join(re.escape(w).replace("§", r"\S+?") for w in words))
+    return out
+
+
+def own_words(text, desk_texts=()):
+    """The member's own words in a message: its text less what it quotes (QUOTE_START, ">" lines) and less any of
+    the desk's own sentences pasted into it (desk_patterns)."""
+    t = (text or "").replace("\r\n", "\n").replace("’", "'")
+    m = QUOTE_START.search(t)
+    if m:
+        rest = [ln for ln in t[m.end():].split("\n") if ln.strip()]
+        quoted_below = rest and rest[0].lstrip().startswith(">")
+        t = t[:m.start()] + ("\n" + t[m.end():] if quoted_below else "")
+    t = "\n".join(ln for ln in t.split("\n") if not ln.lstrip().startswith(">"))
+    for p in desk_patterns(desk_texts):
+        t = re.sub(p, " ", t, flags=re.IGNORECASE)
+    return t
+
+
+def says(text, words):
+    """Whether one of the words occurs, not negated, in the text (lowercased, accents kept, apostrophes made plain)."""
+    t = (text or "").lower().replace("’", "'")
+    for w in words:
+        for m in re.finditer(w, t):
+            start = max((c.end() for c in CLAUSE_END.finditer(t, 0, m.start())), default=0)
+            if not NEGATION.search(t[start:m.start()]):
+                return True
+    return False
+
+
+def unsupported(x, text, desk_texts=()):
+    """The transfer fields the model read that the member's own words do not support: [(field, value, why)]."""
+    out = []
+    text = own_words(text, desk_texts)
+    dest, acc = x.get("destination_type"), x.get("acceptance")
+    if dest in VEHICLE_WORDS and not says(text, VEHICLE_WORDS[dest]):
+        out.append(("destination", dest, "no word for it in the message"))
+    if acc in ACCEPTANCE_WORDS and not says(text, ACCEPTANCE_WORDS[acc]):
+        out.append(("acceptance", acc, "no word for it in the message"))
+    elif acc == "attached" and says(text, ACCEPTANCE_WORDS["to follow"]):
+        out.append(("acceptance", acc, "the message also says it will come later"))
+    return out
+
 
 # ---------- the reference ----------
 
@@ -156,6 +268,13 @@ def assess(x, member, received, reasons, ctx, text=None):
         elif x.get("acceptance") == "attached":
             flags.append("the desk holds no attachment: the reviewer confirms the receiving institution's acceptance "
                          "is on file (R21; plan 9.13)")
+        if text is not None:                     # read by the model from a message; a form's dropdown is the member's own
+            # A field the member's words do not support counts as not stated: stop 7 (the destination, Act s. 98) or
+            # stop 8 (the acceptance, R21, plan 9.13), section 12.4.
+            for field, value, why in unsupported(x, text, ctx.get("desk_texts")):
+                stops.append(f"the {field} read ({value}) is not supported by the member's own words ({why}): it "
+                             f"counts as not stated; ask the member to state it "
+                             f"({'Act s. 98' if field == 'destination' else 'R21, plan 9.13'})")
         if member.get("spouse"):
             if readings.SPOUSE_CONSENT_REQUIRED:
                 stops.append("a spouse is on record and the spouse's consent is required (R24 as ruled)")

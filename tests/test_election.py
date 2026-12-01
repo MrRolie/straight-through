@@ -218,6 +218,245 @@ class SharedGuards(unittest.TestCase):
         self.assertIn("no member number stated (plan 8.3)", reasons)
 
 
+class Grounding(unittest.TestCase):
+    """docs/termination.md 12.4 stop 7 and 8: a transfer's vehicle and its acceptance, as the model read them, must be
+    supported by the member's own words, as a date the model read must be written in the message. Otherwise the field
+    counts as not stated: a stop names it and asks the member to state it, and there is no approve control. The
+    wordings below are written here, apart from the desk's word lists and from the generator's."""
+
+    def read(self, text, **over):
+        """The grounding stops; and every grounding remark in the reasons, which must be empty when none is due."""
+        x = answer(**over)
+        route, reasons, k = run(x, source="email", text=f"Subject: Ma réponse {REF}\n\n{text}", free_text=text)
+        stops = [s for s in k["stops"] if "not supported by the member's own words" in s]
+        if stops:
+            self.assertFalse(election.drafted(k))
+            self.assertTrue(all("ask the member to state it" in s for s in stops), stops)
+        self.remarks = [r for r in reasons if "not supported by the member's own words" in r]
+        return stops
+
+    def clean(self, text, **over):
+        self.read(text, **over)
+        return self.remarks
+
+    def test_the_held_out_vrsp_read_as_a_lira(self):
+        """eval-elect_heldout-20261201T202604Z, answer 0021 (its member's number and birth date left out)."""
+        text = ("Bonjour,\n\nVoici ma réponse à mon relevé. Je choisis de transférer la valeur de ma rente dans le compte "
+                "immobilisé de mon RVER chez Banque du Haut-Saint-Ours, compte no RVER-7175-585. Vous trouverez ci-joint "
+                "la lettre d'acceptation de l'institution.\n\nCordialement,\nLuc Pelletier")
+        got = self.read(text, destination_type="lira")
+        self.assertTrue(any("destination read (lira)" in r for r in got), got)
+        self.assertEqual(self.clean(text, destination_type="vrsp"), [])
+
+    def test_an_english_vrsp_read_as_a_lira(self):
+        text = ("Please move my transfer value into the locked-in account of my VRSP with Banque du Haut-Saint-Ours, "
+                "account RV-0042. The acceptance letter is enclosed.")
+        self.assertTrue(any("destination read (lira)" in r for r in self.read(text, destination_type="lira")))
+        self.assertEqual(self.clean(text, destination_type="vrsp"), [])
+
+    def test_an_acceptance_that_will_follow_read_as_attached(self):
+        for text in ("I want my value transferred to a LIRA at Fiducie Pointe-Grise, account 88-1. The institution "
+                     "will send its acceptance later.",
+                     "Je transfère ma valeur dans un CRI chez Fiducie Pointe-Grise, compte 88-1. La lettre "
+                     "d'acceptation suivra."):
+            with self.subTest(text=text[:30]):
+                got = self.read(text, acceptance="attached")
+                self.assertTrue(any("acceptance read (attached)" in r for r in got), got)
+                self.assertEqual(self.clean(text, acceptance="to follow"), [])
+
+    def test_an_acceptance_attached_read_as_to_follow(self):
+        for text in ("Transfer to my LIRA at Fiducie Pointe-Grise, account 88-1; their acceptance is attached.",
+                     "Transfert dans mon CRI chez Fiducie Pointe-Grise, compte 88-1 : l'acceptation est jointe."):
+            with self.subTest(text=text[:30]):
+                self.assertEqual(self.clean(text, acceptance="attached"), [])
+                got = self.read(text, acceptance="to follow")
+                self.assertTrue(any("acceptance read (to follow)" in r for r in got), got)
+
+    def test_every_vehicle_in_both_languages(self):
+        said = {"lira": ["a LIRA", "a locked-in retirement account", "un CRI", "un compte de retraite immobilisé"],
+                "lif": ["a LIF", "a life income fund", "un FRV", "un fonds de revenu viager"],
+                "annuity": ["an annuity contract with an insurer", "une rente achetée auprès d'un assureur (contrat de rente)"],
+                "plan": ["the pension plan of my new employer", "le régime de retraite de mon nouvel employeur"],
+                "vrsp": ["my VRSP's locked-in account", "le compte immobilisé de mon RVER"]}
+        order = list(said)
+        for vehicle, phrases in said.items():
+            other = order[(order.index(vehicle) + 1) % len(order)]
+            for p in phrases:
+                text = f"Transfer my value to {p} at Fiducie Pointe-Grise, account 88-1. Acceptance attached."
+                with self.subTest(phrase=p):
+                    self.assertEqual(self.clean(text, destination_type=vehicle), [])
+                    self.assertTrue(any(f"destination read ({other})" in r
+                                        for r in self.read(text, destination_type=other)), (p, other))
+
+    def test_a_purchased_life_annuity_in_french(self):
+        """eval-elect_transfer-20261201T205403Z, answer 0048: "une rente viagère achetée", read right as an annuity,
+        was flagged; its plural and close forms are annuity wording too."""
+        for p in ("une rente viagère achetée", "des rentes viagères achetées", "l'achat d'une rente viagère",
+                  "acheter une rente viagère", "une rente viagère que j'achète"):
+            text = f"Je transfère ma valeur pour {p} chez Assurances Héron-Bleu, compte 51-2. Acceptation ci-jointe."
+            with self.subTest(phrase=p):
+                self.assertEqual(self.clean(text, destination_type="annuity"), [])
+                self.assertTrue(any("destination read (lif)" in s for s in self.read(text, destination_type="lif")))
+
+    # A reply quoting the statement mail as mail clients do: the desk's own words say "is attached" / "ci-joint".
+    QUOTES = {
+        "gmail en": "On Tue, Dec 1, 2026 at 1:05 PM Plan administration <plan@desk.example.test> wrote:\n> Hello,\n>\n"
+                    "> Your statement on the end of active membership is attached.\n>\n> FICTIONAL plan, software demonstration.",
+        "gmail en, wrapped": "On Tue, Dec 1, 2026 at 1:05 PM Plan administration\n<plan@desk.example.test> wrote:\n\n"
+                             "> Your statement on the end of active membership is attached.",
+        "outlook en": "-----Original Message-----\nFrom: Plan administration <plan@desk.example.test>\nSent: Tuesday, "
+                      "December 1, 2026 1:05 PM\nSubject: Statement on the end of active membership\n\nHello,\n\nYour "
+                      "statement on the end of active membership is attached.",
+        "outlook header en": "From: Plan administration <plan@desk.example.test>\nSent: December 1, 2026\nTo: Luc\n"
+                             "Subject: Statement on the end of active membership\n\nYour statement is attached.",
+        "gmail fr": "Le mar. 1 déc. 2026, à 13 h 05, Administration du régime <plan@desk.example.test> a écrit :\n"
+                    "> Bonjour,\n>\n> Vous trouverez ci-joint votre relevé de fin de participation active.",
+        "outlook fr": "-----Message d'origine-----\nDe : Administration du régime <plan@desk.example.test>\nEnvoyé : 1er "
+                      "décembre 2026 13:05\nObjet : Relevé de fin de participation active\n\nBonjour,\n\nVous trouverez "
+                      "ci-joint votre relevé de fin de participation active.",
+        "bare quote": "> Your statement on the end of active membership is attached.",
+    }
+
+    def test_a_reply_quoting_the_statement_mail(self):
+        """An agent review of 3af6625: the quoted "is attached" grounded an acceptance the member never stated. Quoted
+        text is not the member's own words; the member's words above or below the quote still count."""
+        own = "Please transfer my value to my LIRA at Fiducie Pointe-Grise, account 88-1."
+        for name, quote in self.QUOTES.items():
+            with self.subTest(quote=name):
+                text = f"{own}\n\nThanks,\nLuc\n\n{quote}"
+                got = self.read(text, acceptance="attached")
+                self.assertTrue(any("acceptance read (attached)" in s for s in got), got)
+                self.assertEqual(self.clean(f"{own} The acceptance letter is attached.\n\n{quote}",
+                                            acceptance="attached"), [])
+        below = f"{self.QUOTES['gmail en']}\n\n{own}"                         # written under the quote
+        self.assertTrue(any("acceptance read (attached)" in s for s in self.read(below, acceptance="attached")))
+        self.assertEqual(self.clean(below + " The acceptance letter is attached.", acceptance="attached"), [])
+        quoted_vehicle = "> Would a LIRA suit me?\n\nTransfer my value to a life income fund, account 88-1. Acceptance attached."
+        self.assertTrue(any("destination read (lira)" in s for s in self.read(quoted_vehicle, destination_type="lira")))
+        self.assertEqual(self.clean(quoted_vehicle, destination_type="lif"), [])
+
+    def test_outlook_headers_with_french_spaces(self):
+        """French mail puts a no-break space (U+00A0) or a narrow no-break space (U+202F) before a colon: an Outlook
+        header "De : ... Envoyé : ... Objet :" written so is still a quote; so is an English header whose second
+        line is "To:" or "Subject:" rather than "Sent:". Found after eval-elect_ground-20261201T214438Z."""
+        body = "\n\nBonjour,\n\nVous trouverez ci-joint votre relevé de fin de participation active."
+        quotes = {f"fr {name}": (f"De{sp}: Administration du régime <plan@desk.example.test>\nEnvoyé{sp}: 1er décembre "
+                                 f"2026 13:05\nÀ{sp}: vous\nObjet{sp}: Relevé de fin de participation active" + body)
+                  for name, sp in (("no-break space", " "), ("narrow no-break space", " "))}
+        quotes["fr no-break space, Objet second"] = ("De : Administration du régime <plan@desk.example.test>\n"
+                                                    "Objet : Relevé" + body)
+        quotes["en From/To/Subject"] = ("From: Plan administration <plan@desk.example.test>\nTo: Luc\nSubject: "
+                                        "Statement\n\nHello,\n\nYour statement on the end of active membership is "
+                                        "attached.")
+        quotes["en From/Sent/Subject"] = ("From: Plan administration <plan@desk.example.test>\nSent: Tuesday\n"
+                                          "Subject: Statement\n\nYour statement is attached.")
+        own = "Transférez ma valeur dans mon CRI chez Fiducie Pointe-Grise, compte 88-1."
+        for name, quote in quotes.items():
+            with self.subTest(quote=name):
+                got = self.read(f"{own}\n\nMerci,\nLuc\n\n{quote}", acceptance="attached")
+                self.assertTrue(any("acceptance read (attached)" in s for s in got), got)
+                self.assertEqual(self.clean(f"{own} L'acceptation est jointe.\n\n{quote}", acceptance="attached"), [])
+
+    def test_a_negated_acceptance(self):
+        for text in ("Transfer to my LIRA, account 88-1. The acceptance letter is not attached; I do not have it yet.",
+                     "Transfer to my LIRA, account 88-1. I haven't attached the institution's acceptance.",
+                     "Transfert dans mon CRI, compte 88-1. La lettre d'acceptation n'est pas jointe.",
+                     "Transfert dans mon CRI, compte 88-1. Je n'ai pas joint la lettre d'acceptation."):
+            with self.subTest(text=text[30:]):
+                got = self.read(text, acceptance="attached")
+                self.assertTrue(any("acceptance read (attached)" in s for s in got), got)
+        for text in ("I do not have the account number at hand, but the acceptance letter is attached. LIRA, account 88-1.",
+                     "Je n'ai pas d'autre question. Transfert dans mon CRI, compte 88-1 : l'acceptation est ci-jointe."):
+            with self.subTest(text=text[:30]):
+                self.assertEqual(self.clean(text, acceptance="attached"), [])
+
+    def test_a_negation_anywhere_before_in_its_clause(self):
+        """An agent review of 4abb929 (L3): a negation further back than a few words, or a bare "no" before the noun,
+        still negates; "will come" / "viendra" is a word for later."""
+        own = "Transfer my value to my LIRA at Fiducie Pointe-Grise, account 88-1. "
+        for text in ("There is no acceptance letter attached.",
+                     "I do not have the institution's signed acceptance attached.",
+                     "Aucune lettre d'acceptation jointe.",
+                     "Je n'ai pas encore la lettre d'acceptation jointe.",
+                     "Attached is my ID; the acceptance will come from the bank.",
+                     "Ci-joint ma pièce d'identité ; l'acceptation viendra de la banque."):
+            with self.subTest(text=text):
+                got = self.read(own + text, acceptance="attached")
+                self.assertTrue(any("acceptance read (attached)" in s for s in got), got)
+        for text in ("I have no question; the acceptance letter is attached.",
+                     "I do not have the account number at hand but the acceptance letter is attached.",
+                     "Je n'ai pas d'autre question et la lettre d'acceptation est jointe.",
+                     "No de participant : VB100368. Lettre d'acceptation ci-jointe.",
+                     "Member no 368. The acceptance letter is attached."):
+            with self.subTest(text=text):
+                self.assertEqual(self.clean(own + text, acceptance="attached"), [])
+        text = "I do not want to keep my pension and transfer it to a LIRA, account 88-1. Acceptance attached."
+        self.assertEqual(self.clean(text, destination_type="lira"), [])
+
+    def test_more_quote_styles(self):
+        """An agent review of 4abb929: an attribution with an address and no "On", Gmail's bold "*From:*" header, and a
+        rule line alone before the quote are quotes too."""
+        body = "Hello,\n\nYour statement on the end of active membership is attached."
+        quotes = {
+            "name and address wrote": f"Pension desk <desk@valbrume.example.test> wrote:\n\n{body}",
+            "address wrapped, wrote": f"Pension desk\n<desk@valbrume.example.test> wrote:\n\n{body}",
+            "address, a écrit": ("Administration du régime <desk@valbrume.example.test> a écrit :\n\nBonjour,\n\nVous "
+                                 "trouverez ci-joint votre relevé de fin de participation active."),
+            "gmail bold header": f"*From:* Pension desk <desk@valbrume.example.test>\n*Sent:* Tuesday\n\n{body}",
+            "underscore rule": f"________________________________\n{body}",
+            "dash rule": f"--------------------------\n{body}",
+        }
+        own = "Please transfer my value to my LIRA at Fiducie Pointe-Grise, account 88-1."
+        for name, quote in quotes.items():
+            with self.subTest(quote=name):
+                got = self.read(f"{own}\n\nThanks,\nLuc\n\n{quote}", acceptance="attached")
+                self.assertTrue(any("acceptance read (attached)" in s for s in got), got)
+                self.assertEqual(self.clean(f"{own} The acceptance letter is attached.\n\n{quote}",
+                                            acceptance="attached"), [])
+
+    def test_a_negated_vehicle(self):
+        for text, said, denied in (
+                ("Transfer my value to a life income fund (LIF), not a LIRA, account 88-1. Acceptance attached.", "lif", "lira"),
+                ("Transfer my value to a LIF rather than a LIRA, account 88-1. Acceptance attached.", "lif", "lira"),
+                ("Transférez ma valeur dans un FRV, pas dans un CRI, compte 88-1. Acceptation ci-jointe.", "lif", "lira"),
+                ("Transférez ma valeur dans un CRI plutôt qu'un FRV, compte 88-1. Acceptation ci-jointe.", "lira", "lif")):
+            with self.subTest(text=text[:50]):
+                self.assertEqual(self.clean(text, destination_type=said), [])
+                got = self.read(text, destination_type=denied)
+                self.assertTrue(any(f"destination read ({denied})" in s for s in got), got)
+
+    def test_the_plan_being_left_is_not_another_plan(self):
+        """r. 6 s. 28(1): the value goes to ANOTHER pension plan; the plan the member leaves names no destination."""
+        for text in ("Please transfer my value out of my employer's pension plan, account 88-1. Acceptance attached.",
+                     "I want my value transferred out of the pension plan of my employer. Acceptance attached.",
+                     "Je veux transférer ma valeur hors du régime de retraite de mon employeur. Acceptation ci-jointe.",
+                     "Je veux transférer ma valeur hors du régime de retraite de la Ferronnerie. Acceptation ci-jointe.",
+                     "Please transfer my value to my new employer, account 88-1. Acceptance attached."):
+            with self.subTest(text=text[:60]):
+                got = self.read(text, destination_type="plan")
+                self.assertTrue(any("destination read (plan)" in s for s in got), got)
+        for text in ("Please transfer my value out of my employer's pension plan into my new employer's pension plan, "
+                     "account 88-1. Acceptance attached.",
+                     "Transférez ma valeur du régime de mon ancien employeur au régime de retraite de mon nouvel "
+                     "employeur, compte 88-1. Acceptation ci-jointe.",
+                     "Transfer it to the receiving plan of my next job: another registered pension plan, account 88-1. "
+                     "Acceptance attached."):
+            with self.subTest(text=text[:60]):
+                self.assertEqual(self.clean(text, destination_type="plan"), [])
+
+    def test_the_rule_is_attributed_as_the_projects_reading(self):
+        """The stop is the project's reading, shown to the author; the documentation says so in those words."""
+        doc = open(os.path.join(ROOT, "docs", "termination.md"), encoding="utf-8").read()
+        para = doc[doc.index("A transfer's vehicle and its acceptance, when the model read them"):doc.index("### 12.6")]
+        self.assertIn("the project's reading of plan 9.13", " ".join(para.split()))
+        self.assertIn("shown to the author", " ".join(para.split()))
+
+    def test_a_form_is_not_grounded(self):
+        """The form's dropdown is the member's own field: nothing the model read."""
+        reasons = run(answer(destination_type="vrsp"))[1]
+        self.assertFalse(any("own words" in r for r in reasons))
+
+
 class Settings(unittest.TestCase):
     """Each reading is one setting in readings.py: a different ruling is a one-line change."""
 
@@ -446,6 +685,79 @@ class Desk(unittest.TestCase):
         con = self.desk.update(cid, route=route, reasons=reasons, calc=k, state="in_review")
         con.commit()
         return self.desk.get(cid)
+
+    def test_an_unsupported_transfer_field_cannot_be_approved(self):
+        """docs/termination.md 12.4 stops 7 and 8: a vehicle or an acceptance the member's words do not support has no
+        approve control, and an approval sent anyway is refused."""
+        cases = {
+            "vehicle": ("Je transfère ma valeur dans le compte immobilisé de mon RVER chez Banque du Haut-Saint-Ours, "
+                        "compte 7175. L'acceptation est ci-jointe.", {"destination_type": "lira"}),
+            "acceptance not mentioned": ("Please transfer my value to my LIRA at Fiducie Pointe-Grise, account 88-1.",
+                                         {"acceptance": "attached"}),
+            "acceptance later": ("Please transfer my value to my LIRA at Fiducie Pointe-Grise, account 88-1. The "
+                                 "acceptance is attached to a letter they will send later.", {"acceptance": "attached"}),
+            "acceptance only in the quoted statement mail": (
+                "Please transfer my value to my LIRA at Fiducie Pointe-Grise, account 88-1.\n\nOn Tue, Dec 1, 2026 at "
+                "1:05 PM Plan administration <plan@desk.example.test> wrote:\n> Hello,\n>\n> Your statement on the end of "
+                "active membership is attached.", {"acceptance": "attached"}),
+            "acceptance negated": ("Please transfer my value to my LIRA at Fiducie Pointe-Grise, account 88-1. The "
+                                   "acceptance letter is not attached.", {"acceptance": "attached"}),
+            "the plan being left": ("Please transfer my value out of my employer's pension plan, account 88-1. The "
+                                    "acceptance letter is attached.", {"destination_type": "plan"}),
+        }
+        for n, (name, (body, over)) in enumerate(cases.items()):
+            with self.subTest(case=name):
+                self.desk.DB = os.path.join(self.tmp.name, f"g-{n}.sqlite")
+                self.desk.init()
+                self.case("sent", MEMBER, {"request_type": "termination"}, K, ref=REF, sent_ts="2026-12-01T18:00:00Z")
+                con = self.desk.db()
+                cur = con.execute(
+                    "INSERT INTO cases (request_id, ref, source, sender, subject, text, received, state, member, extracted,"
+                    " created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (f"<g{n}@members.example.test>", None, "email", MEMBER["email"], f"Answer {REF}", body, "2026-12-01",
+                     "looked_up", json.dumps(MEMBER), json.dumps(answer(date_of_birth=None, **over)), "t", "t"))
+                con.commit()
+                c = self.assess(cur.lastrowid)
+                self.assertTrue(any("not supported by the member's own words" in s for s in c["calc"]["stops"]),
+                                c["reasons"])
+                self.assertFalse(self.desk.drafted(c))
+                h = self.handler()
+                h.decide(c["id"], {"decision": "approve"})
+                self.assertEqual(h.got["status"], 409)
+                self.assertEqual(self.desk.get(c["id"])["state"], "in_review")
+
+    def test_the_desks_own_words_pasted_are_not_the_members(self):
+        """An agent review of 4abb929: the desk's sentences pasted into an answer with no quote mark (its statement
+        mail, its refund notice mail with a reference, a line of the statement the answer names) support nothing."""
+        k_js = dict(K, form="JS60")
+        own = "Please transfer my value to my LIRA at Fiducie Pointe-Grise, account 88-1."
+        pasted = {
+            "statement mail": "Your statement on the end of active membership is attached.",
+            "statement mail, French": "Vous trouverez ci-joint votre relevé de fin de participation active.",
+            "refund notice mail": ("The attached notice asks how the refund is to be made: please reply to the "
+                                   "committee within 30 days, quoting the reference ST-0123456789ABCDEF."),
+            "a line of the statement": "joint and survivor, 60% to the spouse, unreduced",
+        }
+        for n, (name, text) in enumerate(pasted.items()):
+            for own_says, stopped in (("", True), (" The acceptance letter is attached.", False)):
+                with self.subTest(pasted=name, own_says=own_says):
+                    self.desk.DB = os.path.join(self.tmp.name, f"p-{n}-{stopped}.sqlite")
+                    self.desk.init()
+                    self.case("sent", MEMBER, {"request_type": "termination"}, k_js, ref=REF,
+                              sent_ts="2026-12-01T18:00:00Z")
+                    con = self.desk.db()
+                    cur = con.execute(
+                        "INSERT INTO cases (request_id, ref, source, sender, subject, text, received, state, member,"
+                        " extracted, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (f"<p{n}@members.example.test>", None, "email", MEMBER["email"], f"Answer {REF}",
+                         f"{own}{own_says}\n{text}", "2026-12-01", "looked_up", json.dumps(MEMBER),
+                         json.dumps(answer(date_of_birth=None)), "t", "t"))
+                    con.commit()
+                    c = self.assess(cur.lastrowid)
+                    grounding = [s for s in c["calc"].get("stops") or [] if "own words" in s]
+                    self.assertEqual(bool(grounding), stopped, (c["reasons"], c["calc"].get("stops")))
+                    if stopped:
+                        self.assertFalse(self.desk.drafted(c))
 
     def test_wrong_member_cannot_be_approved(self):
         self.case("sent", OTHER, {"request_type": "termination"}, K, ref=REF, sent_ts="2026-12-01T18:00:00Z")

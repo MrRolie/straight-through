@@ -163,8 +163,26 @@ short videos, six stills and the two statements as mailed.
       reset renumbers. The retirement statement is unchanged (`tests/golden/`).
     - **One local clock.** `desk.arrival_date` and `first_event` give every legal date as the Québec calendar date
       (R27). The spike's answer sent at 20:48 local time was received "tomorrow" in UTC.
+    - **When it arrived (version 2.2).** `desk.arrival` dates a request by its own channel's time: an email by the
+      mail server's receipt time (`mailbox_facts` reads its INTERNALDATE), a form by n8n's `submittedAt`. Only when
+      neither can be read does it fall back to when the desk registered it, and it records that on the case
+      (`received_from`, `received_note`; `received_line` on the reviewer's page). The desk's own time was the wrong
+      instant: a day-90 answer that arrived at 23:50 and was registered after midnight was refused as day 91.
+      `tests/test_arrival.py`.
+    - **A transfer's vehicle and acceptance must be the member's own words (version 2.2).** `election.unsupported`
+      checks what the model read against `own_words(text)`: the message less what it quotes (">" lines, the original
+      under an attribution line, a forwarded header or a rule line), because the desk's own statement mail says
+      "is attached" and a reply quotes it, and less any of the desk's own sentences pasted without a mark
+      (`desk.desk_texts`: its mails and the statement the answer names). `says` skips a word with a negation before
+      it in its clause ("not attached", "no acceptance letter attached", "a LIF, not a LIRA"); another pension plan needs a new or other employer's plan, never the plan being
+      left. A field with no support is a stop (12.4, stops 7 and 8), so the model alone cannot put an approve control
+      on the reviewer's screen. The model still reads the whole message, quote included, since the reference may only
+      be there. Measured on `elect_ground`, a held-out split of quoted replies, negations and the plan being left
+      (README, "Transfers").
     - **The gateway's second reading** (`ELECTION_SYSTEM`), chosen by the desk (`model_kind`), so the measured prompt
-      is sent unchanged for every other request. Not measured (`docs/prompt-log.md`).
+      is sent unchanged for every other request. Measured from version 2.2: `labelled/generate.py` (`build_elect`)
+      writes answers with their labels, `harness/elections.py` sends them to a stack and scores the fields and the
+      reviewer's approve control (`docs/prompt-log.md`, 2026-12-01).
     - **`n8n/build_workflows.py`**: the answer form (`election-reply`) and the reading's kind. **`services/legacy/legacy.py`**
       takes the answer as a dossier of type X, D or B; nothing links it to the T dossier.
     - **`verify/election.py`** writes the window arithmetic again, from section 12.2.
