@@ -337,15 +337,21 @@ value on the day of application), the s. 8517 cash part (plan 9.9), the spouse o
 holds no attachment, so the reviewer confirms the institution's acceptance.
 
 A transfer's vehicle and its acceptance, when the model read them from a message, must be supported by the member's
-own words, the way each date it reads must be written there. The vehicle needs one of its names or acronyms in
-English or French (LIRA/CRI, LIF/FRV, annuity contract/contrat de rente, another employer's pension plan, VRSP/RVER);
+own words, the way each date it reads must be written there. The member's own words are the message less what it
+quotes: lines starting with ">", and the original under an "On ... wrote:" / "Le ... a écrit :" line or a forwarded
+header ("-----Original Message-----", "From: ... Sent:", "De : ... Envoyé :"), since the desk's own mail says "is
+attached" / "ci-joint". A word counts only if no negation stands just before it in the same clause ("not attached",
+"pas jointe", "a LIF, not a LIRA"). The vehicle needs one of its names or acronyms in English or French (LIRA/CRI,
+LIF/FRV, annuity contract/contrat de rente, VRSP/RVER) or, for another pension plan (r. 6 s. 28(1)), a plan of a new,
+next, future or other employer, a new or other plan, or a receiving plan: the plan the member is leaving names no
+destination;
 "attached" needs a word for enclosed now (attached, enclosed, ci-joint, jointe) and no word for later; "to follow"
 needs a word for later (will follow, later, suivra, à venir). A purchased life annuity ("une rente viagère achetée",
 its plural and close forms) is annuity wording. Otherwise the field counts as not stated: a hard stop (12.4, stop 7
 for the vehicle, stop 8 for the acceptance) names the field and the value read and asks the member to state it, and
-there is no approve control (`election.unsupported`; the word lists `VEHICLE_WORDS`, `ACCEPTANCE_WORDS`). The seat's
-decision of 2026-12-01, under plan 9.13 and the existing "no destination" stop. A form's dropdown is the member's own
-answer and is not checked this way.
+there is no approve control (`election.unsupported`; the word lists `VEHICLE_WORDS`, `ACCEPTANCE_WORDS`). The stop is
+the project's reading of plan 9.13 and of the existing "no destination" stop (2026-12-01), shown to the author with
+this change. A form's dropdown is the member's own answer and is not checked this way.
 
 ### 12.6 What is mailed (R25, R28)
 

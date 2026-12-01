@@ -38,8 +38,9 @@ REF = re.compile(r"\bST\s?-?\s?([0-9A-F]{16})\b", re.IGNORECASE)
 
 # The words that support a transfer's fields as the model read them from a message (section 12.5): the vehicle's
 # names and acronyms as r. 6 and the plan's forms write them, in English and French, and the acceptance's status.
-# A value the member's own words do not support is a reason the reviewer sees, as a date the model read must be
-# written in the message (calc.written). Matched on the lowercased text, accents kept, apostrophes made plain.
+# A value the member's own words do not support counts as not stated (a stop, section 12.4), as a date the model read
+# must be written in the message (calc.written). Matched on the member's own words (own_words), lowercased, accents
+# kept, apostrophes made plain, a negated word not counted (says).
 VEHICLE_WORDS = {
     "lira": [r"\blira\b", r"\bcri\b", r"locked[- ]in retirement account", r"compte de retraite immobilis"],
     "lif": [r"\blif\b", r"\bfrv\b", r"life income fund", r"fonds de revenu viager"],
@@ -48,9 +49,13 @@ VEHICLE_WORDS = {
                 # achetée(s), l'achat d'une rente viagère, acheter une rente viagère, une rente viagère que j'achète
                 r"\brentes? viagères?\b[^.;]{0,40}\bach[eè]t", r"\bachat\b[^.;]{0,20}\brentes? viagères?",
                 r"\bach[eè]t\w*[^.;]{0,20}\brentes? viagères?"],
-    "plan": [r"\b(new|next|other|another) employer", r"employer'?s (registered )?pension plan",
-             r"(another|other|new) (registered )?pension plan", r"pension plan of my", r"nouvel employeur",
-             r"(autre|nouveau) régime (complémentaire )?de retraite", r"régime de retraite (de|d'|du) (mon|ma|l'|la|le)"],
+    # Another plan: the receiving one, never the plan being left. A plan word with a new, next, future, other or
+    # receiving employer, or a new or other plan; "my employer's pension plan" alone is the plan the member leaves.
+    "plan": [r"\b(new|next|future|other|another) employer'?s (registered )?(pension )?plan",
+             r"\b(pension )?plan (of|at|with) (my|the|a) (new|next|future|other|another) employer",
+             r"\b(another|other|new|receiving) (registered )?pension plan", r"\breceiving plan\b",
+             r"\brégime\b[^.;,:]{0,40}\b(de|d'|du) (mon |ma |un |une |l')?(nouvel|nouveau|nouvelle|futur|prochain|autre) employeur",
+             r"\b(autre|nouveau) régime (complémentaire )?de retraite", r"\brégime d'accueil\b"],
     "vrsp": [r"\bvrsp\b", r"\brver\b", r"voluntary retirement savings plan", r"régime volontaire d'épargne[- ]retraite"],
 }
 ACCEPTANCE_WORDS = {
@@ -61,14 +66,52 @@ ACCEPTANCE_WORDS = {
 }
 
 
+# What a reply quotes is not the member's own words: the desk's own mail says "is attached" / "ci-joint". A line
+# starting with ">" is quoted; an attribution line ("On ... wrote:", "Le ... a écrit :", possibly wrapped over two
+# lines) or a forwarded header ("-----Original Message-----", "From: ... Sent: ...", "De : ... Envoyé : ...") starts
+# the quoted original, which runs to the end unless what follows it is ">"-quoted (then only those lines are dropped,
+# so a reply written below the quote keeps its words).
+QUOTE_START = re.compile(
+    r"^[ \t]*(?:"
+    r"on\b[^\n]{0,200}(?:\n[^\n]{0,200})?\bwrote\s*:[ \t]*$"
+    r"|le\b[^\n]{0,200}(?:\n[^\n]{0,200})?\ba écrit\s*:[ \t]*$"
+    r"|-{2,}[ \t]*(?:original message|message d'origine|forwarded message|message transféré)[ \t]*-{2,}"
+    r"|(?:from|de)[ \t]*:[^\n]*\n[ \t]*(?:sent|envoyé|date)[ \t]*:"
+    r")", re.IGNORECASE | re.MULTILINE)
+# A word for the field counts only if no negation stands before it in the same clause, within a few words: "not
+# attached", "pas jointe", "a LIF, not a LIRA", "plutôt qu'un CRI". A bare "no" is left out: "compte no", "No de
+# participant".
+NEGATION = re.compile(r"\b(?:not|never|without|cannot|unable|neither|nor|rather than|instead of|pas|jamais|sans|"
+                      r"aucune?|ni|plutôt qu(?:e|')|au lieu d(?:e|')|non)\b|n't\b")
+
+
+def own_words(text):
+    """The member's own words in a message: its text less what it quotes (QUOTE_START, ">" lines)."""
+    t = (text or "").replace("\r\n", "\n").replace("’", "'")
+    m = QUOTE_START.search(t)
+    if m:
+        rest = [ln for ln in t[m.end():].split("\n") if ln.strip()]
+        quoted_below = rest and rest[0].lstrip().startswith(">")
+        t = t[:m.start()] + ("\n" + t[m.end():] if quoted_below else "")
+    return "\n".join(ln for ln in t.split("\n") if not ln.lstrip().startswith(">"))
+
+
 def says(text, words):
+    """Whether one of the words occurs, not negated, in the text (lowercased, accents kept, apostrophes made plain)."""
     t = (text or "").lower().replace("’", "'")
-    return any(re.search(w, t) for w in words)
+    for w in words:
+        for m in re.finditer(w, t):
+            start = max(t.rfind(ch, 0, m.start()) for ch in ".;:!?,\n()") + 1
+            before = t[max(start, m.start() - 25):m.start()]
+            if not NEGATION.search(before):
+                return True
+    return False
 
 
 def unsupported(x, text):
     """The transfer fields the model read that the member's own words do not support: [(field, value, why)]."""
     out = []
+    text = own_words(text)
     dest, acc = x.get("destination_type"), x.get("acceptance")
     if dest in VEHICLE_WORDS and not says(text, VEHICLE_WORDS[dest]):
         out.append(("destination", dest, "no word for it in the message"))

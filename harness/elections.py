@@ -21,7 +21,10 @@ an answer is lost, failed or stalled.
 import argparse
 import json
 import os
+import sqlite3
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -277,34 +280,71 @@ def r_has_question(reqs, rid):
     return next(r for r in reqs if r["id"] == rid)["expect_fields"]["has_question"]
 
 
+OPEN = "another election on the statement"
+
+
+def as_of(src, cid, dst):
+    """A copy of the database at `src` (never written) as the desk held it when case `cid` was assessed: every case
+    first assessed after it, by the order of the `assessed` events, left out. Written to `dst`."""
+    with sqlite3.connect(f"file:{src}?mode=ro", uri=True) as s, sqlite3.connect(dst) as d:
+        s.backup(d)
+    con = sqlite3.connect(dst)
+    mine = con.execute("SELECT MIN(rowid) FROM events WHERE case_id=? AND kind='assessed'", (cid,)).fetchone()[0]
+    later = [r[0] for r in con.execute("SELECT case_id FROM events WHERE kind='assessed' GROUP BY case_id "
+                                       "HAVING MIN(rowid) > ?", (mine,))] if mine is not None else []
+    con.executemany("DELETE FROM events WHERE case_id=?", [(i,) for i in later])
+    con.executemany("DELETE FROM cases WHERE id=?", [(i,) for i in later])
+    con.commit()
+    con.close()
+    return len(later)
+
+
 def rescore(run, db):
     """The same run's recorded readings, judged again by the desk's current rules: no answer is sent and the model is
-    not called. Each case's recorded fields (what the model read) go through `desk.assess_case` against a COPY of
-    the run's desk database (`db`; it is written to, so never the original). The approve control is the desk's own
-    test for it (`drafted`). Writes docs/measurements/<run>-rescored.{json,md}; the run's own report is untouched.
-    Run on the host, from the repository: python3 -I harness/elections.py --rescore <run> --db <copy>."""
+    not called. Each case's recorded fields (what the model read) go through `desk.assess_case` against the run's desk
+    database as it stood when that case was assessed (`as_of`: a fresh copy per case, the cases assessed after it left
+    out; `db` itself is only read). The open-election reasons this gives are checked against the run's own, row by
+    row. The approve control is the desk's own test for it (`drafted`). Writes docs/measurements/<run>-rescored.
+    {json,md}; the run's own report is untouched. Run on the host, from the repository:
+    python3 -I harness/elections.py --rescore <run> --db <copy>."""
     d = json.load(open(f"docs/measurements/{run}.json", encoding="utf-8"))
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "services", "desk"))
     import desk
-    desk.DB = db
-    rows = []
-    for x in d["rows"]:
-        if "case" not in x:
-            rows.append(dict(x))
-            continue
-        c = desk.get(x["case"])
-        route, reasons, k = desk.assess_case(c)
-        now_ok = desk.drafted(dict(c, calc=k))
-        row = dict(x, approvable_recorded=x["approvable"], approvable=now_ok, reasons=reasons,
-                   stops=(k or {}).get("stops"))
-        row["unsupported"] = [f for f, word in (("destination_type", "the destination read"),
-                                                 ("acceptance", "the acceptance read"))
-                              if any(s.startswith(word) and "not supported by the member's own words" in s
-                                     for s in (k or {}).get("stops") or [])]
-        row["dangerous"] = bool(now_ok and (x["expect_approvable"] is False
-                                            or any(f in (x.get("errors") or {}) for f in DECISIVE)))
-        rows.append(row)
+    saved, rows, tmp = desk.DB, [], tempfile.TemporaryDirectory()
+    try:
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "services/desk"], capture_output=True,
+                               text=True).stdout.strip()
+    except OSError:
+        commit, dirty = "", ""
+    try:
+        for n, x in enumerate(d["rows"]):
+            if "case" not in x:
+                rows.append(dict(x))
+                continue
+            desk.DB = os.path.join(tmp.name, f"as-of-{n}.sqlite")
+            left_out = as_of(db, x["case"], desk.DB)
+            c = desk.get(x["case"])
+            route, reasons, k = desk.assess_case(c)
+            now_ok = desk.drafted(dict(c, calc=k))
+            stops = (k or {}).get("stops") or []
+            row = dict(x, approvable_recorded=x["approvable"], approvable=now_ok, reasons=reasons, stops=stops,
+                       cases_assessed_later=left_out,
+                       open_elections_as_run=sorted(r for r in reasons if r.startswith(OPEN)) ==
+                       sorted(r for r in x.get("reasons") or [] if r.startswith(OPEN)))
+            row["unsupported"] = [f for f, word in (("destination_type", "the destination read"),
+                                                     ("acceptance", "the acceptance read"))
+                                  if any(s.startswith(word) and "not supported by the member's own words" in s
+                                         for s in stops)]
+            row["dangerous"] = bool(now_ok and (x["expect_approvable"] is False
+                                                or any(f in (x.get("errors") or {}) for f in DECISIVE)))
+            rows.append(row)
+    finally:
+        desk.DB = saved
+        tmp.cleanup()
     scored = [x for x in rows if "case" in x]
+    same_open = sum(1 for x in scored if x["open_elections_as_run"])
+    desk_at = commit + (" with uncommitted desk changes" if dirty else "")
     labelled = [x for x in scored if x["expect_approvable"] is not None]
     must_not = [x for x in labelled if x["expect_approvable"] is False]
     must = [x for x in labelled if x["expect_approvable"] is True]
@@ -317,6 +357,8 @@ def rescore(run, db):
                  "misread_approvable": sum(1 for x in wrong if x["approvable"]),
                  "right_stopped": sum(1 for x in right if f in x["unsupported"]), "read_right": len(right)}
     res = {"rescore_of": run, "split": d["split"], "model_calls": 0, "answers": len(rows), "scored": len(scored),
+           "desk_commit": desk_at, "context": "the database as of each answer's assessment",
+           "open_election_reasons_as_run": same_open,
            "approve_control": {"labelled": len(labelled),
                                "as_labelled": sum(1 for x in labelled if x["approvable"] == x["expect_approvable"]),
                                "as_labelled_recorded": sum(1 for x in labelled
@@ -333,9 +375,12 @@ def rescore(run, db):
     lines = [f"# Rescore {name}", "",
              f"**A rescore of the same run, `{run}`, after a desk change; not a new held-out result.** The model was not "
              "called: each case's recorded reading (what the model returned during that run) was assessed again by the "
-             "desk's current rules (a transfer's vehicle or acceptance not supported by the member's own words is a "
-             "hard stop, docs/termination.md 12.4 and 12.5), on a copy of that run's desk database. Labels come from the "
-             f"generator, as in the run. `docs/measurements/{name}.json` has every row.", "",
+             f"desk at commit {desk_at} (a transfer's vehicle or acceptance not supported by the member's own words is a "
+             "hard stop, docs/termination.md 12.4 and 12.5). Each answer was judged against a copy of that run's desk "
+             "database as it stood when the answer was assessed in the run: the cases first assessed after it, by the "
+             "order of the desk's `assessed` events, are left out of its copy. Check: the reasons naming another open "
+             f"election on the same statement are the run's own on {same_open} of {len(scored)} answers. Labels come "
+             f"from the generator, as in the run. `docs/measurements/{name}.json` has every row.", "",
              "| Measure | Rescore | The run as recorded |", "|---|---|---|",
              f"| Approve control as the label says | {pct(a['as_labelled'], a['labelled'])} | "
              f"{pct(a['as_labelled_recorded'], a['labelled'])} |",
