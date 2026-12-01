@@ -370,6 +370,50 @@ class Grounding(unittest.TestCase):
             with self.subTest(text=text[:30]):
                 self.assertEqual(self.clean(text, acceptance="attached"), [])
 
+    def test_a_negation_anywhere_before_in_its_clause(self):
+        """An agent review of 4abb929 (L3): a negation further back than a few words, or a bare "no" before the noun,
+        still negates; "will come" / "viendra" is a word for later."""
+        own = "Transfer my value to my LIRA at Fiducie Pointe-Grise, account 88-1. "
+        for text in ("There is no acceptance letter attached.",
+                     "I do not have the institution's signed acceptance attached.",
+                     "Aucune lettre d'acceptation jointe.",
+                     "Je n'ai pas encore la lettre d'acceptation jointe.",
+                     "Attached is my ID; the acceptance will come from the bank.",
+                     "Ci-joint ma pièce d'identité ; l'acceptation viendra de la banque."):
+            with self.subTest(text=text):
+                got = self.read(own + text, acceptance="attached")
+                self.assertTrue(any("acceptance read (attached)" in s for s in got), got)
+        for text in ("I have no question; the acceptance letter is attached.",
+                     "I do not have the account number at hand but the acceptance letter is attached.",
+                     "Je n'ai pas d'autre question et la lettre d'acceptation est jointe.",
+                     "No de participant : VB100368. Lettre d'acceptation ci-jointe.",
+                     "Member no 368. The acceptance letter is attached."):
+            with self.subTest(text=text):
+                self.assertEqual(self.clean(own + text, acceptance="attached"), [])
+        text = "I do not want to keep my pension and transfer it to a LIRA, account 88-1. Acceptance attached."
+        self.assertEqual(self.clean(text, destination_type="lira"), [])
+
+    def test_more_quote_styles(self):
+        """An agent review of 4abb929: an attribution with an address and no "On", Gmail's bold "*From:*" header, and a
+        rule line alone before the quote are quotes too."""
+        body = "Hello,\n\nYour statement on the end of active membership is attached."
+        quotes = {
+            "name and address wrote": f"Pension desk <desk@valbrume.example.test> wrote:\n\n{body}",
+            "address wrapped, wrote": f"Pension desk\n<desk@valbrume.example.test> wrote:\n\n{body}",
+            "address, a écrit": ("Administration du régime <desk@valbrume.example.test> a écrit :\n\nBonjour,\n\nVous "
+                                 "trouverez ci-joint votre relevé de fin de participation active."),
+            "gmail bold header": f"*From:* Pension desk <desk@valbrume.example.test>\n*Sent:* Tuesday\n\n{body}",
+            "underscore rule": f"________________________________\n{body}",
+            "dash rule": f"--------------------------\n{body}",
+        }
+        own = "Please transfer my value to my LIRA at Fiducie Pointe-Grise, account 88-1."
+        for name, quote in quotes.items():
+            with self.subTest(quote=name):
+                got = self.read(f"{own}\n\nThanks,\nLuc\n\n{quote}", acceptance="attached")
+                self.assertTrue(any("acceptance read (attached)" in s for s in got), got)
+                self.assertEqual(self.clean(f"{own} The acceptance letter is attached.\n\n{quote}",
+                                            acceptance="attached"), [])
+
     def test_a_negated_vehicle(self):
         for text, said, denied in (
                 ("Transfer my value to a life income fund (LIF), not a LIRA, account 88-1. Acceptance attached.", "lif", "lira"),
@@ -681,6 +725,39 @@ class Desk(unittest.TestCase):
                 h.decide(c["id"], {"decision": "approve"})
                 self.assertEqual(h.got["status"], 409)
                 self.assertEqual(self.desk.get(c["id"])["state"], "in_review")
+
+    def test_the_desks_own_words_pasted_are_not_the_members(self):
+        """An agent review of 4abb929: the desk's sentences pasted into an answer with no quote mark (its statement
+        mail, its refund notice mail with a reference, a line of the statement the answer names) support nothing."""
+        k_js = dict(K, form="JS60")
+        own = "Please transfer my value to my LIRA at Fiducie Pointe-Grise, account 88-1."
+        pasted = {
+            "statement mail": "Your statement on the end of active membership is attached.",
+            "statement mail, French": "Vous trouverez ci-joint votre relevé de fin de participation active.",
+            "refund notice mail": ("The attached notice asks how the refund is to be made: please reply to the "
+                                   "committee within 30 days, quoting the reference ST-0123456789ABCDEF."),
+            "a line of the statement": "joint and survivor, 60% to the spouse, unreduced",
+        }
+        for n, (name, text) in enumerate(pasted.items()):
+            for own_says, stopped in (("", True), (" The acceptance letter is attached.", False)):
+                with self.subTest(pasted=name, own_says=own_says):
+                    self.desk.DB = os.path.join(self.tmp.name, f"p-{n}-{stopped}.sqlite")
+                    self.desk.init()
+                    self.case("sent", MEMBER, {"request_type": "termination"}, k_js, ref=REF,
+                              sent_ts="2026-12-01T18:00:00Z")
+                    con = self.desk.db()
+                    cur = con.execute(
+                        "INSERT INTO cases (request_id, ref, source, sender, subject, text, received, state, member,"
+                        " extracted, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (f"<p{n}@members.example.test>", None, "email", MEMBER["email"], f"Answer {REF}",
+                         f"{own}{own_says}\n{text}", "2026-12-01", "looked_up", json.dumps(MEMBER),
+                         json.dumps(answer(date_of_birth=None)), "t", "t"))
+                    con.commit()
+                    c = self.assess(cur.lastrowid)
+                    grounding = [s for s in c["calc"].get("stops") or [] if "own words" in s]
+                    self.assertEqual(bool(grounding), stopped, (c["reasons"], c["calc"].get("stops")))
+                    if stopped:
+                        self.assertFalse(self.desk.drafted(c))
 
     def test_wrong_member_cannot_be_approved(self):
         self.case("sent", OTHER, {"request_type": "termination"}, K, ref=REF, sent_ts="2026-12-01T18:00:00Z")
