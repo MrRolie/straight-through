@@ -16,7 +16,8 @@ R17 (the value unchanged, determined at the termination date on R11's candidates
 offered", printed on both statements as the later of `U` and `E`, so that no statement shows a date it does not offer; a
 request received on or after `NRD` referred); the separate calculator's readings 28 and 29 (`verify/README.md`); in
 section 1, the two kinds of case; in section 6, the paragraph on the SOP 3530.06 branch and its two guards; R3's last
-sentence; and in Rounding, the exact arithmetic. Nothing on this page waits for the author.
+sentence; and in Rounding, the exact arithmetic. Sections 1 to 11 wait for nothing. Section 12 (the member's
+election, readings R19 to R28) is UNREVIEWED and waits for the author.
 
 This page specifies how the desk handles a member who leaves employment before retirement (plan section 9,
 approved by the author on 2026-11-26). The author's rulings are marked as such. The readings are the project's:
@@ -226,6 +227,158 @@ statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11); e
   - A note that the value cannot be transferred (Act s. 99) and how to ask for the pension to start.
 - **Due** within 60 days after the committee learns of the termination (Act s. 113), as in section 10.
 - **Not built:** 58(3), as in section 10.
+
+## 12. The member's election: the reply to the statement (UNREVIEWED)
+
+**Status: UNREVIEWED.** This section and its readings R19 to R28 were drafted from the election spike
+(`docs/problem.md`, "Election: what the spike taught") and wait for the author. The desk applies each reading as
+drafted. Every choice that depends on one is a named setting in `services/desk/readings.py`, so a different ruling
+is a one-line change there plus its tests. The separate calculator (`verify/election.py`) keeps its own copy of the
+window readings, so a changed ruling is made in both, and their agreement test fails until it is. R29 (the balance
+rests on plan 9.8) is settled and is in section 7.
+
+Sources, all public: the Act, ss. 66, 69, 71, 98, 99, 101, 113, 143, 146; r. 6, ss. 18, 19, 28, 29, 30, 67.5. Both
+cited, not reproduced.
+
+### 12.1 What the member may answer
+
+- **Keep the deferred pension** (Act s. 69; plan 9.2). Every statement offers it. Keeping is not an application:
+  a member who does nothing keeps the pension, no deadline applies, and keeping closes nothing. The transfer right
+  reopens in the later windows (s. 99, second paragraph, subparagraphs 2 and 3) (R26).
+- **Transfer the value** (Act ss. 98, 99; plan 9.6). Offered only where the statement shows a value range (a
+  transfer right, section 4). The application names the destination, "such pension plan as he indicates" (s. 98).
+  r. 6 s. 28 lists the vehicles outside the Act: a LIRA (s. 28(4), s. 29), a LIF (s. 28(3.1), s. 18), an annuity
+  contract (s. 28(5), s. 30), another supplemental plan (s. 28(1), (2)), or the locked-in account of a VRSP (s. 28(2.1),
+  (2.2)). A plan governed by the Act is a destination by s. 98 itself.
+- **A refund** (Act s. 66; plan 9.10). Offered only where the statement said the member is entitled (section 9,
+  refund "yes"). It has two steps: the member's application, then the committee's notice asking for instructions on
+  the refund formula (s. 66, second paragraph) (R28).
+
+The termination statement prints the case's reference: `ST-` and 16 characters, derived from the request itself,
+so it survives a desk reset and is also the reference the old system's dossier carries. The answer is matched to
+its statement by that reference only, never by the desk's row number.
+
+### 12.2 The windows (Act s. 99, second paragraph; s. 66, first paragraph)
+
+Let `S` be the day the member received the statement (R19), `T` the termination date, `C` the transfer cutoff
+(section 4, R3), `NRD` the normal retirement date and `D` the day the desk received the application (R27).
+
+- **First window**, transfer and refund: `S` to `S + 90 days`. `S` is day 0, so day 90 is inside and day 91 is
+  outside (R20).
+- **Fifth-anniversary windows**: `A_k` is the k-th fifth anniversary of `T` (`T + 5k` years; a 29 February
+  falls on 28 February, R16). Each window runs from `A_k` to `A_k + 90 days`. For a transfer, a window opens only while
+  `A_k` is not after `C` ("subsequently and not later than the date provided for in paragraph 3", R22). For a refund,
+  s. 66 sets no end; the desk lists the anniversaries before `NRD`, since a refund is "before a pension commences"
+  (R22).
+- **Cutoff window**, transfer only: `C` to `C + 90 days`, the member having reached "an age which is 10 years under
+  normal retirement age" on `C` (R23).
+- **The application** counts on `D` and falls in the first window that holds it. In the first window the value is
+  the statement's (s. 98(2)(a): the s. 61 value at `T`; the same value for a refund). In a later window it is the
+  value on the day of application: s. 98(2)(b) for a transfer, and for a refund r. 6 s. 67.5 (assumptions at the
+  application date, with interest to the refund). The desk computes no such value. The confirmation states the
+  basis, and the reviewer sets the amount.
+- **Outside every window** approval is impossible (12.4). The reviewer answers by hand, and the desk shows the next
+  window.
+
+### 12.3 Dates
+
+- Every legal date the desk derives from an instant is the calendar date in Québec (`America/Toronto`), on every
+  path: the day a request or an application is received (retirement, termination and election alike), and the day
+  the statement was mailed (R27). An answer sent at 20:48 on 30 November in Québec is received on 30 November,
+  not on 1 December (UTC). The model cost runs (`intake-YYYY-MM-DD`) are not legal dates and stay in UTC.
+- The committee makes a transfer within 60 days of receiving the application (s. 99, last paragraph): `D + 60`
+  (R20).
+- The s. 66 notice: with no reply within 30 days of its sending, the committee may make the refund (s. 66, second
+  paragraph). The notice prints that date: the day it is mailed plus 30 (R20).
+
+### 12.4 Hard stops: approval is impossible
+
+The desk records the stop and its reason on the case. The reviewer's screen shows the reasons, offers no approve
+control and no confirmation, and the desk refuses an approval sent to it anyway (HTTP 409). The desk checks the
+stops again when the reviewer decides. With a stop, the election's calculation copies no figure from the statement
+it names. Each stop is the same discipline as `drafted()` for a termination with no range.
+
+1. No reference stated, or (by email) a reference that is not written in the message as such.
+2. No termination case on the desk carries that reference.
+3. The case named belongs to another member.
+4. Its statement has not been sent.
+5. No choice was read, or the choice is one the statement did not offer: a transfer where it showed no value range
+   (past the cutoff, or no value), or a refund where it did not say "entitled".
+6. A transfer or refund applied for outside every window (12.2).
+7. A transfer with no destination named: no r. 6 s. 28 vehicle, or no receiving institution, or no account,
+   contract or plan number.
+8. A transfer without the receiving institution's acceptance (R21, a proposed plan provision): the election waits.
+9. A transfer or refund already approved on the same statement: the value is already being paid.
+
+### 12.5 For the reviewer (approval stays possible)
+
+Every election goes to the reviewer (open question 4: whether a "keep" with no flag could go out untouched is the
+author's; it is the setting `EVERY_ELECTION_TO_REVIEW`). The reviewer also sees the plan 8.3 checks (surname, date
+of birth, the address on record), the reading checks every path shares (each date the model read must be written in
+the message; a question mark goes to a person), another election open on the same statement, a later window (the
+value on the day of application), the s. 8517 cash part (plan 9.9), the spouse on record (R24), and that the desk
+holds no attachment, so the reviewer confirms the institution's acceptance.
+
+### 12.6 What is mailed (R25, R28)
+
+No text prescribes a confirmation of an election (R25). After the reviewer approves, the desk enters the election
+in the old system and mails one document to the address on record:
+
+- **Transfer:** the destination; the window it was received in and the value's basis (s. 98(2)(a) or (b)); the
+  value range at `T` from the statement (first window only); interest to the transfer at the rate used for the
+  value (s. 98, second paragraph); the payment by `D + 60` (s. 99); the first payment at the degree of solvency
+  and the balance under plan 9.8, within the period of s. 146 (section 7, R29); the cash part above the s. 8517
+  limit (plan 9.9); with a spouse on record, that the receiving contract carries the spouse's death benefit (R24).
+- **Keep:** the deferred pension and its date; that keeping closes nothing (s. 69); the member's own transfer
+  windows from `D` on, as computed (never a generic "after each 5th anniversary"), or none; early start on written
+  application from the earliest start date (s. 71; plan 9.3); an updated statement on written request (s. 113,
+  second paragraph).
+- **Refund:** the committee's s. 66 notice. The application's window and the value's basis; the refund formulas
+  the member may choose from: cash (taxable), or a transfer to an RRSP, a RRIF or the non-locked-in account of a
+  VRSP (r. 6 s. 28(3)); and that with no reply within 30 days of its sending the committee may make the refund,
+  with that date. The member's instructions in reply are **not built**: a person handles them.
+
+### 12.7 The old system
+
+The election is a dossier of its own, entered through the entry and confirm screens: type `X` (transfer), `D`
+(deferred kept) or `B` (refund), dated `D`, with the deferred pension's form and monthly amount, under the
+election's own reference, so a rerun finds it. Nothing on the old system's screens links it to the `T` dossier;
+the link, the destination and the value live on the desk and in the mailed document.
+
+### 12.8 Not built
+
+The member's instructions in reply to the s. 66 notice; a value at a later window's application date (s. 98(2)(b),
+r. 6 s. 67.5); attachments (the form asks only whether the acceptance is attached); a partition or seizure in
+progress (Act ss. 107 to 110); the s. 71 application to start the pension early; withdrawing an application (the
+texts read are silent); interest to the payment date as an amount.
+
+### 12.9 Readings R19 to R28 (UNREVIEWED; the setting each one is)
+
+- **R19. When the statement is received** (s. 99(2)(1), s. 66): the texts do not define receipt. Draft: the day the
+  desk mailed it (`STATEMENT_RECEIVED_DAYS_AFTER_MAILING = 0`). Counting from the mailing day can only shorten the
+  first window, and a stop sends the case to a person, never to a refusal.
+- **R20. Counting days** ("within 90 days from", "60 days from", "within 30 days of"): the start day is day 0
+  (`WINDOW_LAST_DAY = 90`, `TRANSFER_DUE_DAYS = 60`, `NOTICE_REPLY_DAYS = 30`). The texts read set no computation
+  rule; an interpretation statute may (not read).
+- **R21. The receiving institution's acceptance.** r. 6 ss. 19, 29 and 30 require the receiving LIF, LIRA or
+  annuity contract to conform to a standard contract registered with Retraite Québec; nothing says how the plan
+  knows. Draft: a plan provision, proposed plan 9.13 (`plan/plan-text.md`, awaiting the author), requiring the
+  institution's written acceptance with a transfer application; without it the election waits
+  (`ACCEPTANCE_REQUIRED = True`).
+- **R22. The fifth-anniversary windows** stop at the cutoff for a transfer (`ANNIVERSARIES_STOP_AT_CUTOFF = True`);
+  for a refund they run to `NRD` (`REFUND_ANNIVERSARIES_BEFORE_NRD = True`).
+- **R23. "Attains an age which is 10 years under normal retirement age"** (s. 99(2)(3)) is reached on the transfer
+  cutoff `C` of R3 (`CUTOFF_WINDOW_FROM = "transfer_cutoff"`); the alternative is the 55th birthday
+  (`"birthday_55"`), up to a month earlier.
+- **R24. No spouse's consent to a transfer** (`SPOUSE_CONSENT_REQUIRED = False`). No text requires it; the spouse's
+  death benefit follows into the LIRA, LIF or annuity contract (r. 6 ss. 29(3), (5); 19(4); 30(3) to (5)), and the
+  spouse's waivers there go to the institution (ss. 29(6), 19(5), 30(5)).
+- **R25. The confirmation's content**: 12.6. No text prescribes it.
+- **R26. Keeping is not an application** (s. 69): a "keep" answer is recorded, entered and confirmed, never
+  required; silence means the same (`CONFIRM_KEEP = True`; with `False` the reviewer answers a "keep" by hand).
+- **R27. The local clock**: `LEGAL_TIMEZONE = "America/Toronto"` (12.3).
+- **R28. A refund is two steps**: the application, then the s. 66 notice (12.6), with the formulas of r. 6
+  s. 28(3) (`REFUND_FORMULAS`).
 
 ## Readings (the project's, for the author)
 

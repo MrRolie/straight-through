@@ -202,7 +202,7 @@ class H(BaseHTTPRequestHandler):
             return self.send("SAISIE DOSSIER", f"""<form method="post" action="/dos/new">{self.token()}
 <table class="scr">
 <tr><td class="lbl">F01 NO PARTICIPANT</td><td><input name="F01" maxlength="8"></td></tr>
-<tr><td class="lbl">F02 TYPE (R=RETRAITE T=CESSATION)</td><td><input name="F02" maxlength="1"></td></tr>
+<tr><td class="lbl">F02 TYPE (R=RETRAITE T=CESSATION X=TRANSFERT D=DIFFEREE B=REMBOURSEMENT)</td><td><input name="F02" maxlength="1"></td></tr>
 <tr><td class="lbl">F03 DATE RETRAITE (JJMMAAAA)</td><td><input name="F03" maxlength="8"></td></tr>
 <tr><td class="lbl">F04 FORME (JS60 / G060)</td><td><input name="F04" maxlength="4"></td></tr>
 <tr><td class="lbl">F05 RENTE MENSUELLE</td><td><input name="F05" maxlength="12"></td></tr>
@@ -241,7 +241,7 @@ class H(BaseHTTPRequestHandler):
             con = db()
             if not con.execute("SELECT 1 FROM mbr WHERE no=?", (f.get("F01", "").upper(),)).fetchone():
                 errs.append("ERR 004 PARTICIPANT INEXISTANT")
-            if f.get("F02") not in ("R", "T"):
+            if f.get("F02") not in ("R", "T", "X", "D", "B"):     # X, D, B: the member's election
                 errs.append("ERR 011 TYPE INVALIDE")
             if not valid_ddmmyyyy(f.get("F03", "")):
                 errs.append("ERR 017 DATE INVALIDE")

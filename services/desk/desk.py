@@ -43,6 +43,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 import calc
+import election
+import readings
 import termination
 import termination_statement
 
@@ -74,6 +76,18 @@ DONE = {"sent", "closed"}
 
 def now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def arrival_date(instant=None):
+    """The day the desk received a request, a legal date on every path (R27: the calendar date in Québec, never the
+    UTC date). `instant` is an aware datetime; None is now."""
+    return readings.legal_date(instant or datetime.now(timezone.utc))
+
+
+def first_event(cid, kind):
+    """The legal date (R27) of a case's first event of this kind ('sent': the statement was mailed), or None."""
+    r = db().execute("SELECT ts FROM events WHERE case_id=? AND kind=? ORDER BY ts LIMIT 1", (cid, kind)).fetchone()
+    return readings.legal_date(r["ts"]) if r else None
 
 
 def db():
@@ -134,6 +148,10 @@ def get(cid):
     c["next_step"] = next_step(c)
     c["needs_model"] = bool((c["text"] or "").strip())
     c["model_text"] = ((f"Subject: {c['subject']}\n\n" if c["subject"] else "") + (c["text"] or "")).strip()
+    # Which reading the gateway applies: an answer to a statement (the election form, or a message quoting a
+    # statement reference) is read for its election fields; every other request with the measured prompt.
+    c["model_kind"] = "election" if ((c["form_fields"] or {}).get("form") == "election"
+                                     or (c["source"] == "email" and election.refs_in(c["model_text"]))) else "request"
     return c
 
 
@@ -184,7 +202,23 @@ def hook(cid):
 
 def form_to_fields(f):
     """The form's fields map straight to the request's fields: no model reads them. Two forms: retirement, and
-    termination (marked form = "termination", with the last day of employment)."""
+    termination (marked form = "termination", with the last day of employment). And the answer to a termination
+    statement (form = "election", docs/termination.md section 12)."""
+    if f.get("form") == "election":
+        low = {k: (v or "").strip().lower() for k, v in f.items() if isinstance(v, str)}
+        pick = lambda key, table: next((code for code, pre in table if low.get(key, "").startswith(pre)), None)  # noqa: E731
+        return {"request_type": "election", "case_ref": (f.get("case_ref") or "").strip() or None,
+                "member_no": (f.get("member_no") or "").strip().upper() or None,
+                "given_name": f.get("given_name") or None, "surname": f.get("surname") or None,
+                "date_of_birth": f.get("date_of_birth") or None,
+                "choice": pick("choice", (("transfer", "transfer"), ("deferred", "keep"), ("refund", "refund"))),
+                "destination_type": pick("destination_type", (("lira", "lira"), ("lif", "lif"), ("annuity", "annuity"),
+                                                              ("plan", "another"), ("vrsp", "vrsp"))),
+                "institution": (f.get("institution") or "").strip() or None,
+                "account_no": (f.get("account_no") or "").strip() or None,
+                "acceptance": pick("acceptance", (("attached", "attached"), ("to follow", "to follow"))),
+                "language": "fr" if low.get("language", "").startswith("fr") else "en",
+                "member_questions": None, "notes": None}
     spouse = (f.get("spouse") or "").lower()
     term = f.get("form") == "termination"
     return {"request_type": "termination" if term else "retirement",
@@ -197,6 +231,37 @@ def form_to_fields(f):
             "spouse_name": f.get("spouse_name") or None, "spouse_date_of_birth": f.get("spouse_date_of_birth") or None,
             "language": "fr" if (f.get("language") or "").lower().startswith("fr") else "en",
             "member_questions": None, "notes": None}
+
+
+def election_ctx(cid, x):
+    """What the desk holds about the statement an answer names (election.assess): the termination case carrying the
+    reference, the day its statement was mailed (R27), and the other elections naming it."""
+    ref = election.norm_ref((x or {}).get("case_ref"))
+    if not ref:
+        return {}
+    r = db().execute("SELECT id FROM cases WHERE ref=? AND id != ?", (ref, cid)).fetchone()
+    linked = get(r["id"]) if r else None
+    rows = db().execute("SELECT id, state, calc FROM cases WHERE id != ? AND json_extract(calc, '$.kind') = 'election' "
+                        "AND json_extract(calc, '$.case_ref') = ?", (cid, ref)).fetchall()
+    return {"linked": linked, "mailed": first_event(linked["id"], "sent") if linked else None,
+            "elections": [{"id": o["id"], "state": o["state"], "choice": json.loads(o["calc"]).get("choice")} for o in rows]}
+
+
+def assess_case(c):
+    """The rule check of one case, from what the desk holds now: (route, reasons, calc)."""
+    x = c["extracted"] or {}
+    if x.get("request_type") == "election":
+        # the answer's own statement is not a duplicate; other answers to it are weighed by election.assess
+        others, ctx = [], election_ctx(c["id"], x)
+    else:
+        no = (c["member"] or {}).get("member_no") or x.get("member_no")
+        others = [dict(r) for r in db().execute(
+            "SELECT id, state FROM cases WHERE id != ? AND state != 'closed' AND "
+            "(json_extract(member, '$.member_no') = ? OR json_extract(extracted, '$.member_no') = ?)",
+            (c["id"], no, no))] if no else []
+        ctx = None
+    return calc.assess(c["extracted"], c["member"], date.fromisoformat(c["received"][:10]), c["source"], c["sender"],
+                       c["model_text"] if c["source"] == "email" else None, others, c["text"], ctx)
 
 
 # ---------- reconciliation ----------
@@ -325,16 +390,35 @@ def drafted(c):
     member with a transfer right) or the immediate pension's options (past the cutoff). A value that could not be
     computed, or ends that do not bound it, leave nothing to send (docs/termination.md)."""
     k = c.get("calc")
+    if k and k.get("kind") == "election":            # an election with a stop has nothing to send (section 12.4)
+        return election.drafted(k)
     return bool(k) and (k.get("kind") != "termination" or k.get("low") is not None or bool(k.get("immediate")))
 
 
+def filename(c):
+    k = c.get("calc") or {}
+    if k.get("kind") == "election":
+        return f"{'notice' if k.get('choice') == 'refund' else 'confirmation'}-{c['id']}.pdf"
+    return f"statement-{c['id']}.pdf"
+
+
 def subject(c, fr):
+    k = c.get("calc") or {}
+    if k.get("kind") == "election" and k.get("choice") == "refund":
+        return "Avis : votre remboursement, vos instructions" if fr else "Notice: your refund, your instructions"
+    if k.get("kind") == "election":
+        return "Confirmation de votre choix" if fr else "Confirmation of your election"
     if (c.get("calc") or {}).get("kind") == "termination":
         return "Relevé de fin de participation active" if fr else "Statement on the end of active membership"
     return "Votre relevé de rente de retraite" if fr else "Your retirement pension statement"
 
 
 def mail_text(c, fr):
+    if (c.get("calc") or {}).get("kind") == "election":
+        return ("Bonjour,\n\nNous avons bien reçu votre réponse à votre relevé. Le document joint la confirme.\n\n"
+                "Régime FICTIF, démonstration logicielle." if fr else
+                "Hello,\n\nWe have received your answer to your statement. The attached document confirms it.\n\n"
+                "FICTIONAL plan, software demonstration.")
     if (c.get("calc") or {}).get("kind") == "termination":
         return ("Bonjour,\n\nVous trouverez ci-joint votre relevé de fin de participation active.\n\nRégime FICTIF, démonstration logicielle."
                 if fr else "Hello,\n\nYour statement on the end of active membership is attached.\n\nFICTIONAL plan, software demonstration.")
@@ -344,6 +428,8 @@ def mail_text(c, fr):
 
 def statement(c):
     m, k = c["member"], c["calc"]
+    if k.get("kind") == "election":
+        return election.render(c, page, money, first_event(c["id"], "mailing"))
     if k.get("kind") == "termination":
         return termination_statement.render(c, page, money)
     fr = m.get("lang") == "fr"          # the language on record; the model's guess of it proved unreliable
@@ -472,7 +558,17 @@ class H(BaseHTTPRequestHandler):
                    + "<button name='decision' value='reject'>Reject: answer by hand</button></form>").format(c["id"], csrf(c["id"])) \
                 if c["state"] == "in_review" else f"<p>State: {c['state']}{' (failed: ' + html.escape(c['last_error'] or '') + ')' if c['failed'] else ''}</p>"
             stm = f"<p><a href='/cases/{c['id']}/statement'>Statement as it would be sent</a></p>" if drafted(c) else ""
-            body = (f"<h1>Case #{c['id']}</h1><p><a href='/queue'>Queue</a> · <a href='/'>All cases</a></p>"
+            k = c.get("calc") or {}
+            stops = ""
+            if k.get("kind") == "election":                  # docs/termination.md section 12.4
+                if k.get("linked_case"):
+                    stm += (f"<p>Answers the statement {html.escape(k['case_ref'])}: <a href='/queue/{k['linked_case']}'>"
+                            f"termination case #{k['linked_case']}</a> · <a href='/cases/{k['linked_case']}/statement'>"
+                            "the statement the member received</a></p>")
+                if k.get("stops"):
+                    stops = ("<div class='card'><b class='failed'>Approval is impossible</b><ul>"
+                             + "".join(f"<li>{html.escape(x)}</li>" for x in k["stops"]) + "</ul></div>")
+            body = (f"<h1>Case #{c['id']}</h1><p><a href='/queue'>Queue</a> · <a href='/'>All cases</a></p>" + stops +
                     "<div class='card'><b>Why it needs a person</b><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in c["reasons"] or []) + "</ul></div>"
                     f"<div class='card'><b>Request ({c['source']}, {html.escape(c['sender'] or '')})</b><pre>{html.escape(c['model_text'] or json.dumps(c['form_fields'], ensure_ascii=False, indent=1))}</pre></div>"
                     f"<div class='card'><b>Fields read</b><pre>{html.escape(json.dumps(c['extracted'], indent=1, ensure_ascii=False))}</pre></div>"
@@ -485,13 +581,7 @@ class H(BaseHTTPRequestHandler):
                 return self.html(404, "Not found", "<p>No statement.</p>")
             return self.out(200, statement(c), "text/html")
         if len(parts) == 3 and parts[0] == "cases" and parts[2] == "mail":
-            c = get(int(parts[1]))
-            fr = c["member"].get("lang") == "fr"
-            return self.out(200, {
-                "case_id": c["id"], "to": c["member"]["email"], "filename": f"statement-{c['id']}.pdf",
-                "statement_url": f"{SELF}/cases/{c['id']}/statement",
-                "subject": subject(c, fr),
-                "text": mail_text(c, fr)})
+            return self.out(200, self.mail(get(int(parts[1]))))
         if len(parts) == 2 and parts[0] == "cases":
             c = get(int(parts[1]))
             return self.out(200 if c else 404, c or {"error": "not found"})
@@ -564,15 +654,7 @@ class H(BaseHTTPRequestHandler):
                 con = update(cid, member=member, state="looked_up")
                 event(con, cid, "looked_up", {"status": status})
             elif step == "assess":
-                no = (c["member"] or {}).get("member_no") or (c["extracted"] or {}).get("member_no")
-                others = [dict(r) for r in db().execute(
-                    "SELECT id, state FROM cases WHERE id != ? AND state != 'closed' AND "
-                    "(json_extract(member, '$.member_no') = ? OR json_extract(extracted, '$.member_no') = ?)",
-                    (cid, no, no))] if no else []
-                route, reasons, k = calc.assess(c["extracted"], c["member"], date.fromisoformat(c["received"][:10]),
-                                                c["source"], c["sender"],
-                                                c["model_text"] if c["source"] == "email" else None, others,
-                                                c["text"])
+                route, reasons, k = assess_case(c)
                 con = update(cid, route=route, reasons=reasons, calc=k, state="assessed")
                 event(con, cid, "assessed", route)
             elif step == "queue":
@@ -598,7 +680,7 @@ class H(BaseHTTPRequestHandler):
 
     def mail(self, c):
         fr = c["member"].get("lang") == "fr"
-        return {"case_id": c["id"], "to": c["member"]["email"], "filename": f"statement-{c['id']}.pdf",
+        return {"case_id": c["id"], "to": c["member"]["email"], "filename": filename(c),
                 "statement_url": f"{SELF}/cases/{c['id']}/statement",
                 "subject": subject(c, fr),
                 "text": mail_text(c, fr)}
@@ -654,7 +736,7 @@ class H(BaseHTTPRequestHandler):
                 " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                 (rid, reference(rid), current_run(), source, sender, b.get("subject"), b.get("text"),
                  json.dumps(b.get("form_fields"), ensure_ascii=False) if b.get("form_fields") else None,
-                 date.today().isoformat(), "received", now(), now()))
+                 arrival_date().isoformat(), "received", now(), now()))
             cid = cur.lastrowid
             if uid is not None:
                 con.execute("INSERT OR IGNORE INTO messages VALUES (?,?,?,?,?)", (int(uid), cid, rid, now(), validity))
@@ -707,6 +789,13 @@ class H(BaseHTTPRequestHandler):
             if approved and not drafted(c):
                 return self.html(409, "Cannot approve", "<p>The desk drafted no statement for this case; it can only be "
                                  "answered by hand.</p>")
+            if approved and (c.get("calc") or {}).get("kind") == "election":
+                # The statement named may have changed while this answer waited (another election approved on it):
+                # the stops are checked again now, and approval stays impossible if one fires.
+                _, _, now_k = assess_case(c)
+                if not election.drafted(now_k or {}):
+                    return self.html(409, "Cannot approve", "<p>Approval is impossible now:</p><ul>" + "".join(
+                        f"<li>{html.escape(x)}</li>" for x in (now_k or {}).get("stops") or ["no choice"]) + "</ul>")
             # Record the decision first, so the resumed run reads it; if the resume fails, the case is marked
             # failed and can be re-driven from the decision (approved -> enter), never left silent.
             con = update(cid, decision=decision, state="approved" if approved else "closed")

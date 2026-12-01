@@ -104,7 +104,34 @@ TFORM = [
     ("language", "Language / Langue", "dropdown", True),
     ("comments", "Questions or comments / Questions ou commentaires", "textarea", False),
 ]
-OPTIONS = {"spouse": ["yes / oui", "no / non"], "language": ["English", "Français"]}
+# The answer to a termination statement (docs/termination.md section 12): tied to its statement by the reference the
+# statement prints. Each field and its source: section 12.1 (choice, destination), Act s. 98 (the destination named),
+# plan 8.3 (who answers), R21 (the acceptance, UNREVIEWED).
+EFORM = [
+    ("case_ref", "Reference on your statement (ST-…) / Référence sur votre relevé (ST-…)", "text", True),
+    ("member_no", "Member number / No de participant", "text", True),
+    ("given_name", "Given name / Prénom", "text", True),
+    ("surname", "Surname / Nom", "text", True),
+    ("date_of_birth", "Date of birth / Date de naissance", "date", True),
+    ("choice", "Your choice / Votre choix", "dropdown", True),
+    ("destination_type", "For a transfer, where to / Pour un transfert, vers", "dropdown", True),
+    ("institution", "Receiving institution / Institution qui reçoit", "text", False),
+    ("account_no", "Account, contract or plan number / No de compte, de contrat ou de régime", "text", False),
+    ("acceptance", "The institution's acceptance / L'acceptation de l'institution", "dropdown", True),
+    ("email", "Email / Courriel", "email", True),
+    ("language", "Language / Langue", "dropdown", True),
+    ("comments", "Questions or comments / Questions ou commentaires", "textarea", False),
+]
+OPTIONS = {"spouse": ["yes / oui", "no / non"], "language": ["English", "Français"],
+           "choice": ["transfer the value / transférer la valeur",
+                      "keep the deferred pension / conserver la rente différée",
+                      "refund (only if your statement says so) / remboursement (seulement si votre relevé le prévoit)"],
+           "destination_type": ["LIRA / CRI (r. 6 s. 29)", "LIF / FRV (r. 6 s. 18)",
+                                "annuity contract / contrat de rente (r. 6 s. 30)",
+                                "another pension plan / autre régime de retraite",
+                                "VRSP locked-in account / compte immobilisé d'un RVER",
+                                "not a transfer / pas un transfert"],
+           "acceptance": ["attached / jointe", "to follow / à suivre", "not a transfer / pas un transfert"]}
 
 
 def form_field(key, label, kind, required):
@@ -129,6 +156,7 @@ def form_code(fields, extra=""):
 
 FORM_CODE = form_code(FORM)
 TFORM_CODE = form_code(TFORM, "  f.form = 'termination';\n")
+EFORM_CODE = form_code(EFORM, "  f.form = 'election';\n")
 
 intake_nodes = [
     {"parameters": {"mailbox": "INBOX", "postProcessAction": "read", "format": "simple", "options": {}},
@@ -154,6 +182,19 @@ intake_nodes = [
      "webhookId": "b2e7d4c9-81a3-4f60-9d2e-5c4a7b13e8f0"},
     {"parameters": {"mode": "runOnceForAllItems", "language": "javaScript", "jsCode": TFORM_CODE},
      "name": "Termination form to request", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [240, 480]},
+    {"parameters": {"formTitle": "Your answer to your statement / Votre réponse à votre relevé",
+                    "formDescription": "Ferronnerie Val-Brume inc. pension plan. FICTIONAL plan, software demonstration. "
+                                       "Answer the statement on the end of active membership you received, quoting its "
+                                       "reference.",
+                    "formFields": {"values": [form_field(*f) for f in EFORM]},
+                    "responseMode": "lastNode",
+                    "options": {"path": "election-reply", "appendAttribution": False,
+                                "respondWithOptions": {"values": {"respondWith": "text",
+                                    "formSubmittedText": "Answer received / Réponse reçue"}}}},
+     "name": "Answer form in", "type": "n8n-nodes-base.formTrigger", "typeVersion": 2.2, "position": [0, 720],
+     "webhookId": "e41c7a90-2d5b-4f13-8c6e-0b9a3d7e5f26"},
+    {"parameters": {"mode": "runOnceForAllItems", "language": "javaScript", "jsCode": EFORM_CODE},
+     "name": "Answer form to request", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [240, 720]},
     {"parameters": {"assignments": {"assignments": [
         {"id": "source", "name": "source", "value": "email", "type": "string"},
         {"id": "message_id", "name": "message_id", "value": "={{ $json.metadata?.['message-id'] || '' }}", "type": "string"},
@@ -176,6 +217,7 @@ intake = workflow(INTAKE, "Desk: intake", intake_nodes, [
     ("Termination form in", "Termination form to request", 0),
     ("Mail to request", "Register with desk", 0), ("Form to request", "Register with desk", 0),
     ("Termination form to request", "Register with desk", 0),
+    ("Answer form in", "Answer form to request", 0), ("Answer form to request", "Register with desk", 0),
     ("Register with desk", "Process it?", 0), ("Process it?", "Start processing", 0)])
 
 # ---------- process case ----------
@@ -192,7 +234,8 @@ proc_nodes = [
     # read
     if_node("Free text to read?", [700, 0], "={{ String($json.needs_model) }}", "true"),
     http("Read with the model", [920, -60], "POST", f"{GATEWAY}/extract",
-         f"={{{{ JSON.stringify({{run_id: {ID.replace('.id', '.run_id')}, case_id: {ID}, text: {ID.replace('.id', '.model_text')}}}) }}}}",
+         f"={{{{ JSON.stringify({{run_id: {ID.replace('.id', '.run_id')}, case_id: {ID}, text: {ID.replace('.id', '.model_text')}, "
+         f"kind: {ID.replace('.id', '.model_kind')}}}) }}}}",
          timeout=180000),
     http("Save reading", [1140, -60], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/read",
          "={{ JSON.stringify({fields: $json.fields}) }}"),

@@ -14,6 +14,15 @@ def french(money):
     return lambda x: money(x).replace(",", "\u202f").replace(".", ",")
 
 
+def reference_line(c, t):
+    """The statement's stable reference (docs/termination.md section 12.1), which the member quotes to answer it: the
+    case's ST- reference, derived from the request and carried by the old system's dossier, never the desk's row id."""
+    ref = html.escape(c.get("ref") or "-")
+    return (f"<p style='font-size:12px'>ENCLUME {html.escape(c.get('legacy_no') or '-')} · "
+            f"{t('Référence', 'Reference')} <b>{ref}</b></p>"
+            f"<p style='font-size:12px'>{t(f'Pour répondre à ce relevé, indiquez la référence {ref} dans le formulaire de réponse ou dans votre courriel au comité.', f'To answer this statement, quote the reference {ref} on the reply form or in your email to the committee.')}</p>")
+
+
 def member_rows(m, t, policy):
     """The rows every statement carries: the information used (r. 6 s. 58(10)), the annuity purchasing policy
     (58(11)), and the member's rights to the data used (Act s. 113) and to the plan's documents (Act s. 114)."""
@@ -129,7 +138,7 @@ def render(c, page, money):
             "<table>" + "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in rows) + "</table>"
             f"<p style='font-size:12px'>{note}</p>"
             f"<p style='font-size:12px'>{t('Les numéros renvoient aux articles du texte du régime. Loi sur les régimes complémentaires de retraite (RLRQ c R-15.1) et son règlement (r. 6).', 'Numbers refer to sections of the plan text. Supplemental Pension Plans Act (CQLR c R-15.1) and its regulation (r. 6).')}</p>"
-            f"<p style='font-size:12px'>ENCLUME {html.escape(c.get('legacy_no') or '-')} · {t('Demande', 'Request')} #{c['id']}</p>")
+            + reference_line(c, t))
     return page("Statement", body)
 
 
@@ -198,5 +207,5 @@ def render_immediate(c, page, money):
             "<table>" + "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in rows) + "</table>"
             f"<p style='font-size:12px'>{t('Votre fin de participation est survenue moins de 10 ans avant la date normale de retraite : la valeur de votre rente ne peut pas être transférée (Loi, art. 99). Pour demander le début de votre rente, écrivez au comité.', 'Your active membership ended less than 10 years before the normal retirement date: the value of your pension cannot be transferred (Act s. 99). To start your pension, write to the committee.')}</p>"
             f"<p style='font-size:12px'>{t('Les numéros renvoient aux articles du texte du régime. Loi sur les régimes complémentaires de retraite (RLRQ c R-15.1) et son règlement (r. 6).', 'Numbers refer to sections of the plan text. Supplemental Pension Plans Act (CQLR c R-15.1) and its regulation (r. 6).')}</p>"
-            f"<p style='font-size:12px'>ENCLUME {html.escape(c.get('legacy_no') or '-')} · {t('Demande', 'Request')} #{c['id']}</p>")
+            + reference_line(c, t))
     return page("Statement", body)

@@ -143,5 +143,42 @@ class Rails(unittest.TestCase):
         self.assertEqual(fake.bodies, [])
 
 
+class TwoReadings(unittest.TestCase):
+    """The answer to a termination statement is read with its own prompt and schema (docs/termination.md section 12);
+    every other request keeps the measured prompt, sent unchanged."""
+
+    def send(self, g, extra):
+        req = urllib.request.Request(g._url, data=json.dumps({"run_id": "r", "case_id": 1, "text": "hello", **extra}).encode())
+        try:
+            with REAL_URLOPEN(req, timeout=10) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read())
+
+    def test_default_is_the_measured_prompt(self):
+        g = load()
+        fake = Fake(g, ok())
+        self.assertEqual(self.send(g, {})[0], 200)
+        body = fake.bodies[0]
+        self.assertEqual(body["messages"][0]["content"], g.SYSTEM)
+        self.assertEqual(body["response_format"]["json_schema"]["name"], "desk_request")
+        self.assertEqual(body["response_format"]["json_schema"]["schema"], g.SCHEMA)
+        self.assertNotIn("case_ref", g.SCHEMA["properties"])
+
+    def test_election_reading(self):
+        g = load()
+        fake = Fake(g, ok())
+        self.assertEqual(self.send(g, {"kind": "election"})[0], 200)
+        fmt = fake.bodies[0]["response_format"]["json_schema"]
+        self.assertEqual((fmt["name"], fake.bodies[0]["messages"][0]["content"]), ("desk_election", g.ELECTION_SYSTEM))
+        self.assertIn("case_ref", fmt["schema"]["properties"])
+
+    def test_unknown_reading_refused_before_the_call(self):
+        g = load()
+        fake = Fake(g, ok())
+        st, body = self.send(g, {"kind": "anything"})
+        self.assertEqual((st, body["error"], fake.bodies), (400, "unknown_kind", []))
+
+
 if __name__ == "__main__":
     unittest.main()

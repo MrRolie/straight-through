@@ -1,0 +1,113 @@
+{
+ "_fictional": "Invented member and plan; a software demonstration.",
+ "id": 7,
+ "legacy_no": "R-000007",
+ "ref": "ST-0123456789ABCDEF",
+ "member": {
+  "member_no": "VB100901",
+  "given": "Annie",
+  "surname": "Lavoie",
+  "sex": "F",
+  "dob": "1964-09-18",
+  "joined": "1996-03-01",
+  "lang": "fr",
+  "email": "annie.lavoie.901@members.example.test",
+  "spouse": {
+   "name": "Denis Roy",
+   "dob": "1962-04-11"
+  },
+  "earnings": {
+   "2023": 81250.0,
+   "2024": 83900.5,
+   "2025": 86020.25,
+   "2026": 88100.0
+  },
+  "employment_last_day": null
+ },
+ "calc": {
+  "retirement_date": "2027-01-01",
+  "fae_years": [
+   2024,
+   2025,
+   2026
+  ],
+  "fae_months": [
+   12,
+   12,
+   12
+  ],
+  "fae": 86006.92,
+  "avg_ympe": 71466.67,
+  "service_months": 370,
+  "service_years": 30.8333,
+  "age_months": 747,
+  "points_months": 1117,
+  "accrual_lower": 929.0667,
+  "accrual_upper": 290.805,
+  "normal_annual": 37612.71,
+  "birthday_62": "2026-09-18",
+  "points_85_date": null,
+  "reduction_months": 0,
+  "reduction_pct": 0.0,
+  "annual": 37612.71,
+  "monthly": 3134.39,
+  "capped_exact": 37612.70972222222,
+  "annual_exact": 37612.70972222222,
+  "form": "JS60",
+  "survivor_annual": 22567.63,
+  "survivor_monthly": 1880.64,
+  "ita_cap_annual": 124669.34,
+  "ita_cap_binds": false,
+  "s8503": {
+   "pass": true,
+   "y_months": 0,
+   "end": "2024-09-18",
+   "limit_annual": 37612.71,
+   "annual": 37612.71
+  },
+  "s72": {
+   "pass": true,
+   "rates_month": "2026-10",
+   "normal_retirement_date": "2029-10-01",
+   "min_margin": 93584.34,
+   "corners": [
+    {
+     "s1": 0.0,
+     "s2": 0.0,
+     "rate_10y": 0.037,
+     "rate_after": 0.044,
+     "value_early": 648101.14,
+     "value_normal": 553092.83,
+     "pass": true
+    },
+    {
+     "s1": 0.0,
+     "s2": 0.015,
+     "rate_10y": 0.037,
+     "rate_after": 0.059,
+     "value_early": 608619.17,
+     "value_normal": 513286.34,
+     "pass": true
+    },
+    {
+     "s1": 0.015,
+     "s2": 0.0,
+     "rate_10y": 0.052,
+     "rate_after": 0.044,
+     "value_early": 583353.11,
+     "value_normal": 489768.77,
+     "pass": true
+    },
+    {
+     "s1": 0.015,
+     "s2": 0.015,
+     "rate_10y": 0.052,
+     "rate_after": 0.059,
+     "value_early": 549152.88,
+     "value_normal": 455287.43,
+     "pass": true
+    }
+   ]
+  }
+ }
+}

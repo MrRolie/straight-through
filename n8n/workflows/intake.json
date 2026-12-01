@@ -239,6 +239,166 @@
   },
   {
    "parameters": {
+    "formTitle": "Your answer to your statement / Votre réponse à votre relevé",
+    "formDescription": "Ferronnerie Val-Brume inc. pension plan. FICTIONAL plan, software demonstration. Answer the statement on the end of active membership you received, quoting its reference.",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "Reference on your statement (ST-…) / Référence sur votre relevé (ST-…)",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Member number / No de participant",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Given name / Prénom",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Surname / Nom",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "Date of birth / Date de naissance",
+       "requiredField": true,
+       "fieldType": "date"
+      },
+      {
+       "fieldLabel": "Your choice / Votre choix",
+       "requiredField": true,
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "transfer the value / transférer la valeur"
+         },
+         {
+          "option": "keep the deferred pension / conserver la rente différée"
+         },
+         {
+          "option": "refund (only if your statement says so) / remboursement (seulement si votre relevé le prévoit)"
+         }
+        ]
+       }
+      },
+      {
+       "fieldLabel": "For a transfer, where to / Pour un transfert, vers",
+       "requiredField": true,
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "LIRA / CRI (r. 6 s. 29)"
+         },
+         {
+          "option": "LIF / FRV (r. 6 s. 18)"
+         },
+         {
+          "option": "annuity contract / contrat de rente (r. 6 s. 30)"
+         },
+         {
+          "option": "another pension plan / autre régime de retraite"
+         },
+         {
+          "option": "VRSP locked-in account / compte immobilisé d'un RVER"
+         },
+         {
+          "option": "not a transfer / pas un transfert"
+         }
+        ]
+       }
+      },
+      {
+       "fieldLabel": "Receiving institution / Institution qui reçoit",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "Account, contract or plan number / No de compte, de contrat ou de régime",
+       "requiredField": false
+      },
+      {
+       "fieldLabel": "The institution's acceptance / L'acceptation de l'institution",
+       "requiredField": true,
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "attached / jointe"
+         },
+         {
+          "option": "to follow / à suivre"
+         },
+         {
+          "option": "not a transfer / pas un transfert"
+         }
+        ]
+       }
+      },
+      {
+       "fieldLabel": "Email / Courriel",
+       "requiredField": true,
+       "fieldType": "email"
+      },
+      {
+       "fieldLabel": "Language / Langue",
+       "requiredField": true,
+       "fieldType": "dropdown",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "English"
+         },
+         {
+          "option": "Français"
+         }
+        ]
+       }
+      },
+      {
+       "fieldLabel": "Questions or comments / Questions ou commentaires",
+       "requiredField": false,
+       "fieldType": "textarea"
+      }
+     ]
+    },
+    "responseMode": "lastNode",
+    "options": {
+     "path": "election-reply",
+     "appendAttribution": false,
+     "respondWithOptions": {
+      "values": {
+       "respondWith": "text",
+       "formSubmittedText": "Answer received / Réponse reçue"
+      }
+     }
+    }
+   },
+   "name": "Answer form in",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.2,
+   "position": [
+    0,
+    720
+   ],
+   "webhookId": "e41c7a90-2d5b-4f13-8c6e-0b9a3d7e5f26"
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "const labels = {\"case_ref\": \"Reference on your statement (ST-…) / Référence sur votre relevé (ST-…)\", \"member_no\": \"Member number / No de participant\", \"given_name\": \"Given name / Prénom\", \"surname\": \"Surname / Nom\", \"date_of_birth\": \"Date of birth / Date de naissance\", \"choice\": \"Your choice / Votre choix\", \"destination_type\": \"For a transfer, where to / Pour un transfert, vers\", \"institution\": \"Receiving institution / Institution qui reçoit\", \"account_no\": \"Account, contract or plan number / No de compte, de contrat ou de régime\", \"acceptance\": \"The institution's acceptance / L'acceptation de l'institution\", \"email\": \"Email / Courriel\", \"language\": \"Language / Langue\", \"comments\": \"Questions or comments / Questions ou commentaires\"};\nreturn $input.all().map(item => {\n  const f = {};\n  f.form = 'election';\n  for (const [k, lbl] of Object.entries(labels)) f[k] = item.json[lbl] ?? null;\n  const comments = (f.comments || '').trim();\n  delete f.comments;\n  return { json: { source: 'form', sender: f.email, subject: null, text: comments, form_fields: f } };\n});\n"
+   },
+   "name": "Answer form to request",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    240,
+    720
+   ]
+  },
+  {
+   "parameters": {
     "assignments": {
      "assignments": [
       {
@@ -447,6 +607,28 @@
    ]
   },
   "Termination form to request": {
+   "main": [
+    [
+     {
+      "node": "Register with desk",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Answer form in": {
+   "main": [
+    [
+     {
+      "node": "Answer form to request",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Answer form to request": {
    "main": [
     [
      {
