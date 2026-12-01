@@ -984,10 +984,11 @@ class H(BaseHTTPRequestHandler):
                 event(con, cid, "entered", b)
             elif step == "mailing":
                 kw = {}
-                if (c.get("calc") or {}).get("kind") == "recompute":       # R33: counted again on the mailing day
+                if (c.get("calc") or {}).get("kind") == "recompute":       # R33: counted to the mailing day
                     k = recompute.recount(c["calc"], today())
                     approved = (c.get("decision") or {}).get("decision") == "approve"
-                    if approved and k["changed"] and k["payments_at_estimate"] != c["calc"]["payments_at_estimate"]:
+                    if approved and k["changed"] and k["monthly_difference"] \
+                            and k["payments_at_estimate"] != c["calc"]["payments_at_estimate"]:
                         # a payment was made since the reviewer approved: the approved adjustment is no longer what
                         # would be mailed. Back to the reviewer with the new count; the entry already made stands.
                         k["entered_as"] = c.get("legacy_no") or k.get("entered_as")
@@ -1125,7 +1126,8 @@ class H(BaseHTTPRequestHandler):
             if approved and not drafted(c):
                 return self.html(409, "Cannot approve", "<p>The desk drafted no statement for this case; it can only be "
                                  "answered by hand.</p>")
-            if approved and (c.get("calc") or {}).get("kind") == "recompute" and c["calc"].get("changed"):
+            if approved and (c.get("calc") or {}).get("kind") == "recompute" and c["calc"].get("changed") \
+                    and c["calc"].get("monthly_difference"):        # (a change in the annual alone adjusts nothing)
                 # R33: what is approved is what is mailed. The page showed the payments counted to the day it was
                 # opened; a payment made since (the first of a month passed) changes the adjustment.
                 now_n = recompute.recount(c["calc"], today())["payments_at_estimate"]
@@ -1148,7 +1150,7 @@ class H(BaseHTTPRequestHandler):
             if approved and k.get("kind") == "recompute" and k.get("no_entry") and not readings.CONFIRM_UNCHANGED_BY_MAIL:
                 state = "confirmed"
             kw = {}
-            if approved and k.get("kind") == "recompute":       # R33: the payments counted again on the approval day
+            if approved and k.get("kind") == "recompute":       # R33: the payments counted to the approval day
                 kw["calc"] = recompute.recount(k, today())
             con = update(cid, decision=decision, state=state, **kw)
             event(con, cid, "decided", decision)

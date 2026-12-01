@@ -47,8 +47,7 @@ def due(years, today):
 
 def payments_made(start, today):
     """R33: the monthly payments made at the estimate: one on the first of each month from the retirement date
-    (plan 8.2) up to and including `today`, the day they are counted (the recompute, then again the approval and the
-    mailing: `recount`)."""
+    (plan 8.2) up to and including `today`, the day they are counted (`recount`)."""
     if today < start:
         return 0
     return (today.year - start.year) * 12 + today.month - start.month + 1
@@ -67,12 +66,14 @@ def offset(owed, payment):
 
 
 def recount(k, day):
-    """R33: the payments made at the estimate, counted again on `day`, with the adjustment and the s. 163.1 offset
-    that follow from them. The drafted figures are counted on the day of the recompute; the desk counts again when the
-    reviewer approves and when mailing begins, so the revised statement's "paid with the first payment at the new
-    amount" or "deducted from your next payment" holds on the day it is mailed (r. 6 s. 15.20, third paragraph, by
-    analogy: the first payment at the adjusted amount includes the adjustment of every payment made since it took
-    effect). Returns a new calculation; one that is not a recompute's figures is returned as it is."""
+    """R33: the payments made at the estimate counted to `day`, with the adjustment and the s. 163.1 offset that
+    follow from them. The desk counts to its own day wherever the figures are shown before mailing (the reviewer's page
+    and the unmailed statement, `desk.shown`), at approval and when mailing begins; an approval holds only for the
+    count it saw, and a payment between approval and mailing sends the case back to the reviewer. So the revised
+    statement's "paid with the first payment at the new amount" or "deducted from your next payment" holds on the day
+    it is mailed (r. 6 s. 15.20, third paragraph, by analogy: the first payment at the adjusted amount includes the
+    adjustment of every payment made since it took effect). Returns a new calculation; one that is not a recompute's
+    figures is returned as it is."""
     if k.get("kind") != "recompute" or k.get("monthly") is None or "monthly_difference" not in k:
         return k
     diff = dec(k["monthly_difference"])

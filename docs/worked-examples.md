@@ -258,6 +258,8 @@ VB100002 304.28 overpaid (one deduction, limit 696.70), VB100057 17.46 owed.
 - The count assumes the payment after the mailing day is the first at the revised amount. The desk does not pay
   pensions and cannot check it; a revised amount that starts later in the payroll than the statement's mailing
   leaves a payment out of the adjustment.
+- A revised statement sent back to the reviewer after its entry (a payment fell between approval and mailing) and
+  then rejected leaves the M dossier in the old system and nothing mailed: answered by hand, as any rejection.
 - The desk does not pay pensions: "payments made" is a count of firsts of months from the retirement date, not a
   record. The old system's M dossier carries the revised amount and its own reference; nothing links it to the R
   dossier (as the election's X, D, B dossiers and the T dossier).

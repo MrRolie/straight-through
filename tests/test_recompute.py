@@ -674,6 +674,21 @@ class DeskFlow(unittest.TestCase):
         self.assertEqual((mailed["calc"]["adjustment"], mailed["calc"]["offset"]),
                          (-80.18, {"per_payment": 611.27, "payments": 1, "last": 80.18}))
 
+    def test_a_change_in_the_annual_alone_is_not_held_by_the_count(self):
+        """R35: 64,000.12 paid moves the annual (29,822.00 -> 29,822.02) but not the monthly (2,485.17): the adjustment
+        is 0 whatever the count, so an approval from a page of before the first of the month is not refused."""
+        self.sent_retirement(self.M)
+        self.post("/clock", {"today": "2027-01-20"})
+        rid = self.post("/recompute/scan")[1]["opened"][0]
+        c = self.drive(rid, now_member(self.M, 64000.12))
+        self.assertEqual((c["calc"]["changed"], c["calc"]["monthly_difference"], c["route"]), (True, 0.0, "review"))
+        self.post(f"/cases/{rid}/queue", {"resume_url": "http://n8n:5678/webhook-waiting/4"})
+        self.post("/clock", {"today": "2027-02-03"})
+        self.assertEqual(self.approve(rid, count=1), 200)
+        self.assertEqual(self.post(f"/cases/{rid}/entered", {"legacy_no": "M-000004"})[0], 200)
+        self.post("/clock", {"today": "2027-03-02"})
+        self.assertEqual(self.post(f"/cases/{rid}/mailing", {})[0], 200)
+
     def test_a_payment_after_approval_sends_it_back_to_the_reviewer(self):
         """Approved on 2027-02-03 (two payments), entered, but mailing only begins on 2027-03-02, after the March
         payment: the approved figures are no longer true, so nothing is mailed; the case goes back to the reviewer
@@ -692,6 +707,15 @@ class DeskFlow(unittest.TestCase):
         self.assertEqual((c["state"], c["route"], c["next_step"], c["calc"]["entered_as"]),
                          ("assessed", "review", "queue", "M-000002"))
         self.assertTrue(any("counted again on 2027-03-02: 3 payments" in r for r in c["reasons"]), c["reasons"])
+        # as it happens live: the 409 fails n8n's "Prepare mail" node, its error path marks the case failed, and the
+        # next morning's scan resumes it into the reviewer's queue
+        self.assertTrue(self.post("/errors", {"execution_id": "e1", "node": "Prepare mail", "message": "409"})[1]
+                        ["marked_failed"])
+        self.assertTrue(self.desk.get(rid)["failed"])
+        self.assertIn(rid, self.post("/recompute/scan")[1]["resumed"])
+        c = self.desk.get(rid)
+        self.assertEqual((c["state"], c["failed"], c["next_step"]), ("assessed", 0, "queue"))
+        self.assertEqual(self.post(f"/cases/{rid}/start", {"execution_id": "e9"})[1]["next_step"], "queue")
         self.post(f"/cases/{rid}/queue", {"resume_url": "http://n8n:5678/webhook-waiting/2"})
         self.assertIn("Entered as M-000002; approve mails the revised statement.", self.page(rid))
         shown = self.payments_row(self.desk.statement(self.desk.get(rid)))

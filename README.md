@@ -252,7 +252,9 @@ No person reviewed the code line by line, and no actuary has reviewed the plan o
 - **AI agent review.** One reviewer agent, separate from the sessions that wrote the code but of the same model
   family, reviewed it over eight rounds, each followed by a check of its fixes. Its context carried from round to
   round, so it shares the builders' training and its own earlier view. The year-end recompute has had one round
-  so far; its findings are fixed, and no check of those fixes has run yet.
+  so far; its findings are fixed, and no check of those fixes has run yet. Written after that round and seen by no
+  reviewer: the refusal of an approval from an out-of-date page, the return to the reviewer when a payment falls
+  between approval and mailing, and the separate calculator's s. 163.1 offset written again from the Act.
 
 The legal checks are checks of the project's reading of Income Tax Regulations s. 8503(3)(c)(ii) and of the
 Supplemental Pension Plans Act s. 72 (Québec). Both statements are modelled on s. 113 of that Act and on s. 58 of
