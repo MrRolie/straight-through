@@ -52,7 +52,7 @@ import sqlite3
 import threading
 import time
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -108,11 +108,93 @@ def today():
     """The desk's day, the one function every legal "today" comes from (R27): the Québec calendar date, unless a test
     run has set the desk's clock (POST /clock, only with DESK_CLOCK_SETTABLE=1). Leases and event times stay on the
     real clock."""
+    return test_day() or readings.legal_date(datetime.now(timezone.utc))
+
+
+def test_day():
+    """The day a test run has set (POST /clock), else None."""
     if CLOCK_SETTABLE:
         r = db().execute("SELECT v FROM settings WHERE k='today'").fetchone()
         if r and r["v"]:
             return date.fromisoformat(r["v"])
-    return readings.legal_date(datetime.now(timezone.utc))
+    return None
+
+
+# How far a source's clock (the mail server's, n8n's) may run ahead of the desk's before its time is not believed.
+ARRIVAL_SKEW_SECONDS = 600
+IMAP_ERROR = imaplib.IMAP4.error
+MONTHS = {m: i for i, m in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
+                                      "Dec"), 1)}
+
+
+def internaldate(raw):
+    """An IMAP INTERNALDATE ("01-Mar-2027 23:50:00 -0500", RFC 3501) as an aware datetime, else None."""
+    m = re.match(r"\s*(\d{1,2})-([A-Z][a-z]{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2}) ([+-])(\d{2})(\d{2})\s*$", raw or "")
+    if not m or m.group(2) not in MONTHS:
+        return None
+    off = timedelta(hours=int(m.group(8)), minutes=int(m.group(9))) * (1 if m.group(7) == "+" else -1)
+    return datetime(int(m.group(3)), MONTHS[m.group(2)], int(m.group(1)), int(m.group(4)), int(m.group(5)),
+                    int(m.group(6)), tzinfo=timezone(off))
+
+
+def received_line(c):
+    """How the case's day of receipt was dated, for the reviewer."""
+    how = {"mailbox": f"when the mailbox received it ({c.get('received_at')})",
+           "form": f"when the form was submitted ({c.get('received_at')})",
+           "registration": f"when the desk registered it ({c.get('received_at')}), a fallback",
+           "test clock": "the day a test run set"}.get(c.get("received_from"), "when the desk registered it")
+    return f"Received {c['received']} (Québec calendar date), dated {how}" + \
+        (f": {c['received_note']}" if c.get("received_note") else "") + "."
+
+
+def mailbox_facts(uid):
+    """One read of the desk mailbox for message `uid`: (UIDVALIDITY or None, the instant the mail server received
+    the message (its INTERNALDATE) or None, why not or None). Never raises: intake goes on without them."""
+    try:
+        m = imaplib.IMAP4(MAIL_HOST, MAIL_PORT)
+        try:
+            m.login(DESK_MAILBOX, "local-test")
+            validity = uidvalidity(m)
+            m.select("INBOX", readonly=True)
+            _, data = m.uid("fetch", str(int(uid)), "(INTERNALDATE)")
+        finally:
+            m.logout()
+    except (OSError, IMAP_ERROR, ValueError) as e:
+        return None, None, f"the mailbox could not be read ({e.__class__.__name__})"
+    raw = b" ".join(x if isinstance(x, bytes) else b" ".join(x) for x in data or [] if x)
+    found = re.search(rb'INTERNALDATE "([^"]+)"', raw)
+    when = internaldate(found.group(1).decode()) if found else None
+    return validity, when, None if when else f"the mailbox gave no receipt time for message {uid}"
+
+
+def arrival(source, mailbox_time, mailbox_note, submitted_at):
+    """When a request arrived, as (legal date, instant or None, basis, note) (docs/termination.md 12.3, R27): an email
+    on the day the mailbox received it (INTERNALDATE, never the sender's Date header), a form on the day it was
+    submitted (n8n's submittedAt); else the day the desk registers it, recorded as such with why. A time later than
+    the desk's own clock (beyond ARRIVAL_SKEW_SECONDS) is not believed. A test run that has set the desk's day uses
+    that day: a real time would contradict the day it simulates."""
+    reg = datetime.now(timezone.utc)
+    set_day = test_day()
+    if set_day:
+        return set_day, None, "test clock", "the desk's day is set for a test run (POST /clock)"
+    when, note = None, None
+    if source == "email":
+        when, note = mailbox_time, mailbox_note or (None if mailbox_time else "no mailbox message number was given")
+    else:
+        try:
+            when = datetime.fromisoformat(submitted_at) if submitted_at else None
+            when = when if when and when.tzinfo else None
+            note = None if when else ("no submission time was given" if not submitted_at
+                                      else f"the submission time could not be read ({submitted_at!r})")
+        except (TypeError, ValueError):
+            note = f"the submission time could not be read ({submitted_at!r})"
+    if when and (when - reg).total_seconds() > ARRIVAL_SKEW_SECONDS:
+        when, note = None, f"the {'mailbox' if source == 'email' else 'form'} time {when.isoformat()} is after the " \
+                           "desk's own clock"
+    if when:
+        return (readings.legal_date(when), when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "mailbox" if source == "email" else "form", None)
+    return readings.legal_date(reg), reg.strftime("%Y-%m-%dT%H:%M:%SZ"), "registration", note
 
 
 def first_event(cid, kind, last=False):
@@ -142,8 +224,11 @@ def init():
     CREATE TABLE IF NOT EXISTS events (case_id INTEGER, ts TEXT, kind TEXT, detail TEXT);
     CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT);
     """)
+    # received_at, received_from, received_note: how `received` was dated (`arrival`). A row from before they existed
+    # has them null: it was dated when the desk registered it.
     for table, col in (("cases", "lease_exec TEXT"), ("cases", "lease_until REAL"), ("cases", "ref TEXT"),
-                       ("messages", "uidvalidity INTEGER")):
+                       ("messages", "uidvalidity INTEGER"), ("cases", "received_at TEXT"),
+                       ("cases", "received_from TEXT"), ("cases", "received_note TEXT")):
         try:
             con.execute(f"ALTER TABLE {table} ADD COLUMN {col}")
         except sqlite3.OperationalError:
@@ -877,7 +962,9 @@ class H(BaseHTTPRequestHandler):
                            "its years have not closed yet (R31).</p>"))
             body = (f"<h1>Case #{c['id']}</h1><p><a href='/queue'>Queue</a> · <a href='/'>All cases</a></p>" + stops +
                     "<div class='card'><b>Why it needs a person</b><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in c["reasons"] or []) + "</ul></div>"
-                    f"<div class='card'><b>Request ({c['source']}, {html.escape(c['sender'] or '')})</b><pre>{html.escape(c['model_text'] or json.dumps(c['form_fields'], ensure_ascii=False, indent=1))}</pre></div>"
+                    f"<div class='card'><b>Request ({c['source']}, {html.escape(c['sender'] or '')})</b>"
+                    f"<p>{html.escape(received_line(c))}</p>"
+                    f"<pre>{html.escape(c['model_text'] or json.dumps(c['form_fields'], ensure_ascii=False, indent=1))}</pre></div>"
                     f"<div class='card'><b>Fields read</b><pre>{html.escape(json.dumps(c['extracted'], indent=1, ensure_ascii=False))}</pre></div>"
                     f"<div class='card'><b>Record in the old system (read through its screens)</b><pre>{html.escape(json.dumps(c['member'], indent=1, ensure_ascii=False))}</pre></div>"
                     f"<div class='card'><b>Calculation</b>{stm}<pre>{html.escape(json.dumps(c['calc'], indent=1))}</pre></div><div class='card'>{act}</div>")
@@ -1057,12 +1144,7 @@ class H(BaseHTTPRequestHandler):
         rid = (b.get("message_id") or "").strip() or fingerprint(source, sender, b.get("subject"),
                                                                   b.get("text") or json.dumps(b.get("form_fields"), sort_keys=True))
         uid = b.get("mailbox_uid")
-        validity = None
-        if uid is not None:
-            try:
-                validity = uidvalidity()
-            except OSError:
-                validity = None
+        validity, mailbox_time, mailbox_note = mailbox_facts(uid) if uid is not None else (None, None, None)
         with LOCK:
             con = db()
             r = con.execute("SELECT * FROM cases WHERE request_id=?", (rid,)).fetchone()
@@ -1081,16 +1163,18 @@ class H(BaseHTTPRequestHandler):
                 event(con, cid, "duplicate_received", {"resumed": bool(resume), "uid": uid})
                 con.commit()
                 return self.out(200, {"case_id": cid, "action": "process" if resume else "stop", "duplicate": True})
+            day, at, basis, note = arrival(source, mailbox_time, mailbox_note, b.get("submitted_at"))
             cur = con.execute(
-                "INSERT INTO cases (request_id, ref, run_id, source, sender, subject, text, form_fields, received, state, created, updated)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO cases (request_id, ref, run_id, source, sender, subject, text, form_fields, received,"
+                " received_at, received_from, received_note, state, created, updated)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (rid, reference(rid), current_run(), source, sender, b.get("subject"), b.get("text"),
                  json.dumps(b.get("form_fields"), ensure_ascii=False) if b.get("form_fields") else None,
-                 arrival_date().isoformat(), "received", now(), now()))
+                 day.isoformat(), at, basis, note, "received", now(), now()))
             cid = cur.lastrowid
             if uid is not None:
                 con.execute("INSERT OR IGNORE INTO messages VALUES (?,?,?,?,?)", (int(uid), cid, rid, now(), validity))
-            event(con, cid, "received", source)
+            event(con, cid, "received", {"source": source, "dated_by": basis, "at": at, "note": note})
             con.commit()
         return self.out(201, {"case_id": cid, "action": "process", "duplicate": False})
 

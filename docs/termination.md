@@ -291,6 +291,16 @@ Let `S` be the day the member received the statement (R19), `T` the termination 
   path: the day a request or an application is received (retirement, termination and election alike), and the day
   the statement was mailed (R27). An answer sent at 20:48 on 30 November in Québec is received on 30 November,
   not on 1 December (UTC). The model cost runs (`intake-YYYY-MM-DD`) are not legal dates and stay in UTC.
+- **The instant a request is received** is the one its own channel records, not when the desk gets to it:
+  - an email: when the desk's mail server received it, its IMAP INTERNALDATE, which the desk reads from the mailbox
+    by the message's number. It is never the `Date` header, which the sender writes. An email the trigger picks up
+    late, or one the mailbox reconciliation finds skipped and a later fetch takes, keeps the day it arrived;
+  - a form: when it was submitted, n8n's `submittedAt`, passed beside the form's fields (never one of them, so the
+    same form sent twice is still one request).
+  - If neither can be read, or the time is more than 10 minutes after the desk's own clock, the desk dates the
+    request when it registers it. It records that it did, and why, on the case (`received_from`, `received_note`),
+    and the reviewer's page says so. A case registered before this rule existed has no `received_from`: it was
+    dated on registration. A test run that has set the desk's day (`POST /clock`) dates every arrival on that day.
 - The committee makes a transfer within 60 days of receiving the application (s. 99, last paragraph): `D + 60`
   (R20).
 - The s. 66 notice: with no reply within 30 days of its sending, the committee may make the refund (s. 66, second
@@ -390,8 +400,6 @@ The project's readings, all approved by the author on 2026-12-01 (the author's c
 
 ### 12.10 Known limits
 
-- **The arrival day is the day the desk registers a message**, not the day it reached the mailbox: an email the
-  trigger picks up after midnight is dated the next day, which can put a day-90 answer outside its window (stop 6).
 - **An email quoting any statement reference is read with the election prompt**, whatever it asks; one that is not
   an election comes back as "other" and goes to the reviewer with no approve control.
 - **With `EVERY_ELECTION_TO_REVIEW = False`, a clean "keep" would be entered without a re-check**: stop 9 is

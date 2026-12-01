@@ -163,6 +163,12 @@ short videos, six stills and the two statements as mailed.
       reset renumbers. The retirement statement is unchanged (`tests/golden/`).
     - **One local clock.** `desk.arrival_date` and `first_event` give every legal date as the Québec calendar date
       (R27). The spike's answer sent at 20:48 local time was received "tomorrow" in UTC.
+    - **When it arrived (version 2.2).** `desk.arrival` dates a request by its own channel's time: an email by the
+      mail server's receipt time (`mailbox_facts` reads its INTERNALDATE), a form by n8n's `submittedAt`. Only when
+      neither can be read does it fall back to when the desk registered it, and it records that on the case
+      (`received_from`, `received_note`; `received_line` on the reviewer's page). The desk's own time was the wrong
+      instant: a day-90 answer that arrived at 23:50 and was registered after midnight was refused as day 91.
+      `tests/test_arrival.py`.
     - **The gateway's second reading** (`ELECTION_SYSTEM`), chosen by the desk (`model_kind`), so the measured prompt
       is sent unchanged for every other request. Not measured (`docs/prompt-log.md`).
     - **`n8n/build_workflows.py`**: the answer form (`election-reply`) and the reading's kind. **`services/legacy/legacy.py`**

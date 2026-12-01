@@ -155,7 +155,8 @@ def form_code(fields, extra=""):
              "  for (const [k, lbl] of Object.entries(labels)) f[k] = item.json[lbl] ?? null;\n"
              "  const comments = (f.comments || '').trim();\n"
              "  delete f.comments;\n"
-             "  return { json: { source: 'form', sender: f.email, subject: null, text: comments, form_fields: f } };\n"
+             "  return { json: { source: 'form', sender: f.email, subject: null, text: comments, form_fields: f,\n"
+             "                   submitted_at: item.json.submittedAt ?? null } };\n"
              "});\n")
 
 
