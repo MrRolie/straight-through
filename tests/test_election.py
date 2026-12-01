@@ -130,7 +130,7 @@ class Stops(unittest.TestCase):
         stopped(self, run(answer(acceptance="to follow")), "acceptance is not attached")
 
     def test_already_approved_on_the_statement(self):
-        """review-v2 M2: every state after approval, not only 'sent' (n8n may still be entering or mailing it)."""
+        """Every state after approval, not only 'sent' (n8n may still be entering or mailing it)."""
         for state in ("approved", "entered", "mailing", "sent"):
             for choice in ("transfer", "refund"):
                 with self.subTest(state=state, choice=choice):
@@ -139,7 +139,7 @@ class Stops(unittest.TestCase):
             self.assertEqual(run(elections=[{"id": 9, "state": state, "choice": "transfer"}])[2]["stops"], [])
 
     def test_refund_window_closed(self):
-        """review-v2 M3: hard stop 6 for a refund. Refund windows of this member: 2026-12-01 to 2027-03-01, then the
+        """Hard stop 6 for a refund. Refund windows of this member: 2026-12-01 to 2027-03-01, then the
         fifth anniversaries 2031-11-05 to 2032-02-03 and 2036-11-05 to 2037-02-03 (before NRD 2039-04-01)."""
         linked = dict(TERM, calc=dict(K, refund="yes"))
         refund = answer(choice="refund")
@@ -264,7 +264,7 @@ class Windows(unittest.TestCase):
         self.assertEqual(election.windows("transfer", D("2026-09-30"), MAILED, None, D("2031-06-01")), [])
 
     def test_overlap_the_first_window_wins(self):
-        """review-v2 H1: born 1974-03-20 (cutoff 2029-04-01), last day 2029-03-15, statement received 2029-04-10. The
+        """Born 1974-03-20 (cutoff 2029-04-01), last day 2029-03-15, statement received 2029-04-10. The
         cutoff window (04-01 to 06-30) starts before the first (04-10 to 07-09); an answer on 04-20 is in the first."""
         ws = election.windows("transfer", D("2029-03-15"), D("2029-04-10"), D("2029-04-01"), D("2039-04-01"))
         self.assertEqual(election.place(ws, D("2029-04-20"))[0], ("first", D("2029-04-10"), D("2029-07-09")))
@@ -303,7 +303,7 @@ def spread(seed=20261201, n=400):
         for applied in edges:
             for right in ("transfer", "refund"):
                 cases.append((right, dob, last, mailed, applied, nrd, cutoff if last <= cutoff else None))
-        # The overlap (review-v2, H1): a last day just before the cutoff, the statement received just after it, so the
+        # The overlap (found in a review): a last day just before the cutoff, the statement received just after it, so the
         # first window and the cutoff window both hold an answer. Its own random stream, so the cases above are as before.
         rng2 = random.Random(f"{seed}-{m['member_no']}")
         last2 = cutoff - timedelta(days=rng2.randint(1, 40))
@@ -351,7 +351,7 @@ class AgreesWithTheSeparateCalculator(unittest.TestCase):
     def test_the_first_window_wins(self):
         """Section 12.2 and Act s. 98(2)(a), checked on both sides against the page, not against each other: an answer
         inside S to S + 90 days is in the first window, at the statement's value, even when the cutoff window (which
-        starts earlier) holds it too (review-v2, H1)."""
+        starts earlier) holds it too (found in a review)."""
         overlap = 0
         for c in self.cases:
             right, dob, last, mailed, applied, nrd, cutoff = c
@@ -466,7 +466,7 @@ class Desk(unittest.TestCase):
 
     def test_rechecked_when_the_reviewer_decides(self):
         """Approvable when assessed; then another transfer on the same statement is approved: refused, whether the
-        first is approved, being entered, being mailed or sent (review-v2 M2)."""
+        first is approved, being entered, being mailed or sent."""
         for n, state in enumerate(("approved", "entered", "mailing", "sent")):
             with self.subTest(state=state):
                 self.desk.DB = os.path.join(self.tmp.name, f"desk-{n}.sqlite")
@@ -491,7 +491,7 @@ class Desk(unittest.TestCase):
         self.assertEqual(self.desk.filename(dict(c, calc=dict(c["calc"], choice="refund"))), f"notice-{cid}.pdf")
 
     def test_the_cover_mail_says_what_is_attached(self):
-        """review-v2 L3: the refund notice confirms nothing; its cover asks for the member's instructions."""
+        """The refund notice confirms nothing; its cover asks for the member's instructions."""
         for choice in ("transfer", "deferred"):
             c = {"calc": {"kind": "election", "choice": choice}}
             self.assertIn("confirms", self.desk.mail_text(c, False))
@@ -595,7 +595,7 @@ class WhatIsMailed(unittest.TestCase):
         self.assertNotIn("after 2027", preview)
         titled = election.render({"id": 6, "ref": "ST-AAAABBBBCCCCDDDD", "member": MEMBER, "calc": r},
                                  lambda title, body: f"<title>{title}</title>{body}", money)
-        self.assertIn("<title>Notice</title>", titled)                       # review-v2 L3: it confirms nothing
+        self.assertIn("<title>Notice</title>", titled)                       # it confirms nothing
         self.assertNotIn("Confirmation", titled)
 
 
