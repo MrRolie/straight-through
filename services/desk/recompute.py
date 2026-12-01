@@ -254,23 +254,31 @@ def render(c, page, money, rows, tools):
                      "without interest")
         else:
             o = k.get("offset")
-            rec = (t(f" ; il est récupéré en réduisant chaque versement de {cur(o['per_payment'])} ({o['payments']} "
-                     f"versements, le dernier de {cur(o['last'])} ; Loi, art. 163.1), ou en une fois si vous y "
-                     "consentez par écrit",
-                     f"; it is recovered by reducing each payment by {cur(o['per_payment'])} ({o['payments']} payments, "
-                     f"the last {cur(o['last'])}; Act s. 163.1), or at once if you consent in writing")
-                   if o else t(" ; le comité vous indiquera comment il est récupéré",
-                               "; the committee will tell you how it is recovered"))
+            if not o:
+                rec = t(" ; le comité vous indiquera comment il est récupéré",
+                        "; the committee will tell you how it is recovered")
+            elif o["payments"] == 1:
+                rec = t(f" ; il est retenu sur votre prochain versement (Loi, art. 163.1 : au plus "
+                        f"{cur(o['per_payment'])} par versement sans votre consentement écrit)",
+                        f"; it is deducted from your next payment (Act s. 163.1: at most {cur(o['per_payment'])} a "
+                        "payment without your written consent)")
+            else:
+                rec = t(f" ; il est récupéré en réduisant vos {o['payments']} prochains versements de "
+                        f"{cur(o['per_payment'])}, le dernier de {cur(o['last'])} (Loi, art. 163.1), ou en une fois "
+                        "si vous y consentez par écrit",
+                        f"; it is recovered by reducing your next {o['payments']} payments by {cur(o['per_payment'])}, "
+                        f"the last by {cur(o['last'])} (Act s. 163.1), or at once if you consent in writing")
             line = t(f"{p} versement{'s' if p > 1 else ''} mensuel{'s' if p > 1 else ''} fait{'s' if p > 1 else ''} à "
                      f"l'estimation jusqu'au {k['payments_through']} : {cur(a)} vous a été versé en trop",
                      f"{p} monthly payment{'s' if p > 1 else ''} made at the estimate to {k['payments_through']}: "
                      f"{cur(a)} was paid to you in excess") + rec
         change.append((t("Versements faits à l'estimation", "Payments made at the estimate"), line))
     body = "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in head + rows(m, k, extra=change, waiver=False))
+    ss = "72, 87, 113, 114" + (", 163.1" if k.get("offset") else "")
     doc = (f"<h1>{t('Relevé de rente de retraite révisé', 'Revised retirement pension statement')}</h1>"
-           f"<p>{t(PLAN_FR, PLAN_EN)}</p><p>{t('Ce relevé remplace l’estimation de votre relevé du ', 'This statement replaces the estimate in your statement of ')}"
+           f"<p>{t(PLAN_FR, PLAN_EN)}</p><p>{t(f'Ce relevé remplace l{chr(39)}estimation de votre relevé du ', 'This statement replaces the estimate in your statement of ')}"
            f"{k['statement_mailed']}.</p><table>{body}</table>"
-           f"<p style='font-size:12px'>{t('Les numéros renvoient aux articles du texte du régime. Loi sur les régimes complémentaires de retraite (RLRQ c R-15.1), art. 72, 87, 113, 114, 163.1, et son règlement (r. 6). MGA et plafond : Agence du revenu du Canada.', 'Numbers refer to sections of the plan text. Supplemental Pension Plans Act (CQLR c R-15.1), ss. 72, 87, 113, 114, 163.1, and its regulation (r. 6). YMPE and limit: Canada Revenue Agency.')}</p>"
+           f"<p style='font-size:12px'>{t(f'Les numéros renvoient aux articles du texte du régime. Loi sur les régimes complémentaires de retraite (RLRQ c R-15.1), art. {ss}, et son règlement (r. 6). MGA et plafond : Agence du revenu du Canada.', f'Numbers refer to sections of the plan text. Supplemental Pension Plans Act (CQLR c R-15.1), ss. {ss}, and its regulation (r. 6). YMPE and limit: Canada Revenue Agency.')}</p>"
            f"<p style='font-size:12px'>ENCLUME {html.escape(c.get('legacy_no') or '-')} · {t('Demande', 'Request')} #{c['id']}</p>")
     return page("Revised statement", doc)
 

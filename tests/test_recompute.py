@@ -404,9 +404,17 @@ class DeskFlow(unittest.TestCase):
         doc = self.desk.statement(c)
         for s in ("Revised retirement pension statement", "monthly pension 2,485.17 $ → <b>2,445.08 $</b>",
                   "1 monthly payment made at the estimate to 2027-01-20: 40.09 $ was paid to you in excess",
-                  "Act s. 163.1", "the statement used 64,000.00 $", "base salary paid 61,000.00 $"):
+                  "it is deducted from your next payment (Act s. 163.1: at most 611.27 $ a payment",
+                  "the statement used 64,000.00 $", "base salary paid 61,000.00 $"):
             self.assertIn(s, doc)
         self.assertNotIn("Spouse's waiver", doc)
+        # several payments to recover: the schedule (an invented overpayment of 1,500.00 on payments of 2,445.08)
+        many = dict(c, calc=dict(c["calc"], payments_at_estimate=3, adjustment=-1500.0,
+                                 offset={"per_payment": 611.27, "payments": 3, "last": 277.46}))
+        self.assertIn("reducing your next 3 payments by 611.27 $, the last by 277.46 $ (Act s. 163.1)",
+                      self.desk.statement(many))
+        higher = dict(c, calc=dict(c["calc"], adjustment=40.09, monthly_difference=40.09, offset=None))
+        self.assertNotIn("163.1", self.desk.statement(higher))
         self.assertEqual(self.post(f"/cases/{rid}/queue", {"resume_url": "http://n8n:5678/webhook-waiting/1"})[0], 200)
         h = self.desk.H.__new__(self.desk.H)
         h.html = lambda status, title, b: setattr(h, "status", status)
