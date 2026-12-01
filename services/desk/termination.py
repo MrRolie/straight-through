@@ -25,6 +25,12 @@ REDUCTION = 0.0025        # plan 5.3 a complete month
 LAST_AGE = 116            # the table's rate at 115 is 1
 
 
+def plan_data():
+    """The plan's own data (plan/plan-data.json, FICTIONAL): degree of solvency, annuity purchasing policy."""
+    with open(os.environ.get("PLAN_DATA", "/plan/plan-data.json")) as f:
+        return json.load(f)
+
+
 def cents(x):
     """Half up to the cent (docs/termination.md, Rounding). An exact rational is rounded exactly."""
     if isinstance(x, Fraction):
@@ -231,8 +237,7 @@ def assess(member, last_day, received, accrued):
         reasons.append("the value at the high end of the band exceeds the value at zero spreads: no range and no "
                        "statement are drafted")
         return k, reasons
-    with open(os.environ.get("PLAN_DATA", "/plan/plan-data.json")) as f:
-        plan = json.load(f)
+    plan = plan_data()
     dos = min(Decimal(1), Decimal(str(plan["degree_of_solvency"]["value"])))
     age = statutes.years_frac(dob, last_day)
     limit = cents(annual * factor_8517(age))
@@ -276,8 +281,7 @@ def immediate(k, reasons, dob, service, annual, starts, unreduced, cutoff, last_
         options.append({"commencement": d.isoformat(), "reduction_months": red, "annual": float(cents(amount)),
                         "monthly": float(cents(amount / 12))})
     first = options[0]
-    with open(os.environ.get("PLAN_DATA", "/plan/plan-data.json")) as f:
-        plan = json.load(f)
+    plan = plan_data()
     k.update({"immediate": True, "options": options, "earliest_reduction_months": first["reduction_months"],
               "earliest_annual": first["annual"], "earliest_monthly": first["monthly"],
               "refund": "not computed",

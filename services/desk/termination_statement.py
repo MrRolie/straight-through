@@ -14,6 +14,27 @@ def french(money):
     return lambda x: money(x).replace(",", "\u202f").replace(".", ",")
 
 
+def member_rows(m, t, policy):
+    """The rows every statement carries: the information used (r. 6 s. 58(10)), the annuity purchasing policy
+    (58(11)), and the member's rights to the data used (Act s. 113) and to the plan's documents (Act s. 114)."""
+    sp = m.get("spouse")
+    return [
+        (t("Renseignements utilisés (r. 6, art. 58(10))", "Information used (r. 6 s. 58(10))"),
+         t(f"naissance {m['dob']}, sexe {m['sex']}, adhésion {m['joined']}, conjoint "
+           f"{'né(e) le ' + sp['dob'] if sp else 'aucun'} ; vous avez intérêt à faire corriger toute erreur",
+           f"born {m['dob']}, sex {m['sex']}, joined {m['joined']}, spouse {'born ' + sp['dob'] if sp else 'none'}; "
+           "it may be in your interest to have any error corrected")),
+        (t("Politique d'achat de rentes (r. 6, art. 58(11))", "Annuity purchasing policy (r. 6 s. 58(11))"),
+         t("le régime en a une", "the plan has one") if policy else t("le régime n'en a pas", "the plan has none")),
+        (t("Vos droits (Loi, art. 113, 114)", "Your rights (Act ss. 113, 114)"),
+         t("sur demande écrite, le comité vous fournit sans frais les données utilisées pour établir le présent relevé "
+           "(dans les 30 jours) et vous permet de consulter le texte du régime et les autres documents prévus par "
+           "règlement",
+           "on written request, the committee gives you without charge the data used to prepare this statement "
+           "(within 30 days) and lets you examine the plan text and the other documents prescribed by regulation")),
+    ]
+
+
 def render(c, page, money):
     if c["calc"].get("immediate"):
         return render_immediate(c, page, money)
@@ -44,6 +65,9 @@ def render(c, page, money):
            f"{k['unreduced_offered']}, aucune à compter de cette date",
            f"the first day of any month from {k['earliest_start']}; reduced by 0.25% for each complete month before "
            f"{k['unreduced_offered']}, unreduced from that date")),
+        (t("Début de la rente (8.1)", "Starting the pension (8.1)"),
+         t("la rente ne commence pas d'elle-même : demandez-la par écrit au comité",
+           "the pension does not start by itself: apply to the committee in writing")),
         (t("Décès avant le début de la rente (9.5 ; Loi, art. 86)", "Death before the pension starts (9.5; Act s. 86)"),
          t("le conjoint ou, à défaut, les ayants cause reçoivent la valeur de la rente différée",
            "the spouse, or failing one the successors, receives the value of the deferred pension")),
@@ -89,16 +113,7 @@ def render(c, page, money):
             "no": t("aucun droit", "not entitled"),
             "to be determined": t("à déterminer avec les écarts publiés", "to be determined with the published spreads")}[k["refund"]]),
     ]
-    sp = m.get("spouse")
-    rows += [
-        (t("Renseignements utilisés (r. 6, art. 58(10))", "Information used (r. 6 s. 58(10))"),
-         t(f"naissance {m['dob']}, sexe {m['sex']}, adhésion {m['joined']}, conjoint "
-           f"{'né(e) le ' + sp['dob'] if sp else 'aucun'} ; vous avez intérêt à faire corriger toute erreur",
-           f"born {m['dob']}, sex {m['sex']}, joined {m['joined']}, spouse {'born ' + sp['dob'] if sp else 'none'}; "
-           "it may be in your interest to have any error corrected")),
-        (t("Politique d'achat de rentes (r. 6, art. 58(11))", "Annuity purchasing policy (r. 6 s. 58(11))"),
-         t("le régime en a une", "the plan has one") if k["annuity_purchasing_policy"] else t("le régime n'en a pas", "the plan has none")),
-    ]
+    rows += member_rows(m, t, k.get("annuity_purchasing_policy"))
     note = t(
         "Cette valeur est une fourchette et non une valeur de transfert établie conformément aux normes de l'ICA "
         "(NPA 3550.02) : les écarts de crédit publiés n'ont pas été utilisés. La valeur versée sera fixée avec ces écarts "
@@ -174,13 +189,7 @@ def render_immediate(c, page, money):
         (t("Remboursement (Loi, art. 66 ; r. 6, art. 58(2))", "Refund (Act s. 66; r. 6 s. 58(2))"),
          t("le comité vous indiquera si la valeur de votre rente est inférieure à 20 % du MGA de l'année de votre fin de participation, ce qui donne droit à un remboursement",
            "the committee will tell you whether the value of your pension is under 20% of the MPE of the year your membership ended, which gives a right to a refund")),
-        (t("Renseignements utilisés (r. 6, art. 58(10))", "Information used (r. 6 s. 58(10))"),
-         t(f"naissance {m['dob']}, sexe {m['sex']}, adhésion {m['joined']}, conjoint "
-           f"{'né(e) le ' + sp['dob'] if sp else 'aucun'} ; vous avez intérêt à faire corriger toute erreur",
-           f"born {m['dob']}, sex {m['sex']}, joined {m['joined']}, spouse {'born ' + sp['dob'] if sp else 'none'}; "
-           "it may be in your interest to have any error corrected")),
-        (t("Politique d'achat de rentes (r. 6, art. 58(11))", "Annuity purchasing policy (r. 6 s. 58(11))"),
-         t("le régime en a une", "the plan has one") if k.get("annuity_purchasing_policy") else t("le régime n'en a pas", "the plan has none")),
+        *member_rows(m, t, k.get("annuity_purchasing_policy")),
     ]
     body = (f"<h1>{t('Relevé de fin de participation active (Loi, art. 113)', 'Statement on the end of active membership (Act s. 113)')}</h1>"
             f"<p>{t('Régime de retraite des employés salariés de Ferronnerie Val-Brume inc. (FICTIF)', 'Pension Plan for the Salaried Employees of Ferronnerie Val-Brume inc. (FICTIONAL)')}</p>"

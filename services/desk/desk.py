@@ -43,6 +43,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 import calc
+import termination
 import termination_statement
 
 DB = os.environ.get("DESK_DB", "/data/desk.sqlite")
@@ -374,6 +375,20 @@ def statement(c):
         (t("Rente mensuelle", "Monthly pension"), f"<b>{cur(k['monthly'])}</b>"),
         (t("Forme (6)", "Form (6)"), form),
     ]
+    if k.get("survivor_annual") is not None:                          # plan 6.1, JS60 only
+        rows += [
+            (t("Rente du conjoint survivant (6.1 ; Loi, art. 87 ; r. 6, art. 58(4)c.2))",
+               "Survivor pension (6.1; Act s. 87; r. 6 s. 58(4)(c.2))"),
+             t(f"60 % de la rente : {cur(k['survivor_annual'])} par année ({cur(k['survivor_monthly'])} par mois), "
+               "versée à vie au conjoint après votre décès",
+               f"60% of the pension: {cur(k['survivor_annual'])} a year ({cur(k['survivor_monthly'])} a month), "
+               "paid to your spouse for life after your death")),
+            (t("Renonciation du conjoint (Loi, art. 88.1)", "Spouse's waiver (Act s. 88.1)"),
+             t("votre conjoint peut renoncer à la rente de conjoint survivant par une déclaration au comité, et révoquer "
+               "cette renonciation avant le premier versement de votre rente ; le comité vous indiquera alors la forme versée",
+               "your spouse may waive the survivor pension by a statement to the committee, and may revoke the waiver "
+               "before the first payment of your pension; the committee will then tell you the form paid")),
+        ]
     if k.get("s8503"):
         rows.append((t("Règlement de l'impôt sur le revenu, art. 8503(3)c)(ii)", "Income Tax Regulations s. 8503(3)(c)(ii)"),
                      t(f"respecté : plafond {cur(k['s8503']['limit_annual'])} ({k['s8503']['y_months']} mois)",
@@ -386,10 +401,11 @@ def statement(c):
                          "mortalité CPM2014, échelle CPM-B (ICA)",
                          f" at the four spread corners; rates of {k['s72']['rates_month']} (Statistics Canada table 10-10-0122-01); "
                          "mortality CPM2014, scale CPM-B (CIA)")))
+    rows += termination_statement.member_rows(m, t, termination.plan_data().get("annuity_purchasing_policy"))
     body = (f"<h1>{t('Relevé de rente de retraite', 'Retirement pension statement')}</h1>"
             f"<p>{t('Régime de retraite des employés salariés de Ferronnerie Val-Brume inc. (FICTIF)', 'Pension Plan for the Salaried Employees of Ferronnerie Val-Brume inc. (FICTIONAL)')}</p>"
             "<table>" + "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in rows) + "</table>"
-            f"<p style='font-size:12px'>{t('Les numéros renvoient aux articles du texte du régime. Loi sur les régimes complémentaires de retraite (RLRQ c R-15.1), art. 71, 72, 87. MGA et plafond : Agence du revenu du Canada.', 'Numbers refer to sections of the plan text. Supplemental Pension Plans Act (CQLR c R-15.1), ss. 71, 72, 87. YMPE and limit: Canada Revenue Agency.')}</p>"
+            f"<p style='font-size:12px'>{t('Les numéros renvoient aux articles du texte du régime. Loi sur les régimes complémentaires de retraite (RLRQ c R-15.1), art. 71, 72, 87, 88.1, 113, 114, et son règlement (r. 6). MGA et plafond : Agence du revenu du Canada.', 'Numbers refer to sections of the plan text. Supplemental Pension Plans Act (CQLR c R-15.1), ss. 71, 72, 87, 88.1, 113, 114, and its regulation (r. 6). YMPE and limit: Canada Revenue Agency.')}</p>"
             f"<p style='font-size:12px'>ENCLUME {html.escape(c.get('legacy_no') or '-')} · {t('Demande', 'Request')} #{c['id']}</p>")
     return page("Statement", body)
 

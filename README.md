@@ -233,8 +233,8 @@ No person reviewed the code line by line, and no actuary has reviewed the plan o
   round, so it shares the builders' training and its own earlier view.
 
 The legal checks are checks of the project's reading of Income Tax Regulations s. 8503(3)(c)(ii) and of the
-Supplemental Pension Plans Act s. 72 (Québec). The termination statement is modelled on s. 113 of that Act and on
-s. 58 of its regulation.
+Supplemental Pension Plans Act s. 72 (Québec). Both statements are modelled on s. 113 of that Act and on s. 58 of
+its regulation: the termination statement item by item, the retirement statement on 58(4), (10) and (11).
 
 ## Limits
 
