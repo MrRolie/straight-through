@@ -11,7 +11,7 @@ See it without installing: stills of [the form](docs/demo/1-retirement-form.png)
 [the desk's list](docs/demo/2-desk-retirement-sent.png), [a statement](docs/demo/3-retirement-statement.png),
 [the reviewer's queue](docs/demo/4-reviewer-queue.png), [an approval](docs/demo/5-reviewer-approve.png) and
 [a termination statement](docs/demo/6-termination-statement.png); the [retirement](docs/demo/statement-retirement.pdf)
-and [termination](docs/demo/statement-termination.pdf) statements as mailed; and two videos of about 15 and 19 seconds
+and [termination](docs/demo/statement-termination.pdf) statements as mailed; and two videos of about 16 and 20 seconds
 ([retirement](docs/demo/video-a-retirement.webm), [termination](docs/demo/video-b-termination.webm)), to download if
 your browser does not play them in place.
 
