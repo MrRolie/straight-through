@@ -239,8 +239,11 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     reasons += spouse_reasons(x, member)
     calc, errs = calculate(member, ret)
     reasons += errs
-    if calc:    # plan 2.4 (R30): a year not yet complete counts at the salary rate on record; the pension is an estimate
-        calc["estimated_years"] = [y for y in calc["fae_years"] if y >= received.year]
+    if calc:
+        calc["estimated_years"] = estimated_years(member, calc["fae_years"])
+        after = [y for y in calc["estimated_years"] if y < received.year]
+        if after:                       # the year is over but not yet final: the statement says so (desk.retirement_rows)
+            calc["estimated_after_year_end"] = after
     if calc and calc["ita_cap_binds"]:
         reasons.append("Income Tax Regulations s. 8504 maximum binds or is unknown (plan 4.2)")
     if calc and ret <= nrd:
@@ -270,6 +273,19 @@ def legal_checks(member, ret, nrd, calc):
     except Exception as e:
         out.append(f"Supplemental Pension Plans Act s. 72 check could not run ({e.__class__.__name__}: {e})")
     return out
+
+
+def estimated_years(member, fae_years):
+    """Plan 2.4, R30 as the author ruled R36 on 2026-12-01 ("Estimate until the final mark (Recommended)"): a year of
+    the final average earnings counts at the salary on record, and the pension is an estimate, until the old system
+    marks that year's earnings final (its year-end screen, F10, read by the robot through the screens: `year_end`,
+    the same source the recompute uses). A record read without that screen cannot show the mark: every year with
+    earnings on record then counts as an estimate (fail safe). A year with no earnings on record has nothing to
+    confirm."""
+    marks = member.get("year_end")
+    earnings = member.get("earnings") or {}
+    return [y for y in fae_years if str(y) in earnings
+            and not (marks is not None and ((marks.get(str(y)) or {}).get("final")))]
 
 
 def spouse_reasons(x, member):

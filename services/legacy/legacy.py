@@ -70,6 +70,13 @@ def init():
         for no, r in (p.get("members") or {}).items():
             con.execute("INSERT INTO paie_fichier VALUES (?,?,?,?,?,?)",
                         (no, int(p["year"]), r["base_paid"], r["bonus"], ddmmyyyy(p["last_pay"]), r["why"]))
+    # The years before the payroll file's year were closed before this record begins: each member's earnings for them
+    # are final (F10, plan 2.4 as ruled on R36), with no bonus and no last-pay date on record (FICTIONAL).
+    if con.execute("SELECT COUNT(*) FROM cloture WHERE dcloture IS NULL").fetchone()[0] == 0:
+        first_open = con.execute("SELECT MIN(annee) FROM paie_fichier").fetchone()[0]
+        if first_open:
+            con.execute("INSERT OR IGNORE INTO cloture SELECT no, annee, montant, 0, NULL, NULL FROM gains "
+                        "WHERE annee < ?", (first_open,))
     con.commit()
     con.close()
 
@@ -187,7 +194,7 @@ class H(BaseHTTPRequestHandler):
                     'VERSE ($)</td><td class="lbl">PRIME HORS SALAIRE DE BASE ($)</td><td class="lbl">DERNIERE PAIE '
                     '(JJMMAAAA)</td><td class="lbl">STATUT</td></tr>')
             body += "".join(f"<tr><td>{r['annee']}</td><td>{money(r['base'])}</td><td>{money(r['prime'])}</td>"
-                            f"<td>{r['dpaie']}</td><td>DEFINITIF</td></tr>" for r in rows) + "</table>"
+                            f"<td>{r['dpaie'] or '-'}</td><td>DEFINITIF</td></tr>" for r in rows) + "</table>"
             return self.send("GAINS DEFINITIFS", body, keys="F3=MENU &nbsp; F7=RETOUR")
         if u.path == "/mbr" and "MBRNO" not in q:
             return self.send("CONSULTATION PARTICIPANT", """<form method="get" action="/mbr"><table class="scr">

@@ -63,6 +63,25 @@ def offset(owed: Decimal, payment: Decimal):
     return {"per_payment": _money(most), "payments": len(deductions), "last": _money(deductions[-1])}
 
 
+def open_years(member: dict, retirement_date: str, screen) -> list:
+    """Plan 2.4 as the author ruled R36 on 2026-12-01: which of the three final-average-earnings years are still an
+    estimate. `screen` is what the old system's year-end screen showed for the member, {"YYYY": {"final": ...}}, or
+    None when it could not be read. A year is an estimate while that screen does not show it final; a screen not
+    read shows nothing final. Only a year with earnings on record can be an estimate (nothing else is confirmed).
+    Returns the years in order; [] when the plan gives no three years for the date."""
+    years = oracle.expected(member, retirement_date, cpm_path="/nonexistent").get("fae_years") or []
+    shown = screen or {}
+    out = []
+    for y in years:
+        if str(y) not in member["earnings"]:
+            continue
+        mark = shown.get(str(y)) or {}
+        if mark.get("final") is True:
+            continue
+        out.append(y)
+    return out
+
+
 def expected_recompute(member: dict, retirement_date: str, final: dict, recompute_day: str,
                        count_day: str | None = None) -> dict:
     """member: the record the statement used ({"dob", "joined", "earnings", "spouse"}), the open years' earnings being

@@ -460,13 +460,17 @@ class RetirementStatementContents(unittest.TestCase):
 
 
 class OpenYearIsAnEstimate(unittest.TestCase):
-    """Plan 2.4, R30 (the author's card 2026-12-01, "Estimate, confirm later"): a final-average-earnings year not yet
-    complete when the request is received counts at the salary on record, and the statement says the pension is an
-    estimate. VB100264 retiring 2027-03-01: received 2026-11-25, 2026 is open; received 2027-01-15, none is."""
+    """Plan 2.4, R30 (the author's card 2026-12-01, "Estimate, confirm later"; R36 ruled the same day, "Estimate until
+    the final mark (Recommended)"): a final-average-earnings year counts at the salary on record, and the statement
+    says the pension is an estimate, until the old system marks it final (its year-end screen, read by the robot).
+    VB100264 retiring 2027-03-01: 2026 not marked, an estimate; marked, none is. Tests/test_recompute.py,
+    EstimateUntilTheFinalMark, holds the January cases."""
 
-    def run_case(self, received):
+    def run_case(self, received, final_2026=False):
         import desk
         m = dict(members()["VB100264"], lang="en")
+        m["year_end"] = {y: {"base_paid": a, "bonus": 0.0, "last_pay": None, "final": True}
+                         for y, a in m["earnings"].items() if int(y) < 2026 or (final_2026 and y == "2026")}
         req = {"request_type": "retirement", "member_no": m["member_no"], "surname": m["surname"],
                "date_of_birth": m["dob"], "requested_retirement_date": "2027-03-01", "has_spouse": "no"}
         route, reasons, k = calc.assess(req, m, received, "form", None)
@@ -478,7 +482,7 @@ class OpenYearIsAnEstimate(unittest.TestCase):
         self.assertIn("this pension is an estimate, confirmed after the last pay of 2026", en)
 
     def test_closed_years_carry_no_note(self):
-        _, k, en = self.run_case(date(2027, 1, 15))
+        _, k, en = self.run_case(date(2027, 1, 15), final_2026=True)
         self.assertEqual(k["estimated_years"], [])
         self.assertNotIn("Estimate (2.4)", en)
 

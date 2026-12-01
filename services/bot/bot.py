@@ -83,14 +83,16 @@ def read_member(no):
     if e.get("STATUT") not in ("ACTIF", "TERMINE") or (e["STATUT"] == "TERMINE") != bool(e.get("DERNIER JOUR EMPLOI (JJMMAAAA)")):
         raise RuntimeError(f"the employment screen shows an unexpected record: {e}")
     last_day = iso(e["DERNIER JOUR EMPLOI (JJMMAAAA)"]) if e["STATUT"] == "TERMINE" else None
-    # F10: the years whose earnings are final (the payroll's year-end file posted, plan 2.4 R30). A bonus is shown
-    # apart: it is not base salary (plan 2.3), so it is carried, never added.
+    # F10: the years whose earnings are final (plan 2.4, R30 as ruled on R36: a year is an estimate until this mark;
+    # the payroll's year-end file posted, or a year closed before the record begins, with no last-pay date: "-"). A
+    # bonus is shown apart: it is not base salary (plan 2.3), so it is carried, never added.
     goto(f"{LEGACY}/mbr/cloture?MBRNO={no}")
     year_end = {}
     for row in screen_table("#cloture")[1:]:
         if len(row) != 5 or row[4] != "DEFINITIF":
             raise RuntimeError(f"the year-end screen shows an unexpected row: {row}")
-        year_end[row[0]] = {"base_paid": money(row[1]), "bonus": money(row[2]), "last_pay": iso(row[3]), "final": True}
+        year_end[row[0]] = {"base_paid": money(row[1]), "bonus": money(row[2]),
+                            "last_pay": None if row[3] == "-" else iso(row[3]), "final": True}
     return {"member_no": f["NO PARTICIPANT"], "given": f["PRENOM"].title(), "surname": f["NOM"].title(),
             "sex": f["SEXE"], "dob": iso(f["DATE NAISS (JJMMAAAA)"]), "joined": iso(f["DATE ADHESION (JJMMAAAA)"]),
             "lang": f["LANGUE"].lower(), "email": f["COURRIEL"], "spouse": spouse, "earnings": earnings,

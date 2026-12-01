@@ -912,6 +912,135 @@ class DeskFlow(unittest.TestCase):
         self.assertTrue(desk_recompute.due([2026], readings.legal_date(datetime(2027, 1, 1, 5, 0, tzinfo=timezone.utc))))
 
 
+# ---------- R36: a year is an estimate until the old system marks it final ----------
+
+def screens(m, final=(), past_final=True):
+    """The record as the robot reads it through the screens: F10 shows the years before 2026 final (closed before the
+    record begins) and the years in `final` (the payroll's year-end file posted)."""
+    marks = {y: {"base_paid": a, "bonus": 0.0, "last_pay": None, "final": True}
+             for y, a in m["earnings"].items() if past_final and int(y) < 2026}
+    marks.update({str(y): {"base_paid": m["earnings"][str(y)], "bonus": 0.0, "last_pay": f"{y}-12-24", "final": True}
+                  for y in final})
+    return dict(m, year_end=marks)
+
+
+def assess_request(m, received, ret="2027-03-01"):
+    req = {"request_type": "retirement", "member_no": m["member_no"], "surname": m["surname"],
+           "date_of_birth": m["dob"], "requested_retirement_date": ret, "has_spouse": "yes" if m["spouse"] else "no"}
+    with mock.patch.object(calc, "legal_checks", lambda *a: []):
+        return calc.assess(req, m, received, "form", None)
+
+
+class EstimateUntilTheFinalMark(unittest.TestCase):
+    """Plan 2.4, R30 as the author ruled R36 on 2026-12-01 ("Estimate until the final mark (Recommended)"): a year
+    counts as an estimate until the old system marks it final, read through the screens like the recompute's figure.
+    VB100264 retiring 2027-03-01 (FAE years 2024-2026)."""
+    NO = "VB100264"
+
+    def statement(self, m, k):
+        import desk
+        return desk.statement({"member": m, "calc": k, "id": 1})
+
+    def test_a_november_request_is_unchanged(self):
+        """Received 2026-11-25, before the year ends: 2026 is an estimate, and the statement is byte for byte the one
+        dd60edb's desk wrote for the same request (tests/golden/retirement-estimate-november-*.html, the calendar rule)."""
+        for lang in ("en", "fr"):
+            m = screens(dict(members()[self.NO], lang=lang))
+            _, _, k = assess_request(m, date(2026, 11, 25))
+            self.assertEqual(k["estimated_years"], [2026])
+            self.assertNotIn("estimated_after_year_end", k)
+            with open(os.path.join(ROOT, "tests", "golden", f"retirement-estimate-november-{lang}.html"),
+                      encoding="utf-8") as f:
+                self.assertEqual(self.statement(m, k), f.read(), lang)
+
+    def test_a_january_request_before_the_mark_is_an_estimate(self):
+        """Received 2027-01-15, 2026 over but not yet final in the old system: an estimate, the row says why."""
+        m = screens(dict(members()[self.NO], lang="en"))
+        _, _, k = assess_request(m, date(2027, 1, 15))
+        self.assertEqual((k["estimated_years"], k["estimated_after_year_end"]), ([2026], [2026]))
+        doc = self.statement(m, k)
+        self.assertIn("<th>Estimate (2.4)</th><td>the earnings for 2026 are the annual base salary on record, as the "
+                      "final payroll figure for 2026 is not yet on record: this pension is an estimate, confirmed once "
+                      "that figure is recorded</td>", doc)
+        fr = self.statement(dict(m, lang="fr"), k)
+        self.assertIn("le chiffre définitif de la paie de 2026 n'étant pas encore inscrit", fr)
+
+    def test_after_the_mark_there_is_no_estimate(self):
+        """With 2026 marked final: received 2027-01-25, no estimate (as before); received 2026-12-29 after an early
+        year-end posting on screen 04, no estimate either (the calendar rule said estimate)."""
+        m = screens(members()[self.NO], final=(2026,))
+        for received in (date(2027, 1, 25), date(2026, 12, 29)):
+            _, _, k = assess_request(m, received)
+            self.assertEqual(k["estimated_years"], [], received)
+            self.assertNotIn("Estimate (2.4)", self.statement(dict(m, lang="en"), k))
+
+    def test_a_record_read_without_the_year_end_screen_is_an_estimate(self):
+        """Fail safe: a record that does not carry the year-end screen cannot show any year final, so every year with
+        earnings on record is an estimate, in November as in January."""
+        m = dict(members()[self.NO])
+        m.pop("year_end", None)
+        for received in (date(2026, 11, 25), date(2027, 1, 15)):
+            _, _, k = assess_request(m, received)
+            self.assertEqual(k["estimated_years"], [2024, 2025, 2026], received)
+
+    def test_the_separate_calculator_agrees(self):
+        """verify/year_end.open_years against the desk, on every generated member retiring 2027-03-01 (where the plan
+        gives an amount), for a record with no year-end screen, before the mark, and after it (members in the payroll
+        file), received in November and in January."""
+        cases, diffs = 0, []
+        for no, m in members().items():
+            if verify.oracle.expected(m, "2027-03-01", cpm_path="/nonexistent")["monthly"] is None:
+                continue                                                          # no amount: nothing is estimated
+            for screen in ("none", "before", "after"):
+                if screen == "after" and no not in payroll():
+                    continue
+                rec = (dict(m) if screen == "none" else screens(m, final=(2026,) if screen == "after" else ()))
+                want = verify.open_years(m, "2027-03-01", rec.get("year_end"))
+                for received in (date(2026, 11, 25), date(2027, 1, 15)):
+                    _, _, k = assess_request(rec, received)
+                    if k is None:
+                        continue
+                    cases += 1
+                    if k["estimated_years"] != want:
+                        diffs.append((no, screen, received, k["estimated_years"], want))
+        self.assertGreater(cases, 1000)
+        self.assertEqual(diffs[:5], [])
+
+
+class EstimateRecomputedLater(unittest.TestCase):
+    """R36 through the desk: a January statement made before the final mark is recomputed once the mark is there."""
+    setUp, tearDown, post, drive = DeskFlow.setUp, DeskFlow.tearDown, DeskFlow.post, DeskFlow.drive
+
+    def test_a_january_statement_is_recomputed(self):
+        m = screens(dict(members()["VB100002"], lang="en"))
+        _, _, k = assess_request(m, date(2027, 1, 12))
+        self.assertEqual(k["estimated_years"], [2026])
+        con = self.desk.db()
+        cur = con.execute("INSERT INTO cases (request_id, ref, source, sender, text, received, state, route, member, "
+                          "extracted, calc, legacy_no, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                          ("r-jan", "ST-00000000000000JA", "form", m["email"], "", "2027-01-12", "sent", "clean",
+                           json.dumps(m), json.dumps({"request_type": "retirement", "member_no": m["member_no"],
+                                                      "surname": m["surname"], "date_of_birth": m["dob"],
+                                                      "requested_retirement_date": "2027-03-01", "has_spouse": "yes",
+                                                      "language": "en"}),
+                           json.dumps(k), "R-000001", "2027-01-12T15:00:00Z", "2027-01-12T15:00:00Z"))
+        con.execute("INSERT INTO events VALUES (?,?,?,?)", (cur.lastrowid, "2027-01-12T15:00:00Z", "sent", ""))
+        con.commit()
+        self.post("/clock", {"today": "2027-01-20"})                              # 2026 over: due (R31)
+        rid = self.post("/recompute/scan")[1]["opened"][0]
+        c = self.drive(rid, m)                                                    # no final mark yet: waits
+        self.assertEqual(c["state"], "awaiting_final")
+        self.assertEqual(self.post("/recompute/scan")[1]["rechecked"], [rid])
+        entry = payroll()["VB100002"]
+        now = dict(m, earnings=dict(m["earnings"], **{"2026": entry["base_paid"]}),
+                   year_end=dict(m["year_end"], **{"2026": {"base_paid": entry["base_paid"], "bonus": entry["bonus"],
+                                                           "last_pay": "2026-12-24", "final": True}}))
+        c = self.drive(rid, now, ex="e2")                                         # the mark is there: recomputed
+        self.assertEqual((c["route"], c["calc"]["changed"], c["calc"]["payments_at_estimate"]), ("review", True, 0))
+        self.assertEqual(c["calc"]["original"]["monthly"], k["monthly"])
+        self.assertLess(c["calc"]["monthly"], k["monthly"])                       # 28 days of unpaid leave in 2026
+
+
 # ---------- n8n and the old system ----------
 
 class Workflows(unittest.TestCase):

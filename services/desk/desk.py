@@ -697,13 +697,24 @@ def retirement_rows(m, k, extra=(), waiver=True, member_row=True):
         (t("Rente mensuelle", "Monthly pension"), f"<b>{cur(k['monthly'])}</b>"),
         (t("Forme (6)", "Form (6)"), form),
     ][0 if member_row else 1:] + list(extra)
-    if k.get("estimated_years"):                                      # plan 2.4, R30 (the author's card 2026-12-01)
-        ys = ", ".join(map(str, k["estimated_years"]))
-        rows.append((t("Estimation (2.4)", "Estimate (2.4)"),
-                     t(f"les gains de {ys} sont le salaire de base annuel au dossier, l'année n'étant pas encore entièrement "
-                       f"payée : cette rente est une estimation, confirmée après la dernière paie de {ys}",
-                       f"the earnings for {ys} are the annual base salary on record, as the year is not yet fully paid: "
-                       f"this pension is an estimate, confirmed after the last pay of {ys}")))
+    if k.get("estimated_years"):                      # plan 2.4, R30 (the author's cards 2026-12-01, R36 included)
+        after = k.get("estimated_after_year_end") or []
+        open_ys = ", ".join(str(y) for y in k["estimated_years"] if y not in after)
+        over_ys = ", ".join(map(str, after))
+        parts = []
+        if open_ys:                                   # the year not over when the request arrived: as it always read
+            parts.append(t(f"les gains de {open_ys} sont le salaire de base annuel au dossier, l'année n'étant pas encore "
+                           f"entièrement payée : cette rente est une estimation, confirmée après la dernière paie de {open_ys}",
+                           f"the earnings for {open_ys} are the annual base salary on record, as the year is not yet fully "
+                           f"paid: this pension is an estimate, confirmed after the last pay of {open_ys}"))
+        if over_ys:                                   # R36: over, but its final figure is not yet on record
+            parts.append(t(f"les gains de {over_ys} sont le salaire de base annuel au dossier, le chiffre définitif de la "
+                           f"paie de {over_ys} n'étant pas encore inscrit : cette rente est une estimation, confirmée "
+                           "lorsque ce chiffre sera inscrit",
+                           f"the earnings for {over_ys} are the annual base salary on record, as the final payroll figure "
+                           f"for {over_ys} is not yet on record: this pension is an estimate, confirmed once that figure "
+                           "is recorded"))
+        rows.append((t("Estimation (2.4)", "Estimate (2.4)"), t(" ; ", "; ").join(parts)))
     if k.get("survivor_annual") is not None:                          # plan 6.1, JS60 only
         rows += [
             (t("Rente du conjoint survivant (6.1 ; Loi, art. 87 ; r. 6, art. 58(4)c.2))",

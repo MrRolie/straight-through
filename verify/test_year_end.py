@@ -89,5 +89,25 @@ class ExampleR(unittest.TestCase):
         self.assertEqual((v["payments_at_estimate"], v["adjustment"], v["offset"]), (3, "80.16", None))
 
 
+class OpenYears(unittest.TestCase):
+    """Plan 2.4 as ruled on R36 (2026-12-01): a year is an estimate until the old system's year-end screen shows it
+    final. Example R's member retiring 2027-01-01: FAE years 2024, 2025, 2026."""
+    M = ExampleR.M
+    F = {"final": True}
+
+    def test_until_the_mark(self):
+        self.assertEqual(recompute.open_years(self.M, "2027-01-01", {"2024": self.F, "2025": self.F}), [2026])
+        self.assertEqual(recompute.open_years(self.M, "2027-01-01", {"2024": self.F, "2025": self.F, "2026": self.F}), [])
+
+    def test_a_screen_not_read_shows_nothing_final(self):
+        self.assertEqual(recompute.open_years(self.M, "2027-01-01", None), [2024, 2025, 2026])
+        self.assertEqual(recompute.open_years(self.M, "2027-01-01", {"2024": {"final": False}, "2025": self.F}),
+                         [2024, 2026])
+
+    def test_no_earnings_nothing_to_confirm(self):
+        m = dict(self.M, earnings={"2025": 62000, "2026": 64000})              # not a member in 2024
+        self.assertEqual(recompute.open_years(m, "2027-01-01", {"2025": self.F}), [2026])
+
+
 if __name__ == "__main__":
     unittest.main()
