@@ -182,23 +182,27 @@ short videos, six stills and the two statements as mailed.
       posts the year-end file for a whole year at once, and the robot reads the year-end screen into the record
       (`year_end`). The desk never reads the payroll file itself: a figure counts only once the old system shows it.
     - **`services/desk/readings.py`**, R31 to R36: one named setting each, as for the election.
-    - **`services/desk/recompute.py`**: when a year counts as closed, the payments made at the estimate, the s. 163.1
-      offset, the check (`assess`) and the two documents (the revised statement, the confirmation). `assess` is
+    - **`services/desk/recompute.py`**: when a year counts as closed, the payments made at the estimate (`recount`,
+      called again at approval and at mailing, so the mailed adjustment is true on the day it is mailed), the s. 163.1
+      offset (its limit cut to the cent, never rounded up past the Act's ceiling), the check (`assess`) and the two
+      documents (the revised statement, the confirmation). `assess` is
       reached from `calc.assess`, so the checks every request goes through run first. It recomputes from the record
       the statement used with only the estimated years' earnings replaced, so a change elsewhere in the record (a
       corrected date of birth, another year's earnings) is a reason for the reviewer and never a silent new amount.
     - **`services/desk/desk.py`**: `recompute_scan` opens one case per due statement, under a request id built from
       the statement's reference and years, so a second scan or a resumed run finds it instead of opening another; an
       overdue final figure opens an alert case apart (no approve control), so the recompute itself keeps waiting.
-      `reconcile_recompute` fails while a due statement has no recompute or an overdue one has no alert. `next_step`
-      routes a confirmation to mailing with no entry in the old system. `today()` is the one legal "today",
+      `reconcile_recompute` fails while a due statement has no recompute or an overdue one has no alert. `expected`
+      lets only a confirmation be mailed with no entry in the old system; every other case is mailed only once
+      entered, whatever `next_step` says. `today()` is the one legal "today",
       settable only when the desk runs with `DESK_CLOCK_SETTABLE=1` (the end-to-end run). The retirement statement is
       split into `retirement_rows` so that the revised statement reuses its lines; `tests/golden/` shows the first
       statement unchanged.
     - **`n8n/build_workflows.py`**: the *Recompute* workflow (a Schedule Trigger at 06:00 and a webhook for tests),
       and *Process case*'s two IF nodes replaced by switches on the desk's next step (enter, queue, send).
     - **`verify/year_end.py`** writes the payments, the offset and the recompute again from the specification, on the
-      separate calculator's own pension (`verify/oracle.py`). `tests/test_recompute.py` compares the two over 1,150
-      generated cases (each member in the payroll file, two retirement dates, two recompute days) and shows three mutants failing; the
-      hand-worked example R is checked against both. Agreement cannot catch an error both copies share, and the same
+      separate calculator's own pension (`verify/oracle.py`). `tests/test_recompute.py` compares the two over 2,756
+      cases (each member in the payroll file at two retirement dates and two recompute days, plus a long unpaid leave
+      counted late on 120 of them, each counted again 14 days later), where every branch of the s. 163.1 limit
+      occurs, and shows seven mutants failing; the hand-worked example R is checked against both. Agreement cannot catch an error both copies share, and the same
       session wrote both: the hand-worked figures are the check on the page.

@@ -149,6 +149,7 @@ case of its own for the statement:
 5. **Changed**: to the reviewer (R34) with both amounts and a drafted revised statement, a new document. On approval
    the robot enters a dossier of type M (revised pension) at the retirement date with the revised monthly amount and
    the recompute's own reference, and the revised statement is mailed. The statement mailed first is never rewritten.
+   Mailing waits for that entry in the desk's state machine itself; only a confirmation (step 4) has none.
 6. **Never silent.** A year over with no final figure leaves the case waiting (`awaiting_final`); each scan looks
    again. From R31's overdue day an alert case is opened apart, once, for the reviewer (no statement, approval
    impossible: answered by hand); the recompute keeps waiting, so a figure that arrives later is still used.
@@ -167,13 +168,16 @@ payroll correction pending).
 ### Payments made at the estimate (R33)
 
 With the pension already started, the revised amount is the pension from its start: each monthly payment made at
-the estimate, one on the first of each month from the retirement date to the day of the recompute, differs by the
-monthly difference d. The adjustment is n x d.
+the estimate, one on the first of each month from the retirement date, differs by the monthly difference d. The
+adjustment is n x d. The payments are counted to the day of the recompute for the draft, then again on the day the
+reviewer approves and again on the day mailing begins (`recompute.recount`), so the statement mailed counts every
+payment made before it and the next payment is the first at the revised amount, as r. 6 s. 15.20, third paragraph,
+counts them (below). The statement says the day it counts to ("made at the estimate to 2027-03-02").
 
 - **Arrears** (d > 0): paid with the first payment at the revised amount, without interest.
 - **Overpayment** (d < 0): recovered by offset against the next payments within Act s. 163.1: each payment P is
-  reduced by L = max(25% x P, min(D / 12, 50% x P)), rounded half up to the cent, D being the amount owed; ceil(D /
-  L) payments, the last taking what is left. Section 163.1 allows up to the whole payment with the member's written
+  reduced by L = max(25% x P, min(D / 12, 50% x P)), cut to the cent (the Act sets a ceiling, so L is never
+  rounded up), D being the amount owed; ceil(D / L) payments, the last taking what is left. Section 163.1 allows up to the whole payment with the member's written
   consent; the drafted statement does not assume it.
 - A recompute before the retirement date has no payment to adjust.
 
@@ -203,8 +207,9 @@ civil law on payments made in error was not read and is not cited):
   recovered, the offset is applied in accordance with the rules set out in section 163.1 of the Act." R33 follows it
   by analogy.
 - **Act s. 88.1**: the spouse's waiver of the pension referred to in s. 87, second paragraph, can be revoked only
-  "before the first payment of the member's pension". The first statement gave that line; the revised statement does
-  not repeat it, and prints the survivor amount (s. 87) again at the revised amount.
+  "before the first payment of the member's pension". A revised statement dated before the retirement date (no
+  payment made yet) repeats that line; one dated after the first payment leaves it out. Both print the survivor
+  amount (s. 87) again at the revised amount.
 
 ### The readings (each one setting in `services/desk/readings.py`)
 
@@ -224,7 +229,8 @@ joined 1990-01-01, retiring 2027-01-01 (444 months; 64 years 11 months, unreduce
 (2025), 64,000 on record for 2026; 61,000 paid. Both FAEs are below the Average YMPE 71,466.67, so the pension is
 37 x 1.3% x FAE: 62,000 gives 29,822.00 a year, 2,485.17 a month; 61,000 gives 29,341.00, 2,445.08. Recomputed on
 2027-01-20, one payment was made at the estimate: 40.09 overpaid. The s. 163.1 limit is 25% of 2,445.08 = 611.27,
-so it is deducted from the next payment. Paid 66,000 instead: 2,511.89 a month, 26.72 more; recomputed on
+so it is deducted from the next payment. Approved on 2027-02-03, after the February payment, the count is two
+payments: 80.18 overpaid, still one deduction; mailed on 2027-03-02, three: 120.27. Paid 66,000 instead: 2,511.89 a month, 26.72 more; recomputed on
 2027-03-01, three payments: 80.16 owed to the member.
 
 **The end-to-end run's members** (retiring 2027-01-01, statements mailed 2026-12-01, recomputed 2027-01-20, one
@@ -233,15 +239,19 @@ payment made):
 | Member | 2026 on record / paid | FAE | Monthly: estimate -> revised | Adjustment |
 |---|---|---|---|---|
 | VB100004, spouse | 161,381.58 / 161,381.58, bonus 7,000.00 not counted | 157,510.80 | 5,851.97 -> 5,851.97 | none: confirmed |
-| VB100002, spouse | 87,517.06 / 78,128.26 (28 days unpaid leave) | 85,471.85 -> 82,342.25 | 2,938.96 -> 2,786.82 | 152.14 overpaid; limit 696.71, one deduction |
+| VB100002, spouse | 87,517.06 / 78,128.26 (28 days unpaid leave) | 85,471.85 -> 82,342.25 | 2,938.96 -> 2,786.82 | 152.14 overpaid; limit 696.70 (25% of 2,786.82 = 696.705, cut), one deduction |
 | VB100057 | 64,557.13 / 65,186.56 (raise paid back to October) | 63,078.12 -> 63,287.93 | 2,625.19 -> 2,633.92 | 8.73 owed |
 | VB100049 | 54,277.91 / not in the file | | 784.21 | waits; alert on 2027-02-15 |
 
+Approved and mailed on 2027-02-03, after the February payment, the two revised statements count two payments:
+VB100002 304.28 overpaid (one deduction, limit 696.70), VB100057 17.46 owed.
+
 ### Known limits
 
-- The payments counted are those to the day of the recompute, not of the reviewer's approval: a payment falling in
-  between is made at the estimate and is not in the drafted adjustment. The drafted revised statement the reviewer
-  approves says up to which day it counts ("made at the estimate to 2027-01-20"), but nothing recounts at approval.
+- The count assumes the payment after the mailing day is the first at the revised amount. The desk does not pay
+  pensions and cannot check it; a revised amount that starts later in the payroll than the statement's mailing
+  leaves a payment out of the adjustment. The reviewer sees the draft counted to the recompute day; the figures
+  mailed may count more payments, and the case's events record each count.
 - The desk does not pay pensions: "payments made" is a count of firsts of months from the retirement date, not a
   record. The old system's M dossier carries the revised amount and its own reference; nothing links it to the R
   dossier (as the election's X, D, B dossiers and the T dossier).
