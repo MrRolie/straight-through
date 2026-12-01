@@ -170,7 +170,9 @@ short videos, six stills and the two statements as mailed.
       instant: a day-90 answer that arrived at 23:50 and was registered after midnight was refused as day 91.
       `tests/test_arrival.py`.
     - **The gateway's second reading** (`ELECTION_SYSTEM`), chosen by the desk (`model_kind`), so the measured prompt
-      is sent unchanged for every other request. Not measured (`docs/prompt-log.md`).
+      is sent unchanged for every other request. Measured from version 2.2: `labelled/generate.py` (`build_elect`)
+      writes answers with their labels, `harness/elections.py` sends them to a stack and scores the fields and the
+      reviewer's approve control (`docs/prompt-log.md`, 2026-12-01).
     - **`n8n/build_workflows.py`**: the answer form (`election-reply`) and the reading's kind. **`services/legacy/legacy.py`**
       takes the answer as a dossier of type X, D or B; nothing links it to the T dossier.
     - **`verify/election.py`** writes the window arithmetic again, from section 12.2.

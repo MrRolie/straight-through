@@ -128,4 +128,24 @@ split; the `heldout` split is never used to change it.
   date it reads must be written there too, and a question mark goes to a person. An email that quotes a reference
   but asks something else is still read with the election prompt and goes to the reviewer (`docs/termination.md`
   12.10).
+- 2026-12-01 (version 2.2), the election prompt measured, then changed twice from the tune split only. The labelled
+  answers come from `labelled/generate.py` (`build_elect`): `elect_tune` (members 301-380, 30 answers) may be used
+  to adjust the prompt, `elect_heldout` (members 381-500, 60 answers) never is.
+  - `eval-elect_tune-20261201T202103Z`, the prompt as written on 2026-12-01: 13 of 23 read right; one acceptance
+    that "will follow" (French) was read as attached, which left an approve control on a transfer that must wait;
+    a hesitation was read as a transfer; "out of the plan" was read as a vehicle; 5 of 11 English answers were read
+    as French. Change 1: a choice is made only when stated as decided (a hesitation, a "probably", a wish for advice
+    is no choice); the vehicle is the one named; "attached" only when the acceptance is enclosed now, "to follow"
+    when it comes later, with the words in both languages; English sentences are "en" even with French names.
+  - `eval-elect_tune-20261201T202319Z`: 15 of 23; 0 approvable answers with a wrong decisive field; still 7 of 11
+    English answers read as French and "out of the plan" read as another plan. Change 2: the schema's `language`
+    lists "en" first with a description; the prompt says "out of the plan" is where the value leaves.
+  - `eval-elect_tune-20261201T202508Z`: 19 of 23 (2 English answers read as French, 2 vehicles named where none
+    is); approve control as labelled 28 of 28. The prompt was frozen.
+  - `eval-elect_heldout-20261201T202604Z`, run once: approve control as labelled 58 of 58 (36 of 36 absent where it
+    must be); 0 of 60 approvable with a wrong reference, choice, destination, institution, account or acceptance;
+    12 of 12 questions reach the reviewer; every field right 32 of 55 (21 of 28 in French, 11 of 27 in English).
+    Errors by field: language 12 (every one English read as French), has_question 6, destination_type 5, choice 2,
+    request_type, surname and date of birth 1 each. The English-as-French error the tune split showed is not fixed
+    by the two changes on the held-out set. No change came from this run.
 

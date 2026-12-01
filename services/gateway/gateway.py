@@ -77,7 +77,7 @@ A field with no value is JSON null, never the string "null"."""
 
 # The answer to a termination statement (docs/termination.md section 12). A second reading, chosen by the desk
 # (`kind: "election"`: the election form's comment box, or a message quoting a statement reference), so the measured
-# prompt above is unchanged for every other request. No labelled set measures this one yet (docs/prompt-log.md).
+# prompt above is unchanged for every other request. Measured on the election splits (docs/prompt-log.md, 2026-12-01).
 ELECTION_FIELDS = {
     "request_type": {"type": "string", "enum": ["election", "other"]},
     "case_ref": {"type": ["string", "null"], "description": "the statement's reference, ST- and 16 characters"},

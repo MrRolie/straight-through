@@ -38,7 +38,7 @@ statement prints. It always goes to the reviewer. Approval is impossible when th
 statement, a statement not yet sent, a choice the statement did not offer, or a closed window. Once the reviewer
 approves, the desk enters the answer in the old system and mails a confirmation, or for a refund the committee's
 notice asking for instructions. The readings these rules rest on were approved by the author on 2026-12-01
-(`docs/termination.md`, section 12). No labelled set measures this path yet.
+(`docs/termination.md`, section 12). The answer's reading is measured on a held-out set of 60 answers (below).
 
 A retirement statement sent before the last pay of a year it averages says the pension is an estimate. Once that year
 is over and the old system shows the payroll's final figure, a daily workflow recomputes the pension with the same
@@ -96,6 +96,31 @@ no longer held out: after its first run, the wording of one statement line was c
 | A stated last day flagged when the old system's record does not confirm it (7 cases), and not flagged when it does (42) | 49 of 49 right |
 | Of the 7 retirements: completed / sent to review, all needing it | 3 / 4 |
 | Model cost | 0.0032 USD for 46 calls (the 46 emails; no form had a comment) |
+
+**Answers to the termination statement: `elect_heldout`**, 60 answers by email (version 2.2, 2026-12-01): 14 to
+transfer, 4 to transfer with no destination named, 1 whose institution's acceptance will follow, 14 to keep the
+deferred pension, 2 refunds, 6 with a question, 14 undecided, and 5 that quote no reference; 29 in English, 31 in
+French. Each member first gets a sent termination statement (the harness approves those, as setup; no reviewer acts
+on the answers). The labels say, from what each answer states and the member's transfer right, whether section 12.4
+leaves the reviewer an approve control; a refund's is not labelled, since the offer depends on the value.
+[eval-elect_heldout-20261201T202604Z](docs/measurements/eval-elect_heldout-20261201T202604Z.md). The prompt was
+adjusted twice on a separate split of 30 answers from other members (`elect_tune`); this set ran once.
+
+| Result | Count |
+|---|---|
+| Approve control present or absent as the label says | 58 of 58 labelled |
+| &nbsp; absent where it must be (no reference, no choice, no destination, acceptance to follow, no transfer right) | 36 of 36 |
+| Answers the reviewer could approve with a wrong reference, choice, destination, institution, account or acceptance | 0 of 60 |
+| A question in the answer reaches the reviewer | 12 of 12 |
+| Every field read right (the 55 that quote a reference and are read with the election prompt) | 32 of 55: 21 of 28 in French, 11 of 27 in English |
+| Model cost | 0.0050 USD for 60 calls |
+
+The misreads are in the run's page: 12 English answers read as French (the language is not used for an election:
+documents go out in the language on record), 5 destinations named where the answer names none or another one, 6
+questions missed or seen where there is none (each question still reached the reviewer through the question-mark
+rule), and 2 hesitations read with a transfer as the choice: one was stopped (no destination named, and its statement
+offered no transfer), the other was also read as not an election, so the desk made no calculation. None left an
+approve control that should not be there. 0 of 60 is consistent with a true rate of up to about 5% (95% confidence).
 
 ## Production-shaped: what that means here
 
@@ -185,6 +210,7 @@ docker compose run --rm tools python -I tools/fetch_mail.py alain.leblanc.34@mem
 docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60       # retirement
 docker compose run --rm tools python -I harness/run.py --split term_heldout2 --n 60  # terminations
 docker compose run --rm tools python -I harness/mutated.py --split heldout7          # legal checks, broken plan
+docker compose run --rm tools python -I harness/elections.py --split elect_heldout   # answers to a statement
 scripts/drill.sh                                                                     # failure drill
 ```
 

@@ -139,6 +139,26 @@ Notes:
 - **No reviewer acted** during any termination run, so no termination was entered or sent in a run. The drill
   approves one.
 
+## Election runs (answers to the termination statement, version 2.2)
+
+`harness/elections.py`. Before the answers, the harness sends each member's termination form and approves it, so the
+member holds a sent statement (its own run id, `setup-...`, with 0 model calls in each run); no reviewer acts on the
+answers. "Fields right": the answers that quote a reference, read with the election prompt; the others are read with
+the request prompt and scored only for the approve control. One stack (st-v22), in this order; the tune runs reuse
+the statements of the first.
+
+| Run | Answers | Every field right | Approve control as labelled | Approvable and wrong | Cost USD |
+|---|---|---|---|---|---|
+| [elect_tune 202103Z](eval-elect_tune-20261201T202103Z.md), the prompt as first written | 30 | 13/23 | 26/28 | 1 | 0.002322 |
+| [elect_tune 202319Z](eval-elect_tune-20261201T202319Z.md), after change 1 | 30 | 15/23 | 27/28 | 0 | 0.002501 |
+| [elect_tune 202508Z](eval-elect_tune-20261201T202508Z.md), after change 2 | 30 | 19/23 | 28/28 | 0 | 0.002510 |
+| [elect_heldout 202604Z](eval-elect_heldout-20261201T202604Z.md), held out, run once | 60 | 32/55 | 58/58 | 0 | 0.005046 |
+
+A first start of the tune run was stopped during its setup, before any answer was sent: four of its members had a
+last day on or after their normal retirement date, so no statement could be sent to them. The generator now leaves
+such members out, and both splits were made again before any answer went out. That stopped setup's run id also
+counts one model call: a probe email of the arrival-date check, registered while it ran.
+
 ## Start time and memory
 
 Measured once, in the reproduction of 2026-11-27 (UTC) from a fresh clone of commit f863fc6, on the machine the
