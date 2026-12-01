@@ -16,6 +16,7 @@ import recompute
 import statutes
 import termination
 from datetime import date, timedelta
+from decimal import Decimal
 from fractions import Fraction
 
 FIGURES = json.load(open(os.environ.get("FIGURES", "/rules/figures.json")))
@@ -244,6 +245,12 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
         after = [y for y in calc["estimated_years"] if y < received.year]
         if after:                       # the year is over but not yet final: the statement says so (desk.retirement_rows)
             calc["estimated_after_year_end"] = after
+        for y in calc["fae_years"]:
+            pair = mark_disagrees(member, y)
+            if pair:                    # an estimate, and a person looks (R36: never final on a figure its mark lacks)
+                reasons.append(f"the old system's earnings screen shows {pair[0]:,.2f} for {y}, its year-end screen "
+                               f"marks {y} final at {pair[1] if pair[1] is None else format(pair[1], ',.2f')}: "
+                               "counted as an estimate (plan 2.4)")
     if calc and calc["ita_cap_binds"]:
         reasons.append("Income Tax Regulations s. 8504 maximum binds or is unknown (plan 4.2)")
     if calc and ret <= nrd:
@@ -281,11 +288,30 @@ def estimated_years(member, fae_years):
     marks that year's earnings final (its year-end screen, F10, read by the robot through the screens: `year_end`,
     the same source the recompute uses). A record read without that screen cannot show the mark: every year with
     earnings on record then counts as an estimate (fail safe). A year with no earnings on record has nothing to
-    confirm."""
+    confirm. A mark counts only when it says final as True and the figure it shows is the year's earnings read on the earnings
+    screen, to the cent: the two screens are read at different moments, and a statement must never be final on a
+    figure its mark does not show (`mark_disagrees` names the pair for the reviewer)."""
     marks = member.get("year_end")
     earnings = member.get("earnings") or {}
     return [y for y in fae_years if str(y) in earnings
-            and not (marks is not None and ((marks.get(str(y)) or {}).get("final")))]
+            and not (marks is not None and final_mark(marks.get(str(y))) and not mark_disagrees(member, y))]
+
+
+def final_mark(mark):
+    return isinstance(mark, dict) and mark.get("final") is True
+
+
+def cents(x):
+    return None if x is None else Decimal(str(x)).quantize(Decimal("0.01"))
+
+
+def mark_disagrees(member, y):
+    """The year's final mark shows another figure than the earnings screen: (earnings, mark's base_paid), else None."""
+    mark = (member.get("year_end") or {}).get(str(y))
+    shown = (member.get("earnings") or {}).get(str(y))
+    if not final_mark(mark) or shown is None or cents(mark.get("base_paid")) == cents(shown):
+        return None
+    return shown, mark.get("base_paid")
 
 
 def spouse_reasons(x, member):

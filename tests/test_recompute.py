@@ -20,11 +20,13 @@ import subprocess
 import sys
 import tempfile
 import threading
+import types
 import unittest
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timezone
 from decimal import Decimal
+from html.parser import HTMLParser
 from unittest import mock
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -983,18 +985,48 @@ class EstimateUntilTheFinalMark(unittest.TestCase):
             _, _, k = assess_request(m, received)
             self.assertEqual(k["estimated_years"], [2024, 2025, 2026], received)
 
+    def test_a_mark_at_another_figure_is_an_estimate(self):
+        """The year-end screen marks 2026 final at another figure than the earnings screen shows (read at different
+        moments, or out of step): 2026 stays an estimate and the case goes to the reviewer with both figures. One cent
+        apart is apart; the same figure is final."""
+        on_record = members()[self.NO]["earnings"]["2026"]
+        for base, received in ((on_record - 500, date(2027, 1, 25)), (round(on_record - 0.01, 2), date(2027, 1, 25)),
+                               (on_record - 500, date(2026, 12, 29))):
+            m = screens(members()[self.NO], final=(2026,))
+            m["year_end"]["2026"] = dict(m["year_end"]["2026"], base_paid=base)
+            route, reasons, k = assess_request(m, received)
+            self.assertEqual(k["estimated_years"], [2026], (base, received))
+            self.assertEqual(route, "review")
+            self.assertIn(f"the old system's earnings screen shows {on_record:,.2f} for 2026, its year-end screen "
+                          f"marks 2026 final at {base:,.2f}: counted as an estimate (plan 2.4)", reasons)
+        route, reasons, k = assess_request(screens(members()[self.NO], final=(2026,)), date(2027, 1, 25))
+        self.assertEqual((k["estimated_years"], [r for r in reasons if "year-end screen" in r]), ([], []))
+
+    def test_only_true_is_final(self):
+        """A mark that is not exactly True (1, "true", "no", "false") shows nothing final, at the desk (estimate and
+        recompute) as at the separate calculator."""
+        for odd in (1, "true", "no", "false"):
+            m = screens(members()[self.NO], final=(2026,))
+            m["year_end"] = {y: dict(v, final=odd) for y, v in m["year_end"].items()}
+            _, _, k = assess_request(m, date(2027, 1, 25))
+            self.assertEqual(k["estimated_years"], [2024, 2025, 2026], odd)
+            self.assertEqual(desk_recompute.finals_of(m, [2026]), ({}, [2026]), odd)
+
     def test_the_separate_calculator_agrees(self):
         """verify/year_end.open_years against the desk, on every generated member retiring 2027-03-01 (where the plan
-        gives an amount), for a record with no year-end screen, before the mark, and after it (members in the payroll
-        file), received in November and in January."""
+        gives an amount), for a record with no year-end screen, before the mark, after it, and with the mark at the
+        payroll's figure while the earnings screen still shows the salary on record (members in the payroll file),
+        received in November and in January."""
         cases, diffs, calendar_differs = 0, [], 0
         for no, m in members().items():
             if verify.oracle.expected(m, "2027-03-01", cpm_path="/nonexistent")["monthly"] is None:
                 continue                                                          # no amount: nothing is estimated
-            for screen in ("none", "before", "after"):
-                if screen == "after" and no not in payroll():
+            for screen in ("none", "before", "after", "out_of_step"):
+                if screen in ("after", "out_of_step") and no not in payroll():
                     continue
-                rec = (dict(m) if screen == "none" else screens(m, final=(2026,) if screen == "after" else ()))
+                rec = (dict(m) if screen == "none" else screens(m, final=() if screen == "before" else (2026,)))
+                if screen == "out_of_step":     # F10 posted with the payroll's figure, F8 still the salary on record
+                    rec["year_end"]["2026"] = dict(rec["year_end"]["2026"], base_paid=payroll()[no]["base_paid"])
                 want = verify.open_years(m, "2027-03-01", rec.get("year_end"))
                 for received in (date(2026, 11, 25), date(2027, 1, 15)):
                     _, _, k = assess_request(rec, received)
@@ -1075,9 +1107,9 @@ class Workflows(unittest.TestCase):
             self.assertIn("StDeskRecompute1", f.read())
 
 
-class OldSystemYearEnd(unittest.TestCase):
-    """The old system's screen 04 posts the payroll's year-end file once; F8 then shows the base salary paid and
-    F10 the final mark, the bonus apart."""
+class OldSystem(unittest.TestCase):
+    """The simulated old system (FICTIONAL) on a loopback port, seeded with the first 40 generated members and the
+    payroll's year-end file; no test of its own."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -1121,6 +1153,26 @@ class OldSystemYearEnd(unittest.TestCase):
         return self.web.open(self.base + "/paie/confirm", urllib.parse.urlencode(
             {"TKN": m.group(1), "ANNEE": year, "CONF": "O"}).encode()).read().decode("latin-1")
 
+    def moved(self):
+        """A member whose payroll figure for 2026 differs from the salary on record."""
+        p, ms = payroll(), members()
+        return next(no for no in list(ms)[:40] if p.get(no) and p[no]["base_paid"] != ms[no]["earnings"]["2026"])
+
+
+class OldSystemYearEnd(OldSystem):
+    """The old system's screen 04 posts the payroll's year-end file once; F8 then shows the base salary paid and
+    F10 the final mark, the bonus apart."""
+
+    def test_years_before_the_payroll_year_are_final(self):
+        """Before any posting, F10 shows each year before the payroll file's year (2026) final at the earnings on
+        record, no bonus, no last-pay date; 2026 is not there (plan 2.4 as ruled on R36)."""
+        no = self.moved()
+        f10, e = self.get(f"/mbr/cloture?MBRNO={no}"), members()[no]["earnings"]
+        for y in ("2024", "2025"):
+            self.assertIn(f"<td>{y}</td><td>{self.legacy.money(e[y])}</td><td>{self.legacy.money(0)}</td><td>-</td>"
+                          "<td>DEFINITIF</td>", f10)
+        self.assertNotIn("<td>2026</td>", f10)
+
     def test_close_the_year(self):
         p, ms = payroll(), members()
         bonus = next(no for no in list(ms)[:40] if p.get(no, {}).get("bonus"))
@@ -1135,6 +1187,153 @@ class OldSystemYearEnd(unittest.TestCase):
         self.assertIn(f"<td>2026</td><td>{self.legacy.money(p[bonus]['base_paid'])}</td><td>"
                       f"{self.legacy.money(p[bonus]['bonus'])}</td><td>24122026</td><td>DEFINITIF</td>", f10)
         self.assertIn("ERR 052", self.close("2026"))                                    # once only
+
+
+class _Tables(HTMLParser):
+    """The cells of each table with an id, row by row: what a browser's "#id tr" then "td" selects."""
+
+    def __init__(self, html):
+        super().__init__(convert_charrefs=True)
+        self.tables, self.cur, self.row, self.cell = {}, None, None, None
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "table" and a.get("id"):
+            self.cur = self.tables.setdefault(a["id"], [])
+        elif tag == "tr" and self.cur is not None:
+            self.row = []
+            self.cur.append(self.row)
+        elif tag == "td" and self.row is not None:
+            self.cell = []
+
+    def handle_endtag(self, tag):
+        if tag == "td" and self.cell is not None:
+            self.row.append("".join(self.cell).strip())
+            self.cell = None
+        elif tag == "tr":
+            self.row = None
+        elif tag == "table":
+            self.cur = None
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+
+class _Text:
+    def __init__(self, text):
+        self.text = text
+
+    def inner_text(self):
+        return self.text
+
+
+class _Row:
+    def __init__(self, cells):
+        self.cells = cells
+
+    def query_selector_all(self, sel):
+        return [_Text(c) for c in self.cells]
+
+
+class ScreenPage:
+    """A stand-in for the robot's browser page: each page is the simulated old system's own HTML, fetched with a
+    signed-in session; `before(path)` runs before a page loads, `alter(path, html)` rewrites what it shows."""
+
+    def __init__(self, fetch, before=None, alter=None):
+        self.fetch, self.before, self.alter = fetch, before, alter or (lambda path, html: html)
+        self.visits, self.url, self.html = [], "", ""
+
+    def goto(self, url):
+        path = urllib.parse.urlsplit(url).path
+        if self.before:
+            self.before(path)
+        self.visits.append(path)
+        self.url, self.html = url, self.alter(path, self.fetch(url))
+
+    def content(self):
+        return self.html
+
+    def query_selector_all(self, sel):
+        return [_Row(r) for r in _Tables(self.html).tables.get(sel.split()[0].lstrip("#"), [])]
+
+
+class _Anything:
+    """Stands in for playwright's objects at the robot's import (no browser is started)."""
+
+    def __getattr__(self, name):
+        return _Anything()
+
+    def __call__(self, *a, **k):
+        return _Anything()
+
+
+class RobotReadsTheYearEnd(OldSystem):
+    """services/bot/bot.py's read_member, the code the stack runs, against the simulated old system's screens
+    (plan 2.4 as ruled on R36): F10 read before F8, and every unreadable year-end screen fails safe."""
+
+    def setUp(self):
+        super().setUp()
+        fake = types.ModuleType("playwright.sync_api")
+        fake.sync_playwright = _Anything()
+        pkg = types.ModuleType("playwright")
+        pkg.sync_api = fake
+        with mock.patch.dict(sys.modules, {"playwright": pkg, "playwright.sync_api": fake}):
+            spec = importlib.util.spec_from_file_location("bot_under_test", os.path.join(ROOT, "services", "bot", "bot.py"))
+            self.bot = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(self.bot)
+        self.bot.LEGACY = self.base
+
+    def read(self, no, before=None, alter=None):
+        self.bot.page = ScreenPage(lambda url: self.web.open(url).read().decode("latin-1"), before, alter)
+        return self.bot.read_member(no)
+
+    def test_before_any_posting(self):
+        no = self.moved()
+        r = self.read(no)
+        self.assertEqual({y: v["final"] for y, v in r["year_end"].items() if y in ("2024", "2025", "2026")},
+                         {"2024": True, "2025": True})
+        self.assertEqual(r["year_end"]["2025"]["base_paid"], members()[no]["earnings"]["2025"])
+        self.assertEqual(calc.estimated_years(r, [2024, 2025, 2026]), [2026])
+
+    def test_the_year_end_screen_is_read_before_the_earnings(self):
+        self.read(self.moved())
+        v = self.bot.page.visits
+        self.assertLess(v.index("/mbr/cloture"), v.index("/mbr/gains"), v)
+
+    def test_a_posting_between_the_reads_is_never_final(self):
+        """Screen 04 posts 2026 between the robot's two reads: whatever the order, no year counts as final at a
+        figure other than its mark's, and 2026 is an estimate."""
+        no, done = self.moved(), []
+
+        def before(path):
+            if path in ("/mbr/gains", "/mbr/cloture") and not done and \
+                    {"/mbr/gains", "/mbr/cloture"} & set(self.bot.page.visits):
+                done.append(self.close("2026"))
+        r = self.read(no, before)
+        self.assertTrue(done)
+        est = calc.estimated_years(r, [2024, 2025, 2026])
+        self.assertIn(2026, est)
+        for y in {2024, 2025, 2026} - set(est):
+            self.assertEqual(r["year_end"][str(y)]["base_paid"], r["earnings"][str(y)], y)
+
+    def test_an_unreadable_year_end_screen_fails_safe(self):
+        import re
+        no = self.moved()
+        for what, alter in (
+                ("no table", lambda p, h: h.replace('id="cloture"', 'id="other"') if p == "/mbr/cloture" else h),
+                ("header only", lambda p, h: re.sub(r"<tr><td>\d{4}</td>.*?</tr>", "", h) if p == "/mbr/cloture" else h)):
+            r = self.read(no, alter=alter)
+            self.assertEqual(r["year_end"], {}, what)
+            self.assertEqual(calc.estimated_years(r, [2024, 2025, 2026]), [2024, 2025, 2026], what)
+        for what, alter in (
+                ("PROVISOIRE", lambda p, h: h.replace("<td>DEFINITIF</td>", "<td>PROVISOIRE</td>", 1) if p == "/mbr/cloture" else h),
+                ("a four-cell row", lambda p, h: h.replace("<td>-</td>", "", 1) if p == "/mbr/cloture" else h),
+                ("an unreadable amount", lambda p, h: re.sub(r"(<tr><td>\d{4}</td><td>)[^<]*", r"\1N/D", h, count=1)
+                 if p == "/mbr/cloture" else h)):
+            with self.assertRaises((RuntimeError, ValueError), msg=what):
+                self.read(no, alter=alter)
 
 
 if __name__ == "__main__":

@@ -97,8 +97,8 @@ def finals_of(member, years):
         if readings.YEAR_CLOSED_BY == "fixed_date":
             # the earnings on record that day, final mark or not
             out[y] = {"base_paid": (member.get("earnings") or {}).get(str(y)), "bonus": (f or {}).get("bonus"),
-                      "last_pay": (f or {}).get("last_pay"), "final_mark": bool(f and f.get("final"))}
-        elif f and f.get("final"):
+                      "last_pay": (f or {}).get("last_pay"), "final_mark": isinstance(f, dict) and f.get("final") is True}
+        elif isinstance(f, dict) and f.get("final") is True:   # only True is final (as verify)
             out[y] = {"base_paid": f["base_paid"], "bonus": f.get("bonus") or 0.0, "last_pay": f.get("last_pay"),
                       "final_mark": True}
         else:

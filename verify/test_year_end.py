@@ -91,22 +91,40 @@ class ExampleR(unittest.TestCase):
 
 class OpenYears(unittest.TestCase):
     """Plan 2.4 as ruled on R36 (2026-12-01): a year is an estimate until the old system's year-end screen shows it
-    final. Example R's member retiring 2027-01-01: FAE years 2024, 2025, 2026."""
+    final at the figure on record. Example R's member retiring 2027-01-01: FAE years 2024, 2025, 2026."""
     M = ExampleR.M
-    F = {"final": True}
+
+    def F(self, y, base=None):
+        return {"final": True, "base_paid": self.M["earnings"][y] if base is None else base}
 
     def test_until_the_mark(self):
-        self.assertEqual(recompute.open_years(self.M, "2027-01-01", {"2024": self.F, "2025": self.F}), [2026])
-        self.assertEqual(recompute.open_years(self.M, "2027-01-01", {"2024": self.F, "2025": self.F, "2026": self.F}), [])
+        self.assertEqual(recompute.open_years(self.M, "2027-01-01", {"2024": self.F("2024"), "2025": self.F("2025")}),
+                         [2026])
+        self.assertEqual(recompute.open_years(self.M, "2027-01-01", {y: self.F(y) for y in ("2024", "2025", "2026")}),
+                         [])
 
     def test_a_screen_not_read_shows_nothing_final(self):
         self.assertEqual(recompute.open_years(self.M, "2027-01-01", None), [2024, 2025, 2026])
-        self.assertEqual(recompute.open_years(self.M, "2027-01-01", {"2024": {"final": False}, "2025": self.F}),
-                         [2024, 2026])
+        self.assertEqual(recompute.open_years(self.M, "2027-01-01", {"2024": {"final": False, "base_paid": 60000},
+                                                                     "2025": self.F("2025")}), [2024, 2026])
+
+    def test_only_true_is_final(self):
+        for odd in (1, "true", "no"):
+            self.assertEqual(recompute.open_years(self.M, "2027-01-01", {y: dict(self.F(y), final=odd)
+                                                                         for y in ("2024", "2025", "2026")}),
+                             [2024, 2025, 2026], odd)
+
+    def test_a_mark_at_another_figure_is_an_estimate(self):
+        """The year-end screen marks 2026 final at 63,500.00 while the earnings screen shows 64,000.00 (the screens
+        read at different moments): 2026 stays an estimate. One cent apart is apart; the same figure is final."""
+        marks = {"2024": self.F("2024"), "2025": self.F("2025")}
+        for base, want in ((63500, [2026]), (63999.99, [2026]), (64000.00, []), (None, [2026])):
+            mark = {"final": True, "base_paid": base}
+            self.assertEqual(recompute.open_years(self.M, "2027-01-01", dict(marks, **{"2026": mark})), want, base)
 
     def test_no_earnings_nothing_to_confirm(self):
         m = dict(self.M, earnings={"2025": 62000, "2026": 64000})              # not a member in 2024
-        self.assertEqual(recompute.open_years(m, "2027-01-01", {"2025": self.F}), [2026])
+        self.assertEqual(recompute.open_years(m, "2027-01-01", {"2025": {"final": True, "base_paid": 62000}}), [2026])
 
 
 if __name__ == "__main__":

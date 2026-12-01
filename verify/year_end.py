@@ -66,8 +66,8 @@ def offset(owed: Decimal, payment: Decimal):
 def open_years(member: dict, retirement_date: str, screen) -> list:
     """Plan 2.4 as the author ruled R36 on 2026-12-01: which of the three final-average-earnings years are still an
     estimate. `screen` is what the old system's year-end screen showed for the member, {"YYYY": {"final": ...}}, or
-    None when it could not be read. A year is an estimate while that screen does not show it final; a screen not
-    read shows nothing final. Only a year with earnings on record can be an estimate (nothing else is confirmed).
+    None when it could not be read. A year is an estimate while that screen does not show it final, as True, at the
+    same figure, to the cent, as the earnings on record for that year; a screen not read shows nothing final. Only a year with earnings on record can be an estimate (nothing else is confirmed).
     Returns the years in order; [] when the plan gives no three years for the date."""
     years = oracle.expected(member, retirement_date, cpm_path="/nonexistent").get("fae_years") or []
     shown = screen or {}
@@ -76,7 +76,10 @@ def open_years(member: dict, retirement_date: str, screen) -> list:
         if str(y) not in member["earnings"]:
             continue
         mark = shown.get(str(y)) or {}
-        if mark.get("final") is True:
+        # final only when the mark is True AND shows the very figure the earnings screen shows, cent for cent: a mark
+        # with another figure leaves the year an estimate (the statement must not be final on an unshown figure)
+        same_figure = mark.get("base_paid") is not None and _cents(mark["base_paid"]) == _cents(member["earnings"][str(y)])
+        if mark.get("final") is True and same_figure:
             continue
         out.append(y)
     return out

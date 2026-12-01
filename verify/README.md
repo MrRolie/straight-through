@@ -422,7 +422,8 @@ Its readings are its own copies, kept apart on purpose so that a ruling changed 
 agreement test fail: V33 (R33, payments from the retirement date; s. 163.1 in `offset`'s own words) and V35 (R35,
 "unchanged" compares the monthly and the annual amount to the cent). Both approved by the author on 2026-12-01.
 `open_years(member, retirement_date, screen)` says which FAE years are still an estimate (plan 2.4 as amended on
-R36: until the old system's year-end screen shows the year final; a screen not read shows nothing final);
+R36: until the old system's year-end screen shows the year final, as True, at the earnings on record to the
+cent; a screen not read shows nothing final);
 `tests/test_recompute.py`, `EstimateUntilTheFinalMark`, compares it with the desk on every generated member. R31 and R32 (when the year
 closes, how an unchanged amount is confirmed) and R34 (what goes to the reviewer) decide routing, not amounts, and
 are tested on the desk only (`tests/test_recompute.py`, `Readings`).

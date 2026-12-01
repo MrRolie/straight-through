@@ -184,7 +184,10 @@ short videos, six stills and the two statements as mailed.
     - **`services/desk/readings.py`**, R31 to R36: one named setting each, as for the election.
     - **`calc.estimated_years`** (R36): which years are an estimate, from the year-end screen the robot read (F10;
       the simulated old system shows the years before the payroll file's year final), not from the calendar; a record
-      without that screen makes every year an estimate. `desk.retirement_rows` words the Estimate row for a year that
+      without that screen makes every year an estimate. A mark counts only when it is True and shows the earnings
+      screen's figure to the cent (`mark_disagrees`; else an estimate, and the reviewer sees both figures), and the
+      robot reads F10 before F8 (`services/bot/bot.py`, tested against the simulated old system's own pages in
+      `RobotReadsTheYearEnd`). `desk.retirement_rows` words the Estimate row for a year that
       is over but not final; `tests/golden/retirement-estimate-november-*.html`, written with the code before R36,
       shows the November statement unchanged. `verify/year_end.open_years` says the same from the plan sentence.
     - **`services/desk/recompute.py`**: when a year counts as closed, the payments made at the estimate (`recount`:
