@@ -477,6 +477,7 @@ class WhatIsMailed(unittest.TestCase):
     def test_keep_in_french(self):
         t = self.doc(answer(choice="deferred"), member=dict(MEMBER, lang="fr"))
         self.assertIn("du 2029-04-01 au 2029-06-30", t)
+        self.assertIn("(Loi, art. 99, 2e al., par. 1) ; dans", t)          # French spacing between the periods
         self.assertNotIn(" to 2029", t)
 
     def test_refund_notice(self):
@@ -485,7 +486,8 @@ class WhatIsMailed(unittest.TestCase):
         t = election.render({"id": 6, "ref": "ST-AAAABBBBCCCCDDDD", "legacy_no": "B-000004", "member": MEMBER,
                              "calc": r}, page, money, D("2026-12-02"))
         for want in ("Notice: your refund", "after 2027-01-01", "Act s. 66, second paragraph", "RRSP", "RRIF",
-                     "non-locked-in account", "in cash, subject to tax", "Act s. 66, first paragraph"):
+                     "non-locked-in account", "in cash, subject to tax", "Act s. 66, first paragraph",
+                     "quoting the reference ST-AAAABBBBCCCCDDDD of this notice"):
             self.assertIn(want, t)
         preview = election.render({"id": 6, "ref": "ST-AAAABBBBCCCCDDDD", "member": MEMBER, "calc": r}, page, money)
         self.assertNotIn("after 2027", preview)

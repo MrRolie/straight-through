@@ -275,7 +275,7 @@ def render(c, page, money, mailed_on=None):
         rows += [
             (t("Votre choix", "Your election"), t("transfert de la valeur de votre rente différée (Loi, art. 98 ; régime 9.6)",
                                                   "transfer of the value of your deferred pension (Act s. 98; plan 9.6)")),
-            (t("Destination", "Destination"), f"{t(dest[1], dest[0])} : {html.escape(k['institution'])}, "
+            (t("Destination", "Destination"), f"{t(dest[1], dest[0])}{t(' : ', ': ')}{html.escape(k['institution'])}, "
                                               f"{html.escape(k['account_no'])} " + t("(FICTIF)", "(FICTIONAL)")),
             (t("Délai", "Time limit"), t("reçue ", "received ") + window_text(w, "transfer", t)),
             (t("Valeur", "Value"), value),
@@ -318,7 +318,7 @@ def render(c, page, money, mailed_on=None):
              (t("conserver la rente n'est pas une demande et ne ferme rien : vous pouvez demander le transfert de la "
                 "valeur ", "keeping the pension is not an application and closes nothing: you may apply to transfer the "
                 "value ")
-              + "; ".join(window_text(x, "transfer", t) for x in opened)
+              + t(" ; ", "; ").join(window_text(x, "transfer", t) for x in opened)
               + t(" ; hors de la première période, la valeur est celle du jour de la demande (Loi, art. 98(2)b))",
                   "; outside the first period, the value is the one on the day you apply (Act s. 98(2)(b))"))
              if opened else
@@ -348,7 +348,9 @@ def render(c, page, money, mailed_on=None):
                "the refund (r. 6 s. 67.5)")),
             (t("Vos instructions (Loi, art. 66, 2e al.)", "Your instructions (Act s. 66, second paragraph)"),
              t("indiquez au comité comment le remboursement doit être fait : ", "tell the committee how the refund is to "
-               "be made: ") + "; ".join(t(f, e) for e, f in readings.REFUND_FORMULAS)),
+               "be made: ") + t(" ; ", "; ").join(t(f, e) for e, f in readings.REFUND_FORMULAS)
+             + t(f". Écrivez au comité en indiquant la référence {html.escape(c.get('ref') or '-')} du présent avis.",
+                 f". Write to the committee quoting the reference {html.escape(c.get('ref') or '-')} of this notice.")),
             (t("Sans réponse", "With no reply"),
              (t(f"sans réponse dans les 30 jours de l'envoi du présent avis, soit après le {default}, le comité pourra "
                 "vous rembourser (Loi, art. 66, 2e al.)",
