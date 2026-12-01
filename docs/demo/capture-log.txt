@@ -1,11 +1,11 @@
-2026-11-27T19:11:06Z a: retirement form
-2026-11-27T19:11:20Z a: submitted; waiting for sent
-2026-11-27T19:11:23Z a: ['1', 'form', 'alain.leblanc.34@members.example.test', 'sent', 'clean', 'R-000001']
-2026-11-27T19:11:27Z a: video closed
-2026-11-27T19:11:27Z b: termination form
-2026-11-27T19:11:34Z b: submitted; waiting for review
-2026-11-27T19:11:39Z b: approved
-2026-11-27T19:11:42Z b: ['2', 'form', 'luc.gagne.3@members.example.test', 'sent', 'review', 'T-000002']
-2026-11-27T19:11:45Z b: video closed
-2026-11-27T19:11:50Z pdf a: True
-2026-11-27T19:11:50Z pdf b: True
+2026-12-01T19:58:00Z a: retirement form
+2026-12-01T19:58:07Z a: submitted; waiting for sent
+2026-12-01T19:58:11Z a: ['1', 'form', 'alain.leblanc.34@members.example.test', 'sent', 'clean', 'R-000001']
+2026-12-01T19:58:15Z a: video closed
+2026-12-01T19:58:15Z b: termination form
+2026-12-01T19:58:22Z b: submitted; waiting for review
+2026-12-01T19:58:28Z b: approved
+2026-12-01T19:58:30Z b: ['2', 'form', 'luc.gagne.3@members.example.test', 'sent', 'review', 'T-000002']
+2026-12-01T19:58:34Z b: video closed
+2026-12-01T19:58:39Z pdf a: True
+2026-12-01T19:58:39Z pdf b: True
