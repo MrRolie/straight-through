@@ -22,3 +22,7 @@ Few, each with its reason. Images are pinned by digest in `compose.yaml` and the
 | `psycopg[binary]` | 3.2.13 (with `psycopg-binary` 3.2.13, `typing_extensions` 4.16.0) | desk image | reads n8n's waiting executions to reconcile the reviewer's queue |
 
 Tests use the standard library's `unittest`. No npm package and no n8n community node is used.
+
+The desk and the harness date receipts in Québec time (`zoneinfo`, `docs/termination.md` 12.3): they need the
+operating system's time-zone database, which the `python:3.12-slim` image carries. Without it `zoneinfo` raises, and
+the step fails instead of misdating.

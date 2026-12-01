@@ -88,9 +88,12 @@ def arrival_date(instant=None):
     return readings.legal_date(instant or datetime.now(timezone.utc))
 
 
-def first_event(cid, kind):
-    """The legal date (R27) of a case's first event of this kind ('sent': the statement was mailed), or None."""
-    r = db().execute("SELECT ts FROM events WHERE case_id=? AND kind=? ORDER BY ts LIMIT 1", (cid, kind)).fetchone()
+def first_event(cid, kind, last=False):
+    """The legal date (R27) of a case's first event of this kind, or with last=True its latest, or None. The
+    statement's receipt counts from its first 'sent' (R19); the s. 66 notice's 30 days count from its latest
+    'mailing', since a mailing re-driven on a later day sends it again."""
+    r = db().execute(f"SELECT ts FROM events WHERE case_id=? AND kind=? ORDER BY ts {'DESC' if last else ''} LIMIT 1",
+                     (cid, kind)).fetchone()
     return readings.legal_date(r["ts"]) if r else None
 
 
@@ -433,7 +436,7 @@ def mail_text(c, fr):
 def statement(c):
     m, k = c["member"], c["calc"]
     if k.get("kind") == "election":
-        return election.render(c, page, money, first_event(c["id"], "mailing"))
+        return election.render(c, page, money, first_event(c["id"], "mailing", last=True))
     if k.get("kind") == "termination":
         return termination_statement.render(c, page, money)
     fr = m.get("lang") == "fr"          # the language on record; the model's guess of it proved unreliable

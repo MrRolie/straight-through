@@ -83,3 +83,12 @@ class CompareStartOptions(unittest.TestCase):
     def test_an_annual_amount_a_cent_off(self):
         desk = [dict(self.DESK[0], annual=25174.80)]
         self.assertTrue(run.options_differ(desk, self.ORACLE))
+
+
+class SendDay(unittest.TestCase):
+    """The label's `received` is the day the desk dates the receipt: the Québec calendar date (R27)."""
+
+    def test_evening_on_the_last_day_of_a_month(self):
+        from datetime import date, datetime, timezone
+        self.assertEqual(run.send_day(datetime(2026, 12, 1, 1, 48, tzinfo=timezone.utc)), date(2026, 11, 30))
+        self.assertEqual(run.send_day(datetime(2026, 12, 1, 5, 0, tzinfo=timezone.utc)), date(2026, 12, 1))

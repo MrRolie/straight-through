@@ -418,6 +418,20 @@ class Desk(unittest.TestCase):
         self.assertEqual(self.desk.filename(c), f"confirmation-{cid}.pdf")
         self.assertEqual(self.desk.filename(dict(c, calc=dict(c["calc"], choice="refund"))), f"notice-{cid}.pdf")
 
+    def test_notice_counts_from_its_latest_mailing(self):
+        """A notice mailed, then re-sent on a later day: its 30 days count from the re-sending."""
+        self.case("sent", MEMBER, {"request_type": "termination"}, dict(K, refund="yes", low=10071.37, high=12822.27),
+                  ref=REF, sent_ts="2026-12-01T18:00:00Z")
+        cid = self.case("looked_up", MEMBER, answer(choice="refund"))
+        self.assess(cid)
+        con = self.desk.db()
+        con.executemany("INSERT INTO events VALUES (?,?,?,?)", [(cid, "2026-12-01T18:00:00Z", "mailing", ""),
+                                                                (cid, "2026-12-10T18:00:00Z", "mailing", "")])
+        con.commit()
+        t = self.desk.statement(self.desk.get(cid))
+        self.assertIn("after 2027-01-09", t)
+        self.assertNotIn("after 2026-12-31", t)
+
     def test_model_kind(self):
         cid = self.case("received", MEMBER, {})
         self.assertEqual(self.desk.get(cid)["model_kind"], "election")
