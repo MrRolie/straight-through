@@ -43,7 +43,11 @@ REF = re.compile(r"\bST\s?-?\s?([0-9A-F]{16})\b", re.IGNORECASE)
 VEHICLE_WORDS = {
     "lira": [r"\blira\b", r"\bcri\b", r"locked[- ]in retirement account", r"compte de retraite immobilis"],
     "lif": [r"\blif\b", r"\bfrv\b", r"life income fund", r"fonds de revenu viager"],
-    "annuity": [r"\bannuit", r"contrat de rente", r"\bassureur\b", r"\binsurer\b"],
+    "annuity": [r"\bannuit", r"contrat de rente", r"\bassureur\b", r"\binsurer\b",
+                # a life annuity bought (eval-elect_transfer-20261201T205403Z, answer 0048): rente(s) viagère(s)
+                # achetée(s), l'achat d'une rente viagère, acheter une rente viagère, une rente viagère que j'achète
+                r"\brentes? viagères?\b[^.;]{0,40}\bach[eè]t", r"\bachat\b[^.;]{0,20}\brentes? viagères?",
+                r"\bach[eè]t\w*[^.;]{0,20}\brentes? viagères?"],
     "plan": [r"\b(new|next|other|another) employer", r"employer'?s (registered )?pension plan",
              r"(another|other|new) (registered )?pension plan", r"pension plan of my", r"nouvel employeur",
              r"(autre|nouveau) régime (complémentaire )?de retraite", r"régime de retraite (de|d'|du) (mon|ma|l'|la|le)"],
@@ -195,9 +199,12 @@ def assess(x, member, received, reasons, ctx, text=None):
             flags.append("the desk holds no attachment: the reviewer confirms the receiving institution's acceptance "
                          "is on file (R21; plan 9.13)")
         if text is not None:                     # read by the model from a message; a form's dropdown is the member's own
+            # A field the member's words do not support counts as not stated: stop 7 (the destination, Act s. 98) or
+            # stop 8 (the acceptance, R21, plan 9.13), section 12.4.
             for field, value, why in unsupported(x, text):
-                flags.append(f"the {field} read ({value}) is not supported by the member's own words ({why}): the "
-                             "reviewer checks it against the message")
+                stops.append(f"the {field} read ({value}) is not supported by the member's own words ({why}): it "
+                             f"counts as not stated; ask the member to state it "
+                             f"({'Act s. 98' if field == 'destination' else 'R21, plan 9.13'})")
         if member.get("spouse"):
             if readings.SPOUSE_CONSENT_REQUIRED:
                 stops.append("a spouse is on record and the spouse's consent is required (R24 as ruled)")

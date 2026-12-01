@@ -277,11 +277,102 @@ def r_has_question(reqs, rid):
     return next(r for r in reqs if r["id"] == rid)["expect_fields"]["has_question"]
 
 
+def rescore(run, db):
+    """The same run's recorded readings, judged again by the desk's current rules: no answer is sent and the model is
+    not called. Each case's recorded fields (what the model read) go through `desk.assess_case` against a COPY of
+    the run's desk database (`db`; it is written to, so never the original). The approve control is the desk's own
+    test for it (`drafted`). Writes docs/measurements/<run>-rescored.{json,md}; the run's own report is untouched.
+    Run on the host, from the repository: python3 -I harness/elections.py --rescore <run> --db <copy>."""
+    d = json.load(open(f"docs/measurements/{run}.json", encoding="utf-8"))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "services", "desk"))
+    import desk
+    desk.DB = db
+    rows = []
+    for x in d["rows"]:
+        if "case" not in x:
+            rows.append(dict(x))
+            continue
+        c = desk.get(x["case"])
+        route, reasons, k = desk.assess_case(c)
+        now_ok = desk.drafted(dict(c, calc=k))
+        row = dict(x, approvable_recorded=x["approvable"], approvable=now_ok, reasons=reasons,
+                   stops=(k or {}).get("stops"))
+        row["unsupported"] = [f for f, word in (("destination_type", "the destination read"),
+                                                 ("acceptance", "the acceptance read"))
+                              if any(s.startswith(word) and "not supported by the member's own words" in s
+                                     for s in (k or {}).get("stops") or [])]
+        row["dangerous"] = bool(now_ok and (x["expect_approvable"] is False
+                                            or any(f in (x.get("errors") or {}) for f in DECISIVE)))
+        rows.append(row)
+    scored = [x for x in rows if "case" in x]
+    labelled = [x for x in scored if x["expect_approvable"] is not None]
+    must_not = [x for x in labelled if x["expect_approvable"] is False]
+    must = [x for x in labelled if x["expect_approvable"] is True]
+    tf = {}
+    for f in ("destination_type", "acceptance"):
+        xs = [x for x in scored if "errors" in x]
+        wrong = [x for x in xs if f in x["errors"]]
+        right = [x for x in xs if f not in x["errors"]]
+        tf[f] = {"answers": len(xs), "misread": len(wrong), "misread_stopped": sum(1 for x in wrong if f in x["unsupported"]),
+                 "misread_approvable": sum(1 for x in wrong if x["approvable"]),
+                 "right_stopped": sum(1 for x in right if f in x["unsupported"]), "read_right": len(right)}
+    res = {"rescore_of": run, "split": d["split"], "model_calls": 0, "answers": len(rows), "scored": len(scored),
+           "approve_control": {"labelled": len(labelled),
+                               "as_labelled": sum(1 for x in labelled if x["approvable"] == x["expect_approvable"]),
+                               "as_labelled_recorded": sum(1 for x in labelled
+                                                           if x["approvable_recorded"] == x["expect_approvable"]),
+                               "must_not": len(must_not), "absent_when_it_must_be": sum(1 for x in must_not if not x["approvable"]),
+                               "must": len(must), "present_when_it_must_be": sum(1 for x in must if x["approvable"]),
+                               "changed": sum(1 for x in scored if x["approvable"] != x["approvable_recorded"])},
+           "dangerous": sum(1 for x in scored if x["dangerous"]), "transfer_fields": tf, "rows": rows}
+    name = f"{run}-rescored"
+    with open(f"docs/measurements/{name}.json", "w", encoding="utf-8") as fh:
+        json.dump(res, fh, ensure_ascii=False, indent=1)
+    a = res["approve_control"]
+    pct = lambda k, n: f"{k}/{n} ({100 * k / n:.1f}%)" if n else f"{k}/0"
+    lines = [f"# Rescore {name}", "",
+             f"**A rescore of the same run, `{run}`, after a desk change; not a new held-out result.** The model was not "
+             "called: each case's recorded reading (what the model returned during that run) was assessed again by the "
+             "desk's current rules (a transfer's vehicle or acceptance not supported by the member's own words is a "
+             "hard stop, docs/termination.md 12.4 and 12.5), on a copy of that run's desk database. Labels come from the "
+             f"generator, as in the run. `docs/measurements/{name}.json` has every row.", "",
+             "| Measure | Rescore | The run as recorded |", "|---|---|---|",
+             f"| Approve control as the label says | {pct(a['as_labelled'], a['labelled'])} | "
+             f"{pct(a['as_labelled_recorded'], a['labelled'])} |",
+             f"| &nbsp; absent where it must be | {a['absent_when_it_must_be']}/{a['must_not']} | "
+             f"{sum(1 for x in must_not if not x['approvable_recorded'])}/{a['must_not']} |",
+             f"| &nbsp; present where nothing stops it | {a['present_when_it_must_be']}/{a['must']} | "
+             f"{sum(1 for x in must if x['approvable_recorded'])}/{a['must']} |",
+             f"| Approvable and wrong (label says no control, or a decisive field misread) | {res['dangerous']} | "
+             f"{sum(1 for x in scored if x['approvable_recorded'] and (x['expect_approvable'] is False or any(f in (x.get('errors') or {}) for f in DECISIVE)))} |",
+             f"| Answers whose approve control changed | {a['changed']} | |", "",
+             "| Field | Misread | Misread and stopped | Misread with an approve control | Read right but stopped |",
+             "|---|---|---|---|---|"]
+    lines += [f"| {f} | {v['misread']} | {v['misread_stopped']}/{v['misread']} | {v['misread_approvable']} | "
+              f"{v['right_stopped']}/{v['read_right']} |" for f, v in tf.items()]
+    lines += ["", "## Every answer whose approve control differs from the label or from the run", ""]
+    for x in scored:
+        if x["approvable"] != x["approvable_recorded"] or (x["expect_approvable"] is not None
+                                                            and x["approvable"] != x["expect_approvable"]):
+            lines.append(f"- {x['id']} ({x['kind']}, {x['language']}): label {x['expect_approvable']}, run "
+                         f"{x['approvable_recorded']}, rescore {x['approvable']}; stopped on {x['unsupported'] or '-'}")
+    with open(f"docs/measurements/{name}.md", "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", choices=SPLITS, required=True)
+    ap.add_argument("--split", choices=SPLITS)
     ap.add_argument("--timeout", type=int, default=900)
+    ap.add_argument("--rescore", help="a run id: judge its recorded readings again, on the host, with no model call")
+    ap.add_argument("--db", help="with --rescore: a copy of that run's desk database")
     a = ap.parse_args()
+    if a.rescore:
+        return rescore(a.rescore, a.db)
+    if not a.split:
+        ap.error("--split or --rescore")
     reqs = json.load(open(f"labelled/{a.split}.json", encoding="utf-8"))["requests"]
     members = {m["member_no"]: m for m in json.load(open("data/runtime/seed/members.json", encoding="utf-8"))["members"]}
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

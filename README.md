@@ -132,9 +132,9 @@ transfer right. Both gaps led to the next change and the next set.
 held-out pool who have a transfer right: each of the 5 vehicles with the institution's acceptance attached, to follow
 or not mentioned, in English and in French, twice each, in wordings of its own; the account numbers name no vehicle.
 By section 12.4 the approve control belongs on the 20 with the acceptance attached and on none of the other 40.
-Since this set, the desk checks the vehicle and the acceptance the model reads against the member's own words, as it
-checks dates: a value with no word for it in the message gets a reason naming the field (`docs/termination.md` 12.5).
-It is a reason, not a stop. Run once, never used to change the prompt:
+When this set ran, the desk checked the vehicle and the acceptance the model reads against the member's own words,
+as it checks dates, and a value with no word for it in the message got a reason naming the field, not a stop. Run
+once, never used to change the prompt:
 [eval-elect_transfer-20261201T205403Z](docs/measurements/eval-elect_transfer-20261201T205403Z.md).
 
 | Result | Count |
@@ -147,11 +147,29 @@ It is a reason, not a stop. Run once, never used to change the prompt:
 | Model cost | 0.0052 USD for 60 calls |
 
 The 3 answers where the control should have been absent said nothing about the acceptance, and the model read
-"attached" in all 3 (English). With the reason on their page, the reviewer can still approve them; so can one more
+"attached" in all 3 (English). In that run, with the reason on their page, the reviewer could still approve them, and one more
 answer whose VRSP was read as another pension plan. The other misread vehicles were a life annuity read as a life
 income fund (3) and two French vehicles read as another pension plan, all on answers already blocked. The one reason
-given to a field read right is a French "rente viagère achetée", an annuity the desk's word list does not name.
+given to a field read right is a French "rente viagère achetée", an annuity the desk's word list did not name.
 Every field read right: 41 of 60 (8 English answers read as French, 3 birth dates with day and month swapped).
+
+**After a desk change, a rescore of that same run (not a new held-out result).** The desk now treats a vehicle or
+acceptance the member's words do not support as not stated: a hard stop asks the member to state it, and there is no
+approve control (`docs/termination.md` 12.4, stops 7 and 8; 12.5). "Rente viagère achetée" and its close forms were
+added to the annuity wording, from that run's answer. The run's recorded readings were judged again with no model
+call: [eval-elect_transfer-20261201T205403Z-rescored](docs/measurements/eval-elect_transfer-20261201T205403Z-rescored.md).
+
+| Result | Rescore | The run as recorded |
+|---|---|---|
+| Approve control as the label says | 59 of 60 | 57 of 60 |
+| &nbsp; absent where it must be | 40 of 40 | 37 of 40 |
+| &nbsp; present where nothing stops it | 19 of 20 | 20 of 20 |
+| Approvable with a misread vehicle or acceptance | 0 | 4 |
+| Field read right but stopped | 0 of 54 vehicles, 0 of 56 acceptances | (a reason then) 1 of 54, 0 of 56 |
+
+The one answer now without a control it should have is the VRSP read as another pension plan: the misread is
+stopped, so the member is asked again instead of being approved on a wrong vehicle. The 0 of 54 is on the wordings
+this set used, one of which was added to the list after this run showed it.
 
 ## Production-shaped: what that means here
 

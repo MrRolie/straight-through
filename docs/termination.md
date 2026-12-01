@@ -321,8 +321,10 @@ it names. Each stop is the same discipline as `drafted()` for a termination with
    (past the cutoff, or no value), or a refund where it did not say "entitled".
 6. A transfer or refund applied for outside every window (12.2).
 7. A transfer with no destination named: no r. 6 s. 28 vehicle, or no receiving institution, or no account,
-   contract or plan number.
-8. A transfer without the receiving institution's acceptance (R21; plan 9.13): the election waits.
+   contract or plan number. A vehicle read from a message that the member's own words do not support counts as not
+   named (12.5).
+8. A transfer without the receiving institution's acceptance (R21; plan 9.13): the election waits. An acceptance
+   status read from a message that the member's own words do not support counts as not stated (12.5).
 9. A transfer or refund already approved on the same statement: the value is already being paid.
 
 ### 12.5 For the reviewer (approval stays possible)
@@ -338,9 +340,11 @@ A transfer's vehicle and its acceptance, when the model read them from a message
 own words, the way each date it reads must be written there. The vehicle needs one of its names or acronyms in
 English or French (LIRA/CRI, LIF/FRV, annuity contract/contrat de rente, another employer's pension plan, VRSP/RVER);
 "attached" needs a word for enclosed now (attached, enclosed, ci-joint, jointe) and no word for later; "to follow"
-needs a word for later (will follow, later, suivra, à venir). Otherwise a reason names the field and the value read
-(`election.unsupported`; the word lists `VEHICLE_WORDS`, `ACCEPTANCE_WORDS`). It is a reason, not a stop: the
-approve control stays, and the reviewer checks that field against the message. A form's dropdown is the member's own
+needs a word for later (will follow, later, suivra, à venir). A purchased life annuity ("une rente viagère achetée",
+its plural and close forms) is annuity wording. Otherwise the field counts as not stated: a hard stop (12.4, stop 7
+for the vehicle, stop 8 for the acceptance) names the field and the value read and asks the member to state it, and
+there is no approve control (`election.unsupported`; the word lists `VEHICLE_WORDS`, `ACCEPTANCE_WORDS`). The seat's
+decision of 2026-12-01, under plan 9.13 and the existing "no destination" stop. A form's dropdown is the member's own
 answer and is not checked this way.
 
 ### 12.6 What is mailed (R25, R28)
@@ -409,10 +413,12 @@ The project's readings, all approved by the author on 2026-12-01 (the author's c
 
 ### 12.10 Known limits
 
-- **A transfer field the member's words do not support is a reason, not a stop** (12.5): the approve control stays.
-  In the held-out transfer run, 3 answers silent on the acceptance were read as "attached" and 1 VRSP as another
-  pension plan; each carried the reason, and each could still be approved
-  (`docs/measurements/eval-elect_transfer-20261201T205403Z.md`).
+- **The word lists decide what counts as stated** (12.5): a vehicle or acceptance the member words in a way the lists
+  lack is stopped and must be asked again, even when the model read it right. The lists and the transfer set's
+  wordings were written in the same session; on that set's recorded readings, the rescore of
+  `eval-elect_transfer-20261201T205403Z` (the same run judged again after this change, not a new held-out result)
+  stops 0 of 54 vehicles and 0 of 56 acceptances read right, one wording ("rente viagère achetée") having been
+  added from that run. A wording no set has yet shown can still be stopped.
 
 - **An email quoting any statement reference is read with the election prompt**, whatever it asks; one that is not
   an election comes back as "other" and goes to the reviewer with no approve control.

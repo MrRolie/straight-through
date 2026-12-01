@@ -94,7 +94,9 @@ class Arrival(unittest.TestCase):
         con.execute("INSERT INTO events VALUES (?,?,?,?)", (cur.lastrowid, "2026-12-01T18:00:00Z", "sent", ""))
         con.commit()
         FakeMailbox.box = {7: "01-Mar-2027 23:50:00 -0500"}
-        row = self.intake(self.email(7, f"I transfer my value. Reference {REF}."),
+        # The vehicle and the acceptance are in the member's words, or the desk stops on them (12.4, stops 7 and 8).
+        row = self.intake(self.email(7, f"I transfer my value to a LIRA; the institution's acceptance is attached. "
+                                        f"Reference {REF}."),
                           datetime(2027, 3, 2, 5, 10, tzinfo=timezone.utc))
         self.assertEqual(row["received"], "2027-03-01")
         c = desk.update(row["id"], state="looked_up", member=MEMBER, extracted=answer())
