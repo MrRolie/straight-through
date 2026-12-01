@@ -459,6 +459,30 @@ class RetirementStatementContents(unittest.TestCase):
         self.assertIn("Your rights (Act ss. 113, 114)", en)
 
 
+class OpenYearIsAnEstimate(unittest.TestCase):
+    """Plan 2.4, R30 (the author's card 2026-12-01, "Estimate, confirm later"): a final-average-earnings year not yet
+    complete when the request is received counts at the salary on record, and the statement says the pension is an
+    estimate. VB100264 retiring 2027-03-01: received 2026-11-25, 2026 is open; received 2027-01-15, none is."""
+
+    def run_case(self, received):
+        import desk
+        m = dict(members()["VB100264"], lang="en")
+        req = {"request_type": "retirement", "member_no": m["member_no"], "surname": m["surname"],
+               "date_of_birth": m["dob"], "requested_retirement_date": "2027-03-01", "has_spouse": "no"}
+        route, reasons, k = calc.assess(req, m, received, "form", None)
+        return route, k, desk.statement({"member": m, "calc": k, "id": 1})
+
+    def test_open_year_is_flagged_and_stated(self):
+        _, k, en = self.run_case(date(2026, 11, 25))            # the route needs the CIA workbook (s. 72): not asserted
+        self.assertEqual((k["estimated_years"], k["monthly"]), ([2026], 3063.98))
+        self.assertIn("this pension is an estimate, confirmed after the last pay of 2026", en)
+
+    def test_closed_years_carry_no_note(self):
+        _, k, en = self.run_case(date(2027, 1, 15))
+        self.assertEqual(k["estimated_years"], [])
+        self.assertNotIn("Estimate (2.4)", en)
+
+
 class RetirementOfADeferredMember(unittest.TestCase):
     def test_goes_to_review(self):
         m = {"member_no": "VB1", "surname": "Roy", "dob": "1965-03-10", "joined": "1995-01-01", "sex": "M",

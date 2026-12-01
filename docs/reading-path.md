@@ -128,7 +128,9 @@ short videos, six stills and the two statements as mailed.
       lines every statement carries, the retirement statement included: the information used (58(10)), the annuity
       purchasing policy (58(11)) and the member's rights to the data used and the plan's documents (Act ss. 113,
       114). The retirement statement (`statement()` in `desk.py`) also gives the survivor amount (58(4)(c.2)) and
-      the spouse's waiver (Act s. 88.1) where there is a spouse.
+      the spouse's waiver (Act s. 88.1) where there is a spouse, and, when a final-average-earnings year was not yet
+      complete at the request, that the pension is an estimate confirmed after that year's last pay (plan 2.4, R30;
+      `estimated_years` in `calc.assess`). Not built yet: the recomputation once that year closes.
     - **`n8n/build_workflows.py`**: a second form (termination), the termination entry in the old system, and the
       robot's own error text carried to the case. `tests/test_workflows.py` fails when the export differs from the
       build (the spike's failure).

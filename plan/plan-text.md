@@ -23,7 +23,10 @@ author chose, "only salary paid while a member, averaged over the membership tim
 taken as paid evenly over the year: each of the three years enters the average in proportion to its months of
 membership, and the Average YMPE (2.5) takes the same weights. If none of the three years has a month of membership,
 the request is referred to a reviewer. *(The project's drafting of the approved sentence, accepted as drafted and
-approved by the author on 2026-11-27.)*
+approved by the author on 2026-11-27.)* A year not yet complete when the request is received counts at the member's
+annual base salary on record for that year; the pension is then an estimate, and is recomputed once the year's last
+pay is known. *(Added 2026-12-01: the project's wording of the option the author chose, "Estimate, confirm later",
+as worded on the decision put to the author.)*
 2.5 **Average YMPE**: the average of the Year's Maximum Pensionable Earnings for the same three calendar years.
 2.6 **Points**: the member's age plus credited service, both in complete months, at the retirement date.
 

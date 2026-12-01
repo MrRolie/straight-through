@@ -230,6 +230,8 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     reasons += spouse_reasons(x, member)
     calc, errs = calculate(member, ret)
     reasons += errs
+    if calc:    # plan 2.4 (R30): a year not yet complete counts at the salary rate on record; the pension is an estimate
+        calc["estimated_years"] = [y for y in calc["fae_years"] if y >= received.year]
     if calc and calc["ita_cap_binds"]:
         reasons.append("Income Tax Regulations s. 8504 maximum binds or is unknown (plan 4.2)")
     if calc and ret <= nrd:
