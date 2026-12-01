@@ -336,9 +336,11 @@ def build_elect(m, kind, rng, n):
     gives. The harness sends each answer within 90 days of the statement (the first window)."""
     if not m.get("employment_last_day"):
         return None
+    dob = date.fromisoformat(m["dob"])
+    if date.fromisoformat(m["employment_last_day"]) >= nrd(dob):
+        return None                    # a last day on or after the NRD is a postponed pension: no statement to answer
     lang = m["lang"] if rng.random() < 0.85 else ("en" if m["lang"] == "fr" else "fr")
     fr = lang == "fr"
-    dob = date.fromisoformat(m["dob"])
     cutoff = nrd(dob).replace(year=nrd(dob).year - 10)
     right = date.fromisoformat(m["employment_last_day"]) <= cutoff
     choice = {"keep": "deferred", "refund": "refund", "undecided": None}.get(kind, "transfer")
