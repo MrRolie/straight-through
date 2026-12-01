@@ -263,7 +263,7 @@ def render(e):
     mx = [e["corners"][k]["cv"] for k in [(0.0, 0.015), (0.015, 0.0)]]
     L += [f"| Mixed corners (0, 1.5%), (1.5%, 0) | {money(mx[0])}, {money(mx[1])}; inside the range: {'yes' if e['mixed_inside'] else 'NO'} | spec 6 |",
           f"| **Value range** | **{money(lo)} to {money(hi)}** | spec 6 |",
-          f"| Degree of solvency (FICTIONAL) | {e['dos']:.0%}: first payment {money(lo * min(1, e['dos']))} to {money(hi * min(1, e['dos']))}; balance {money(lo * (1 - min(1, e['dos'])))} to {money(hi * (1 - min(1, e['dos'])))} | Act ss. 143, 146 |",
+          f"| Degree of solvency (FICTIONAL) | {e['dos']:.0%}: first payment {money(lo * min(1, e['dos']))} to {money(hi * min(1, e['dos']))}; balance {money(lo * (1 - min(1, e['dos'])))} to {money(hi * (1 - min(1, e['dos'])))} | Act s. 143; plan 9.8 (period of Act s. 146) |",
           f"| s. 8517 age and factor B | age {e['age_v']:.4f} at the valuation date; B = {e['B']:.4f}{' (interpolated)' if e['interp'] else ''} | ITR s. 8517(1); R6 |",
           f"| s. 8517 limit A × B | {money(d['P'])} × {e['B']:.4f} = {money(e['limit'])} | ITR s. 8517; R5 |",
           f"| Paid in cash above the limit | {money(max(0, lo - e['limit']))} at the low end, {money(max(0, hi - e['limit']))} at the high end | R7 |",

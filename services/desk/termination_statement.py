@@ -93,12 +93,14 @@ def render(c, page, money):
            "the committee makes the transfer within 60 days "
            f"of the application; interest from {k['valuation_date']} to the first day of the month of payment, at the "
            "rates above (SOP 3520.04)")),
-        (t("Degré de solvabilité (r. 6, art. 58(9)b), c), e) ; Loi, art. 143, 146)",
-           "Degree of solvency (r. 6 s. 58(9)(b), (c), (e); Act ss. 143, 146)"),
+        (t("Degré de solvabilité (r. 6, art. 58(9)b), c), e) ; Loi, art. 143 ; régime 9.8)",
+           "Degree of solvency (r. 6 s. 58(9)(b), (c), (e); Act s. 143; plan 9.8)"),
          t(f"{k['degree_of_solvency']:.0%} au {k['degree_as_at']} (FICTIF) : premier versement {rng(k['first_payment'])} ; "
-           f"solde {rng(k['balance'])}, versé dans les 5 ans ou au plus tard à l'âge normal de la retraite",
+           f"solde {rng(k['balance'])}, versé selon le régime (9.8) dans le délai de l'art. 146 de la Loi : 5 ans, ou au "
+           "plus tard à l'âge normal de la retraite",
            f"{k['degree_of_solvency']:.0%} at {k['degree_as_at']} (FICTIONAL): first payment {rng(k['first_payment'])}; "
-           f"balance {rng(k['balance'])}, paid within 5 years or by the normal retirement age if earlier")),
+           f"balance {rng(k['balance'])}, paid under the plan (9.8) within the period of Act s. 146: 5 years, or by the "
+           "normal retirement age if earlier")),
         (t("Plafond fiscal (RIR, art. 8517)", "Tax limit (ITR s. 8517)"),
          t(f"{money(k['deferred_annual'])} × {num(k['factor_8517'], '.4f', fr)} = {money(k['limit_8517'])} (âge {num(k['age_8517'], '.4f', fr)}, "
            f"recalculé au transfert) ; excédent versé en espèces, imposable : {rng(k['cash_above_limit'])}",
