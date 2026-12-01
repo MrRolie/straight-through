@@ -218,6 +218,71 @@ class SharedGuards(unittest.TestCase):
         self.assertIn("no member number stated (plan 8.3)", reasons)
 
 
+class Grounding(unittest.TestCase):
+    """docs/termination.md 12.5: a transfer's vehicle and its acceptance, as the model read them, must be supported by
+    the member's own words, as a date the model read must be written in the message. Otherwise a reason names the
+    field. The wordings below are written here, apart from the desk's word lists and from the generator's."""
+
+    def read(self, text, **over):
+        x = answer(**over)
+        route, reasons, k = run(x, source="email", text=f"Subject: Ma réponse {REF}\n\n{text}", free_text=text)
+        return [r for r in reasons if "not supported by the member's own words" in r]
+
+    def test_the_held_out_vrsp_read_as_a_lira(self):
+        """eval-elect_heldout-20261201T202604Z, answer 0021 (its member's number and birth date left out)."""
+        text = ("Bonjour,\n\nVoici ma réponse à mon relevé. Je choisis de transférer la valeur de ma rente dans le compte "
+                "immobilisé de mon RVER chez Banque du Haut-Saint-Ours, compte no RVER-7175-585. Vous trouverez ci-joint "
+                "la lettre d'acceptation de l'institution.\n\nCordialement,\nLuc Pelletier")
+        got = self.read(text, destination_type="lira")
+        self.assertTrue(any("destination read (lira)" in r for r in got), got)
+        self.assertEqual(self.read(text, destination_type="vrsp"), [])
+
+    def test_an_english_vrsp_read_as_a_lira(self):
+        text = ("Please move my transfer value into the locked-in account of my VRSP with Banque du Haut-Saint-Ours, "
+                "account RV-0042. The acceptance letter is enclosed.")
+        self.assertTrue(any("destination read (lira)" in r for r in self.read(text, destination_type="lira")))
+        self.assertEqual(self.read(text, destination_type="vrsp"), [])
+
+    def test_an_acceptance_that_will_follow_read_as_attached(self):
+        for text in ("I want my value transferred to a LIRA at Fiducie Pointe-Grise, account 88-1. The institution "
+                     "will send its acceptance later.",
+                     "Je transfère ma valeur dans un CRI chez Fiducie Pointe-Grise, compte 88-1. La lettre "
+                     "d'acceptation suivra."):
+            with self.subTest(text=text[:30]):
+                got = self.read(text, acceptance="attached")
+                self.assertTrue(any("acceptance read (attached)" in r for r in got), got)
+                self.assertEqual(self.read(text, acceptance="to follow"), [])
+
+    def test_an_acceptance_attached_read_as_to_follow(self):
+        for text in ("Transfer to my LIRA at Fiducie Pointe-Grise, account 88-1; their acceptance is attached.",
+                     "Transfert dans mon CRI chez Fiducie Pointe-Grise, compte 88-1 : l'acceptation est jointe."):
+            with self.subTest(text=text[:30]):
+                self.assertEqual(self.read(text, acceptance="attached"), [])
+                got = self.read(text, acceptance="to follow")
+                self.assertTrue(any("acceptance read (to follow)" in r for r in got), got)
+
+    def test_every_vehicle_in_both_languages(self):
+        said = {"lira": ["a LIRA", "a locked-in retirement account", "un CRI", "un compte de retraite immobilisé"],
+                "lif": ["a LIF", "a life income fund", "un FRV", "un fonds de revenu viager"],
+                "annuity": ["an annuity contract with an insurer", "une rente achetée auprès d'un assureur (contrat de rente)"],
+                "plan": ["the pension plan of my new employer", "le régime de retraite de mon nouvel employeur"],
+                "vrsp": ["my VRSP's locked-in account", "le compte immobilisé de mon RVER"]}
+        order = list(said)
+        for vehicle, phrases in said.items():
+            other = order[(order.index(vehicle) + 1) % len(order)]
+            for p in phrases:
+                text = f"Transfer my value to {p} at Fiducie Pointe-Grise, account 88-1. Acceptance attached."
+                with self.subTest(phrase=p):
+                    self.assertEqual(self.read(text, destination_type=vehicle), [])
+                    self.assertTrue(any(f"destination read ({other})" in r
+                                        for r in self.read(text, destination_type=other)), (p, other))
+
+    def test_a_form_is_not_grounded(self):
+        """The form's dropdown is the member's own field: nothing the model read."""
+        reasons = run(answer(destination_type="vrsp"))[1]
+        self.assertFalse(any("own words" in r for r in reasons))
+
+
 class Settings(unittest.TestCase):
     """Each reading is one setting in readings.py: a different ruling is a one-line change."""
 

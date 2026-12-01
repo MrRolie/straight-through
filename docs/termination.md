@@ -334,6 +334,15 @@ the message; a question mark goes to a person), another election open on the sam
 value on the day of application), the s. 8517 cash part (plan 9.9), the spouse on record (R24), and that the desk
 holds no attachment, so the reviewer confirms the institution's acceptance.
 
+A transfer's vehicle and its acceptance, when the model read them from a message, must be supported by the member's
+own words, the way each date it reads must be written there. The vehicle needs one of its names or acronyms in
+English or French (LIRA/CRI, LIF/FRV, annuity contract/contrat de rente, another employer's pension plan, VRSP/RVER);
+"attached" needs a word for enclosed now (attached, enclosed, ci-joint, jointe) and no word for later; "to follow"
+needs a word for later (will follow, later, suivra, à venir). Otherwise a reason names the field and the value read
+(`election.unsupported`; the word lists `VEHICLE_WORDS`, `ACCEPTANCE_WORDS`). It is a reason, not a stop: the
+approve control stays, and the reviewer checks that field against the message. A form's dropdown is the member's own
+answer and is not checked this way.
+
 ### 12.6 What is mailed (R25, R28)
 
 No text prescribes a confirmation of an election (R25). After the reviewer approves, the desk enters the election

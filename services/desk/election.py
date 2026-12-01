@@ -36,6 +36,44 @@ SPOUSE_FOLLOWS = {"lira": "r. 6 s. 29(3), (5)", "lif": "r. 6 s. 19(4)", "annuity
 ENTRY = {"transfer": "X", "deferred": "D", "refund": "B"}       # the old system's dossier types (section 12.7)
 REF = re.compile(r"\bST\s?-?\s?([0-9A-F]{16})\b", re.IGNORECASE)
 
+# The words that support a transfer's fields as the model read them from a message (section 12.5): the vehicle's
+# names and acronyms as r. 6 and the plan's forms write them, in English and French, and the acceptance's status.
+# A value the member's own words do not support is a reason the reviewer sees, as a date the model read must be
+# written in the message (calc.written). Matched on the lowercased text, accents kept, apostrophes made plain.
+VEHICLE_WORDS = {
+    "lira": [r"\blira\b", r"\bcri\b", r"locked[- ]in retirement account", r"compte de retraite immobilis"],
+    "lif": [r"\blif\b", r"\bfrv\b", r"life income fund", r"fonds de revenu viager"],
+    "annuity": [r"\bannuit", r"contrat de rente", r"\bassureur\b", r"\binsurer\b"],
+    "plan": [r"\b(new|next|other|another) employer", r"employer'?s (registered )?pension plan",
+             r"(another|other|new) (registered )?pension plan", r"pension plan of my", r"nouvel employeur",
+             r"(autre|nouveau) régime (complémentaire )?de retraite", r"régime de retraite (de|d'|du) (mon|ma|l'|la|le)"],
+    "vrsp": [r"\bvrsp\b", r"\brver\b", r"voluntary retirement savings plan", r"régime volontaire d'épargne[- ]retraite"],
+}
+ACCEPTANCE_WORDS = {
+    "attached": [r"\battach", r"\benclos", r"ci-joint", r"\bjointe?s?\b", r"pièce jointe", r"\bannex"],
+    "to follow": [r"\bwill follow\b", r"\bto follow\b", r"\bto come\b", r"\blater\b", r"\bwill (send|forward)",
+                  r"\bonce i (have|get|receive)", r"\bsuivra\b", r"à suivre", r"à venir", r"plus tard",
+                  r"\benverrai\b", r"dès que je l'aurai", r"dès que je la recevrai", r"fera parvenir"],
+}
+
+
+def says(text, words):
+    t = (text or "").lower().replace("’", "'")
+    return any(re.search(w, t) for w in words)
+
+
+def unsupported(x, text):
+    """The transfer fields the model read that the member's own words do not support: [(field, value, why)]."""
+    out = []
+    dest, acc = x.get("destination_type"), x.get("acceptance")
+    if dest in VEHICLE_WORDS and not says(text, VEHICLE_WORDS[dest]):
+        out.append(("destination", dest, "no word for it in the message"))
+    if acc in ACCEPTANCE_WORDS and not says(text, ACCEPTANCE_WORDS[acc]):
+        out.append(("acceptance", acc, "no word for it in the message"))
+    elif acc == "attached" and says(text, ACCEPTANCE_WORDS["to follow"]):
+        out.append(("acceptance", acc, "the message also says it will come later"))
+    return out
+
 
 # ---------- the reference ----------
 
@@ -156,6 +194,10 @@ def assess(x, member, received, reasons, ctx, text=None):
         elif x.get("acceptance") == "attached":
             flags.append("the desk holds no attachment: the reviewer confirms the receiving institution's acceptance "
                          "is on file (R21; plan 9.13)")
+        if text is not None:                     # read by the model from a message; a form's dropdown is the member's own
+            for field, value, why in unsupported(x, text):
+                flags.append(f"the {field} read ({value}) is not supported by the member's own words ({why}): the "
+                             "reviewer checks it against the message")
         if member.get("spouse"):
             if readings.SPOUSE_CONSENT_REQUIRED:
                 stops.append("a spouse is on record and the spouse's consent is required (R24 as ruled)")
