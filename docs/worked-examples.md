@@ -142,7 +142,7 @@ case of its own for the statement:
 2. **Read through the robot**, as the first lookup did: the member's screens, now with the year-end screen (F10).
 3. **Recomputed with the same `calc` code**, from the record the statement used with only the estimated years'
    earnings replaced by the final figures. Any other difference in the record read now (date of birth, joining date,
-   sex, spouse, the earnings of the other FAE years, the two screens disagreeing) is a reason for the reviewer and
+   sex, spouse, the earnings of the other FAE years) is a reason for the reviewer and
    never changes the amount. The s. 8504 cap and both legal checks (`docs/legal-checks.md`) run again; any reason
    sends the case to the reviewer whatever R34 says.
 4. **Unchanged** (R35): confirmed (R32): a short confirmation is mailed, nothing is entered in the old system.
@@ -160,9 +160,9 @@ The payroll's year-end file (`payroll_year_end` in the generated members file, F
 salary paid in 2026, the date of the last pay (2026-12-24) and any bonus. The old system's screen 04 posts it for a
 whole year at once: the earnings screen (F8) then shows the base salary paid and the year-end screen (F10) marks the
 year DEFINITIF, the bonus shown apart. A bonus is not base salary (plan 2.3), so it never enters the FAE. Of the 500
-generated members, 352 were paid the rate on record, 59 more (a raise granted in December and paid back to an
-earlier month), 76 less (unpaid leave), 89 had a bonus beside an unchanged base salary, and 13 are missing from the
-file (a payroll correction pending).
+generated members, 352 were paid the rate on record (89 of them with a bonus beside it), 59 more (a raise granted
+in December and paid back to an earlier month), 76 less (unpaid leave), and 13 are missing from the file (a
+payroll correction pending).
 
 ### Payments made at the estimate (R33)
 
@@ -173,19 +173,25 @@ monthly difference d. The adjustment is n x d.
 - **Arrears** (d > 0): paid with the first payment at the revised amount, without interest.
 - **Overpayment** (d < 0): recovered by offset against the next payments within Act s. 163.1: each payment P is
   reduced by L = max(25% x P, min(D / 12, 50% x P)), rounded half up to the cent, D being the amount owed; ceil(D /
-  L) payments, the last taking what is left; all at once with the member's written consent.
+  L) payments, the last taking what is left. Section 163.1 allows up to the whole payment with the member's written
+  consent; the drafted statement does not assume it.
 - A recompute before the retirement date has no payment to adjust.
 
 **What the law read says** (the cached Act, CQLR c R-15.1, and its regulation r. 6; nothing else was read; general
 civil law on payments made in error was not read and is not cited):
 
-- Neither text provides for a pension paid at an estimate, its arrears, or interest on them. Searched in both
-  (counts of lines, Act / r. 6): arrear 0/0, overpa 1/1, error 0/0, erroneous 0/6, correct 2/7, repay 1/0,
-  reimburs 2/0, set-off 0/0, offset 8/1, retroactiv 4/0, recalculat 3/2, redetermin 8/8, provisional 17/0,
-  interest 68/49. No hit concerns this case: the interest provisions cover contributions (ss. 44 to 49),
-  transferred amounts (s. 103), a death benefit's lump sum and unpaid employer amounts, never a pension's arrears;
-  "overpayment" appears for a terminated plan (s. 210) and a seizure or partition
-  (r. 6 s. 56.0.6); "erroneous" is the statements' "have any error corrected".
+- Neither text provides for a defined benefit pension paid at an estimate, its arrears, or interest on them.
+  Searched in both (counts of lines, Act / r. 6): arrear 0/0, overpa 1/1, error 0/0, erroneous 0/6, correct 2/7,
+  repay 1/0, reimburs 2/0, set-off 0/0, offset 8/1, retroactiv 4/0, recalculat 3/2, redetermin 8/8, provisional
+  17/0, estimat 12/28, adjust 24/90, interest 68/49. The hits on the terms that bear on it (overpa, erroneous,
+  repay, offset, estimat, adjust, interest) were read as excerpts; none concerns this case. "Estimate" appears for
+  actuarial valuations, a public plan's benefit, termination and withdrawal statements, life income funds and the
+  variable payment life pension's estimate statement (r. 6 s. 15.23); "adjust" for contributions, a suspended or
+  postponed pension (Act s. 79 among others), target benefit plans and the variable payment life pension (r. 6
+  ss. 15.17 to 15.20, below); "interest" for contributions, transferred amounts, partitions, refunds, a death
+  benefit's lump sum, a fund's winding-up and unpaid employer amounts, never a pension's arrears; "overpayment" for
+  a terminated plan (s. 210) and a seizure or partition (r. 6 s. 56.0.6); "erroneous" for the statements' "have
+  that information corrected if it is erroneous".
 - **Act s. 59**: periodic pension amounts "shall be equal" unless one of its listed cases applies; a recompute of an
   estimate is not listed. R33 reads the revised amount as the pension from its start, the estimate having been a
   payment on account. This is a reading, not a text.
@@ -234,7 +240,8 @@ payment made):
 ### Known limits
 
 - The payments counted are those to the day of the recompute, not of the reviewer's approval: a payment falling in
-  between is made at the estimate and is not in the drafted adjustment.
+  between is made at the estimate and is not in the drafted adjustment. The drafted revised statement the reviewer
+  approves says up to which day it counts ("made at the estimate to 2027-01-20"), but nothing recounts at approval.
 - The desk does not pay pensions: "payments made" is a count of firsts of months from the retirement date, not a
   record. The old system's M dossier carries the revised amount and its own reference; nothing links it to the R
   dossier (as the election's X, D, B dossiers and the T dossier).

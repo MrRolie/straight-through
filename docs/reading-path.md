@@ -30,8 +30,8 @@ short videos, six stills and the two statements as mailed.
    submissions into cases; a form's fields go to the desk directly, and only a non-empty comment box reaches the
    model. *Process case* asks the desk for the case's next step and starts there, so any case can resume after an
    outage or a reviewer's wait. *Error path* marks the failed case. *Recompute* asks the desk each morning which
-   estimated statements are due a year-end recompute and hands each case to *Process case* (stop 15). The workflow files are written by the builder
-   and imported by `scripts/up.sh`. The statement is mailed only after the desk records that mailing began, so
+   estimated statements are due a year-end recompute and hands each case to *Process case* (stop 15). The
+   workflow files are written by the builder and imported by `scripts/up.sh`. The statement is mailed only after the desk records that mailing began, so
    running a failed case again cannot mail twice without saying so.
 7. **`services/desk/desk.py`**: the case register.
    - It owns each case's state, and each step is accepted only from the state it expects (HTTP 409 otherwise), so

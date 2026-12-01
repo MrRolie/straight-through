@@ -251,7 +251,8 @@ No person reviewed the code line by line, and no actuary has reviewed the plan o
 - **Unit tests, and a secret check before every commit.**
 - **AI agent review.** One reviewer agent, separate from the sessions that wrote the code but of the same model
   family, reviewed it over eight rounds, each followed by a check of its fixes. Its context carried from round to
-  round, so it shares the builders' training and its own earlier view.
+  round, so it shares the builders' training and its own earlier view. The year-end recompute has had no such
+  review yet.
 
 The legal checks are checks of the project's reading of Income Tax Regulations s. 8503(3)(c)(ii) and of the
 Supplemental Pension Plans Act s. 72 (Québec). Both statements are modelled on s. 113 of that Act and on s. 58 of
