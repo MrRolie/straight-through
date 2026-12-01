@@ -2,7 +2,7 @@
 docs/worked-examples.md, "Year-end recompute").
 
 - The generator: members 1 to 500 exactly as before, and the payroll's year-end file (FICTIONAL).
-- The desk against the separate calculator (verify/recompute.py) on a spread of generated cases, and the same
+- The desk against the separate calculator (verify/year_end.py) on a spread of generated cases, and the same
   comparison failing on two mutants of the desk.
 - The desk's case: opened once, waiting for the final figure, confirmed, sent to the reviewer, the alert, the
   reconciliation, the clock; each reading changed in its one place.
@@ -30,13 +30,13 @@ os.environ.setdefault("FIGURES", os.path.join(ROOT, "rules", "figures.json"))
 os.environ.setdefault("RULES", os.path.join(ROOT, "rules"))
 os.environ.setdefault("PLAN_DATA", os.path.join(ROOT, "plan", "plan-data.json"))
 sys.path.insert(0, os.path.join(ROOT, "services", "desk"))
-sys.path.append(os.path.join(ROOT, "verify"))      # last: verify/ has a termination.py and a recompute.py too
+sys.path.append(os.path.join(ROOT, "verify"))      # last: verify/ has its own termination.py and election.py
 import calc  # noqa: E402
 import readings  # noqa: E402
 import recompute as desk_recompute  # noqa: E402
 import importlib.util  # noqa: E402
 
-_spec = importlib.util.spec_from_file_location("verify_recompute", os.path.join(ROOT, "verify", "recompute.py"))
+_spec = importlib.util.spec_from_file_location("verify_year_end", os.path.join(ROOT, "verify", "year_end.py"))
 verify = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(verify)
 

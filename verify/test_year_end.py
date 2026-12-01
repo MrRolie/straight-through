@@ -1,5 +1,5 @@
-"""Hand-worked cases for verify/recompute.py (docs/worked-examples.md, "Year-end recompute"; FICTIONAL plan).
-Run: python3 -I -m unittest discover -s verify -p 'test_recompute.py'"""
+"""Hand-worked cases for verify/year_end.py (docs/worked-examples.md, "Year-end recompute"; FICTIONAL plan).
+Run: python3 -I -m unittest discover -s verify -p 'test_year_end.py'"""
 import os
 import sys
 import unittest
@@ -7,7 +7,7 @@ from datetime import date
 from decimal import Decimal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import recompute  # noqa: E402  (verify/recompute.py: this directory comes first)
+import year_end as recompute  # noqa: E402  (verify/year_end.py)
 
 
 class Payments(unittest.TestCase):

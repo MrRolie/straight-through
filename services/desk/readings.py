@@ -66,7 +66,7 @@ EVERY_ELECTION_TO_REVIEW = True
 # The year-end recompute of an estimated retirement pension (plan 2.4, R30): readings R31 to R36, UNREVIEWED.
 # Drafted by the project on 2026-12-01; the author has not seen them (docs/worked-examples.md, "Year-end recompute").
 # Each setting is one reading; a different ruling is a one-line change here plus its tests (tests/test_recompute.py)
-# and the separate calculator's copy (verify/recompute.py), whose agreement test fails until both say the same.
+# and the separate calculator's copy (verify/year_end.py), whose agreement test fails until both say the same.
 
 # R31 (UNREVIEWED): when an estimated year counts as closed. "final_mark": the Québec calendar year is over AND the
 # old system's year-end screen (F10) marks the year final, i.e. the payroll's last pay is posted; the figure used is
