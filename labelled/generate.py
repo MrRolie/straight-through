@@ -501,10 +501,11 @@ def build_transfer(m, i, rng):
             "reading": "election", "vehicle_words": where}
 
 
-# The grounding split (version 2.2, after the review of the grounding): what the member's own words support when a
-# reply quotes the desk's mail, when a word is negated, and when the member names the plan being left. Ten shapes,
-# six answers each (three English, three French), from members with a transfer right. Written once, before the run,
-# apart from the desk's word lists; never used to change them.
+# The grounding split (version 2.2, after an agent review of the grounding): what the member's own words support
+# when a reply quotes the desk's mail, when a word is negated, and when the member names the plan being left. Ten
+# shapes, six answers each (three English, three French), from members with a transfer right. Written once, before
+# the run, after the desk's word lists and in the same session (one negation is word for word a unit test's); never
+# used to change them.
 GROUND_SHAPES = ["quoted_silent", "quoted_attached", "quoted_to_follow", "negated_acceptance", "negated_vehicle",
                  "current_plan_only", "current_plan_and_vehicle", "current_plan_to_new_plan", "quoted_below_silent",
                  "plain_attached"]

@@ -204,8 +204,13 @@ vehicle, the model read one on 2 (a LIRA, a VRSP); both were stopped. On all 6 n
 follow"; the label says not mentioned, and the stop holds either way. The 4 answers missing a control: three French VRSPs ("régime
 volontaire d'épargne-retraite") read as another pension plan, each stopped because no word names a new plan, and one
 plan read right but stopped: "the registered pension plan at my new job", a wording the plan list lacks. With 0 of 30
-approve controls where the label says none, the true rate could still be up to about 10% (exact one-sided 95% bound);
-these 60 answers cover these ten shapes only, in wordings the same session wrote as the desk's lists.
+approve controls where the label says none, the true rate could still be up to about 10% (exact one-sided 95% bound).
+Which rule this run tested: only the quote rule decided an answer (the 3 above). The model never read the denied
+vehicle of a negated vehicle, never read "attached" on a negated acceptance, and never read "another pension plan" on
+an answer naming only the plan being left, so the negation and plan-being-left rules decided nothing here and rest on
+the unit tests; what the run shows of the plan rule is its cost (1 of 49). These 60 answers cover ten shapes only,
+written in the same session as the desk's lists: one negated acceptance is word for word a unit test's, two differ
+from one by a few words, and the quote formats are the unit tests' formats.
 Every field read right: 32 of 60 (7 English answers read as French).
 
 ## Production-shaped: what that means here

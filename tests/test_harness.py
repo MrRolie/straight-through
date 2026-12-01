@@ -98,8 +98,8 @@ class SendDay(unittest.TestCase):
 
 class RescoreAsOfArrival(unittest.TestCase):
     """A rescore judges each answer against the desk as it stood when the run assessed that answer: an answer
-    assessed later is not yet there (the review of 3af6625 found 32 of 60 rows given "another election open" reasons
-    the run never saw)."""
+    assessed later is not yet there (an agent review of 3af6625 found 32 of 60 rows given "another election open"
+    reasons the run never saw)."""
 
     def test_an_answer_does_not_see_one_assessed_after_it(self):
         import importlib.util

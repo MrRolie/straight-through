@@ -428,8 +428,11 @@ The project's readings, all approved by the author on 2026-12-01 (the author's c
   0 of 45 ("the registered pension plan at my new job" is not in the plan list). A wording no set has shown can
   still be stopped.
 - **What the grounding does not see.** Quoting is recognised by ">" lines, an "On ... wrote:" / "Le ... a écrit :"
-  line and a forwarded header; a client that quotes some other way leaves the quote in the member's words. A
-  negation counts only within a few words before the word in its clause. An acceptance word that is about something
+  line and a forwarded header; a client that quotes some other way leaves the quote in the member's words. A French
+  header written with a non-breaking space before the colon ("De :", "Envoyé :") is not recognised, though the
+  dashed separator and the "a écrit :" line are: its quoted "ci-joint" then counts as the member's. A
+  negation counts only within a few words before the word in its clause. A negated word for later ("I can't send it
+  until later") no longer casts doubt on an "attached". An acceptance word that is about something
   else ("I attach the signed form") still supports "attached"; no set measures that. The model reads the whole
   message, quote included, since the reference may be there only: the stop, not the reading, keeps a quoted word
   from deciding.

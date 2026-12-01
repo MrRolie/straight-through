@@ -318,8 +318,8 @@ class Grounding(unittest.TestCase):
     }
 
     def test_a_reply_quoting_the_statement_mail(self):
-        """The review of 3af6625: the quoted "is attached" grounded an acceptance the member never stated. Quoted text
-        is not the member's own words; the member's words above or below the quote still count."""
+        """An agent review of 3af6625: the quoted "is attached" grounded an acceptance the member never stated. Quoted
+        text is not the member's own words; the member's words above or below the quote still count."""
         own = "Please transfer my value to my LIRA at Fiducie Pointe-Grise, account 88-1."
         for name, quote in self.QUOTES.items():
             with self.subTest(quote=name):
