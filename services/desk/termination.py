@@ -5,7 +5,7 @@ four worked examples on 2026-11-26; R16 with the separate calculator's readings 
 immediate()), its four examples and readings R11 to R15 on 2026-11-26, with plan 9.3's start rule (R17) and plan
 2.4's earnings rule (R18) ruled the same day; their drafting and the page's last items on 2026-11-27. Every termination case goes to the reviewer (plan 9.12). For a member with a transfer
 right the desk computes the deferred pension, the commuted value at the two ends of the spread band (SOP
-3540.07-.08 at 0 and 1.5%) with SOP 3530.06, the payment conditions (Act ss. 143, 146), the ITR s. 8517 limit and
+3540.07-.08 at 0 and 1.5%) with SOP 3530.06, the payment conditions (Act s. 143; plan 9.8), the ITR s. 8517 limit and
 the Act s. 66 refund test, and drafts the s. 113 statement. A member past the transfer cutoff is entitled to an
 immediate pension: the desk computes its start options and drafts the r. 6 s. 58(5) statement (section 11).
 """

@@ -57,7 +57,7 @@ Record: sex M, born 1975-02-04, joined 2000-09-01, spouse born 1970-05-28.
 | Commuted value at (1.5%, 1.5%) | 0.5 × 759,288.53 + 0.5 × 668,785.27 = **714,036.90** | spec 5.7 |
 | Mixed corners (0, 1.5%), (1.5%, 0) | 814,690.48, 801,406.20; inside the range: yes | spec 6 |
 | **Value range** | **714,036.90 to 915,552.74** | spec 6 |
-| Degree of solvency (FICTIONAL) | 94%: first payment 671,194.69 to 860,619.58; balance 42,842.21 to 54,933.16 | Act ss. 143, 146 |
+| Degree of solvency (FICTIONAL) | 94%: first payment 671,194.69 to 860,619.58; balance 42,842.21 to 54,933.16 | Act s. 143; plan 9.8 (period of Act s. 146) |
 | s. 8517 age and factor B | age 51.7397 at the valuation date; B = 9.7479 (interpolated) | ITR s. 8517(1); R6 |
 | s. 8517 limit A × B | 66,416.24 × 9.7479 = 647,421.87 | ITR s. 8517; R5 |
 | Paid in cash above the limit | 66,615.03 at the low end, 268,130.87 at the high end | R7 |
@@ -103,7 +103,7 @@ Record: sex M, born 1971-12-06, joined 1993-07-01, spouse born 1968-04-01.
 | Commuted value at (1.5%, 1.5%) | 0.5 × 962,722.92 + 0.5 × 962,722.92 = **962,722.92** | spec 5.7 |
 | Mixed corners (0, 1.5%), (1.5%, 0) | 1,070,293.96, 1,037,445.89; inside the range: yes | spec 6 |
 | **Value range** | **962,722.92 to 1,156,544.99** | spec 6 |
-| Degree of solvency (FICTIONAL) | 94%: first payment 904,959.54 to 1,087,152.29; balance 57,763.38 to 69,392.70 | Act ss. 143, 146 |
+| Degree of solvency (FICTIONAL) | 94%: first payment 904,959.54 to 1,087,152.29; balance 57,763.38 to 69,392.70 | Act s. 143; plan 9.8 (period of Act s. 146) |
 | s. 8517 age and factor B | age 54.8575 at the valuation date; B = 10.3715 (interpolated) | ITR s. 8517(1); R6 |
 | s. 8517 limit A × B | 64,060.49 × 10.3715 = 664,403.76 | ITR s. 8517; R5 |
 | Paid in cash above the limit | 298,319.16 at the low end, 492,141.23 at the high end | R7 |
@@ -149,7 +149,7 @@ Record: sex F, born 1975-05-02, joined 2004-04-01, no spouse on record.
 | Commuted value at (1.5%, 1.5%) | 0.5 × 169,131.34 + 0.5 × 133,817.23 = **151,474.28** | spec 5.7 |
 | Mixed corners (0, 1.5%), (1.5%, 0) | 173,296.59, 173,069.25; inside the range: yes | spec 6 |
 | **Value range** | **151,474.28 to 198,236.91** | spec 6 |
-| Degree of solvency (FICTIONAL) | 94%: first payment 142,385.82 to 186,342.70; balance 9,088.46 to 11,894.21 | Act ss. 143, 146 |
+| Degree of solvency (FICTIONAL) | 94%: first payment 142,385.82 to 186,342.70; balance 9,088.46 to 11,894.21 | Act s. 143; plan 9.8 (period of Act s. 146) |
 | s. 8517 age and factor B | age 51.4137 at the valuation date; B = 9.6827 (interpolated) | ITR s. 8517(1); R6 |
 | s. 8517 limit A × B | 16,645.18 × 9.6827 = 161,170.95 | ITR s. 8517; R5 |
 | Paid in cash above the limit | 0.00 at the low end, 37,065.96 at the high end | R7 |
@@ -195,7 +195,7 @@ Record: sex M, born 1976-12-01, joined 2005-04-01, no spouse on record.
 | Commuted value at (1.5%, 1.5%) | 0.5 × 231,677.31 + 0.5 × 181,644.85 = **206,661.08** | spec 5.7 |
 | Mixed corners (0, 1.5%), (1.5%, 0) | 237,329.51, 239,260.38; inside the range: yes | spec 6 |
 | **Value range** | **206,661.08 to 274,978.89** | spec 6 |
-| Degree of solvency (FICTIONAL) | 94%: first payment 194,261.42 to 258,480.16; balance 12,399.66 to 16,498.73 | Act ss. 143, 146 |
+| Degree of solvency (FICTIONAL) | 94%: first payment 194,261.42 to 258,480.16; balance 12,399.66 to 16,498.73 | Act s. 143; plan 9.8 (period of Act s. 146) |
 | s. 8517 age and factor B | age 49.7205 at the valuation date; B = 9.2882 (interpolated) | ITR s. 8517(1); R6 |
 | s. 8517 limit A × B | 25,597.32 × 9.2882 = 237,753.55 | ITR s. 8517; R5 |
 | Paid in cash above the limit | 0.00 at the low end, 37,225.34 at the high end | R7 |

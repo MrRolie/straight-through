@@ -144,7 +144,12 @@ Computed at each spread corner `(s1, s2)`; the statement shows the range (sectio
 - **Degree of solvency (Act s. 143).** The value is paid in proportion to the plan's most recent degree of solvency,
   up to 100%. The degree is plan data (`plan/plan-data.json`, FICTIONAL). The statement shows the first payment
   `value × min(1, degree)` and the balance at both ends.
-- **Balance (Act s. 146).** Paid within 5 years of the first payment, or by the normal retirement age if earlier.
+- **Balance (plan 9.8, within the period of Act s. 146).** Paid within 5 years of the first payment, or by the normal
+  retirement age if earlier. The promise is the plan's: s. 146 itself obliges payment of the balance only where the
+  member cannot keep the benefits in the plan (1) or the plan pays above its degree of solvency (2), and neither holds
+  here (the member may keep the deferred pension; the plan pays at the degree, up to 100%). Plan 9.8 adopts the s. 146
+  period, and r. 6 s. 58(9)(e) lets the statement give "the rules determined by the plan". Corrected 2026-12-01 (the
+  election spike found it); no amount changes.
 - **Ss. 144 to 145.1** are not read for the spike; the statement says the reviewer applies them if relevant.
 
 ## 8. The tax limit on a transfer (ITR s. 8517)
@@ -174,7 +179,7 @@ Computed at each spread corner `(s1, s2)`; the statement shows the range (sectio
 Due within 60 days after the committee learns of the termination. The draft carries: the termination date
 (58(1)); the refund right and amount at both ends (58(2)); the deferred pension, its start date, its form and the
 early commencement options with `U` (Act s. 113: "the nature of ... other benefits"); the value of the deferred pension
-as a range (58(8)(a)); the transfer rules, the degree of solvency, the s. 143 rule and the s. 146 balance rule
+as a range (58(8)(a)); the transfer rules, the degree of solvency, the s. 143 rule and the balance rule (plan 9.8, with the s. 146 period)
 (58(9)); the personal information used, with a mention that the member may have errors corrected (58(10)); that the
 plan has no annuity purchasing policy (58(11); plan data). The SOP 3550.01 disclosures: the entitlements; the basis
 and the rate credited to the payment date; the 9-month period before recomputation (SOP 3520.03, no other period set

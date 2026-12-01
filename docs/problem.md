@@ -146,3 +146,45 @@ re-run, which found it by its reference. Both statements were then sent. Five mo
 interest to the payment date and the 9-month recomputation as computed amounts (the statement states the rules
 only); a termination labelled set; the oracle's own implementation of `docs/termination.md` (the worked-example
 calculator is its seed).
+
+## Election: what the spike taught (2026-11-30)
+
+The election spike (branch `spike/election`, never merged) ran the member's reply to the termination statement end to
+end on drafted readings (R19 to R29, UNREVIEWED): two invented termination cases approved and their statements mailed;
+then a transfer to a fictional locked-in retirement account by a new form and a "keep the deferred pension" answer by
+email in French, each checked against the case it names, approved by the reviewer, entered in the old system as a
+dossier of its own (types X and D), and confirmed by mail. Two probes (an answer before the statement was sent, and a
+member naming another member's case) were caught and rejected. One model call, 0.00008545 USD.
+
+1. **The law asks little of the application; the plan must say the rest.** Act s. 98 asks only that the member
+   indicate the destination; r. 6 s. 28 lists where it may go; s. 99 gives the committee 60 days from receipt. No text
+   requires a form, a document, the spouse's consent or an acknowledgement. What the plan wants with an application
+   (the receiving institution's acceptance, R21) and what happens to the deferred pension once its value is
+   transferred are plan provisions to write. And s. 146's 5-year balance binds only where the member cannot keep
+   the benefits in the plan or the plan pays above solvency: for this plan the balance rests on plan 9.8 (R29). The
+   termination statement, `docs/termination.md` section 7 and the worked examples cited s. 146 flatly; they cite plan
+   9.8 with the s. 146 period since 2026-12-01, with no amount changed.
+2. **A flag is not a stop.** The answer naming another member's case was flagged, but the desk still drafted a
+   confirmation carrying that other member's value range, and by the code (the probe was rejected, not approved) the
+   approve button would have mailed it. A wrong member,
+   an unsent statement, a choice the statement did not offer and a closed window must make approval impossible, as
+   a termination with no range already does.
+3. **The request number is a row number.** The answer is tied to its case by "Request #N", the desk's row id: it is
+   not stable across a desk reset and not what the old system knows. The statement should print a stable reference
+   (the case's ST- reference, or the old system's T- dossier) and the desk check it.
+4. **Legal dates need one local clock.** The desk dates arrivals in UTC; an answer sent at 20:48 in Québec was
+   received "tomorrow", moving the s. 99 payment date by a day (R27). Every path shares this.
+5. **The windows rarely include a fifth anniversary.** For both members the transfer cutoff (NRD minus 10 years)
+   comes before the first fifth anniversary (R22), so a generic "after each 5th anniversary" sentence misleads: the
+   confirmation must list the member's own windows, as computed.
+6. **Keeping the deferred pension is not an election in law** (s. 69). It needs no deadline and closes nothing: the
+   confirmation must say the transfer right reopens (s. 99(2)(2), (3)).
+7. **The old system takes the election as a new dossier with nowhere to link it.** The X and D dossiers hold the
+   member, a date, the form and the monthly pension; nothing ties them to the T dossier, and the destination and the
+   value live only on the desk and the confirmation (as termination item 9).
+8. **The model read the French reply right, but the election path skipped the reading guards.** The checks that every
+   date read is written in the text and that a question mark goes to a person run in `calc.assess`, which the spike's
+   branch bypassed. Every path must run them.
+9. **Not run:** the refund (no generated member qualifies; it needs the s. 66 notice for instructions), a late
+   election (only the window function's synthetic tests), the s. 71 application to start the pension early, a
+   partition or seizure in progress, attachments (the form only asks whether the acceptance is attached).
