@@ -130,7 +130,32 @@ class Stops(unittest.TestCase):
         stopped(self, run(answer(acceptance="to follow")), "acceptance is not attached")
 
     def test_already_approved_on_the_statement(self):
-        stopped(self, run(elections=[{"id": 9, "state": "sent", "choice": "transfer"}]), "already approved")
+        """review-v2 M2: every state after approval, not only 'sent' (n8n may still be entering or mailing it)."""
+        for state in ("approved", "entered", "mailing", "sent"):
+            for choice in ("transfer", "refund"):
+                with self.subTest(state=state, choice=choice):
+                    stopped(self, run(elections=[{"id": 9, "state": state, "choice": choice}]), "already approved")
+        for state in ("in_review", "closed"):                        # not yet approved, or rejected: no stop
+            self.assertEqual(run(elections=[{"id": 9, "state": state, "choice": "transfer"}])[2]["stops"], [])
+
+    def test_refund_window_closed(self):
+        """review-v2 M3: hard stop 6 for a refund. Refund windows of this member: 2026-12-01 to 2027-03-01, then the
+        fifth anniversaries 2031-11-05 to 2032-02-03 and 2036-11-05 to 2037-02-03 (before NRD 2039-04-01)."""
+        linked = dict(TERM, calc=dict(K, refund="yes"))
+        refund = answer(choice="refund")
+        stopped(self, run(refund, received=D("2027-03-02"), linked=linked),
+                "outside every window (Act s. 66); next window: 2031-11-05 to 2032-02-03")
+        stopped(self, run(refund, received=D("2032-02-04"), linked=linked), "next window: 2036-11-05 to 2037-02-03")
+        stopped(self, run(refund, received=D("2037-02-04"), linked=linked), "next window: none")
+
+    def test_refund_day_90_and_a_fifth_anniversary_are_open(self):
+        linked = dict(TERM, calc=dict(K, refund="yes"))
+        refund = answer(choice="refund")
+        k = run(refund, received=D("2027-03-01"), linked=linked)[2]
+        self.assertEqual((k["stops"], k["window"]["kind"], k["basis"]), ([], "first", "a"))
+        route, reasons, k = run(refund, received=D("2032-02-03"), linked=linked)
+        self.assertEqual((k["stops"], k["window"]["kind"], k["basis"]), ([], "fifth-1", "b"))
+        self.assertTrue(any("r. 6 s. 67.5" in r for r in reasons))
 
     def test_reference_not_written_in_the_email(self):
         text = "Subject: my choice\n\nI transfer to my LIRA. Luc Pelletier, VB100368, born 1974-03-20."
@@ -238,6 +263,22 @@ class Windows(unittest.TestCase):
     def test_no_right_no_window(self):
         self.assertEqual(election.windows("transfer", D("2026-09-30"), MAILED, None, D("2031-06-01")), [])
 
+    def test_overlap_the_first_window_wins(self):
+        """review-v2 H1: born 1974-03-20 (cutoff 2029-04-01), last day 2029-03-15, statement received 2029-04-10. The
+        cutoff window (04-01 to 06-30) starts before the first (04-10 to 07-09); an answer on 04-20 is in the first."""
+        ws = election.windows("transfer", D("2029-03-15"), D("2029-04-10"), D("2029-04-01"), D("2039-04-01"))
+        self.assertEqual(election.place(ws, D("2029-04-20"))[0], ("first", D("2029-04-10"), D("2029-07-09")))
+        self.assertEqual(election.place(ws, D("2029-04-05"))[0][0], "cutoff")      # before receipt: the cutoff window
+        self.assertEqual(election.place(ws, D("2029-07-09"))[0][0], "first")
+
+    def test_overlap_through_assess(self):
+        k = dict(K, termination_date="2029-03-15", valuation_date="2029-03-15")
+        member = dict(MEMBER, employment_last_day="2029-03-15")
+        route, reasons, x = run(received=D("2029-04-20"), mailed=D("2029-04-10"), member=member,
+                                linked=dict(TERM, member=member, calc=k))
+        self.assertEqual((x["stops"], x["window"]["kind"], x["basis"]), ([], "first", "a"))
+        self.assertFalse(any("later window" in r for r in reasons))
+
 
 def spread(seed=20261201, n=400):
     """Generated termination cases: invented members of members/generate.py (301 to 500, those with a last day), each
@@ -262,6 +303,15 @@ def spread(seed=20261201, n=400):
         for applied in edges:
             for right in ("transfer", "refund"):
                 cases.append((right, dob, last, mailed, applied, nrd, cutoff if last <= cutoff else None))
+        # The overlap (review-v2, H1): a last day just before the cutoff, the statement received just after it, so the
+        # first window and the cutoff window both hold an answer. Its own random stream, so the cases above are as before.
+        rng2 = random.Random(f"{seed}-{m['member_no']}")
+        last2 = cutoff - timedelta(days=rng2.randint(1, 40))
+        mailed2 = cutoff + timedelta(days=rng2.randint(0, 60))
+        for applied in (mailed2, mailed2 + timedelta(days=rng2.randint(1, 89)), cutoff + timedelta(days=90),
+                        cutoff + timedelta(days=91), mailed2 + timedelta(days=90), mailed2 + timedelta(days=91)):
+            for right in ("transfer", "refund"):
+                cases.append((right, dob, last2, mailed2, applied, nrd, cutoff))
     return cases[:n * 50]
 
 
@@ -297,6 +347,21 @@ class AgreesWithTheSeparateCalculator(unittest.TestCase):
         self.assertGreater(sum(1 for c in self.cases if desk_side(*c)["open"]), 300)
         self.assertGreater(sum(1 for c in self.cases if desk_side(*c)["basis"] == "b"), 50)
         self.assertEqual(differences(self.cases), [])
+
+    def test_the_first_window_wins(self):
+        """Section 12.2 and Act s. 98(2)(a), checked on both sides against the page, not against each other: an answer
+        inside S to S + 90 days is in the first window, at the statement's value, even when the cutoff window (which
+        starts earlier) holds it too (review-v2, H1)."""
+        overlap = 0
+        for c in self.cases:
+            right, dob, last, mailed, applied, nrd, cutoff = c
+            got = readings.statement_received(mailed)
+            if (right == "transfer" and cutoff is None) or not (got <= applied <= got + timedelta(days=90)):
+                continue
+            overlap += cutoff is not None and cutoff <= applied <= cutoff + timedelta(days=90) and right == "transfer"
+            for side in (desk_side(*c), verify_side(*c)):
+                self.assertEqual((side["window"]["kind"], side["basis"]), ("first", "a"), c)
+        self.assertGreater(overlap, 100)
 
     def test_a_mutant_is_caught(self):
         """The comparison can fail: day 91 counted inside on the desk's side only."""
@@ -400,17 +465,23 @@ class Desk(unittest.TestCase):
         self.assertTrue(any("outside every window" in s for s in self.assess(cid)["calc"]["stops"]))
 
     def test_rechecked_when_the_reviewer_decides(self):
-        """Approvable when assessed; then another transfer on the same statement is approved: refused."""
-        self.case("sent", MEMBER, {"request_type": "termination"}, K, ref=REF, sent_ts="2026-12-01T18:00:00Z")
-        first = self.case("looked_up", MEMBER, answer())
-        second = self.case("looked_up", MEMBER, answer(account_no="CRI-0000-0002"))
-        c = self.assess(first)
-        self.assertTrue(self.desk.drafted(c))
-        self.assess(second)
-        self.desk.update(first, state="sent").commit()
-        h = self.handler()
-        h.decide(second, {"decision": "approve"})
-        self.assertEqual(h.got["status"], 409)
+        """Approvable when assessed; then another transfer on the same statement is approved: refused, whether the
+        first is approved, being entered, being mailed or sent (review-v2 M2)."""
+        for n, state in enumerate(("approved", "entered", "mailing", "sent")):
+            with self.subTest(state=state):
+                self.desk.DB = os.path.join(self.tmp.name, f"desk-{n}.sqlite")
+                self.desk.init()
+                self.case("sent", MEMBER, {"request_type": "termination"}, K, ref=REF, sent_ts="2026-12-01T18:00:00Z")
+                first = self.case("looked_up", MEMBER, answer())
+                second = self.case("looked_up", MEMBER, answer(account_no="CRI-0000-0002"))
+                c = self.assess(first)
+                self.assertTrue(self.desk.drafted(c))
+                self.assertTrue(self.desk.drafted(self.assess(second)))
+                self.desk.update(first, state=state).commit()
+                h = self.handler()
+                h.decide(second, {"decision": "approve"})
+                self.assertEqual(h.got["status"], 409)
+                self.assertEqual(self.desk.get(second)["state"], "in_review")
 
     def test_the_mail_is_a_confirmation_or_a_notice(self):
         self.case("sent", MEMBER, {"request_type": "termination"}, K, ref=REF, sent_ts="2026-12-01T18:00:00Z")
@@ -418,6 +489,21 @@ class Desk(unittest.TestCase):
         c = self.assess(cid)
         self.assertEqual(self.desk.filename(c), f"confirmation-{cid}.pdf")
         self.assertEqual(self.desk.filename(dict(c, calc=dict(c["calc"], choice="refund"))), f"notice-{cid}.pdf")
+
+    def test_the_cover_mail_says_what_is_attached(self):
+        """review-v2 L3: the refund notice confirms nothing; its cover asks for the member's instructions."""
+        for choice in ("transfer", "deferred"):
+            c = {"calc": {"kind": "election", "choice": choice}}
+            self.assertIn("confirms", self.desk.mail_text(c, False))
+            self.assertIn("confirme", self.desk.mail_text(c, True))
+        c = {"calc": {"kind": "election", "choice": "refund"}, "ref": REF}
+        en, fr = self.desk.mail_text(c, False), self.desk.mail_text(c, True)
+        self.assertNotIn("confirm", en)
+        self.assertNotIn("confirm", fr)
+        self.assertIn("within 30 days", en)
+        self.assertIn("dans les 30 jours", fr)
+        self.assertIn(REF, en)
+        self.assertIn(REF, fr)
 
     def test_notice_counts_from_its_latest_mailing(self):
         """A notice mailed, then re-sent on a later day: its 30 days count from the re-sending."""
@@ -507,6 +593,10 @@ class WhatIsMailed(unittest.TestCase):
             self.assertIn(want, t)
         preview = election.render({"id": 6, "ref": "ST-AAAABBBBCCCCDDDD", "member": MEMBER, "calc": r}, page, money)
         self.assertNotIn("after 2027", preview)
+        titled = election.render({"id": 6, "ref": "ST-AAAABBBBCCCCDDDD", "member": MEMBER, "calc": r},
+                                 lambda title, body: f"<title>{title}</title>{body}", money)
+        self.assertIn("<title>Notice</title>", titled)                       # review-v2 L3: it confirms nothing
+        self.assertNotIn("Confirmation", titled)
 
 
 class Statements(unittest.TestCase):

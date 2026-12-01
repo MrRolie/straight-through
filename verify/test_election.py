@@ -52,6 +52,17 @@ class Windows(unittest.TestCase):
         ws = spans(election.windows("transfer", D("1975-06-10"), D("2025-07-01"), D("2025-08-01")))
         self.assertEqual(ws[1:], [("cutoff", "2030-07-01", "2030-09-29"), ("fifth-1", "2030-07-01", "2030-09-29")])
 
+    def test_overlap_the_first_window_wins(self):
+        """Born 1974-03-20 (cutoff 2029-04-01), last day 2029-03-15, statement mailed 2029-04-10: the cutoff window,
+        1 April + 90 days = 30 June, starts before the first, 10 April + 90 days (20, 31, 30, 9) = 9 July. An answer on
+        20 April is in both: the first window's value applies (s. 98(2)(a), section 12.2)."""
+        args = ("transfer", D("1974-03-20"), D("2029-03-15"), D("2029-04-10"))
+        r = election.classify(*args, D("2029-04-20"))
+        self.assertEqual((r["window"], r["basis"]), ({"kind": "first", "start": "2029-04-10", "end": "2029-07-09"}, "a"))
+        early = election.classify(*args, D("2029-04-05"))
+        self.assertEqual((early["window"]["kind"], early["basis"]), ("cutoff", "b"))
+        self.assertEqual(election.classify(*args, D("2029-07-09"))["basis"], "a")
+
     def test_29_february(self):
         ws = election.windows("refund", D("1980-01-15"), D("2028-02-29"), D("2028-03-15"))
         self.assertEqual(ws[1]["start"], "2033-02-28")

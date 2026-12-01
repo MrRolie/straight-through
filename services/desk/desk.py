@@ -421,6 +421,14 @@ def subject(c, fr):
 
 
 def mail_text(c, fr):
+    if (c.get("calc") or {}).get("kind") == "election" and c["calc"].get("choice") == "refund":
+        ref = c.get("ref") or "-"
+        return (f"Bonjour,\n\nNous avons bien reçu votre demande de remboursement. L'avis joint vous demande comment le "
+                f"remboursement doit être fait : répondez au comité dans les 30 jours en indiquant la référence {ref}."
+                "\n\nRégime FICTIF, démonstration logicielle." if fr else
+                f"Hello,\n\nWe have received your application for a refund. The attached notice asks how the refund is "
+                f"to be made: please reply to the committee within 30 days, quoting the reference {ref}.\n\n"
+                "FICTIONAL plan, software demonstration.")
     if (c.get("calc") or {}).get("kind") == "election":
         return ("Bonjour,\n\nNous avons bien reçu votre réponse à votre relevé. Le document joint la confirme.\n\n"
                 "Régime FICTIF, démonstration logicielle." if fr else

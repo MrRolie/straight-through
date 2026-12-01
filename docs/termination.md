@@ -274,7 +274,10 @@ Let `S` be the day the member received the statement (R19), `T` the termination 
   (R22).
 - **Cutoff window**, transfer only: `C` to `C + 90 days`, the member having reached "an age which is 10 years under
   normal retirement age" on `C` (R23).
-- **The application** counts on `D` and falls in the first window that holds it. In the first window the value is
+- **The application** counts on `D`. It falls in the first window whenever `D` is from `S` to `S + 90 days`, even
+  when a window that started earlier also holds it: a last day just before `C` and a statement received just after
+  it put an answer in both the cutoff window and the first. Otherwise it falls in the earliest window that holds
+  `D`. In the first window the value is
   the statement's (s. 98(2)(a): the s. 61 value at `T`; the same value for a refund). In a later window it is the
   value on the day of application: s. 98(2)(b) for a transfer, and for a refund r. 6 s. 67.5 (assumptions at the
   application date, with interest to the refund). The desk computes no such value. The confirmation states the
@@ -384,6 +387,15 @@ The project's readings, all approved by the author on 2026-12-01 (the author's c
 - **R27. The local clock**: `LEGAL_TIMEZONE = "America/Toronto"` (12.3).
 - **R28. A refund is two steps**: the application, then the s. 66 notice (12.6), with the formulas of r. 6
   s. 28(3) (`REFUND_FORMULAS`).
+
+### 12.10 Known limits
+
+- **The arrival day is the day the desk registers a message**, not the day it reached the mailbox: an email the
+  trigger picks up after midnight is dated the next day, which can put a day-90 answer outside its window (stop 6).
+- **An email quoting any statement reference is read with the election prompt**, whatever it asks; one that is not
+  an election comes back as "other" and goes to the reviewer with no approve control.
+- **With `EVERY_ELECTION_TO_REVIEW = False`, a clean "keep" would be entered without a re-check**: stop 9 is
+  checked again only when the reviewer decides, so that setting needs a re-check at entry first.
 
 ## Readings (the project's, for the author)
 

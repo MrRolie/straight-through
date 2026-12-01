@@ -56,7 +56,8 @@ REFUND_FORMULAS = (
 )
 
 # Open question 4, ruled by the author on 2026-12-01: every election goes to the reviewer. False lets an election
-# with no stop and no flag go out untouched (in practice a "keep" from the form).
+# with no stop and no flag go out untouched (in practice a "keep" from the form). Before False is used, the desk
+# must re-check the stops at entry: today it re-checks them only when the reviewer decides (section 12.10).
 EVERY_ELECTION_TO_REVIEW = True
 
 

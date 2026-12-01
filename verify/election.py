@@ -77,10 +77,14 @@ def windows(right: str, dob: date, termination_date: date, statement_mailed: dat
 def classify(right: str, dob: date, termination_date: date, statement_mailed: date, applied: date) -> dict:
     """Where an application received on `applied` falls: open (bool), the window (kind, start, end) or None, the
     value's basis ("a": s. 98(2)(a), the statement's value; "b": the value on the day of application), and the
-    windows that start after `applied`."""
+    windows that start after `applied`. An application inside the first window is in the first window, whatever
+    other window also holds it (s. 98(2)(a): within 90 days of the statement, the statement's value applies);
+    outside it, the window that started earliest."""
     ws = windows(right, dob, termination_date, statement_mailed)
     a = applied.isoformat()
-    hit = next((w for w in ws if w["start"] <= a <= w["end"]), None)
+    inside = [w for w in ws if w["start"] <= a <= w["end"]]
+    firsts = [w for w in inside if w["kind"] == "first"]
+    hit = (firsts or inside or [None])[0]
     return {"open": hit is not None, "window": hit,
             "basis": None if hit is None else ("a" if hit["kind"] == "first" else "b"),
             "later": [w for w in ws if w["start"] > a]}

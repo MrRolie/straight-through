@@ -125,5 +125,7 @@ split; the `heldout` split is never used to change it.
   unchanged (`tests/test_gateway.py`, `TwoReadings`), so the measured results above still describe them. Written
   before any labelled answer existed. **Not measured:** no labelled set covers it, and the end-to-end run's answers
   are not used to tune it. The desk does not trust its reading: the reference must be written in the message, each
-  date it reads must be written there too, and a question mark goes to a person.
+  date it reads must be written there too, and a question mark goes to a person. An email that quotes a reference
+  but asks something else is still read with the election prompt and goes to the reviewer (`docs/termination.md`
+  12.10).
 

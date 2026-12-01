@@ -371,7 +371,10 @@ after reading the election spike's window code. Agreement (`tests/test_election.
 `AgreesWithTheSeparateCalculator`, on the generated members 301 to 500 with a last day, at every window edge) shows
 the desk's code follows the page. It does not show the page is right; that rests on the author's approval of the page
 (2026-12-01). The same test shows the comparison can fail: with the desk's day 90 moved to 91, it reports
-differences.
+differences. Agreement missed one error both sides shared: where the cutoff window and the first window overlap,
+both put an answer in the cutoff window, which started earlier, instead of the first (a review found it). Both now
+prefer the first window, and `test_the_first_window_wins` checks each side against section 12.2 directly, not
+against the other, on generated cases that include the overlap.
 
 Its readings are its own copies, kept apart on purpose so that a ruling changed in one place only makes the
 agreement test fail: E19 (R19, the statement is received the day it is mailed), E20 (R20, the start day is day 0,

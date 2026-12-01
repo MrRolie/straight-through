@@ -74,8 +74,11 @@ def windows(choice, termination_date, received_statement, cutoff, nrd, birthday_
 
 
 def place(wins, applied):
-    """The window an application on `applied` falls in (the first that holds it), and the windows after it."""
-    hit = next((w for w in wins if w[1] <= applied <= w[2]), None)
+    """The window an application on `applied` falls in, and the windows after it. The first window wins when it holds
+    the date, even if a window that started earlier (the cutoff's) holds it too: an answer within 90 days of the
+    statement takes the statement's value (Act s. 98(2)(a); section 12.2). Else the earliest window that holds it."""
+    holding = [w for w in wins if w[1] <= applied <= w[2]]
+    hit = next((w for w in holding if w[0] == "first"), holding[0] if holding else None)
     return hit, [w for w in wins if w[1] > applied]
 
 
@@ -371,4 +374,4 @@ def render(c, page, money, mailed_on=None):
             f"<p style='font-size:12px'>{t('Document de démonstration (FICTIF). Les numéros renvoient aux articles du texte du régime, à la Loi sur les régimes complémentaires de retraite (RLRQ c R-15.1) et à son règlement (r. 6).', 'Demonstration document (FICTIONAL). Numbers refer to sections of the plan text, the Supplemental Pension Plans Act (CQLR c R-15.1) and its regulation (r. 6).')}</p>"
             f"<p style='font-size:12px'>ENCLUME {html.escape(c.get('legacy_no') or '-')} · {t('Référence', 'Reference')} "
             f"{html.escape(c.get('ref') or '-')}</p>")
-    return page("Confirmation", body)
+    return page(t("Avis", "Notice") if k["choice"] == "refund" else "Confirmation", body)

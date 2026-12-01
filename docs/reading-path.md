@@ -166,4 +166,6 @@ short videos, six stills and the two statements as mailed.
       takes the answer as a dossier of type X, D or B; nothing links it to the T dossier.
     - **`verify/election.py`** writes the window arithmetic again, from section 12.2.
       `tests/test_election.py` compares the two at every edge of every generated member's windows and shows a mutant
-      failing.
+      failing. Agreement cannot catch an error both copies share, so one test also checks each side against the page:
+      an answer within 90 days of the statement is in the first window, even where the cutoff window holds it too.
+      The known limits are in section 12.10.
