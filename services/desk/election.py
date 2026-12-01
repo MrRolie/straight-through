@@ -71,12 +71,14 @@ ACCEPTANCE_WORDS = {
 # lines) or a forwarded header ("-----Original Message-----", "From: ... Sent: ...", "De : ... Envoyé : ...") starts
 # the quoted original, which runs to the end unless what follows it is ">"-quoted (then only those lines are dropped,
 # so a reply written below the quote keeps its words).
+# A space here is any space but a line break: French mail puts a no-break or narrow no-break space before a colon
+# ("De :", "Envoyé :", "Objet :"). A header is a From/De line followed by a Sent, Date, To or Subject line.
 QUOTE_START = re.compile(
-    r"^[ \t]*(?:"
-    r"on\b[^\n]{0,200}(?:\n[^\n]{0,200})?\bwrote\s*:[ \t]*$"
-    r"|le\b[^\n]{0,200}(?:\n[^\n]{0,200})?\ba écrit\s*:[ \t]*$"
-    r"|-{2,}[ \t]*(?:original message|message d'origine|forwarded message|message transféré)[ \t]*-{2,}"
-    r"|(?:from|de)[ \t]*:[^\n]*\n[ \t]*(?:sent|envoyé|date)[ \t]*:"
+    r"^[^\S\n]*(?:"
+    r"on\b[^\n]{0,200}(?:\n[^\n]{0,200})?\bwrote[^\S\n]*:[^\S\n]*$"
+    r"|le\b[^\n]{0,200}(?:\n[^\n]{0,200})?\ba écrit[^\S\n]*:[^\S\n]*$"
+    r"|-{2,}[^\S\n]*(?:original message|message d'origine|forwarded message|message transféré)[^\S\n]*-{2,}"
+    r"|(?:from|de)[^\S\n]*:[^\n]*\n[^\S\n]*(?:sent|envoyé|date|to|à|subject|objet)[^\S\n]*:"
     r")", re.IGNORECASE | re.MULTILINE)
 # A word for the field counts only if no negation stands before it in the same clause, within a few words: "not
 # attached", "pas jointe", "a LIF, not a LIRA", "plutôt qu'un CRI". A bare "no" is left out: "compte no", "No de
