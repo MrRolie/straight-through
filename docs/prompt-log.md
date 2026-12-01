@@ -151,5 +151,16 @@ split; the `heldout` split is never used to change it.
     error is not fixed by the two changes. What the set tests thinly: the transfer's own fields were at stake on 4
     approvable transfers; one complete transfer's vehicle was misread (VRSP as LIRA) and was blocked only because
     the member had no transfer right; the "will follow" acceptance that change 1 addressed appears once, for a member
-    with no transfer right (read right). No change came from this run.
+    with no transfer right (read right). No change came from this run to the prompt. On the desk, it led to the
+    grounding of a transfer's vehicle and acceptance in the member's own words (`docs/termination.md` 12.5: a reason,
+    not a stop), and to a held-out set of transfers.
+  - `eval-elect_transfer-20261201T205403Z`, a new held-out set (`elect_transfer`, seed 1414, 60 transfer answers from
+    the 28 members of 381-500 with a transfer right: 5 vehicles x acceptance attached / to follow / not mentioned x
+    English and French, twice each), run once, same prompt: vehicle read right 54 of 60, acceptance 56 of 60;
+    approve control as labelled 57 of 60 (present 20 of 20, absent 37 of 40). The 3 misses are answers silent on the
+    acceptance, read as "attached". Every misread vehicle (6) and acceptance (4) got the grounding reason; 1 of 54
+    vehicles read right got it too (a French "rente viagère achetée", not in the desk's word list). With the
+    reason, 4 answers with a misread field still have an approve control (the 3 above and a VRSP read as another
+    pension plan). Every field right 41 of 60; language 8 (English read as French), date of birth 3 (day and month
+    swapped), destination_type 6, acceptance 4. No change came from this run.
 

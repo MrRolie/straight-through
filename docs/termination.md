@@ -409,6 +409,11 @@ The project's readings, all approved by the author on 2026-12-01 (the author's c
 
 ### 12.10 Known limits
 
+- **A transfer field the member's words do not support is a reason, not a stop** (12.5): the approve control stays.
+  In the held-out transfer run, 3 answers silent on the acceptance were read as "attached" and 1 VRSP as another
+  pension plan; each carried the reason, and each could still be approved
+  (`docs/measurements/eval-elect_transfer-20261201T205403Z.md`).
+
 - **An email quoting any statement reference is read with the election prompt**, whatever it asks; one that is not
   an election comes back as "other" and goes to the reviewer with no approve control.
 - **With `EVERY_ELECTION_TO_REVIEW = False`, a clean "keep" would be entered without a re-check**: stop 9 is

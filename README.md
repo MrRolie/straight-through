@@ -124,9 +124,34 @@ approve control that should not be there. The counts are small: 0 of 36 let thro
 of up to about 8%, and 0 of 22 approvable answers misread with one of up to about 13% (95% confidence). The
 transfer's own fields (destination, institution, account, acceptance) were at stake on only the 4 approvable
 transfers. One complete transfer had its vehicle misread (a VRSP account read as a LIRA); it was blocked only
-because that member had no transfer right, and nothing on the desk checks the vehicle against the text. The
+because that member had no transfer right; nothing on the desk then checked the vehicle against the text. The
 acceptance that "will follow", misread once on the tune split, appears once in this set, for a member with no
-transfer right.
+transfer right. Both gaps led to the next change and the next set.
+
+**Transfers: `elect_transfer`**, 60 transfer answers by email (version 2.2, 2026-12-01), from the 28 members of the
+held-out pool who have a transfer right: each of the 5 vehicles with the institution's acceptance attached, to follow
+or not mentioned, in English and in French, twice each, in wordings of its own; the account numbers name no vehicle.
+By section 12.4 the approve control belongs on the 20 with the acceptance attached and on none of the other 40.
+Since this set, the desk checks the vehicle and the acceptance the model reads against the member's own words, as it
+checks dates: a value with no word for it in the message gets a reason naming the field (`docs/termination.md` 12.5).
+It is a reason, not a stop. Run once, never used to change the prompt:
+[eval-elect_transfer-20261201T205403Z](docs/measurements/eval-elect_transfer-20261201T205403Z.md).
+
+| Result | Count |
+|---|---|
+| Vehicle read right | 54 of 60 |
+| Acceptance read right (attached, to follow, or not mentioned) | 56 of 60 |
+| Approve control as the label says | 57 of 60: present on 20 of 20, absent on 37 of 40 |
+| Misread vehicle or acceptance with a reason naming it for the reviewer | 6 of 6 vehicles, 4 of 4 acceptances |
+| Field read right but given that reason anyway | 1 of 54 vehicles, 0 of 56 acceptances |
+| Model cost | 0.0052 USD for 60 calls |
+
+The 3 answers where the control should have been absent said nothing about the acceptance, and the model read
+"attached" in all 3 (English). With the reason on their page, the reviewer can still approve them; so can one more
+answer whose VRSP was read as another pension plan. The other misread vehicles were a life annuity read as a life
+income fund (3) and two French vehicles read as another pension plan, all on answers already blocked. The one reason
+given to a field read right is a French "rente viagère achetée", an annuity the desk's word list does not name.
+Every field read right: 41 of 60 (8 English answers read as French, 3 birth dates with day and month swapped).
 
 ## Production-shaped: what that means here
 
