@@ -1028,3 +1028,4 @@
 {"ts": "2026-12-01T01:48:09Z", "run_id": "spike-election-20261130", "case_id": 6, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 8.545e-05, "in": 749, "out": 120, "seconds": 2.08}
 {"ts": "2026-12-01T02:20:08Z", "run_id": "v2.0-e2e-20261201", "case_id": 9, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 7.62e-05, "in": 676, "out": 106, "seconds": 2.29}
 {"ts": "2026-12-01T05:44:13Z", "run_id": "intake-2026-12-01", "case_id": 1, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.45e-05, "in": 482, "out": 101, "seconds": 2.26}
+{"ts": "2026-12-01T06:05:52Z", "run_id": "v2.0-e2e-20261201-r2", "case_id": 12, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 7.62e-05, "in": 676, "out": 106, "seconds": 1.75}
