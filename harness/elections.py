@@ -223,7 +223,7 @@ def score(run, setup_run, split, reqs, sent, found, missing, elapsed):
              f"{elapsed} s. Setup (run `{setup_run}`, {len(setup_spend)} model calls): one termination form per member, "
              "approved by the harness so that each member holds a sent statement; no reviewer acted on the answers. "
              f"Every number below is counted from this run's cases, `docs/measurements/{run}.json`, and the cost ledger. "
-             "Labels come from the generator (`labelled/generate.py`, `build_elect`), never from the model.", "",
+             "Labels come from the generator (`labelled/generate.py`: `build_elect`, `build_transfer` or `build_ground` by split), never from the model.", "",
              f"**Run {'trusted' if trusted else 'NOT TRUSTED'}**" + (": every statement was set up, every "
              "reconciliation passed, no answer was lost, failed or stalled, and setup made no model call." if trusted
              else ": see the lines below."), "",

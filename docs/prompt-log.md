@@ -169,5 +169,16 @@ split; the `heldout` split is never used to change it.
     recorded readings, with no model call; not a new held-out result. Approve control as labelled 59 of 60 (absent
     40 of 40, present 19 of 20); approvable with a misread field 0 (was 4); field read right but stopped 0 of 54
     vehicles, 0 of 56 acceptances. The one miss is the VRSP read as another pension plan, now stopped instead of
-    approvable.
+    approvable. Redone at desk commit d4cd6ac (quotes, negations and the plan being left), each answer judged against
+    the run's database as of its own assessment: the same counts, and the open-election reasons are the run's own on
+    60 of 60 (the first version, on the end-of-run database, differed on 32).
+  - `eval-elect_ground-20261201T214438Z`, a new held-out set (`elect_ground`, seed 1515, 60 transfer answers from the
+    same 28 members: replies quoting the desk's statement mail, negated acceptances and vehicles, the plan being left,
+    and a plain control, three English and three French answers per shape), made after the desk change and run once,
+    same prompt. Approve control as labelled 56 of 60 (absent 30 of 30, present 26 of 30); approvable with a misread
+    field or against the label 0. The model read "attached" on 3 of 12 silent quoted replies (French), each stopped
+    on the member's own words; "to follow" on all 6 negated acceptances (label: not mentioned; stopped either way).
+    The 4 missing controls: three French VRSPs read as another pension plan (stopped), and "the registered pension
+    plan at my new job" read right but stopped (not in the plan list). Every field right 32 of 60; language 7
+    (English read as French), destination_type 7, acceptance 9. No change came from this run.
 

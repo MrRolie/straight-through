@@ -420,11 +420,19 @@ The project's readings, all approved by the author on 2026-12-01 (the author's c
 ### 12.10 Known limits
 
 - **The word lists decide what counts as stated** (12.5): a vehicle or acceptance the member words in a way the lists
-  lack is stopped and must be asked again, even when the model read it right. The lists and the transfer set's
-  wordings were written in the same session; on that set's recorded readings, the rescore of
-  `eval-elect_transfer-20261201T205403Z` (the same run judged again after this change, not a new held-out result)
-  stops 0 of 54 vehicles and 0 of 56 acceptances read right, one wording ("rente viagère achetée") having been
-  added from that run. A wording no set has yet shown can still be stopped.
+  lack is stopped and must be asked again, even when the model read it right. The lists and both transfer sets'
+  wordings were written in the same session. Measured: on the recorded readings of
+  `eval-elect_transfer-20261201T205403Z`, judged again after the change (a rescore, not a new held-out result), 0 of
+  54 vehicles and 0 of 56 acceptances read right are stopped, one wording ("rente viagère achetée") having been
+  added from that run; on `elect_ground`, held out and run once (`eval-elect_ground-20261201T214438Z`), 1 of 49 and
+  0 of 45 ("the registered pension plan at my new job" is not in the plan list). A wording no set has shown can
+  still be stopped.
+- **What the grounding does not see.** Quoting is recognised by ">" lines, an "On ... wrote:" / "Le ... a écrit :"
+  line and a forwarded header; a client that quotes some other way leaves the quote in the member's words. A
+  negation counts only within a few words before the word in its clause. An acceptance word that is about something
+  else ("I attach the signed form") still supports "attached"; no set measures that. The model reads the whole
+  message, quote included, since the reference may be there only: the stop, not the reading, keeps a quoted word
+  from deciding.
 
 - **An email quoting any statement reference is read with the election prompt**, whatever it asks; one that is not
   an election comes back as "other" and goes to the reviewer with no approve control.

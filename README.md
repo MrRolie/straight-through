@@ -154,10 +154,16 @@ given to a field read right is a French "rente viagère achetée", an annuity th
 Every field read right: 41 of 60 (8 English answers read as French, 3 birth dates with day and month swapped).
 
 **After a desk change, a rescore of that same run (not a new held-out result).** The desk now treats a vehicle or
-acceptance the member's words do not support as not stated: a hard stop asks the member to state it, and there is no
-approve control (`docs/termination.md` 12.4, stops 7 and 8; 12.5). "Rente viagère achetée" and its close forms were
-added to the annuity wording, from that run's answer. The run's recorded readings were judged again with no model
-call: [eval-elect_transfer-20261201T205403Z-rescored](docs/measurements/eval-elect_transfer-20261201T205403Z-rescored.md).
+acceptance the member's own words do not support as not stated: a hard stop asks the member to state it, and there is
+no approve control (`docs/termination.md` 12.4, stops 7 and 8; 12.5). The member's own words are the message less what
+it quotes, a negated word does not count, and another pension plan must be a new or other employer's plan, not the
+plan being left. "Rente viagère achetée" and its close forms were added to the annuity wording, from that run's answer.
+The run's recorded readings were judged again by the desk at commit d4cd6ac with no model call, each answer against
+the run's database as it stood when the run assessed that answer:
+[eval-elect_transfer-20261201T205403Z-rescored](docs/measurements/eval-elect_transfer-20261201T205403Z-rescored.md).
+(A first version of this rescore judged every answer against the end-of-run database; 32 of its 60 rows then carried
+"another election open" reasons the run never saw, with the same counts. Now those reasons are the run's own on 60
+of 60.)
 
 | Result | Rescore | The run as recorded |
 |---|---|---|
@@ -169,7 +175,38 @@ call: [eval-elect_transfer-20261201T205403Z-rescored](docs/measurements/eval-ele
 
 The one answer now without a control it should have is the VRSP read as another pension plan: the misread is
 stopped, so the member is asked again instead of being approved on a wrong vehicle. The 0 of 54 is on the wordings
-this set used, one of which was added to the list after this run showed it.
+this set used, one of which was added to the list after this run showed it. This set has no quoted reply, no
+negation and no plan being left; the next one has.
+
+**Grounding: `elect_ground`**, 60 transfer answers by email (version 2.2, 2026-12-01), from the same 28 members, made
+after the desk change above and never used to change it: ten shapes of three English and three French answers each.
+Four are replies quoting the desk's statement mail ("is attached" / "ci-joint") as Gmail, Outlook and Apple Mail do:
+silent on the acceptance, saying it is attached, saying it will follow, and silent with the answer written under the
+quote. The others: a negated acceptance ("not attached", "pas jointe"), a negated vehicle ("a LIF, not a LIRA"), the
+plan being left with no destination, the plan being left and a vehicle, the plan being left and the new employer's
+plan, and a plain answer as a control. The approve control belongs on the 30 whose own words name a vehicle and say
+the acceptance is attached. Run once:
+[eval-elect_ground-20261201T214438Z](docs/measurements/eval-elect_ground-20261201T214438Z.md).
+
+| Result | Count |
+|---|---|
+| Approve control as the label says | 56 of 60 |
+| &nbsp; absent where it must be | 30 of 30 |
+| &nbsp; present where nothing stops it | 26 of 30 |
+| Approvable with a misread field, or where the label says no | 0 of 60 |
+| Misread vehicle stopped / acceptance stopped | 5 of 5 / 9 of 9 |
+| Field read right but stopped | 1 of 49 vehicles, 0 of 45 acceptances |
+| Model cost | 0.0053 USD for 60 calls |
+
+Silent replies that quote the desk's mail: the model read "attached" on 3 of 12 (French), and the stop on the
+member's own words is the only stop on those 3 (the run file lists each case's stops). On the 6 answers that name no
+vehicle, the model read one on 2 (a LIRA, a VRSP); both were stopped. On all 6 negated acceptances the model read "to
+follow"; the label says not mentioned, and the stop holds either way. The 4 answers missing a control: three French VRSPs ("régime
+volontaire d'épargne-retraite") read as another pension plan, each stopped because no word names a new plan, and one
+plan read right but stopped: "the registered pension plan at my new job", a wording the plan list lacks. With 0 of 30
+approve controls where the label says none, the true rate could still be up to about 10% (exact one-sided 95% bound);
+these 60 answers cover these ten shapes only, in wordings the same session wrote as the desk's lists.
+Every field read right: 32 of 60 (7 English answers read as French).
 
 ## Production-shaped: what that means here
 

@@ -1,6 +1,6 @@
 # Rescore eval-elect_transfer-20261201T205403Z-rescored
 
-**A rescore of the same run, `eval-elect_transfer-20261201T205403Z`, after a desk change; not a new held-out result.** The model was not called: each case's recorded reading (what the model returned during that run) was assessed again by the desk's current rules (a transfer's vehicle or acceptance not supported by the member's own words is a hard stop, docs/termination.md 12.4 and 12.5), on a copy of that run's desk database. Labels come from the generator, as in the run. `docs/measurements/eval-elect_transfer-20261201T205403Z-rescored.json` has every row.
+**A rescore of the same run, `eval-elect_transfer-20261201T205403Z`, after a desk change; not a new held-out result.** The model was not called: each case's recorded reading (what the model returned during that run) was assessed again by the desk at commit d4cd6ac (a transfer's vehicle or acceptance not supported by the member's own words is a hard stop, docs/termination.md 12.4 and 12.5). Each answer was judged against a copy of that run's desk database as it stood when the answer was assessed in the run: the cases first assessed after it, by the order of the desk's `assessed` events, are left out of its copy. Check: the reasons naming another open election on the same statement are the run's own on 60 of 60 answers. Labels come from the generator, as in the run. `docs/measurements/eval-elect_transfer-20261201T205403Z-rescored.json` has every row.
 
 | Measure | Rescore | The run as recorded |
 |---|---|---|
