@@ -90,7 +90,8 @@ ELECTION_FIELDS = {
     "institution": {"type": ["string", "null"]},
     "account_no": {"type": ["string", "null"]},
     "acceptance": {"type": ["string", "null"], "enum": ["attached", "to follow", None]},
-    "language": {"type": "string", "enum": ["fr", "en"]},
+    "language": {"type": "string", "enum": ["en", "fr"],
+                 "description": "the language of the message's own sentences, not of its names"},
     "member_questions": {"type": ["string", "null"]},
     "notes": {"type": ["string", "null"]},
 }
@@ -108,8 +109,8 @@ decided. A member who hesitates between options, has not decided, will "probably
 makes no choice: choice null and request_type "other".
 For a transfer only: destination_type is the vehicle the message names: "lira" (locked-in retirement account, CRI),
 "lif" (life income fund, FRV), "annuity" (annuity contract, contrat de rente, whoever issues it), "plan" (another
-employer's pension plan), "vrsp" (locked-in account of a voluntary retirement savings plan, RVER). "Out of the plan"
-or "a transfer" alone names no vehicle: null. institution and account_no as written. acceptance: "attached" only when
+employer's pension plan, named as such), "vrsp" (locked-in account of a voluntary retirement savings plan, RVER).
+"Out of the plan" (hors du régime) is where the value leaves, not where it goes: with no vehicle named, null. institution and account_no as written. acceptance: "attached" only when
 the message says the receiving institution's acceptance is attached or enclosed now (attached, enclosed, ci-joint,
 jointe); "to follow" when it says the acceptance will come later (will follow, to come, suivra, à venir); else null.
 Otherwise these are null.
