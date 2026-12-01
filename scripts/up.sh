@@ -208,7 +208,7 @@ python3 -I -c 'import json,sys; print(json.dumps([{"id": "StLocalHook00001", "na
   "type": "httpHeaderAuth", "data": {"name": "X-Desk-Token", "value": open(sys.argv[1]).read().strip()}}]))' \
   "$ST_CONFIG/webhook_token" | docker compose exec -T n8n n8n import:credentials --input=/dev/stdin >/dev/null 2>&1
 docker compose exec -T n8n n8n import:workflow --separate --input=/import/workflows >/dev/null 2>&1
-for id in StDeskErrors0001 StProcessCase001 StDeskIntake0001; do
+for id in StDeskErrors0001 StProcessCase001 StDeskIntake0001 StDeskRecompute1; do
   docker compose exec -T n8n n8n publish:workflow --id="$id" >/dev/null 2>&1
 done
 

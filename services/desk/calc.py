@@ -12,9 +12,11 @@ import os
 import unicodedata
 
 import election
+import recompute
 import statutes
 import termination
 from datetime import date, timedelta
+from decimal import Decimal
 from fractions import Fraction
 
 FIGURES = json.load(open(os.environ.get("FIGURES", "/rules/figures.json")))
@@ -171,8 +173,9 @@ def calculate(member, ret):
 def assess(fields, member, received, source, sender, text=None, others=(), free_text=None, election_ctx=None):
     """fields: what the request states. member: the record read from the old system's screens (or None).
     text: the free text the model read (email), or None for the form. election_ctx: for an answer to a termination
-    statement, what the desk holds about the statement it names (election.assess). Every path, the election
-    included, goes through the checks below before its own. Returns (route, reasons, calc)."""
+    statement, what the desk holds about the statement it names (election.assess); for a year-end recompute, the
+    retirement case it recomputes (recompute.assess), with `received` the desk's day. Every path, the election and
+    the recompute included, goes through the checks below before its own. Returns (route, reasons, calc)."""
     reasons = []
     for o in others:                       # one member, one retirement: a second open request is never sent untouched
         reasons.append(f"possible duplicate of case #{o['id']} ({o['state']}) for the same member")
@@ -185,7 +188,7 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     if not fields:
         return "review", ["the request could not be read"], None
     kind = x.get("request_type")
-    if kind not in ("retirement", "termination", "election"):
+    if kind not in ("retirement", "termination", "election", "recompute"):
         reasons.append(f"neither a retirement nor a termination request (read as '{kind}')")
     if x.get("member_questions"):
         reasons.append(f"the member asks: {x['member_questions']}")
@@ -210,6 +213,8 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
         reasons.append("sent from an address that is not the one on record (plan 8.3)")
     if kind == "election":                       # docs/termination.md section 12, after the checks above
         return election.assess(x, member, received, reasons, election_ctx or {}, text)
+    if kind == "recompute":                      # plan 2.4 (R30): the statement's own facts against the record now
+        return recompute.assess(x, member, received, reasons, election_ctx or {})
     if kind == "termination":
         return assess_termination(x, member, received, reasons)
     if member.get("employment_last_day"):
@@ -235,8 +240,17 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     reasons += spouse_reasons(x, member)
     calc, errs = calculate(member, ret)
     reasons += errs
-    if calc:    # plan 2.4 (R30): a year not yet complete counts at the salary rate on record; the pension is an estimate
-        calc["estimated_years"] = [y for y in calc["fae_years"] if y >= received.year]
+    if calc:
+        calc["estimated_years"] = estimated_years(member, calc["fae_years"])
+        after = [y for y in calc["estimated_years"] if y < received.year]
+        if after:                       # the year is over but not yet final: the statement says so (desk.retirement_rows)
+            calc["estimated_after_year_end"] = after
+        for y in calc["fae_years"]:
+            pair = mark_disagrees(member, y)
+            if pair:                    # an estimate, and a person looks (R36: never final on a figure its mark lacks)
+                reasons.append(f"the old system's earnings screen shows {pair[0]:,.2f} for {y}, its year-end screen "
+                               f"marks {y} final at {pair[1] if pair[1] is None else format(pair[1], ',.2f')}: "
+                               "counted as an estimate (plan 2.4)")
     if calc and calc["ita_cap_binds"]:
         reasons.append("Income Tax Regulations s. 8504 maximum binds or is unknown (plan 4.2)")
     if calc and ret <= nrd:
@@ -266,6 +280,38 @@ def legal_checks(member, ret, nrd, calc):
     except Exception as e:
         out.append(f"Supplemental Pension Plans Act s. 72 check could not run ({e.__class__.__name__}: {e})")
     return out
+
+
+def estimated_years(member, fae_years):
+    """Plan 2.4, R30 as the author ruled R36 on 2026-12-01 ("Estimate until the final mark (Recommended)"): a year of
+    the final average earnings counts at the salary on record, and the pension is an estimate, until the old system
+    marks that year's earnings final (its year-end screen, F10, read by the robot through the screens: `year_end`,
+    the same source the recompute uses). A record read without that screen cannot show the mark: every year with
+    earnings on record then counts as an estimate (fail safe). A year with no earnings on record has nothing to
+    confirm. A mark counts only when it says final as True and the figure it shows is the year's earnings read on the earnings
+    screen, to the cent: the two screens are read at different moments, and a statement must never be final on a
+    figure its mark does not show (`mark_disagrees` names the pair for the reviewer)."""
+    marks = member.get("year_end")
+    earnings = member.get("earnings") or {}
+    return [y for y in fae_years if str(y) in earnings
+            and not (marks is not None and final_mark(marks.get(str(y))) and not mark_disagrees(member, y))]
+
+
+def final_mark(mark):
+    return isinstance(mark, dict) and mark.get("final") is True
+
+
+def cents(x):
+    return None if x is None else Decimal(str(x)).quantize(Decimal("0.01"))
+
+
+def mark_disagrees(member, y):
+    """The year's final mark shows another figure than the earnings screen: (earnings, mark's base_paid), else None."""
+    mark = (member.get("year_end") or {}).get(str(y))
+    shown = (member.get("earnings") or {}).get(str(y))
+    if not final_mark(mark) or shown is None or cents(mark.get("base_paid")) == cents(shown):
+        return None
+    return shown, mark.get("base_paid")
 
 
 def spouse_reasons(x, member):

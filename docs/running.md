@@ -114,7 +114,7 @@ Everything binds `127.0.0.1` unless `BIND_ADDR` names another address. Three por
 
 | Port | Serves |
 |---|---|
-| 8866 | n8n: the editor (owner's sign-in) and the three forms |
+| 8866 | n8n: the editor (owner's sign-in), the three forms and the recompute's test webhook (token) |
 | 8867 | the reviewer's screens (sign-in) |
 | 8868 | the old system's screens, with a fixed test sign-in (`services/legacy/legacy.py`); they hold only invented records |
 
@@ -176,6 +176,31 @@ The mail catcher publishes no port. `tools/fetch_mail.py` saves one member's mai
 ```
 docker compose run --rm tools python -I tools/fetch_mail.py alain.leblanc.34@members.example.test
 ```
+
+## The year-end recompute
+
+A retirement statement whose final-average-earnings year was not yet marked final in the old system when the request
+was assessed says the pension is an estimate (plan 2.4; R36). The workflow *Desk: recompute* asks the desk every morning at 06:00 (Québec time) which of those
+statements are due, and hands each case to *Process case* (`docs/worked-examples.md`, "Year-end recompute"; its
+readings R31 to R36, approved by the author on 2026-12-01). It can also be started on the webhook `recompute-scan` on the n8n port, with the
+header `X-Desk-Token` carrying the token in `${ST_CONFIG}/webhook_token`. Scanning twice opens nothing new.
+
+- **The final figures.** A year counts as closed only once the old system marks it final. Post the payroll's
+  year-end file for 2026 on the old system's screen 04 (`http://127.0.0.1:8868/paie/cloture`): it posts every
+  member in the file at once and only once. Each member's F10 screen then shows the year, the base salary paid,
+  the bonus apart and DEFINITIF. Members missing from the file stay without a final figure: their recompute waits,
+  and an alert case goes to the reviewer 45 days after the year ends.
+- **Before the year is over** a scan opens nothing. To see the recompute before 2027, a test stack can run the desk
+  with `DESK_CLOCK_SETTABLE=1`: `POST /clock` with `{"today": "2027-01-20"}` (or `null` to go back to the real day)
+  sets the desk's "today" for every legal date, and `GET /clock` shows it. The desk's API is not published, so this
+  is called from a container on the internal network. Without the setting, `POST /clock` answers 403. The old
+  system's own dates stay on the real clock.
+- **What comes out.** An unchanged amount is confirmed by mail with nothing entered in the old system. A changed one
+  waits in the queue with both amounts and the drafted revised statement, its payments at the estimate counted to
+  the desk's day (an approval from a page opened before the first of a month is refused: reload it); on approval the robot enters a dossier of
+  type M and the revised statement is mailed. An alert case has no approve control: reject it once the figure is
+  dealt with by hand. `POST /reconcile/recompute` fails while a due statement has no recompute or an overdue one has
+  no alert.
 
 ## Measuring
 

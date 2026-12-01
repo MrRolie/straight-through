@@ -21,13 +21,16 @@ Canada Revenue Agency figures, read from canada.ca on 2026-11-25:
 
 | Year | YMPE | Defined benefit limit |
 |---|---|---|
+| 2023 | 66,600 | (not needed) |
 | 2024 | 68,500 | 3,610.00 |
 | 2025 | 71,300 | 3,756.67 |
 | 2026 | 74,600 | 3,932.22 |
 | 2027 | 76,700 | 4,043.33 |
 
-**Supported retirement years: 2027 only.** A pension starting in year Y needs the YMPE for Y-3, Y-2 and Y-1
-(2.5) and the defined benefit limit for Y (4.2). Only Y = 2027 has all four. For any other year, a case that
+**Supported retirement years: 2026 and 2027.** A pension starting in year Y needs the YMPE for Y-3, Y-2 and Y-1
+(2.5) and the defined benefit limit for Y (4.2). Only Y = 2026 and 2027 have all four (the 2023 YMPE, from the same
+page, was supplied on 2026-12-01 so that the year-end recompute's agreement test can cover a pension that started in
+2026). For any other year, a case that
 reaches the amount calculation raises `UnsupportedYear`, a refusal and not a case outcome: the oracle never
 fills a figure it was not given. Cases stopped earlier by a gate that needs no figure (not the 1st, on or before
 joining, under 55, postponed; see "No amount") return normally in any year.
@@ -381,3 +384,46 @@ agreement test fail: E19 (R19, the statement is received the day it is mailed), 
 day 90 the last inside), E22 (R22, transfer anniversaries not after the cutoff, refund anniversaries before the
 normal retirement date), E23 (R23, the cutoff window opens on the cutoff). All approved by the author on 2026-12-01,
 as drafted.
+
+## Year-end recompute (`year_end.py`): the estimate against the final figure
+
+`expected_recompute(member, retirement_date, final, recompute_day)` (`final` is `{"YYYY": {"base_paid": ...,
+"bonus": ...}}`), from the section "Year-end recompute" of `docs/worked-examples.md` and plan 2.3 and 2.4 only: the
+pension at the estimate and the revised pension, both from `oracle.expected` (the estimate with the earnings on
+record, the revised one with the estimated year's earnings replaced by the base salary paid; a bonus never counts),
+whether the amount changed, the monthly difference, the payments made at the estimate (`payments`: the first of each
+month from the retirement date up to and including the count day, `count_day`: the approval or the mailing, the
+recompute day when absent), the adjustment and, for an overpayment, the
+Act s. 163.1 offset (`offset`, written from the Act's text in its own words and in whole cents, not from the desk's
+formula: the most kept back from one payment is the larger of a quarter of it and a twelfth of the debt, the twelfth
+never above half the payment; each a most, so a part of a cent is never kept; the last payment keeps what is left). It is named
+`year_end` because `verify/` is put on the path first by the harness and must not shadow the desk's modules. Run
+its hand-worked cases with `python3 -I -m unittest discover -s verify -p 'test_year_end.py'`.
+
+**What it is worth.** The same agent session wrote this file, the desk's `services/desk/recompute.py` and the
+section it follows, after reading the desk's `calc.py` and this folder's `oracle.py`. Agreement
+(`tests/test_recompute.py`, `AgreesWithTheSeparateCalculator`, 7,134 cases: every generated member in the payroll
+file at two retirement dates and three recompute days through 2028; on groups of 120 members, a long unpaid leave
+counted late, two estimated years, pensions that started in 2026, a base salary a few cents off the rate, and R31's
+fixed date; each case counted again 1 to 75 days later) shows the desk's code follows the page: the
+agreement test found the desk's rounding of the number of offset payments wrong (a Decimal floor division
+truncates) before the first commit of this code. It does not show the page is right: readings R31 to R36 rest on
+the author's approval of 2026-12-01. The same test shows the comparison can fail: a desk that keeps the estimate, counts the bonus, drops the
+50% cap, drops the 1/12 of the debt, rounds the limit up, or never counts the payments again, and a calculator that
+counts payments from the month after the retirement date, each report differences. A separate review found the
+1/12 and 50% branches never generated, the limit rounded up past the Act's ceiling, and this file's offset sharing
+the desk's formula; it is now written from the Act's text, and three figures worked by hand
+(`tests/test_recompute.py`, `Section1631ByHand`) check both sides. The two still share the reading of "the amount to
+be recovered" (the debt when the deductions are set) and of the rounding (never up). The hand-worked cases
+(`test_year_end.py`, example R of the section, and one case for each branch of the limit) are checked against the
+page, not against the desk.
+
+Its readings are its own copies, kept apart on purpose so that a ruling changed in one place only makes the
+agreement test fail: V33 (R33, payments from the retirement date; s. 163.1 in `offset`'s own words) and V35 (R35,
+"unchanged" compares the monthly and the annual amount to the cent). Both approved by the author on 2026-12-01.
+`open_years(member, retirement_date, screen)` says which FAE years are still an estimate (plan 2.4 as amended on
+R36: until the old system's year-end screen shows the year final, as True, at the earnings on record to the
+cent; a screen not read shows nothing final);
+`tests/test_recompute.py`, `EstimateUntilTheFinalMark`, compares it with the desk on every generated member. R31 and R32 (when the year
+closes, how an unchanged amount is confirmed) and R34 (what goes to the reviewer) decide routing, not amounts, and
+are tested on the desk only (`tests/test_recompute.py`, `Readings`).

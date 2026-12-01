@@ -43,6 +43,11 @@ def init():
     CREATE TABLE IF NOT EXISTS dossier (id INTEGER PRIMARY KEY AUTOINCREMENT, no TEXT, type TEXT,
         dretr TEXT, forme TEXT, rente REAL, refext TEXT UNIQUE, cree TEXT);
     CREATE TABLE IF NOT EXISTS emploi (no TEXT PRIMARY KEY, dfin TEXT);
+    CREATE TABLE IF NOT EXISTS paie_fichier (no TEXT, annee INTEGER, base REAL, prime REAL, dpaie TEXT, motif TEXT,
+        PRIMARY KEY (no, annee));
+    CREATE TABLE IF NOT EXISTS cloture (no TEXT, annee INTEGER, base REAL, prime REAL, dpaie TEXT, dcloture TEXT,
+        PRIMARY KEY (no, annee));
+    CREATE TABLE IF NOT EXISTS annee_close (annee INTEGER PRIMARY KEY, dcloture TEXT, n INTEGER);
     """)
     if con.execute("SELECT COUNT(*) FROM mbr").fetchone()[0] == 0 and os.path.exists(SEED):
         for m in json.load(open(SEED, encoding="utf-8"))["members"]:
@@ -58,6 +63,20 @@ def init():
         for m in json.load(open(SEED, encoding="utf-8"))["members"]:
             if m.get("employment_last_day"):
                 con.execute("INSERT INTO emploi VALUES (?,?)", (m["member_no"], ddmmyyyy(m["employment_last_day"])))
+    # The payroll's year-end file (FICTIONAL), held until the year is closed by screen 04 (its own tables, so an
+    # older database gains them). Until then the earnings screen shows the annual base salary on record.
+    if con.execute("SELECT COUNT(*) FROM paie_fichier").fetchone()[0] == 0 and os.path.exists(SEED):
+        p = json.load(open(SEED, encoding="utf-8")).get("payroll_year_end") or {}
+        for no, r in (p.get("members") or {}).items():
+            con.execute("INSERT INTO paie_fichier VALUES (?,?,?,?,?,?)",
+                        (no, int(p["year"]), r["base_paid"], r["bonus"], ddmmyyyy(p["last_pay"]), r["why"]))
+    # The years before the payroll file's year were closed before this record begins: each member's earnings for them
+    # are final (F10, plan 2.4 as ruled on R36), with no bonus and no last-pay date on record (FICTIONAL).
+    if con.execute("SELECT COUNT(*) FROM cloture WHERE dcloture IS NULL").fetchone()[0] == 0:
+        first_open = con.execute("SELECT MIN(annee) FROM paie_fichier").fetchone()[0]
+        if first_open:
+            con.execute("INSERT OR IGNORE INTO cloture SELECT no, annee, montant, 0, NULL, NULL FROM gains "
+                        "WHERE annee < ?", (first_open,))
     con.commit()
     con.close()
 
@@ -158,7 +177,25 @@ class H(BaseHTTPRequestHandler):
  01  <a href="/mbr">CONSULTATION PARTICIPANT</a>
  02  <a href="/dos/new">SAISIE DOSSIER DE PRESTATION</a>
  03  <a href="/dos/find">RECHERCHE DOSSIER PAR REFERENCE EXTERNE</a>
+ 04  <a href="/paie/cloture">CLOTURE ANNUELLE DES GAINS (FICHIER DE PAIE)</a>
 </pre>""")
+        if u.path == "/paie/cloture":
+            return self.send("CLOTURE ANNUELLE", f"""<form method="post" action="/paie/cloture">{self.token()}
+<table class="scr"><tr><td class="lbl">ANNEE (AAAA)</td><td><input name="ANNEE" maxlength="4"></td></tr></table>
+<input type="submit" value="ENTREE"></form>""")
+        if u.path == "/mbr/cloture":
+            if self.busy():
+                return
+            no = q.get("MBRNO", "").upper()
+            if not db().execute("SELECT 1 FROM mbr WHERE no=?", (no,)).fetchone():
+                return self.send("GAINS DEFINITIFS", '<p class="err">ERR 004 PARTICIPANT INEXISTANT</p>')
+            rows = db().execute("SELECT annee, base, prime, dpaie FROM cloture WHERE no=? ORDER BY annee", (no,)).fetchall()
+            body = ('<table class="scr" id="cloture"><tr><td class="lbl">ANNEE</td><td class="lbl">SALAIRE DE BASE '
+                    'VERSE ($)</td><td class="lbl">PRIME HORS SALAIRE DE BASE ($)</td><td class="lbl">DERNIERE PAIE '
+                    '(JJMMAAAA)</td><td class="lbl">STATUT</td></tr>')
+            body += "".join(f"<tr><td>{r['annee']}</td><td>{money(r['base'])}</td><td>{money(r['prime'])}</td>"
+                            f"<td>{r['dpaie'] or '-'}</td><td>DEFINITIF</td></tr>" for r in rows) + "</table>"
+            return self.send("GAINS DEFINITIFS", body, keys="F3=MENU &nbsp; F7=RETOUR")
         if u.path == "/mbr" and "MBRNO" not in q:
             return self.send("CONSULTATION PARTICIPANT", """<form method="get" action="/mbr"><table class="scr">
 <tr><td class="lbl">NO PARTICIPANT</td><td><input name="MBRNO" maxlength="8"></td></tr></table>
@@ -176,8 +213,10 @@ class H(BaseHTTPRequestHandler):
             body = '<table class="scr" id="mbr">' + "".join(
                 f'<tr><td class="lbl">{html.escape(k)}</td><td>{html.escape(v)}</td></tr>' for k, v in rows)
             body += (f'</table><p><a href="/mbr/gains?MBRNO={r["no"]}">F8=GAINS ADMISSIBLES</a> &nbsp; '
-                     f'<a href="/mbr/emploi?MBRNO={r["no"]}">F9=EMPLOI</a></p>')
-            return self.send("CONSULTATION PARTICIPANT", body, keys="F3=MENU &nbsp; F8=GAINS &nbsp; F9=EMPLOI")
+                     f'<a href="/mbr/emploi?MBRNO={r["no"]}">F9=EMPLOI</a> &nbsp; '
+                     f'<a href="/mbr/cloture?MBRNO={r["no"]}">F10=GAINS DEFINITIFS</a></p>')
+            return self.send("CONSULTATION PARTICIPANT", body,
+                             keys="F3=MENU &nbsp; F8=GAINS &nbsp; F9=EMPLOI &nbsp; F10=DEFINITIFS")
         if u.path == "/mbr/emploi":
             if self.busy():
                 return
@@ -202,7 +241,7 @@ class H(BaseHTTPRequestHandler):
             return self.send("SAISIE DOSSIER", f"""<form method="post" action="/dos/new">{self.token()}
 <table class="scr">
 <tr><td class="lbl">F01 NO PARTICIPANT</td><td><input name="F01" maxlength="8"></td></tr>
-<tr><td class="lbl">F02 TYPE (R=RETRAITE T=CESSATION X=TRANSFERT D=DIFFEREE B=REMBOURSEMENT)</td><td><input name="F02" maxlength="1"></td></tr>
+<tr><td class="lbl">F02 TYPE (R=RETRAITE T=CESSATION X=TRANSFERT D=DIFFEREE B=REMBOURSEMENT M=RENTE REVISEE)</td><td><input name="F02" maxlength="1"></td></tr>
 <tr><td class="lbl">F03 DATE RETRAITE (JJMMAAAA)</td><td><input name="F03" maxlength="8"></td></tr>
 <tr><td class="lbl">F04 FORME (JS60 / G060)</td><td><input name="F04" maxlength="4"></td></tr>
 <tr><td class="lbl">F05 RENTE MENSUELLE</td><td><input name="F05" maxlength="12"></td></tr>
@@ -236,12 +275,14 @@ class H(BaseHTTPRequestHandler):
         if f.get("TKN") not in TOKENS:
             return self.send("ERREUR", '<p class="err">ERR 090 JETON EXPIRE - RECOMMENCER LA SAISIE</p>')
         TOKENS.discard(f["TKN"])
+        if u.path in ("/paie/cloture", "/paie/confirm"):
+            return self.close_year(u.path, f)
         if u.path == "/dos/new":
             errs = []
             con = db()
             if not con.execute("SELECT 1 FROM mbr WHERE no=?", (f.get("F01", "").upper(),)).fetchone():
                 errs.append("ERR 004 PARTICIPANT INEXISTANT")
-            if f.get("F02") not in ("R", "T", "X", "D", "B"):     # X, D, B: the member's election
+            if f.get("F02") not in ("R", "T", "X", "D", "B", "M"):     # X, D, B: the member's election; M: revised
                 errs.append("ERR 011 TYPE INVALIDE")
             if not valid_ddmmyyyy(f.get("F03", "")):
                 errs.append("ERR 017 DATE INVALIDE")
@@ -281,6 +322,36 @@ class H(BaseHTTPRequestHandler):
             return self.send("CONFIRMATION",
                              f'<p id="result">DOSSIER <span id="dosno">{f["F02"]}-{cur.lastrowid:06d}</span> CREE</p>')
         return self.send("ERREUR", '<p class="err">ERR 404 ECRAN INCONNU</p>', status=404)
+
+    def close_year(self, path, f):
+        """Screen 04: the payroll's year-end file is posted for a whole year at once. Each member's earnings for the
+        year (F8) become the base salary paid, and the year shows as final on F10 with the last pay's date and any
+        bonus (paid outside base salary, so not in F8: plan 2.3). A year is closed once."""
+        y = f.get("ANNEE", "")
+        con = db()
+        n = con.execute("SELECT COUNT(*) FROM paie_fichier WHERE annee=?", (int(y) if y.isdigit() else -1,)).fetchone()[0]
+        err = ("ERR 050 ANNEE INVALIDE" if not (y.isdigit() and len(y) == 4) else
+               "ERR 051 AUCUN FICHIER DE PAIE POUR CETTE ANNEE" if not n else
+               "ERR 052 ANNEE DEJA CLOTUREE" if con.execute("SELECT 1 FROM annee_close WHERE annee=?", (int(y),)).fetchone()
+               else None)
+        if err:
+            return self.send("CLOTURE ANNUELLE", f'<p class="err">{err}</p><p><a href="/paie/cloture">RECOMMENCER</a></p>')
+        if path == "/paie/cloture":
+            return self.send("CONFIRMATION", f"""<form method="post" action="/paie/confirm">{self.token()}
+<input type="hidden" name="ANNEE" value="{y}"><pre>CONFIRMER LA CLOTURE DES GAINS {y} ?  {n} PARTICIPANTS AU FICHIER DE PAIE
+</pre><table class="scr"><tr><td class="lbl">CONFIRMER (O/N)</td><td><input name="CONF" maxlength="1"></td></tr></table>
+<input type="submit" value="ENTREE"></form>""")
+        if f.get("CONF", "").upper() != "O":
+            return self.send("CONFIRMATION", "<p>CLOTURE ANNULEE</p>")
+        today = time.strftime("%d%m%Y")
+        with con:                                 # one transaction: the whole year, or nothing
+            for r in con.execute("SELECT * FROM paie_fichier WHERE annee=?", (int(y),)).fetchall():
+                if con.execute("UPDATE gains SET montant=? WHERE no=? AND annee=?", (r["base"], r["no"], r["annee"])).rowcount == 0:
+                    con.execute("INSERT INTO gains VALUES (?,?,?)", (r["no"], r["annee"], r["base"]))
+                con.execute("INSERT INTO cloture VALUES (?,?,?,?,?,?)", (r["no"], r["annee"], r["base"], r["prime"],
+                                                                         r["dpaie"], today))
+            con.execute("INSERT INTO annee_close VALUES (?,?,?)", (int(y), today, n))
+        return self.send("CONFIRMATION", f'<p id="result">GAINS {y} CLOTURES : <span id="n">{n}</span> PARTICIPANTS</p>')
 
 
 if __name__ == "__main__":

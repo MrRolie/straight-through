@@ -1,0 +1,170 @@
+{
+ "id": "StDeskRecompute1",
+ "name": "Desk: recompute",
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "days",
+       "triggerAtHour": 6
+      }
+     ]
+    }
+   },
+   "name": "Every morning",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "recompute-scan",
+    "responseMode": "onReceived",
+    "authentication": "headerAuth",
+    "options": {}
+   },
+   "name": "Scan now (tests)",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    240
+   ],
+   "webhookId": "5d2b8e47-9c1a-4f36-b0e8-7a64c2f19d35",
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "StLocalHook00001",
+     "name": "local desk webhook token"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://desk:8080/recompute/scan",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({}) }}"
+   },
+   "name": "Ask the desk what is due",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    240,
+    120
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "return ($input.first().json.process || []).map(id => ({ json: { case_id: id } }));\n"
+   },
+   "name": "One item per case",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    480,
+    120
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://n8n:5678/webhook/process-case",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({case_id: $json.case_id}) }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth"
+   },
+   "name": "Start processing",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    960,
+    120
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "StLocalHook00001",
+     "name": "local desk webhook token"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Every morning": {
+   "main": [
+    [
+     {
+      "node": "Ask the desk what is due",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Scan now (tests)": {
+   "main": [
+    [
+     {
+      "node": "Ask the desk what is due",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ask the desk what is due": {
+   "main": [
+    [
+     {
+      "node": "One item per case",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "One item per case": {
+   "main": [
+    [
+     {
+      "node": "Start processing",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "all",
+  "saveDataErrorExecution": "all",
+  "errorWorkflow": "StDeskErrors0001"
+ },
+ "pinData": {}
+}

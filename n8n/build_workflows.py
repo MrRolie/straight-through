@@ -1,6 +1,6 @@
 """Write the n8n workflow files in n8n/workflows/ (imported by scripts/up.sh).
 
-Three workflows:
+Four workflows:
 - Desk: intake         mail (IMAP) and the three web forms in (retirement, termination, the answer to a
                        termination statement); registers each arrival with the desk and
                        hands new or stalled cases to "process case".
@@ -8,7 +8,11 @@ Three workflows:
                        record through the old system's screens, check and calculate, enter the
                        case through the screens, print and mail the statement; a flagged case
                        waits for the reviewer. It can start at any step, so a failed or stopped
-                       case resumes where it stood.
+                       case resumes where it stood. After the check and after the reviewer, the
+                       desk's next step decides where it goes (a confirmation is mailed with no entry).
+- Desk: recompute      every morning, and on demand (a webhook, for tests): asks the desk which
+                       year-end recomputes of estimated pensions are due (plan 2.4, R30) and hands
+                       each to "process case".
 - Desk: error path     marks the failed case on the desk.
 
 The model is reached only through the gateway (HTTP Request); no n8n credential holds a model key.
@@ -18,7 +22,7 @@ import os
 
 DESK, GATEWAY, BOT, N8N = "http://desk:8080", "http://gateway:8080", "http://bot:8080", "http://n8n:5678"
 OUT = os.environ.get("WORKFLOWS_OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "workflows")
-ERRORS, INTAKE, PROCESS = "StDeskErrors0001", "StDeskIntake0001", "StProcessCase001"
+ERRORS, INTAKE, PROCESS, RECOMPUTE = "StDeskErrors0001", "StDeskIntake0001", "StProcessCase001", "StDeskRecompute1"
 IMAP = {"imap": {"id": "StLocalImap00001", "name": "local mail catcher (IMAP)"}}
 SMTP = {"smtp": {"id": "StLocalSmtp00001", "name": "local mail catcher (SMTP)"}}
 # A token generated on this machine by scripts/up.sh; only its credential id is in these files.
@@ -248,7 +252,9 @@ proc_nodes = [
          "={{ JSON.stringify({status: $json.statusCode, body: $json.body}) }}"),
     # assess
     http("Check and calculate", [1800, 300], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/assess", "={{ JSON.stringify({}) }}"),
-    if_node("Clean?", [2020, 300], "={{ $json.route }}", "clean"),
+    # the desk's next step: enter (clean), queue (flagged), send (a confirmation, nothing to enter); none (a recompute
+    # waiting for its final figure, or confirmed with nothing to send) ends the run
+    switch("Route", [2020, 300], "={{ $json.next_step }}", ["enter", "queue", "send"]),
     # queue
     http("Queue for the reviewer", [2240, 520], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/queue",
          "={{ JSON.stringify({resume_url: $execution.resumeUrl}) }}"),
@@ -256,7 +262,8 @@ proc_nodes = [
      "name": "Wait for the reviewer", "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [2460, 520],
      "webhookId": "a4d81f3e-6c29-4b70-9e5d-2b8c1f7a0e63"},
     http("Reload case", [2680, 520], "GET", f"={DESK}/cases/{{{{ {ID} }}}}"),
-    if_node("Approved?", [2900, 520], "={{ $json.state }}", "approved"),
+    # approved: enter, or send a confirmation that has nothing to enter; rejected (closed) or confirmed: none, the end
+    switch("After review", [2900, 520], "={{ $json.next_step }}", ["enter", "send"]),
     # enter
     http("Enter in the old system (screens)", [3120, 300], "POST", f"{BOT}/case",
          "={{ JSON.stringify({member_no: $json.member.member_no, type: $json.calc.entry_type || 'R', "
@@ -284,10 +291,12 @@ proc_edges += [("Next step", t, i) for i, t in enumerate(
 proc_edges += [("Free text to read?", "Read with the model", 0), ("Free text to read?", "Save form fields", 1),
                ("Read with the model", "Save reading", 0), ("Save reading", "Read the record (screens)", 0),
                ("Save form fields", "Read the record (screens)", 0), ("Read the record (screens)", "Save the record", 0),
-               ("Save the record", "Check and calculate", 0), ("Check and calculate", "Clean?", 0),
-               ("Clean?", "Enter in the old system (screens)", 0), ("Clean?", "Queue for the reviewer", 1),
+               ("Save the record", "Check and calculate", 0), ("Check and calculate", "Route", 0),
+               ("Route", "Enter in the old system (screens)", 0), ("Route", "Queue for the reviewer", 1),
+               ("Route", "Prepare mail", 2),
                ("Queue for the reviewer", "Wait for the reviewer", 0), ("Wait for the reviewer", "Reload case", 0),
-               ("Reload case", "Approved?", 0), ("Approved?", "Enter in the old system (screens)", 0),
+               ("Reload case", "After review", 0), ("After review", "Enter in the old system (screens)", 0),
+               ("After review", "Prepare mail", 1),
                ("Enter in the old system (screens)", "Save entry", 0), ("Save entry", "Prepare mail", 0),
                ("Prepare mail", "Print statement", 0), ("Print statement", "Mail statement", 0),
                ("Mail statement", "Save sent", 0)]
@@ -301,9 +310,31 @@ errors = workflow(ERRORS, "Desk: error path", [
          "$json.execution.error?.description].filter(Boolean).join(' | ')}) }}"),
 ], [("On failure", "Mark the case failed", 0)], error=False)
 
+# ---------- the year-end recompute (plan 2.4, R30) ----------
+# The desk decides what is due and returns the ids; each goes to "process case" as an intake hands it a new case.
+start_each = http("Start processing", [960, 120], "POST", f"{N8N}/webhook/process-case",
+                  "={{ JSON.stringify({case_id: $json.case_id}) }}")
+start_each["parameters"].update({"authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth"})
+start_each["credentials"] = HOOK
+recompute = workflow(RECOMPUTE, "Desk: recompute", [
+    {"parameters": {"rule": {"interval": [{"field": "days", "triggerAtHour": 6}]}},
+     "name": "Every morning", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 0]},
+    {"parameters": {"httpMethod": "POST", "path": "recompute-scan", "responseMode": "onReceived",
+                    "authentication": "headerAuth", "options": {}},
+     "name": "Scan now (tests)", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [0, 240],
+     "webhookId": "5d2b8e47-9c1a-4f36-b0e8-7a64c2f19d35", "credentials": HOOK},
+    http("Ask the desk what is due", [240, 120], "POST", f"{DESK}/recompute/scan", "={{ JSON.stringify({}) }}"),
+    {"parameters": {"mode": "runOnceForAllItems", "language": "javaScript",
+                    "jsCode": "return ($input.first().json.process || []).map(id => ({ json: { case_id: id } }));\n"},
+     "name": "One item per case", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [480, 120]},
+    start_each,
+], [("Every morning", "Ask the desk what is due", 0), ("Scan now (tests)", "Ask the desk what is due", 0),
+    ("Ask the desk what is due", "One item per case", 0), ("One item per case", "Start processing", 0)])
+
 os.makedirs(OUT, exist_ok=True)
-for wf, fn in ((errors, "error-path.json"), (intake, "intake.json"), (process, "process-case.json")):
+for wf, fn in ((errors, "error-path.json"), (intake, "intake.json"), (process, "process-case.json"),
+               (recompute, "recompute.json")):
     with open(os.path.join(OUT, fn), "w", encoding="utf-8") as f:
         json.dump(wf, f, ensure_ascii=False, indent=1)
         f.write("\n")
-print("wrote 3 workflows")
+print("wrote 4 workflows")

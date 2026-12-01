@@ -1,6 +1,7 @@
 """The screen robot: operates ENCLUME (the old system) through its screens.
 
-- GET  /member/<no>   log in, read the member screen and the earnings screen
+- GET  /member/<no>   log in, read the member screen, the year-end screen (the years whose earnings are final,
+                      read first), the earnings screen and the employment screen
 - POST /case          enter a benefit case; first searches by external reference,
                       so a rerun returns the existing case instead of entering twice
 - POST /pdf           print a statement page to PDF
@@ -36,6 +37,11 @@ def iso(ddmmyyyy):
     return f"{ddmmyyyy[4:8]}-{ddmmyyyy[2:4]}-{ddmmyyyy[0:2]}" if ddmmyyyy else None
 
 
+def money(s):
+    """The old system's amount text, '88 100,00', as a number."""
+    return float(s.replace("\u00a0", "").replace(" ", "").replace(",", "."))
+
+
 def goto(url):
     page.goto(url)
     if "/login" in page.url:
@@ -67,10 +73,22 @@ def read_member(no):
     if "ERR 004" in page.content():
         return None
     f = {k: v for k, v in screen_table("#mbr")}
+    # F10: the years whose earnings are final (plan 2.4, R30 as ruled on R36: a year is an estimate until this mark;
+    # the payroll's year-end file posted, or a year closed before the record begins, with no last-pay date: "-"). A
+    # bonus is shown apart: it is not base salary (plan 2.3), so it is carried, never added. Read BEFORE the earnings
+    # screen: a year posted between the two reads then shows its final figure on F8 without a mark (an estimate the
+    # recompute confirms), never a mark over an older figure; the desk also checks the two figures agree.
+    goto(f"{LEGACY}/mbr/cloture?MBRNO={no}")
+    year_end = {}
+    for row in screen_table("#cloture")[1:]:
+        if len(row) != 5 or row[4] != "DEFINITIF":
+            raise RuntimeError(f"the year-end screen shows an unexpected row: {row}")
+        year_end[row[0]] = {"base_paid": money(row[1]), "bonus": money(row[2]),
+                            "last_pay": None if row[3] == "-" else iso(row[3]), "final": True}
     goto(f"{LEGACY}/mbr/gains?MBRNO={no}")
     earnings = {}
     for y, amt in screen_table("#gains")[1:]:
-        earnings[y] = float(amt.replace(" ", "").replace(" ", "").replace(",", "."))
+        earnings[y] = money(amt)
     spouse = None if f["CONJOINT"] == "*AUCUN*" else {"name": f["CONJOINT"].title(), "dob": iso(f["DATE NAISS CONJ"])}
     goto(f"{LEGACY}/mbr/emploi?MBRNO={no}")
     e = {k: v for k, v in screen_table("#emploi")}
@@ -80,7 +98,7 @@ def read_member(no):
     return {"member_no": f["NO PARTICIPANT"], "given": f["PRENOM"].title(), "surname": f["NOM"].title(),
             "sex": f["SEXE"], "dob": iso(f["DATE NAISS (JJMMAAAA)"]), "joined": iso(f["DATE ADHESION (JJMMAAAA)"]),
             "lang": f["LANGUE"].lower(), "email": f["COURRIEL"], "spouse": spouse, "earnings": earnings,
-            "employment_last_day": last_day}
+            "employment_last_day": last_day, "year_end": year_end}
 
 
 def find_case(ref):

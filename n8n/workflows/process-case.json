@@ -382,31 +382,87 @@
   },
   {
    "parameters": {
-    "conditions": {
-     "options": {
-      "caseSensitive": true,
-      "leftValue": "",
-      "typeValidation": "strict",
-      "version": 2
-     },
-     "conditions": [
+    "rules": {
+     "values": [
       {
-       "id": "Clean?",
-       "leftValue": "={{ $json.route }}",
-       "rightValue": "clean",
-       "operator": {
-        "type": "string",
-        "operation": "equals"
-       }
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "Route-enter",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "enter",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "enter"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "Route-queue",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "queue",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "queue"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "Route-send",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "send",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "send"
       }
-     ],
-     "combinator": "and"
+     ]
     },
     "options": {}
    },
-   "name": "Clean?",
-   "type": "n8n-nodes-base.if",
-   "typeVersion": 2.2,
+   "name": "Route",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
    "position": [
     2020,
     300
@@ -471,31 +527,63 @@
   },
   {
    "parameters": {
-    "conditions": {
-     "options": {
-      "caseSensitive": true,
-      "leftValue": "",
-      "typeValidation": "strict",
-      "version": 2
-     },
-     "conditions": [
+    "rules": {
+     "values": [
       {
-       "id": "Approved?",
-       "leftValue": "={{ $json.state }}",
-       "rightValue": "approved",
-       "operator": {
-        "type": "string",
-        "operation": "equals"
-       }
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "After review-enter",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "enter",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "enter"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "After review-send",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "send",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "send"
       }
-     ],
-     "combinator": "and"
+     ]
     },
     "options": {}
    },
-   "name": "Approved?",
-   "type": "n8n-nodes-base.if",
-   "typeVersion": 2.2,
+   "name": "After review",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
    "position": [
     2900,
     520
@@ -798,14 +886,14 @@
    "main": [
     [
      {
-      "node": "Clean?",
+      "node": "Route",
       "type": "main",
       "index": 0
      }
     ]
    ]
   },
-  "Clean?": {
+  "Route": {
    "main": [
     [
      {
@@ -817,6 +905,13 @@
     [
      {
       "node": "Queue for the reviewer",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Prepare mail",
       "type": "main",
       "index": 0
      }
@@ -849,18 +944,25 @@
    "main": [
     [
      {
-      "node": "Approved?",
+      "node": "After review",
       "type": "main",
       "index": 0
      }
     ]
    ]
   },
-  "Approved?": {
+  "After review": {
    "main": [
     [
      {
       "node": "Enter in the old system (screens)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Prepare mail",
       "type": "main",
       "index": 0
      }

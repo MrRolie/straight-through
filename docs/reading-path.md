@@ -26,11 +26,12 @@ short videos, six stills and the two statements as mailed.
    cannot price (no usage, or a model it has no price for) is booked at the worst case and halts it, because a
    cap that reads such an answer as free could never fire. `tests/test_gateway.py` drives it against a fake
    provider.
-6. **`n8n/build_workflows.py`** and **`n8n/workflows/`**: the three workflows. *Intake* turns mail and form
+6. **`n8n/build_workflows.py`** and **`n8n/workflows/`**: the four workflows. *Intake* turns mail and form
    submissions into cases; a form's fields go to the desk directly, and only a non-empty comment box reaches the
    model. *Process case* asks the desk for the case's next step and starts there, so any case can resume after an
-   outage or a reviewer's wait. *Error path* marks the failed case. The workflow files are written by the builder
-   and imported by `scripts/up.sh`. The statement is mailed only after the desk records that mailing began, so
+   outage or a reviewer's wait. *Error path* marks the failed case. *Recompute* asks the desk each morning which
+   estimated statements are due a year-end recompute and hands each case to *Process case* (stop 15). The
+   workflow files are written by the builder and imported by `scripts/up.sh`. The statement is mailed only after the desk records that mailing began, so
    running a failed case again cannot mail twice without saying so.
 7. **`services/desk/desk.py`**: the case register.
    - It owns each case's state, and each step is accepted only from the state it expects (HTTP 409 otherwise), so
@@ -129,8 +130,8 @@ short videos, six stills and the two statements as mailed.
       purchasing policy (58(11)) and the member's rights to the data used and the plan's documents (Act ss. 113,
       114). The retirement statement (`statement()` in `desk.py`) also gives the survivor amount (58(4)(c.2)) and
       the spouse's waiver (Act s. 88.1) where there is a spouse, and, when a final-average-earnings year was not yet
-      complete at the request, that the pension is an estimate confirmed after that year's last pay (plan 2.4, R30;
-      `estimated_years` in `calc.assess`). Not built yet: the recomputation once that year closes.
+      marked final in the old system, that the pension is an estimate confirmed after that year's last pay (plan 2.4,
+      R30; `calc.estimated_years`, R36). The recomputation once that year closes is stop 15.
     - **`n8n/build_workflows.py`**: a second form (termination), the termination entry in the old system, and the
       robot's own error text carried to the case. `tests/test_workflows.py` fails when the export differs from the
       build (the spike's failure).
@@ -171,3 +172,49 @@ short videos, six stills and the two statements as mailed.
       failing. Agreement cannot catch an error both copies share, so one test also checks each side against the page:
       an answer within 90 days of the statement is in the first window, even where the cutoff window holds it too.
       The known limits are in section 12.10.
+15. **The year-end recompute of an estimated pension (version 2.1).** Read the last section of
+    `docs/worked-examples.md`, "Year-end recompute", first: the specification and readings R31 to R36, approved by the
+    author on 2026-12-01, each as recommended (R36 built: a year is an estimate until the old system marks it final).
+    - **`members/generate.py`** `year_end`: the payroll's year-end file, invented and seeded per member so that
+      members 1 to 500 are unchanged (`tests/test_recompute.py` checks their hash). It gives the base salary paid, a
+      bonus apart, and the reason (leave, a raise paid back, nothing), and leaves a few members out.
+    - **`services/legacy/legacy.py`** screen 04 and F10, **`services/bot/bot.py`** `read_member`: the old system
+      posts the year-end file for a whole year at once, and the robot reads the year-end screen into the record
+      (`year_end`). The desk never reads the payroll file itself: a figure counts only once the old system shows it.
+    - **`services/desk/readings.py`**, R31 to R36: one named setting each, as for the election.
+    - **`calc.estimated_years`** (R36): which years are an estimate, from the year-end screen the robot read (F10;
+      the simulated old system shows the years before the payroll file's year final), not from the calendar; a record
+      without that screen makes every year an estimate. A mark counts only when it is True and shows the earnings
+      screen's figure to the cent (`mark_disagrees`; else an estimate, and the reviewer sees both figures), and the
+      robot reads F10 before F8 (`services/bot/bot.py`, tested against the simulated old system's own pages in
+      `RobotReadsTheYearEnd`). `desk.retirement_rows` words the Estimate row for a year that
+      is over but not final; `tests/golden/retirement-estimate-november-*.html`, written with the code before R36,
+      shows the November statement unchanged. `verify/year_end.open_years` says the same from the plan sentence.
+    - **`services/desk/recompute.py`**: when a year counts as closed, the payments made at the estimate (`recount`:
+      the reviewer's page and the unmailed statement are counted to the desk's day, `desk.shown`; an approval carries
+      the count it saw and is refused once a payment has been made since; a payment between approval and mailing sends
+      the case back to the reviewer, so what is approved is what is mailed), the s. 163.1
+      offset (its limit cut to the cent, never rounded up past the Act's ceiling), the check (`assess`) and the two
+      documents (the revised statement, the confirmation). `assess` is
+      reached from `calc.assess`, so the checks every request goes through run first. It recomputes from the record
+      the statement used with only the estimated years' earnings replaced, so a change elsewhere in the record (a
+      corrected date of birth, another year's earnings) is a reason for the reviewer and never a silent new amount.
+    - **`services/desk/desk.py`**: `recompute_scan` opens one case per due statement, under a request id built from
+      the statement's reference and years, so a second scan or a resumed run finds it instead of opening another; an
+      overdue final figure opens an alert case apart (no approve control), so the recompute itself keeps waiting.
+      `reconcile_recompute` fails while a due statement has no recompute or an overdue one has no alert. `expected`
+      lets only a confirmation be mailed with no entry in the old system; every other case is mailed only once
+      entered, whatever `next_step` says. `today()` is the one legal "today",
+      settable only when the desk runs with `DESK_CLOCK_SETTABLE=1` (the end-to-end run). The retirement statement is
+      split into `retirement_rows` so that the revised statement reuses its lines; `tests/golden/` shows the first
+      statement unchanged.
+    - **`n8n/build_workflows.py`**: the *Recompute* workflow (a Schedule Trigger at 06:00 and a webhook for tests),
+      and *Process case*'s two IF nodes replaced by switches on the desk's next step (enter, queue, send).
+    - **`verify/year_end.py`** writes the payments, the offset and the recompute again from the specification, on the
+      separate calculator's own pension (`verify/oracle.py`). `tests/test_recompute.py` compares the two over 7,134
+      cases: each member in the payroll file at two retirement dates and three recompute days (one of its own,
+      through 2028), and, on groups of 120 members, a long unpaid leave counted late, two estimated years, pensions
+      that started in 2026, a base salary a few cents off the rate (the annual moves, the monthly not) and R31's
+      fixed date; each case is counted again 1 to 75 days later. Every branch of the s. 163.1 limit occurs; seven
+      mutants fail it; the hand-worked example R and three s. 163.1 figures worked by hand are checked against both. Agreement cannot catch an error both copies share, and the same
+      session wrote both: the hand-worked figures are the check on the page.

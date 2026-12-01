@@ -4,13 +4,15 @@ Every person here is invented. Names are drawn from short lists of common given
 names and surnames, so a combination may match some real person by chance, but
 none is chosen to.
 
-Outputs (JSON): the members the old system is seeded with, and the requests that
-arrive at the desk, each with the truth it was generated from (the label).
+Outputs (JSON): the members the old system is seeded with, and the payroll's year-end
+file for 2026 (`payroll_year_end`, FICTIONAL), which the old system posts once the year
+closes. The labelled requests are written by labelled/generate.py from these members.
 """
 import argparse
 import json
 import random
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 
 GIVEN_F = ["Sophie", "Isabelle", "Nathalie", "Chantal", "Julie", "Martine", "Karen", "Linda", "Annie", "Josée"]
 GIVEN_M = ["Daniel", "Michel", "Stéphane", "Luc", "Patrick", "Robert", "Alain", "Kevin", "Marc", "Denis"]
@@ -67,6 +69,42 @@ def first_of_next_month(d):
     return date(d.year + (d.month == 12), d.month % 12 + 1, 1)
 
 
+# The payroll's year-end file for 2026 (FICTIONAL): the base salary actually paid in the year, which the old system
+# posts once the year's last pay is in (plan 2.4, R30). Each member's facts come from a random stream of their own,
+# so the members above, drawn from the main stream, are exactly as before.
+YEAR_END, LAST_PAY = 2026, "2026-12-24"
+WORKING_DAYS = 261                                         # Monday to Friday in 2026
+
+
+def cents(x):
+    return float(Decimal(str(x)).quantize(Decimal("0.01"), ROUND_HALF_UP))
+
+
+def year_end(seed, m):
+    """What the payroll paid member `m` in YEAR_END, against the annual base salary on record (m["earnings"]). Most
+    members were paid exactly that salary; some had a raise granted late and paid back to an earlier month, some
+    unpaid leave, a few both; a bonus is paid outside base salary and is not pensionable (plan 2.3). A few members are
+    missing from the file (a payroll correction still pending). None for a member not in the file."""
+    rng = random.Random(f"year-end/{seed}/{YEAR_END}/{m['member_no']}")
+    rate = Decimal(str(m["earnings"][str(YEAR_END)]))
+    u = rng.random()
+    if u < 0.03:
+        return None
+    paid, why = rate, []
+    if 0.73 <= u < 0.85 or u >= 0.97:
+        pct, month = Decimal(rng.randint(15, 40)) / 1000, rng.randint(1, 11)
+        paid += rate * pct * (13 - month) / 12
+        why.append(f"raise of {pct * 100:.1f}% granted in December, paid back to {month:02d}/{YEAR_END}")
+    if 0.85 <= u:
+        days = rng.randint(3, 40)
+        paid -= rate * days / WORKING_DAYS
+        why.append(f"{days} days of unpaid leave")
+    bonus = cents(rng.randint(10, 80) * 100) if 0.58 <= u < 0.73 else 0.0
+    if bonus:
+        why.append("a bonus paid outside base salary (not pensionable, plan 2.3)")
+    return {"base_paid": cents(paid), "bonus": bonus, "why": "; ".join(why) or "paid the base salary on record"}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=20261125)
@@ -79,9 +117,12 @@ def main():
     a = ap.parse_args()
     rng = random.Random(a.seed)
     members = [member(rng, i) for i in range(1, a.members + 1)]
+    rows = {m["member_no"]: y for m in members if (y := year_end(a.seed, m))}
+    payroll = {"_fictional": "FICTIONAL: invented payroll figures for the invented members; no real person or employer.",
+               "year": YEAR_END, "last_pay": LAST_PAY, "members": rows}
     with open(a.out, "w", encoding="utf-8") as f:
-        json.dump({"_fictional": "Invented members; no real person.", "seed": a.seed, "members": members},
-                  f, ensure_ascii=False, indent=1)
+        json.dump({"_fictional": "Invented members; no real person.", "seed": a.seed, "members": members,
+                   "payroll_year_end": payroll}, f, ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":

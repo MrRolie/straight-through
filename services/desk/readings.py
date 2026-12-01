@@ -1,4 +1,6 @@
-"""The readings the member's election rests on, in one place: R19 to R28 of docs/termination.md section 12.
+"""The readings the member's election rests on, in one place: R19 to R28 of docs/termination.md section 12. Below
+them, the year-end recompute's R31 to R36 (approved by the author on 2026-12-01; docs/worked-examples.md, "Year-end
+recompute").
 
 Approved by the author on 2026-12-01 (the author's card: every reading accepted as drafted, plan 9.13 adopted, and
 every election goes to the reviewer). Each setting below is one reading, named by its R number; a later ruling is a
@@ -59,6 +61,67 @@ REFUND_FORMULAS = (
 # with no stop and no flag go out untouched (in practice a "keep" from the form). Before False is used, the desk
 # must re-check the stops at entry: today it re-checks them only when the reviewer decides (section 12.10).
 EVERY_ELECTION_TO_REVIEW = True
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The year-end recompute of an estimated retirement pension (plan 2.4, R30): readings R31 to R36, approved by the
+# author on 2026-12-01 (the author's card: R31 "Final mark, alert at 45 days (Recommended)", R32 and R35 "Mail a
+# short confirmation (Recommended)", R33 and R34 "Accept as drafted (Recommended)", the s. 163.1 reading of the
+# amount to be recovered and every change to the reviewer included; R36 "Estimate until the final mark
+# (Recommended)", built in calc.estimated_years). Drafted by the project the same day (docs/worked-examples.md,
+# "Year-end recompute"); the ruling changed no setting.
+# Each setting is one reading; a different ruling is a one-line change here plus its tests (tests/test_recompute.py)
+# and the separate calculator's copy (verify/year_end.py), whose agreement test fails until both say the same.
+
+# R31 (approved 2026-12-01): when an estimated year counts as closed. "final_mark": the Québec calendar year is over AND the
+# old system's year-end screen (F10) marks the year final, i.e. the payroll's last pay is posted; the figure used is
+# the base salary paid shown there. "fixed_date": on FIXED_CLOSE (month, day) of the next year, with the earnings on
+# record that day, final mark or not. With "final_mark", a year over for FINAL_FIGURE_OVERDUE_DAYS with no final mark
+# raises an alert to the reviewer; the recompute keeps waiting for the figure.
+YEAR_CLOSED_BY = "final_mark"
+FIXED_CLOSE = (1, 31)
+FINAL_FIGURE_OVERDUE_DAYS = 45
+
+# R32 (approved 2026-12-01): an unchanged amount. True: the member is mailed a short confirmation (the statement promised the
+# estimate would be "confirmed after the last pay"). False: the confirmation is only recorded on the desk.
+CONFIRM_UNCHANGED_BY_MAIL = True
+
+# R33 (approved 2026-12-01): a changed amount where payments were made at the estimate. Neither text read (the Act, CQLR c
+# R-15.1, and its regulation r. 6, cached copies) provides for a pension paid at an estimate; see the section cited.
+# ADJUST_FROM "retirement_date": the revised amount is the pension from its start, so each monthly payment made at the
+# estimate (one on the first of each month from the retirement date) is short or over by the monthly difference. The
+# payments are counted to the desk's day on the reviewer's page and the unmailed statement (recompute.recount,
+# desk.shown); an approval holds only for the count it saw, and a payment between approval and mailing sends the case
+# back to the reviewer, so the mailed adjustment counts every payment before the first at the revised amount, as
+# r. 6 s. 15.20 counts them; "next_payment": past payments stand and the revised amount applies from the next payment.
+# ARREARS_INTEREST_RATE None: no interest on the difference (no text read provides any for a pension's arrears).
+# Arrears are paid with the first payment at the revised amount, as r. 6 s. 15.20, third paragraph, provides for an
+# adjusted variable payment life pension (by analogy only; no text read sets it for this pension).
+# OVERPAYMENT_RECOVERY "offset_s163_1": an overpayment is a debt toward the pension fund, offset against the later
+# payments within Act s. 163.1's limit (each payment reduced by the greater of 25% of it and 1/12 of the amount to
+# recover, at most 50% of it; up to 100% with the member's written consent), the limit cut to the cent since the Act
+# sets a ceiling. "The amount to recover" is read as the debt when the deductions are set, so one limit holds to the
+# last payment (not what is still owed before each one); "reviewer": no schedule is drafted.
+ADJUST_FROM = "retirement_date"
+ARREARS_INTEREST_RATE = None
+OVERPAYMENT_RECOVERY = "offset_s163_1"
+OFFSET_SHARE, OFFSET_TWELFTH_CAP = "0.25", "0.50"            # Act s. 163.1 (1) and (2)
+
+# R34 (approved 2026-12-01): which changed amounts go to the reviewer. True sends them; False lets the revised statement go out
+# untouched (entered in the old system, then mailed). Any other reason (a record that changed, a legal check, the
+# s. 8504 cap) sends the case to the reviewer whatever these say.
+REVIEW_LOWER = True
+REVIEW_HIGHER = True
+
+# R35 (approved 2026-12-01): "unchanged" compares the amounts paid, to the cent: the monthly and the annual pension. A final
+# figure that moves the FAE but neither amount is unchanged.
+UNCHANGED_COMPARES = ("monthly", "annual")
+
+# R36 (approved 2026-12-01, "Estimate until the final mark (Recommended)"): a year counts as an estimate until the
+# old system marks it final (plan 2.4 as amended that day), read through the robot like the recompute's figure, not
+# from the calendar; a record without the year-end screen counts every year with earnings as an estimate. Built in
+# `calc.estimated_years`, no setting: a request received in January before the mark gets the Estimate row and is
+# recomputed like the others.
 
 
 def legal_date(instant):

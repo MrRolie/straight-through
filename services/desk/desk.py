@@ -12,6 +12,13 @@ A member's answer to a termination statement (an election, docs/termination.md s
 tied to the statement by the reference the statement prints; it is checked by election.assess, from calc.assess.
 Every legal date is the Québec calendar date (readings.py, R27).
 
+The year-end recompute of an estimated retirement pension (plan 2.4, R30; recompute.py) is a case of its own too,
+opened by /recompute/scan once the estimated years have closed, with the request id "recompute:<statement's
+reference>:<years>", so a second scan finds it instead of opening another. Its own states: awaiting_final (no final
+figure yet: the next scan looks again) and confirmed (unchanged, recorded only, R32). Its overdue alert (R31) is a
+third case, "recompute-overdue:...", so the recompute keeps waiting for the figure whatever the reviewer does.
+The desk's "today" can be set for a test run (POST /clock), only when DESK_CLOCK_SETTABLE=1.
+
 API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /intake                      register an arrival; says whether to process it
   GET  /cases/<id>                  the case, with next_step
@@ -28,6 +35,9 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /runs/current                the evaluation run new cases belong to (or none)
   POST /reconcile/mailbox           every desk-mailbox message maps to exactly one case
   POST /reconcile/queue             every case in review has a waiting n8n run, and back
+  POST /recompute/scan              open (or resume) the year-end recomputes that are due; the ids to process
+  POST /reconcile/recompute         every due statement has its recompute, every overdue one its alert
+  GET|POST /clock                   the desk's "today" (set only when DESK_CLOCK_SETTABLE=1)
   GET  /report/cases                every case, for the measurement harness
 """
 import base64
@@ -49,6 +59,7 @@ from urllib.parse import parse_qs, urlparse
 import calc
 import election
 import readings
+import recompute
 import termination
 import termination_statement
 
@@ -72,10 +83,15 @@ CSRF_SECRET = os.urandom(32)
 LOCK = threading.RLock()
 # Each step may only be recorded from the state it follows (compare-and-set): a second pass over the same
 # case, or a late retry, is refused instead of writing over the first.
+# Mailing follows the old system's entry for every case, except a confirmation that has nothing to enter (a
+# recompute whose amount is unchanged, R32): it is mailed straight from assessed when it went out untouched, or from
+# approved after the reviewer (`expected`).
 EXPECT = {"read": {"received"}, "member": {"read"}, "assess": {"looked_up"}, "queue": {"assessed"},
           "entered": {"assessed", "approved"}, "mailing": {"entered"}, "sent": {"mailing"}}
 ORDER = ["received", "read", "looked_up", "assessed", "in_review", "approved", "entered", "sent"]
-DONE = {"sent", "closed"}
+DONE = {"sent", "closed", "confirmed"}
+WAITING = {"in_review", "awaiting_final"}       # waiting for a person, or for the old system's final figure
+CLOCK_SETTABLE = os.environ.get("DESK_CLOCK_SETTABLE") == "1"
 
 
 def now():
@@ -84,8 +100,19 @@ def now():
 
 def arrival_date(instant=None):
     """The day the desk received a request, a legal date on every path (R27: the calendar date in Québec, never the
-    UTC date). `instant` is an aware datetime; None is now."""
-    return readings.legal_date(instant or datetime.now(timezone.utc))
+    UTC date). `instant` is an aware datetime; None is the desk's today (`today()`)."""
+    return readings.legal_date(instant) if instant else today()
+
+
+def today():
+    """The desk's day, the one function every legal "today" comes from (R27): the Québec calendar date, unless a test
+    run has set the desk's clock (POST /clock, only with DESK_CLOCK_SETTABLE=1). Leases and event times stay on the
+    real clock."""
+    if CLOCK_SETTABLE:
+        r = db().execute("SELECT v FROM settings WHERE k='today'").fetchone()
+        if r and r["v"]:
+            return date.fromisoformat(r["v"])
+    return readings.legal_date(datetime.now(timezone.utc))
 
 
 def first_event(cid, kind, last=False):
@@ -159,20 +186,65 @@ def get(cid):
     # statement reference) is read for its election fields; every other request with the measured prompt.
     c["model_kind"] = "election" if ((c["form_fields"] or {}).get("form") == "election"
                                      or (c["source"] == "email" and election.refs_in(c["model_text"]))) else "request"
+    if estimated(c):                     # derived from the recompute case, never stored on this one (plan 2.4, R30)
+        r = db().execute("SELECT id, state, route, json_extract(calc, '$.changed') AS changed FROM cases WHERE "
+                         "request_id=?", (recompute_id(c),)).fetchone()
+        c["estimate"] = {"recompute_case": r["id"], "state": r["state"], "route": r["route"],
+                         "changed": None if r["changed"] is None else bool(r["changed"])} if r else \
+            {"recompute_case": None, "due": recompute.due(c["calc"]["estimated_years"], today())}
     return c
+
+
+def estimated(c):
+    """A sent retirement statement whose pension is an estimate (plan 2.4, R30: `estimated_years`)."""
+    k = c.get("calc") or {}
+    return c.get("state") == "sent" and not k.get("kind") and bool(k.get("estimated_years"))
+
+
+def recompute_id(c, purpose="recompute"):
+    """The request id of the statement's year-end recompute (or its overdue alert): one per statement and years."""
+    return f"{purpose}:{c['ref']}:{'-'.join(map(str, c['calc']['estimated_years']))}"
+
+
+def expected(c, step):
+    """The states `step` may be recorded from for this case. Only a recompute adds states before an entry to
+    `mailing`: its confirmation (no_entry) from approved, or from assessed on the untouched "confirm" route; a revised
+    statement already entered and sent back to the reviewer (entered_as) from approved."""
+    k = c.get("calc") or {}
+    if step == "mailing" and k.get("kind") == "recompute" and k.get("no_entry"):
+        return EXPECT[step] | {"approved"} | ({"assessed"} if c.get("route") == "confirm" else set())
+    if step == "mailing" and k.get("kind") == "recompute" and k.get("entered_as"):
+        return EXPECT[step] | {"approved"}
+    if step == "entered" and k.get("entered_as"):
+        return set()                  # already entered in the old system: never entered twice, its number never replaced
+    return EXPECT[step]
+
+
+def shown(c):
+    """The case as the reviewer sees it and as its unmailed statement renders: a recompute's payments made at the
+    estimate, its adjustment and its offset counted to the desk's day (R33, `recompute.recount`), so the figures on
+    the page are the ones an approval today mails. A case being mailed or sent keeps the figures it was mailed with."""
+    k = c.get("calc") or {}
+    if k.get("kind") != "recompute" or c.get("state") in ("mailing", "sent"):
+        return c
+    return dict(c, calc=recompute.recount(k, today()))
 
 
 def next_step(c):
     s = c["state"]
     if s in DONE:
         return "done"
-    if s == "in_review":
+    if s in WAITING:
         return "wait"
     if s == "mailing":
         return "hold"          # the statement may already be out: a person decides before it is sent again
+    k = c.get("calc") or {}
+    # a confirmation has nothing to enter in the old system; a revised statement sent back to the reviewer after its
+    # entry (entered_as) is not entered twice
+    no_entry = bool(k.get("no_entry") or k.get("entered_as"))
     return {"received": "read", "read": "lookup", "looked_up": "assess",
-            "assessed": "enter" if c["route"] == "clean" else "queue",
-            "approved": "enter", "entered": "send"}.get(s, "done")
+            "assessed": {"clean": "enter", "confirm": "send"}.get(c["route"], "queue"),
+            "approved": "send" if no_entry else "enter", "entered": "send"}.get(s, "done")
 
 
 def update(cid, **kw):
@@ -240,6 +312,16 @@ def form_to_fields(f):
             "member_questions": None, "notes": None}
 
 
+def recompute_fields(c):
+    """A recompute's fields: the original request's own (checked again against the record read now, plan 8.3), its
+    questions and notes dropped (they were answered with the statement), with the statement's reference."""
+    f = c["form_fields"] or {}
+    r = db().execute("SELECT extracted FROM cases WHERE ref=?", (f.get("case_ref"),)).fetchone()
+    x = json.loads(r["extracted"]) if r and r["extracted"] else {}
+    return dict(x, request_type="recompute", purpose=f.get("purpose"), case_ref=f.get("case_ref"),
+                member_questions=None, notes=None)
+
+
 def election_ctx(cid, x):
     """What the desk holds about the statement an answer names (election.assess): the termination case carrying the
     reference, the day its statement was mailed (R27), and the other elections naming it."""
@@ -260,6 +342,12 @@ def assess_case(c):
     if x.get("request_type") == "election":
         # the answer's own statement is not a duplicate; other answers to it are weighed by election.assess
         others, ctx = [], election_ctx(c["id"], x)
+    elif x.get("request_type") == "recompute":
+        # the statement it recomputes is not a duplicate of it; the day is the desk's today, not the scan's
+        r = db().execute("SELECT id FROM cases WHERE ref=? AND id != ?", (x.get("case_ref"), c["id"])).fetchone()
+        orig = get(r["id"]) if r else None
+        ctx = {"original": orig, "mailed": first_event(orig["id"], "sent") if orig else None}
+        return calc.assess(x, c["member"], today(), c["source"], c["sender"], None, (), None, ctx)
     else:
         no = (c["member"] or {}).get("member_no") or x.get("member_no")
         others = [dict(r) for r in db().execute(
@@ -317,7 +405,8 @@ def reconcile_stalled(minutes):
     with LOCK:
         con = db()
         rows = con.execute("SELECT id, state, lease_exec, lease_until FROM cases WHERE state NOT IN "
-                           "('sent','closed','in_review') AND failed=0 AND updated < ?", (cutoff,)).fetchall()
+                           "('sent','closed','confirmed','in_review','awaiting_final') AND failed=0 AND updated < ?",
+                           (cutoff,)).fetchall()
         # A pass that holds a live lease is still working (a step can take several slow tries): not stalled.
         rows = [r for r in rows if not lease_live(dict(r))]
         for r in rows:
@@ -347,6 +436,110 @@ def reconcile_queue():
     con.commit()
     return not (orphaned or stray), {"in_review": len(review), "waiting_runs": len(waiting),
                                      "cases_without_run": orphaned, "runs_without_case": stray}
+
+
+# ---------- the year-end recompute (plan 2.4, R30; recompute.py) ----------
+
+def estimated_statements():
+    return [c for c in (get(r["id"]) for r in db().execute(
+        "SELECT id FROM cases WHERE state='sent' AND json_extract(calc, '$.kind') IS NULL ORDER BY id")) if estimated(c)]
+
+
+def open_case(con, rid, form_fields, day):
+    """A case the desk opens itself (no message, no form): source "recompute"."""
+    cur = con.execute(
+        "INSERT INTO cases (request_id, ref, run_id, source, sender, subject, text, form_fields, received, state, created, "
+        "updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        (rid, reference(rid), current_run(), "recompute", "", None, None, json.dumps(form_fields), day.isoformat(),
+         "received", now(), now()))
+    event(con, cur.lastrowid, "received", "recompute")
+    return cur.lastrowid
+
+
+def recompute_scan():
+    """Every sent retirement statement whose estimated years have all closed on the desk's day (R31, Québec calendar)
+    gets one recompute case, opened once (its request id is derived from the statement). Returns the ids n8n must
+    process: the new ones; those waiting for a final figure, set back to look the record up again; a failed one
+    (not mid-mailing), resumed as a duplicate arrival resumes it; one stuck at intake for a full lease. A recompute
+    still waiting past R31's overdue day also gets its alert case, opened once."""
+    d = today()
+    out = {"today": d.isoformat(), "process": [], "opened": [], "resumed": [], "rechecked": [], "alerts": [],
+           "not_due": []}
+    def take(x):
+        """An existing recompute or alert case: resumed, looked up again, or left as it is."""
+        age = time.time() - datetime.strptime(x["updated"], "%Y-%m-%dT%H:%M:%SZ").replace(
+            tzinfo=timezone.utc).timestamp()
+        if x["failed"] and x["state"] != "mailing":
+            # a case failed while in review has no waiting n8n run: it goes back to assessed and is queued again,
+            # as a re-drive does
+            state = "assessed" if x["state"] == "in_review" else x["state"]
+            con.execute("UPDATE cases SET failed=0, last_error=NULL, state=?, updated=? WHERE id=?",
+                        (state, now(), x["id"]))
+            event(con, x["id"], "resumed_by_scan", {"state": x["state"]})
+            out["resumed"].append(x["id"])
+        elif x["state"] == "awaiting_final" and not lease_live(x):
+            con.execute("UPDATE cases SET state='read', updated=? WHERE id=?", (now(), x["id"]))
+            event(con, x["id"], "recheck_final", d.isoformat())
+            out["rechecked"].append(x["id"])
+        elif x["state"] == "received" and not lease_live(x) and age > LEASE_SECONDS:
+            event(con, x["id"], "resumed_by_scan", {"state": x["state"]})
+            out["resumed"].append(x["id"])
+        else:
+            return                                       # in hand, waiting for the reviewer, or done
+        out["process"].append(x["id"])
+
+    with LOCK:
+        con = db()
+        for c in estimated_statements():
+            years = c["calc"]["estimated_years"]
+            if not recompute.due(years, d):
+                out["not_due"].append(c["id"])
+                continue
+            r = con.execute("SELECT * FROM cases WHERE request_id=?", (recompute_id(c),)).fetchone()
+            if r is None:
+                cid = open_case(con, recompute_id(c), {"form": "recompute", "purpose": "recompute",
+                                                       "case_ref": c["ref"], "years": years}, d)
+                out["process"].append(cid)
+                out["opened"].append(cid)
+                continue
+            r = dict(r)
+            k = json.loads(r["calc"] or "{}")
+            overdue = r["state"] == "awaiting_final" and k.get("overdue_on") and d >= date.fromisoformat(k["overdue_on"])
+            take(r)
+            a = con.execute("SELECT * FROM cases WHERE request_id=?", (recompute_id(c, "recompute-overdue"),)).fetchone()
+            if a is not None:
+                take(dict(a))
+            elif overdue:                                # R31: the alert, a case apart, opened once
+                aid = open_case(con, recompute_id(c, "recompute-overdue"), {"form": "recompute", "purpose": "overdue",
+                                                                            "case_ref": c["ref"], "years": years}, d)
+                out["process"].append(aid)
+                out["alerts"].append(aid)
+        event(con, 0, "recompute_scan", {k: v for k, v in out.items() if k != "not_due"} | {"not_due": len(out["not_due"])})
+        con.commit()
+    return out
+
+
+def reconcile_recompute():
+    """Every statement whose estimated years have closed has its recompute case, and every recompute waiting past
+    R31's overdue day has its alert: a statement the scan never reached, or an alert never raised, is a lost case."""
+    d, con = today(), db()
+    missing, unalerted, states = [], [], {}
+    for c in estimated_statements():
+        if not recompute.due(c["calc"]["estimated_years"], d):
+            continue
+        r = con.execute("SELECT * FROM cases WHERE request_id=?", (recompute_id(c),)).fetchone()
+        if not r:
+            missing.append(c["id"])
+            continue
+        states[r["state"]] = states.get(r["state"], 0) + 1
+        k = json.loads(r["calc"] or "{}")
+        if r["state"] == "awaiting_final" and k.get("overdue_on") and d >= date.fromisoformat(k["overdue_on"]) \
+                and not con.execute("SELECT 1 FROM cases WHERE request_id=?",
+                                    (recompute_id(c, "recompute-overdue"),)).fetchone():
+            unalerted.append(r["id"])
+    ok = not (missing or unalerted)
+    return ok, {"today": d.isoformat(), "recompute_states": states, "due_without_recompute": missing,
+                "overdue_without_alert": unalerted}
 
 
 def reconcile_queue_at_start():
@@ -399,6 +592,8 @@ def drafted(c):
     k = c.get("calc")
     if k and k.get("kind") == "election":            # an election with a stop has nothing to send (section 12.4)
         return election.drafted(k)
+    if k and k.get("kind") == "recompute":           # an alert or a stop has nothing to send
+        return recompute.drafted(k)
     return bool(k) and (k.get("kind") != "termination" or k.get("low") is not None or bool(k.get("immediate")))
 
 
@@ -406,11 +601,16 @@ def filename(c):
     k = c.get("calc") or {}
     if k.get("kind") == "election":
         return f"{'notice' if k.get('choice') == 'refund' else 'confirmation'}-{c['id']}.pdf"
+    if k.get("kind") == "recompute":
+        return f"{'revised-statement' if k.get('changed') else 'confirmation'}-{c['id']}.pdf"
     return f"statement-{c['id']}.pdf"
 
 
 def subject(c, fr):
     k = c.get("calc") or {}
+    if k.get("kind") == "recompute":
+        return ((("Votre relevé de rente de retraite révisé" if fr else "Your revised retirement pension statement")
+                 if k.get("changed") else ("Confirmation de votre rente" if fr else "Confirmation of your pension")))
     if k.get("kind") == "election" and k.get("choice") == "refund":
         return "Avis : votre remboursement, vos instructions" if fr else "Notice: your refund, your instructions"
     if k.get("kind") == "election":
@@ -421,6 +621,21 @@ def subject(c, fr):
 
 
 def mail_text(c, fr):
+    k = c.get("calc") or {}
+    if k.get("kind") == "recompute":
+        ys = ", ".join(map(str, k.get("years") or []))
+        if k.get("changed"):
+            return (f"Bonjour,\n\nLa dernière paie de {ys} est connue : votre rente a été recalculée avec vos gains "
+                    "définitifs. Le relevé révisé joint remplace l'estimation de votre relevé.\n\nRégime FICTIF, "
+                    "démonstration logicielle." if fr else
+                    f"Hello,\n\nThe last pay of {ys} is known: your pension has been recomputed with your final earnings. "
+                    "The attached revised statement replaces the estimate in your statement.\n\nFICTIONAL plan, "
+                    "software demonstration.")
+        return (f"Bonjour,\n\nLa dernière paie de {ys} est connue : vos gains définitifs donnent le même montant, votre "
+                "rente estimée est confirmée. Le document joint le confirme.\n\nRégime FICTIF, démonstration logicielle."
+                if fr else
+                f"Hello,\n\nThe last pay of {ys} is known: your final earnings give the same amount, so your estimated "
+                "pension is confirmed. The attached document confirms it.\n\nFICTIONAL plan, software demonstration.")
     if (c.get("calc") or {}).get("kind") == "election" and c["calc"].get("choice") == "refund":
         ref = c.get("ref") or "-"
         return (f"Bonjour,\n\nNous avons bien reçu votre demande de remboursement. L'avis joint vous demande comment le "
@@ -441,13 +656,10 @@ def mail_text(c, fr):
             if fr else "Hello,\n\nYour retirement pension statement is attached.\n\nFICTIONAL plan, software demonstration.")
 
 
-def statement(c):
-    m, k = c["member"], c["calc"]
-    if k.get("kind") == "election":
-        return election.render(c, page, money, first_event(c["id"], "mailing", last=True))
-    if k.get("kind") == "termination":
-        return termination_statement.render(c, page, money)
-    fr = m.get("lang") == "fr"          # the language on record; the model's guess of it proved unreliable
+def lang_tools(m):
+    """The statement's language tools: (fr, t, cur, cur4, n), from the language on record (the model's guess of it
+    proved unreliable)."""
+    fr = m.get("lang") == "fr"
 
     def t(f, e):
         return f if fr else e
@@ -456,6 +668,15 @@ def statement(c):
 
     def n(x, spec):
         return termination_statement.num(x, spec, fr)
+    return fr, t, cur, cur4, n
+
+
+def retirement_rows(m, k, extra=(), waiver=True, member_row=True):
+    """The retirement statement's rows for the calculation k. The year-end recompute's revised statement uses them
+    too, with its own rows after the form (`extra`), without the member row it prints itself, and without the
+    spouse's waiver once the pension's first payment is made: Act s. 88.1 lets the spouse revoke a waiver of the
+    s. 87, second paragraph, pension only before the first payment of the member's pension."""
+    fr, t, cur, cur4, n = lang_tools(m)
     pct = t(" %", "%")
     form = {"JS60": t("rente réversible à 60 % au conjoint, sans réduction", "joint and survivor, 60% to the spouse, unreduced"),
             "G060": t("rente viagère garantie 60 mois", "life pension guaranteed for 60 months")}[k["form"]]
@@ -475,14 +696,25 @@ def statement(c):
         (t("Rente annuelle", "Annual pension"), cur(k["annual"])),
         (t("Rente mensuelle", "Monthly pension"), f"<b>{cur(k['monthly'])}</b>"),
         (t("Forme (6)", "Form (6)"), form),
-    ]
-    if k.get("estimated_years"):                                      # plan 2.4, R30 (the author's card 2026-12-01)
-        ys = ", ".join(map(str, k["estimated_years"]))
-        rows.append((t("Estimation (2.4)", "Estimate (2.4)"),
-                     t(f"les gains de {ys} sont le salaire de base annuel au dossier, l'année n'étant pas encore entièrement "
-                       f"payée : cette rente est une estimation, confirmée après la dernière paie de {ys}",
-                       f"the earnings for {ys} are the annual base salary on record, as the year is not yet fully paid: "
-                       f"this pension is an estimate, confirmed after the last pay of {ys}")))
+    ][0 if member_row else 1:] + list(extra)
+    if k.get("estimated_years"):                      # plan 2.4, R30 (the author's cards 2026-12-01, R36 included)
+        after = k.get("estimated_after_year_end") or []
+        open_ys = ", ".join(str(y) for y in k["estimated_years"] if y not in after)
+        over_ys = ", ".join(map(str, after))
+        parts = []
+        if open_ys:                                   # the year not over when the request arrived: as it always read
+            parts.append(t(f"les gains de {open_ys} sont le salaire de base annuel au dossier, l'année n'étant pas encore "
+                           f"entièrement payée : cette rente est une estimation, confirmée après la dernière paie de {open_ys}",
+                           f"the earnings for {open_ys} are the annual base salary on record, as the year is not yet fully "
+                           f"paid: this pension is an estimate, confirmed after the last pay of {open_ys}"))
+        if over_ys:                                   # R36: over, but its final figure is not yet on record
+            parts.append(t(f"les gains de {over_ys} sont le salaire de base annuel au dossier, le chiffre définitif de la "
+                           f"paie de {over_ys} n'étant pas encore inscrit : cette rente est une estimation, confirmée "
+                           "lorsque ce chiffre sera inscrit",
+                           f"the earnings for {over_ys} are the annual base salary on record, as the final payroll figure "
+                           f"for {over_ys} is not yet on record: this pension is an estimate, confirmed once that figure "
+                           "is recorded"))
+        rows.append((t("Estimation (2.4)", "Estimate (2.4)"), t(" ; ", "; ").join(parts)))
     if k.get("survivor_annual") is not None:                          # plan 6.1, JS60 only
         rows += [
             (t("Rente du conjoint survivant (6.1 ; Loi, art. 87 ; r. 6, art. 58(4)c.2))",
@@ -496,7 +728,7 @@ def statement(c):
                "cette renonciation avant le premier versement de votre rente ; le comité vous indiquera alors la forme versée",
                "your spouse may waive the survivor pension by a statement to the committee, and may revoke the waiver "
                "before the first payment of your pension; the committee will then tell you the form paid")),
-        ]
+        ][:2 if waiver else 1]
     if k.get("s8503"):
         rows.append((t("Règlement de l'impôt sur le revenu, art. 8503(3)c)(ii)", "Income Tax Regulations s. 8503(3)(c)(ii)"),
                      t(f"respecté : plafond {cur(k['s8503']['limit_annual'])} ({k['s8503']['y_months']} mois)",
@@ -510,6 +742,21 @@ def statement(c):
                          f" at the four spread corners; rates of {k['s72']['rates_month']} (Statistics Canada table 10-10-0122-01); "
                          "mortality CPM2014, scale CPM-B (CIA)")))
     rows += termination_statement.member_rows(m, t, termination.plan_data().get("annuity_purchasing_policy"))
+    return rows
+
+
+def statement(c):
+    m, k = c["member"], c["calc"]
+    if k.get("kind") == "election":
+        return election.render(c, page, money, first_event(c["id"], "mailing", last=True))
+    if k.get("kind") == "termination":
+        return termination_statement.render(c, page, money)
+    if k.get("kind") == "recompute":                                  # plan 2.4 (R30): a new document
+        c = shown(c)                                                  # unmailed: counted to the desk's day (R33)
+        return recompute.render(c, page, money, lambda m, k, extra, waiver: retirement_rows(
+            m, k, extra=extra, waiver=waiver, member_row=False), lang_tools)
+    _, t, _, _, _ = lang_tools(m)
+    rows = retirement_rows(m, k)
     body = (f"<h1>{t('Relevé de rente de retraite', 'Retirement pension statement')}</h1>"
             f"<p>{t('Régime de retraite des employés salariés de Ferronnerie Val-Brume inc. (FICTIF)', 'Pension Plan for the Salaried Employees of Ferronnerie Val-Brume inc. (FICTIONAL)')}</p>"
             "<table>" + "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in rows) + "</table>"
@@ -546,6 +793,8 @@ class H(BaseHTTPRequestHandler):
         parts = p.strip("/").split("/")
         if p == "/health":
             return self.out(200, {"ok": True})
+        if p == "/clock":
+            return self.out(200, {"today": today().isoformat(), "settable": CLOCK_SETTABLE})
         if p == "/report/cases":
             ids = [r["id"] for r in db().execute("SELECT id FROM cases ORDER BY id")]
             return self.out(200, [get(i) for i in ids])
@@ -573,8 +822,12 @@ class H(BaseHTTPRequestHandler):
             c = get(int(parts[1]))
             if not c:
                 return self.html(404, "Not found", "<p>No such case.</p>")
+            c = shown(c)                                     # a recompute: counted to today, as an approval mails it
+            kc = c.get("calc") or {}
+            count = (f"<input type='hidden' name='count' value='{int(kc.get('payments_at_estimate') or 0)}'>"
+                     if kc.get("kind") == "recompute" else "")
             act = ("<form method='post' action='/queue/{0}/decide'><input type='hidden' name='csrf' value='{1}'>"
-                   "<p>Note: <input name='note' size='50'></p>"
+                   + count + "<p>Note: <input name='note' size='50'></p>"
                    + ("<button name='decision' value='approve'>Approve: enter and send</button> " if drafted(c) else
                       "<p>No statement drafted: answer by hand.</p>")
                    + "<button name='decision' value='reject'>Reject: answer by hand</button></form>").format(c["id"], csrf(c["id"])) \
@@ -590,6 +843,38 @@ class H(BaseHTTPRequestHandler):
                 if k.get("stops"):
                     stops = ("<div class='card'><b class='failed'>Approval is impossible</b><ul>"
                              + "".join(f"<li>{html.escape(x)}</li>" for x in k["stops"]) + "</ul></div>")
+            if k.get("kind") == "recompute":                 # plan 2.4 (R30): both amounts, and the statement mailed
+                if k.get("original_case"):
+                    stm += (f"<p>Recomputes the statement {html.escape(k.get('case_ref') or '')}: <a href='/queue/"
+                            f"{k['original_case']}'>retirement case #{k['original_case']}</a> · <a href='/cases/"
+                            f"{k['original_case']}/statement'>the statement the member received</a></p>")
+                if k.get("original") and k.get("monthly") is not None:
+                    stm += (f"<p><b>Statement mailed {html.escape(k.get('statement_mailed') or '-')}: "
+                            f"{money(k['original']['monthly'])} a month. Recomputed: {money(k['monthly'])} a month.</b> "
+                            + ("Approve enters the revised amount in the old system and mails the revised statement."
+                               if k.get("changed") and not k.get("entered_as") else
+                               f"Entered as {html.escape(k['entered_as'])}; approve mails the revised statement."
+                               if k.get("changed") else "Approve confirms the amount"
+                               + (" and mails the confirmation." if readings.CONFIRM_UNCHANGED_BY_MAIL else "."))
+                            + "</p>")
+                if k.get("changed") and k.get("payments_through"):
+                    o = k.get("offset")
+                    stm += (f"<p><b>Counted to {html.escape(k['payments_through'])} (today): {k['payments_at_estimate']} "
+                            f"payment(s) made at the estimate, adjustment {money(k['adjustment'])}"
+                            + (f"; offset {money(o['per_payment'])} a payment, {o['payments']} payment(s), the last "
+                               f"{money(o['last'])}" if o else "")
+                            + ".</b> These are the figures an approval today mails; a payment on the first of a month "
+                            "changes them, and an approval from an older page is refused.</p>")
+                if k.get("stops"):
+                    stops = ("<div class='card'><b class='failed'>Approval is impossible</b><ul>"
+                             + "".join(f"<li>{html.escape(x)}</li>" for x in k["stops"]) + "</ul></div>")
+            if c.get("estimate"):                            # a statement mailed with an estimate (plan 2.4, R30)
+                e = c["estimate"]
+                stm += (f"<p>An estimate (plan 2.4): year-end recompute <a href='/queue/{e['recompute_case']}'>case "
+                        f"#{e['recompute_case']}</a>, {html.escape(e['state'])}</p>" if e.get("recompute_case") else
+                        "<p>An estimate (plan 2.4): no recompute is open; "
+                        + ("its years have closed, so the next scan opens it.</p>" if e.get("due") else
+                           "its years have not closed yet (R31).</p>"))
             body = (f"<h1>Case #{c['id']}</h1><p><a href='/queue'>Queue</a> · <a href='/'>All cases</a></p>" + stops +
                     "<div class='card'><b>Why it needs a person</b><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in c["reasons"] or []) + "</ul></div>"
                     f"<div class='card'><b>Request ({c['source']}, {html.escape(c['sender'] or '')})</b><pre>{html.escape(c['model_text'] or json.dumps(c['form_fields'], ensure_ascii=False, indent=1))}</pre></div>"
@@ -631,6 +916,22 @@ class H(BaseHTTPRequestHandler):
         if p == "/reconcile/queue":
             ok, rep = reconcile_queue()
             return self.out(200 if ok else 409, {"ok": ok, **rep})
+        if p == "/recompute/scan":
+            return self.out(200, recompute_scan())
+        if p == "/reconcile/recompute":
+            ok, rep = reconcile_recompute()
+            return self.out(200 if ok else 409, {"ok": ok, **rep})
+        if p == "/clock":
+            if not CLOCK_SETTABLE:
+                return self.out(403, {"error": "the desk's clock is set only when DESK_CLOCK_SETTABLE=1 (a test run)"})
+            day = b.get("today")
+            if day is not None and not calc.d(day):
+                return self.out(400, {"error": "today must be YYYY-MM-DD, or null to follow the real clock"})
+            con = db()
+            con.execute("INSERT OR REPLACE INTO settings VALUES ('today', ?)", (day or "",))
+            event(con, 0, "clock_set", {"today": day})
+            con.commit()
+            return self.out(200, {"today": today().isoformat(), "set": bool(day)})
         if len(parts) == 3 and parts[0] == "queue" and parts[2] == "decide":
             return self.decide(int(parts[1]), b)
         if len(parts) != 3 or parts[0] != "cases" or not parts[1].isdigit():
@@ -647,17 +948,18 @@ class H(BaseHTTPRequestHandler):
                 return self.start(c, str(b.get("execution_id")))
             if step not in EXPECT:
                 return self.out(404, {"error": "unknown step"})
-            if c["state"] not in EXPECT[step] or c["failed"]:
+            if c["state"] not in expected(c, step) or c["failed"]:
                 con = db()
                 event(con, cid, "step_refused", {"step": step, "state": c["state"], "failed": c["failed"]})
                 con.commit()
-                return self.out(409, {"error": "state", "step": step, "expected": sorted(EXPECT[step]),
+                return self.out(409, {"error": "state", "step": step, "expected": sorted(expected(c, step)),
                                       "found": c["state"], "failed": bool(c["failed"])})
             if step == "read":
                 if b.get("fields"):     # the model sometimes writes "null" as a string; a string is not a fact
                     b["fields"] = {k: (None if isinstance(v, str) and v.strip().lower() in ("", "null", "none", "n/a") else v)
                                    for k, v in b["fields"].items()}
-                fields = form_to_fields(c["form_fields"]) if c["source"] == "form" else b.get("fields")
+                fields = (form_to_fields(c["form_fields"]) if c["source"] == "form" else
+                          recompute_fields(c) if c["source"] == "recompute" else b.get("fields"))
                 if c["source"] == "form" and b.get("fields"):        # the model read the comment box only
                     fields["member_questions"] = b["fields"].get("member_questions")
                     fields["notes"] = b["fields"].get("notes")
@@ -677,7 +979,11 @@ class H(BaseHTTPRequestHandler):
                 event(con, cid, "looked_up", {"status": status})
             elif step == "assess":
                 route, reasons, k = assess_case(c)
-                con = update(cid, route=route, reasons=reasons, calc=k, state="assessed")
+                # a recompute may wait for its final figure, be confirmed with nothing to send (R32), or be an alert
+                # whose figure has arrived; every other route is assessed, as before
+                state = {"wait": "awaiting_final", "confirmed": "confirmed", "dropped": "closed"}.get(route, "assessed")
+                con = update(cid, route=route, reasons=reasons, calc=k, state=state,
+                             **({"lease_exec": None} if state != "assessed" else {}))
                 event(con, cid, "assessed", route)
             elif step == "queue":
                 if c["route"] != "review":
@@ -690,8 +996,30 @@ class H(BaseHTTPRequestHandler):
                 con = update(cid, legacy_no=b.get("legacy_no"), state="entered")
                 event(con, cid, "entered", b)
             elif step == "mailing":
-                con = update(cid, state="mailing")
-                event(con, cid, "mailing")
+                kw = {}
+                if (c.get("calc") or {}).get("kind") == "recompute":       # R33: counted to the mailing day
+                    k = recompute.recount(c["calc"], today())
+                    approved = (c.get("decision") or {}).get("decision") == "approve"
+                    if approved and k["changed"] and k["monthly_difference"] \
+                            and k["payments_at_estimate"] != c["calc"]["payments_at_estimate"]:
+                        # a payment was made since the reviewer approved: the approved adjustment is no longer what
+                        # would be mailed. Back to the reviewer with the new count; the entry already made stands.
+                        k["entered_as"] = c.get("legacy_no") or k.get("entered_as")
+                        con = update(cid, state="assessed", route="review", calc=k, lease_exec=None,
+                                     reasons=(c.get("reasons") or []) + [
+                                         f"counted again on {k['payments_through']}: {k['payments_at_estimate']} payments "
+                                         f"made at the estimate since approval counted {c['calc']['payments_at_estimate']}; "
+                                         "the revised statement waits for a new approval (R33)"])
+                        event(con, cid, "recount_changed_since_approval",
+                              {"approved": c["calc"]["payments_at_estimate"], "now": k["payments_at_estimate"]})
+                        con.commit()
+                        return self.out(409, {"error": "recount", "detail": "a payment was made since the approval: "
+                                              "the case goes back to the reviewer"})
+                    if k != c["calc"]:
+                        kw["calc"] = k
+                con = update(cid, state="mailing", **kw)
+                event(con, cid, "mailing", {"recounted": {f: kw["calc"][f] for f in (
+                    "payments_at_estimate", "payments_through", "adjustment")}} if kw else "")
                 con.commit()
                 return self.out(200, self.mail(get(cid)))
             elif step == "sent":
@@ -811,6 +1139,15 @@ class H(BaseHTTPRequestHandler):
             if approved and not drafted(c):
                 return self.html(409, "Cannot approve", "<p>The desk drafted no statement for this case; it can only be "
                                  "answered by hand.</p>")
+            if approved and (c.get("calc") or {}).get("kind") == "recompute" and c["calc"].get("changed") \
+                    and c["calc"].get("monthly_difference"):        # (a change in the annual alone adjusts nothing)
+                # R33: what is approved is what is mailed. The page showed the payments counted to the day it was
+                # opened; a payment made since (the first of a month passed) changes the adjustment.
+                now_n = recompute.recount(c["calc"], today())["payments_at_estimate"]
+                if str(b.get("count")) != str(now_n):
+                    return self.html(409, "Figures changed", f"<p>Case #{cid}: the payments made at the estimate now "
+                                     f"count {now_n}, not what the page showed ({html.escape(str(b.get('count')))}). "
+                                     f"<a href='/queue/{cid}'>Reload it</a> and decide again.</p>")
             if approved and (c.get("calc") or {}).get("kind") == "election":
                 # The statement named may have changed while this answer waited (another election approved on it):
                 # the stops are checked again now, and approval stays impossible if one fires.
@@ -819,8 +1156,16 @@ class H(BaseHTTPRequestHandler):
                     return self.html(409, "Cannot approve", "<p>Approval is impossible now:</p><ul>" + "".join(
                         f"<li>{html.escape(x)}</li>" for x in (now_k or {}).get("stops") or ["no choice"]) + "</ul>")
             # Record the decision first, so the resumed run reads it; if the resume fails, the case is marked
-            # failed and can be re-driven from the decision (approved -> enter), never left silent.
-            con = update(cid, decision=decision, state="approved" if approved else "closed")
+            # failed and can be re-driven from the decision (approved -> enter), never left silent. An unchanged
+            # recompute approved where R32 only records it has nothing left to do: confirmed.
+            k = c.get("calc") or {}
+            state = "approved" if approved else "closed"
+            if approved and k.get("kind") == "recompute" and k.get("no_entry") and not readings.CONFIRM_UNCHANGED_BY_MAIL:
+                state = "confirmed"
+            kw = {}
+            if approved and k.get("kind") == "recompute":       # R33: the payments counted to the approval day
+                kw["calc"] = recompute.recount(k, today())
+            con = update(cid, decision=decision, state=state, **kw)
             event(con, cid, "decided", decision)
             con.commit()
             try:
@@ -828,7 +1173,7 @@ class H(BaseHTTPRequestHandler):
                 urllib.request.urlopen(urllib.request.Request(f"{N8N}/{path}", data=json.dumps(decision).encode(),
                                                               headers={"Content-Type": "application/json"}), timeout=30).read()
             except Exception as e:
-                con = update(cid, failed=1 if approved else 0, last_error=f"resume failed: {e}")
+                con = update(cid, failed=1 if state == "approved" else 0, last_error=f"resume failed: {e}")
                 event(con, cid, "resume_failed", str(e))
                 con.commit()
                 return self.html(502, "Resume failed", f"<p>Case #{cid}: decision recorded, but n8n did not resume it "
