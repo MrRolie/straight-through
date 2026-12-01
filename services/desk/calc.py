@@ -159,6 +159,9 @@ def calculate(member, ret):
         "annual": c(annual), "monthly": c(annual / 12),
         "capped_exact": float(capped), "annual_exact": float(annual),           # unrounded, for the legal checks
         "form": "JS60" if member.get("spouse") else "G060",                     # plan 6.1, 6.2
+        # plan 6.1: the spouse receives 60% of the pension, for r. 6 s. 58(4)(c.2)
+        "survivor_annual": c(annual * Fraction(3, 5)) if member.get("spouse") else None,
+        "survivor_monthly": c(annual * Fraction(3, 5) / 12) if member.get("spouse") else None,
         "ita_cap_annual": c(cap) if cap is not None else None,
         "ita_cap_binds": cap is None or x["normal"] > cap,
     }, []

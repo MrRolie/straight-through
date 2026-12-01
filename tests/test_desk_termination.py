@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from decimal import Decimal
 from datetime import date
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -135,6 +136,8 @@ class WorkedExamples(unittest.TestCase):
         self.assertEqual(k["earliest_start"], "2026-12-01")
         html = desk.statement({"member": m, "calc": k, "id": 1})
         self.assertIn("the first day of any month from 2026-12-01", html)
+        self.assertIn("the pension does not start by itself", html)            # plan 8.1 (card 2026-11-30)
+        self.assertIn("Your rights (Act ss. 113, 114)", html)
 
     def test_ends_that_do_not_bound(self):
         """Section 6: a 3530.06 branch that differs between the ends, or a high end above the low end's value,
@@ -422,6 +425,38 @@ class RetirementStatementLanguage(unittest.TestCase):
         self.assertIn("= 40.0833", en)
         self.assertIn("0.25%", en)
         self.assertNotIn("0,25", en)
+
+
+class RetirementStatementContents(unittest.TestCase):
+    """r. 6 s. 58(4)(c.2), (10), (11) and Act ss. 88.1, 113, 114 on the retirement statement (the author's card,
+    2026-11-30): the survivor amount is 60% of the annual pension (plan 6.1), the waiver line only where there is a
+    spouse, and the information used, the policy and the rights lines on every statement."""
+
+    def statement(self, member_no, ret):
+        import desk
+        m = dict(members()[member_no], lang="en")
+        k, _ = calc.calculate(m, ret)
+        return m, k, desk.statement({"member": m, "calc": k, "id": 1})
+
+    def test_with_a_spouse(self):
+        m = next(v for v in members().values() if v.get("spouse") and v["dob"] < "1965")
+        m, k, en = self.statement(m["member_no"], date(2027, 3, 1))
+        annual = Decimal(str(k["annual"]))
+        self.assertLessEqual(abs(Decimal(str(k["survivor_annual"])) - annual * Decimal("0.6")), Decimal("0.01"))
+        self.assertIn(f"60% of the pension: {k['survivor_annual']:,.2f} $ a year", en)
+        self.assertIn("Spouse's waiver (Act s. 88.1)", en)
+        self.assertIn(f"spouse born {m['spouse']['dob']}", en)
+        for line in ("Information used (r. 6 s. 58(10))", "the plan has none", "Your rights (Act ss. 113, 114)"):
+            self.assertIn(line, en)
+
+    def test_without_a_spouse(self):
+        m = next(v for v in members().values() if not v.get("spouse") and v["dob"] < "1965")
+        _, k, en = self.statement(m["member_no"], date(2027, 3, 1))
+        self.assertIsNone(k["survivor_annual"])
+        self.assertNotIn("Survivor pension", en)
+        self.assertNotIn("88.1", en.split("Numbers refer")[0])
+        self.assertIn("spouse none", en)
+        self.assertIn("Your rights (Act ss. 113, 114)", en)
 
 
 class RetirementOfADeferredMember(unittest.TestCase):

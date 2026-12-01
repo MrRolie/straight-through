@@ -124,7 +124,11 @@ short videos, six stills and the two statements as mailed.
       `drafted()` in `desk.py` decides whether the reviewer's screen offers approval: a range, or those options.
     - **`services/desk/termination_statement.py`**: the s. 113 statement, each line citing r. 6 s. 58 or the SOP
       3550 disclosure it answers. `render_immediate` is the s. 58(5) statement for a member past the cutoff: start
-      date, amount and reduction, the choices, and the items that are none for this plan.
+      date, amount and reduction, the choices, and the items that are none for this plan. `member_rows` holds the
+      lines every statement carries, the retirement statement included: the information used (58(10)), the annuity
+      purchasing policy (58(11)) and the member's rights to the data used and the plan's documents (Act ss. 113,
+      114). The retirement statement (`statement()` in `desk.py`) also gives the survivor amount (58(4)(c.2)) and
+      the spouse's waiver (Act s. 88.1) where there is a spouse.
     - **`n8n/build_workflows.py`**: a second form (termination), the termination entry in the old system, and the
       robot's own error text carried to the case. `tests/test_workflows.py` fails when the export differs from the
       build (the spike's failure).
