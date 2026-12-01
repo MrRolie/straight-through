@@ -418,7 +418,25 @@ def election_ctx(cid, x):
     rows = db().execute("SELECT id, state, calc FROM cases WHERE id != ? AND json_extract(calc, '$.kind') = 'election' "
                         "AND json_extract(calc, '$.case_ref') = ?", (cid, ref)).fetchall()
     return {"linked": linked, "mailed": first_event(linked["id"], "sent") if linked else None,
-            "elections": [{"id": o["id"], "state": o["state"], "choice": json.loads(o["calc"]).get("choice")} for o in rows]}
+            "elections": [{"id": o["id"], "state": o["state"], "choice": json.loads(o["calc"]).get("choice")} for o in rows],
+            "desk_texts": desk_texts(linked)}
+
+
+def desk_texts(linked):
+    """The desk's own words a member may paste into an answer without a quote mark (docs/termination.md 12.5): every
+    mail the desk sends, in both languages ("§" for a reference or a year), and the statement the answer names, as
+    rendered. The election's grounding leaves them out of the member's own words."""
+    kinds = [{"ref": "§", "calc": {"kind": "termination"}}, {"calc": {"kind": "election", "choice": "transfer"}},
+             {"ref": "§", "calc": {"kind": "election", "choice": "refund"}},
+             {"calc": {"kind": "recompute", "changed": True, "years": ["§"]}},
+             {"calc": {"kind": "recompute", "changed": False, "years": ["§"]}}, {"calc": {}}]
+    out = [mail_text(c, fr) for c in kinds for fr in (False, True)]
+    if linked and (linked.get("calc") or {}).get("kind") == "termination":
+        try:
+            out.append(statement(linked))
+        except (KeyError, TypeError, ValueError):          # a statement that cannot be drawn was never mailed
+            pass
+    return out
 
 
 def assess_case(c):
