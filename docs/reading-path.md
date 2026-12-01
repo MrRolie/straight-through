@@ -182,8 +182,10 @@ short videos, six stills and the two statements as mailed.
       posts the year-end file for a whole year at once, and the robot reads the year-end screen into the record
       (`year_end`). The desk never reads the payroll file itself: a figure counts only once the old system shows it.
     - **`services/desk/readings.py`**, R31 to R36: one named setting each, as for the election.
-    - **`services/desk/recompute.py`**: when a year counts as closed, the payments made at the estimate (`recount`,
-      called again at approval and at mailing, so the mailed adjustment is true on the day it is mailed), the s. 163.1
+    - **`services/desk/recompute.py`**: when a year counts as closed, the payments made at the estimate (`recount`:
+      the reviewer's page and the unmailed statement are counted to the desk's day, `desk.shown`; an approval carries
+      the count it saw and is refused once a payment has been made since; a payment between approval and mailing sends
+      the case back to the reviewer, so what is approved is what is mailed), the s. 163.1
       offset (its limit cut to the cent, never rounded up past the Act's ceiling), the check (`assess`) and the two
       documents (the revised statement, the confirmation). `assess` is
       reached from `calc.assess`, so the checks every request goes through run first. It recomputes from the record
@@ -201,8 +203,10 @@ short videos, six stills and the two statements as mailed.
     - **`n8n/build_workflows.py`**: the *Recompute* workflow (a Schedule Trigger at 06:00 and a webhook for tests),
       and *Process case*'s two IF nodes replaced by switches on the desk's next step (enter, queue, send).
     - **`verify/year_end.py`** writes the payments, the offset and the recompute again from the specification, on the
-      separate calculator's own pension (`verify/oracle.py`). `tests/test_recompute.py` compares the two over 2,756
-      cases (each member in the payroll file at two retirement dates and two recompute days, plus a long unpaid leave
-      counted late on 120 of them, each counted again 14 days later), where every branch of the s. 163.1 limit
-      occurs, and shows seven mutants failing; the hand-worked example R is checked against both. Agreement cannot catch an error both copies share, and the same
+      separate calculator's own pension (`verify/oracle.py`). `tests/test_recompute.py` compares the two over 7,134
+      cases: each member in the payroll file at two retirement dates and three recompute days (one of its own,
+      through 2028), and, on groups of 120 members, a long unpaid leave counted late, two estimated years, pensions
+      that started in 2026, a base salary a few cents off the rate (the annual moves, the monthly not) and R31's
+      fixed date; each case is counted again 1 to 75 days later. Every branch of the s. 163.1 limit occurs; seven
+      mutants fail it; the hand-worked example R and three s. 163.1 figures worked by hand are checked against both. Agreement cannot catch an error both copies share, and the same
       session wrote both: the hand-worked figures are the check on the page.

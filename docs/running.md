@@ -196,7 +196,8 @@ header `X-Desk-Token` carrying the token in `${ST_CONFIG}/webhook_token`. Scanni
   is called from a container on the internal network. Without the setting, `POST /clock` answers 403. The old
   system's own dates stay on the real clock.
 - **What comes out.** An unchanged amount is confirmed by mail with nothing entered in the old system. A changed one
-  waits in the queue with both amounts and the drafted revised statement; on approval the robot enters a dossier of
+  waits in the queue with both amounts and the drafted revised statement, its payments at the estimate counted to
+  the desk's day (an approval from a page opened before the first of a month is refused: reload it); on approval the robot enters a dossier of
   type M and the revised statement is mailed. An alert case has no approve control: reject it once the figure is
   dealt with by hand. `POST /reconcile/recompute` fails while a due statement has no recompute or an overdue one has
   no alert.

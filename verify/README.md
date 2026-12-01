@@ -394,28 +394,32 @@ record, the revised one with the estimated year's earnings replaced by the base 
 whether the amount changed, the monthly difference, the payments made at the estimate (`payments`: the first of each
 month from the retirement date up to and including the count day, `count_day`: the approval or the mailing, the
 recompute day when absent), the adjustment and, for an overpayment, the
-Act s. 163.1 offset (`offset`: each later payment reduced by the greater of 25% of it and 1/12 of the amount owed, at
-most 50% of it, cut to the cent since the Act sets a ceiling; the number of payments rounded up; the last takes what is left). It is named
+Act s. 163.1 offset (`offset`, written from the Act's text in its own words and in whole cents, not from the desk's
+formula: the most kept back from one payment is the larger of a quarter of it and a twelfth of the debt, the twelfth
+never above half the payment; each a most, so a part of a cent is never kept; the last payment keeps what is left). It is named
 `year_end` because `verify/` is put on the path first by the harness and must not shadow the desk's modules. Run
 its hand-worked cases with `python3 -I -m unittest discover -s verify -p 'test_year_end.py'`.
 
 **What it is worth.** The same agent session wrote this file, the desk's `services/desk/recompute.py` and the
 section it follows, after reading the desk's `calc.py` and this folder's `oracle.py`. Agreement
-(`tests/test_recompute.py`, `AgreesWithTheSeparateCalculator`, 2,756 cases: every generated member in the payroll
-file at two retirement dates and two recompute days, plus a long unpaid leave invented from the generated rate on 120
-of them and counted late, each case counted again 14 days later) shows the desk's code follows the page: the
+(`tests/test_recompute.py`, `AgreesWithTheSeparateCalculator`, 7,134 cases: every generated member in the payroll
+file at two retirement dates and three recompute days through 2028; on groups of 120 members, a long unpaid leave
+counted late, two estimated years, pensions that started in 2026, a base salary a few cents off the rate, and R31's
+fixed date; each case counted again 1 to 75 days later) shows the desk's code follows the page: the
 agreement test found the desk's rounding of the number of offset payments wrong (a Decimal floor division
 truncates) before the first commit of this code. It does not show the page is right: readings R31 to R36 are
 UNREVIEWED. The same test shows the comparison can fail: a desk that keeps the estimate, counts the bonus, drops the
 50% cap, drops the 1/12 of the debt, rounds the limit up, or never counts the payments again, and a calculator that
-counts payments from the month after the retirement date, each report differences. Where the offset is concerned
-the two sides share the formula and the rounding (cut to the cent), so agreement there shows a shared reading; a
-separate review first found the 1/12 and 50% branches never generated and the limit rounded up past the Act's
-ceiling. The hand-worked cases (`test_year_end.py`, example R of the section, and one case for each branch of the
-limit) are checked against the page, not against the desk.
+counts payments from the month after the retirement date, each report differences. A separate review found the
+1/12 and 50% branches never generated, the limit rounded up past the Act's ceiling, and this file's offset sharing
+the desk's formula; it is now written from the Act's text, and three figures worked by hand
+(`tests/test_recompute.py`, `Section1631ByHand`) check both sides. The two still share the reading of "the amount to
+be recovered" (the debt when the deductions are set) and of the rounding (never up). The hand-worked cases
+(`test_year_end.py`, example R of the section, and one case for each branch of the limit) are checked against the
+page, not against the desk.
 
 Its readings are its own copies, kept apart on purpose so that a ruling changed in one place only makes the
-agreement test fail: V33 (R33, payments from the retirement date; the s. 163.1 shares 25% and 50%) and V35 (R35,
+agreement test fail: V33 (R33, payments from the retirement date; s. 163.1 in `offset`'s own words) and V35 (R35,
 "unchanged" compares the monthly and the annual amount to the cent). Both UNREVIEWED. R31 and R32 (when the year
 closes, how an unchanged amount is confirmed) and R34 (what goes to the reviewer) decide routing, not amounts, and
 are tested on the desk only (`tests/test_recompute.py`, `Readings`).

@@ -85,17 +85,18 @@ CONFIRM_UNCHANGED_BY_MAIL = True
 # R-15.1, and its regulation r. 6, cached copies) provides for a pension paid at an estimate; see the section cited.
 # ADJUST_FROM "retirement_date": the revised amount is the pension from its start, so each monthly payment made at the
 # estimate (one on the first of each month from the retirement date) is short or over by the monthly difference. The
-# payments are counted to the day of the recompute for the draft, then again to the day the reviewer approves and the
-# day mailing begins (recompute.recount), so the mailed adjustment counts every payment before the first at the
-# revised amount, as r. 6 s. 15.20 counts them; "next_payment": past payments stand and the revised amount applies
-# from the next payment.
+# payments are counted to the desk's day on the reviewer's page and the unmailed statement (recompute.recount,
+# desk.shown); an approval holds only for the count it saw, and a payment between approval and mailing sends the case
+# back to the reviewer, so the mailed adjustment counts every payment before the first at the revised amount, as
+# r. 6 s. 15.20 counts them; "next_payment": past payments stand and the revised amount applies from the next payment.
 # ARREARS_INTEREST_RATE None: no interest on the difference (no text read provides any for a pension's arrears).
 # Arrears are paid with the first payment at the revised amount, as r. 6 s. 15.20, third paragraph, provides for an
 # adjusted variable payment life pension (by analogy only; no text read sets it for this pension).
 # OVERPAYMENT_RECOVERY "offset_s163_1": an overpayment is a debt toward the pension fund, offset against the later
 # payments within Act s. 163.1's limit (each payment reduced by the greater of 25% of it and 1/12 of the amount to
 # recover, at most 50% of it; up to 100% with the member's written consent), the limit cut to the cent since the Act
-# sets a ceiling; "reviewer": no schedule is drafted.
+# sets a ceiling. "The amount to recover" is read as the debt when the deductions are set, so one limit holds to the
+# last payment (not what is still owed before each one); "reviewer": no schedule is drafted.
 ADJUST_FROM = "retirement_date"
 ARREARS_INTEREST_RATE = None
 OVERPAYMENT_RECOVERY = "offset_s163_1"

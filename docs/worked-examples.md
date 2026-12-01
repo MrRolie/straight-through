@@ -169,16 +169,22 @@ payroll correction pending).
 
 With the pension already started, the revised amount is the pension from its start: each monthly payment made at
 the estimate, one on the first of each month from the retirement date, differs by the monthly difference d. The
-adjustment is n x d. The payments are counted to the day of the recompute for the draft, then again on the day the
-reviewer approves and again on the day mailing begins (`recompute.recount`), so the statement mailed counts every
-payment made before it and the next payment is the first at the revised amount, as r. 6 s. 15.20, third paragraph,
-counts them (below). The statement says the day it counts to ("made at the estimate to 2027-03-02").
+adjustment is n x d. The payments are counted to the desk's day wherever the figures are shown before mailing:
+the reviewer's page and the unmailed revised statement (`recompute.recount`). What the reviewer approves is what is
+mailed: the approval carries the count the page showed and is refused when a payment has been made since (the page
+is reloaded); a payment made between the approval and the mailing sends the case back to the reviewer with the new
+count, its old-system entry kept and not repeated. The statement mailed so counts every payment made before it, and
+the next payment is the first at the revised amount, as r. 6 s. 15.20, third paragraph, counts them (below). The
+statement says the day it counts to ("made at the estimate to 2027-02-03").
 
 - **Arrears** (d > 0): paid with the first payment at the revised amount, without interest.
 - **Overpayment** (d < 0): recovered by offset against the next payments within Act s. 163.1: each payment P is
   reduced by L = max(25% x P, min(D / 12, 50% x P)), cut to the cent (the Act sets a ceiling, so L is never
-  rounded up), D being the amount owed; ceil(D / L) payments, the last taking what is left. Section 163.1 allows up to the whole payment with the member's written
-  consent; the drafted statement does not assume it.
+  rounded up), D being the amount owed when the deductions are set; ceil(D / L) payments, the last taking what is
+  left. "The amount to be recovered" could also be read as what is still owed before each payment, which would
+  lower the limit as the debt falls; R33 reads it as the debt when the deductions are set, so one limit holds to
+  the last payment. Section 163.1 allows up to the whole payment with the member's written consent; the drafted
+  statement does not assume it.
 - A recompute before the retirement date has no payment to adjust.
 
 **What the law read says** (the cached Act, CQLR c R-15.1, and its regulation r. 6; nothing else was read; general
@@ -217,7 +223,7 @@ civil law on payments made in error was not read and is not cited):
 |---|---|---|---|
 | R31 | A year counts as closed once the Québec calendar year is over and the old system marks it final (the last pay posted). With no mark 45 days after the year ends, an alert goes to the reviewer and the recompute keeps waiting. | `YEAR_CLOSED_BY = "final_mark"`, `FINAL_FIGURE_OVERDUE_DAYS = 45` | `"fixed_date"`: closed on 31 January (`FIXED_CLOSE`) with the earnings on record that day, mark or not. If the payroll has not posted by then, the rate is taken as final and the estimate "confirmed". |
 | R32 | An unchanged amount is confirmed to the member by mail. | `CONFIRM_UNCHANGED_BY_MAIL = True` | `False`: recorded on the desk only (state `confirmed`). |
-| R33 | A changed amount applies from the retirement date; the payments made at the estimate are counted to the recompute day for the draft, then again to the approval and the mailing day; arrears paid with the next payment, no interest; an overpayment offset within s. 163.1, the limit cut to the cent. | `ADJUST_FROM = "retirement_date"`, `ARREARS_INTEREST_RATE = None`, `OVERPAYMENT_RECOVERY = "offset_s163_1"` | `"next_payment"` (past payments stand); `"reviewer"` (no offset drafted). |
+| R33 | A changed amount applies from the retirement date; the payments made at the estimate are counted to the desk's day on the reviewer's page and the unmailed statement, and an approval holds only for the count it saw; arrears paid with the next payment, no interest; an overpayment offset within s. 163.1, its limit set once from the debt when the deductions are set and cut to the cent. | `ADJUST_FROM = "retirement_date"`, `ARREARS_INTEREST_RATE = None`, `OVERPAYMENT_RECOVERY = "offset_s163_1"` | `"next_payment"` (past payments stand); `"reviewer"` (no offset drafted). |
 | R34 | Every changed amount goes to the reviewer, lower and higher. | `REVIEW_LOWER = True`, `REVIEW_HIGHER = True` | `False` for either: that direction is entered and mailed untouched. |
 | R35 | "Unchanged" compares the amounts paid to the cent: monthly and annual. A final figure that moves the FAE but neither amount is unchanged. | `UNCHANGED_COMPARES = ("monthly", "annual")` | add `"fae"`. |
 | R36 | Open, not built: a request received in January, before the final mark of the year just over. R30's calendar test (a year counts as an estimate when it is not before the year the request is received) treats that year as complete, so the statement is not marked as an estimate although the earnings on record may still be the salary rate. | none: the approved R30 line is unchanged | make R30's test the old system's final mark instead of the calendar. |
@@ -230,7 +236,8 @@ joined 1990-01-01, retiring 2027-01-01 (444 months; 64 years 11 months, unreduce
 37 x 1.3% x FAE: 62,000 gives 29,822.00 a year, 2,485.17 a month; 61,000 gives 29,341.00, 2,445.08. Recomputed on
 2027-01-20, one payment was made at the estimate: 40.09 overpaid. The s. 163.1 limit is 25% of 2,445.08 = 611.27,
 so it is deducted from the next payment. Approved on 2027-02-03, after the February payment, the count is two
-payments: 80.18 overpaid, still one deduction; mailed on 2027-03-02, three: 120.27. Paid 66,000 instead: 2,511.89 a month, 26.72 more; recomputed on
+payments: 80.18 overpaid, still one deduction; had mailing only begun on 2027-03-02, the case would go back to
+the reviewer at three: 120.27. Paid 66,000 instead: 2,511.89 a month, 26.72 more; recomputed on
 2027-03-01, three payments: 80.16 owed to the member.
 
 **The end-to-end run's members** (retiring 2027-01-01, statements mailed 2026-12-01, recomputed 2027-01-20, one
@@ -250,8 +257,7 @@ VB100002 304.28 overpaid (one deduction, limit 696.70), VB100057 17.46 owed.
 
 - The count assumes the payment after the mailing day is the first at the revised amount. The desk does not pay
   pensions and cannot check it; a revised amount that starts later in the payroll than the statement's mailing
-  leaves a payment out of the adjustment. The reviewer sees the draft counted to the recompute day; the figures
-  mailed may count more payments, and the case's events record each count.
+  leaves a payment out of the adjustment.
 - The desk does not pay pensions: "payments made" is a count of firsts of months from the retirement date, not a
   record. The old system's M dossier carries the revised amount and its own reference; nothing links it to the R
   dossier (as the election's X, D, B dossiers and the T dossier).
