@@ -207,12 +207,25 @@ def recompute_id(c, purpose="recompute"):
 
 
 def expected(c, step):
-    """The states `step` may be recorded from for this case. Only a recompute's confirmation (no_entry) adds the
-    states before an entry to `mailing`: approved, or assessed on the untouched "confirm" route."""
+    """The states `step` may be recorded from for this case. Only a recompute adds states before an entry to
+    `mailing`: its confirmation (no_entry) from approved, or from assessed on the untouched "confirm" route; a revised
+    statement already entered and sent back to the reviewer (entered_as) from approved."""
     k = c.get("calc") or {}
     if step == "mailing" and k.get("kind") == "recompute" and k.get("no_entry"):
         return EXPECT[step] | {"approved"} | ({"assessed"} if c.get("route") == "confirm" else set())
+    if step == "mailing" and k.get("kind") == "recompute" and k.get("entered_as"):
+        return EXPECT[step] | {"approved"}
     return EXPECT[step]
+
+
+def shown(c):
+    """The case as the reviewer sees it and as its unmailed statement renders: a recompute's payments made at the
+    estimate, its adjustment and its offset counted to the desk's day (R33, `recompute.recount`), so the figures on
+    the page are the ones an approval today mails. A case being mailed or sent keeps the figures it was mailed with."""
+    k = c.get("calc") or {}
+    if k.get("kind") != "recompute" or c.get("state") in ("mailing", "sent"):
+        return c
+    return dict(c, calc=recompute.recount(k, today()))
 
 
 def next_step(c):
@@ -223,7 +236,10 @@ def next_step(c):
         return "wait"
     if s == "mailing":
         return "hold"          # the statement may already be out: a person decides before it is sent again
-    no_entry = bool((c.get("calc") or {}).get("no_entry"))      # a confirmation: nothing to enter in the old system
+    k = c.get("calc") or {}
+    # a confirmation has nothing to enter in the old system; a revised statement sent back to the reviewer after its
+    # entry (entered_as) is not entered twice
+    no_entry = bool(k.get("no_entry") or k.get("entered_as"))
     return {"received": "read", "read": "lookup", "looked_up": "assess",
             "assessed": {"clean": "enter", "confirm": "send"}.get(c["route"], "queue"),
             "approved": "send" if no_entry else "enter", "entered": "send"}.get(s, "done")
@@ -723,6 +739,7 @@ def statement(c):
     if k.get("kind") == "termination":
         return termination_statement.render(c, page, money)
     if k.get("kind") == "recompute":                                  # plan 2.4 (R30): a new document
+        c = shown(c)                                                  # unmailed: counted to the desk's day (R33)
         return recompute.render(c, page, money, lambda m, k, extra, waiver: retirement_rows(
             m, k, extra=extra, waiver=waiver, member_row=False), lang_tools)
     _, t, _, _, _ = lang_tools(m)
@@ -792,8 +809,12 @@ class H(BaseHTTPRequestHandler):
             c = get(int(parts[1]))
             if not c:
                 return self.html(404, "Not found", "<p>No such case.</p>")
+            c = shown(c)                                     # a recompute: counted to today, as an approval mails it
+            kc = c.get("calc") or {}
+            count = (f"<input type='hidden' name='count' value='{int(kc.get('payments_at_estimate') or 0)}'>"
+                     if kc.get("kind") == "recompute" else "")
             act = ("<form method='post' action='/queue/{0}/decide'><input type='hidden' name='csrf' value='{1}'>"
-                   "<p>Note: <input name='note' size='50'></p>"
+                   + count + "<p>Note: <input name='note' size='50'></p>"
                    + ("<button name='decision' value='approve'>Approve: enter and send</button> " if drafted(c) else
                       "<p>No statement drafted: answer by hand.</p>")
                    + "<button name='decision' value='reject'>Reject: answer by hand</button></form>").format(c["id"], csrf(c["id"])) \
@@ -818,9 +839,19 @@ class H(BaseHTTPRequestHandler):
                     stm += (f"<p><b>Statement mailed {html.escape(k.get('statement_mailed') or '-')}: "
                             f"{money(k['original']['monthly'])} a month. Recomputed: {money(k['monthly'])} a month.</b> "
                             + ("Approve enters the revised amount in the old system and mails the revised statement."
+                               if k.get("changed") and not k.get("entered_as") else
+                               f"Entered as {html.escape(k['entered_as'])}; approve mails the revised statement."
                                if k.get("changed") else "Approve confirms the amount"
                                + (" and mails the confirmation." if readings.CONFIRM_UNCHANGED_BY_MAIL else "."))
                             + "</p>")
+                if k.get("changed") and k.get("payments_through"):
+                    o = k.get("offset")
+                    stm += (f"<p><b>Counted to {html.escape(k['payments_through'])} (today): {k['payments_at_estimate']} "
+                            f"payment(s) made at the estimate, adjustment {money(k['adjustment'])}"
+                            + (f"; offset {money(o['per_payment'])} a payment, {o['payments']} payment(s), the last "
+                               f"{money(o['last'])}" if o else "")
+                            + ".</b> These are the figures an approval today mails; a payment on the first of a month "
+                            "changes them, and an approval from an older page is refused.</p>")
                 if k.get("stops"):
                     stops = ("<div class='card'><b class='failed'>Approval is impossible</b><ul>"
                              + "".join(f"<li>{html.escape(x)}</li>" for x in k["stops"]) + "</ul></div>")
@@ -955,6 +986,21 @@ class H(BaseHTTPRequestHandler):
                 kw = {}
                 if (c.get("calc") or {}).get("kind") == "recompute":       # R33: counted again on the mailing day
                     k = recompute.recount(c["calc"], today())
+                    approved = (c.get("decision") or {}).get("decision") == "approve"
+                    if approved and k["changed"] and k["payments_at_estimate"] != c["calc"]["payments_at_estimate"]:
+                        # a payment was made since the reviewer approved: the approved adjustment is no longer what
+                        # would be mailed. Back to the reviewer with the new count; the entry already made stands.
+                        k["entered_as"] = c.get("legacy_no") or k.get("entered_as")
+                        con = update(cid, state="assessed", route="review", calc=k, lease_exec=None,
+                                     reasons=(c.get("reasons") or []) + [
+                                         f"counted again on {k['payments_through']}: {k['payments_at_estimate']} payments "
+                                         f"made at the estimate since approval counted {c['calc']['payments_at_estimate']}; "
+                                         "the revised statement waits for a new approval (R33)"])
+                        event(con, cid, "recount_changed_since_approval",
+                              {"approved": c["calc"]["payments_at_estimate"], "now": k["payments_at_estimate"]})
+                        con.commit()
+                        return self.out(409, {"error": "recount", "detail": "a payment was made since the approval: "
+                                              "the case goes back to the reviewer"})
                     if k != c["calc"]:
                         kw["calc"] = k
                 con = update(cid, state="mailing", **kw)
@@ -1079,6 +1125,14 @@ class H(BaseHTTPRequestHandler):
             if approved and not drafted(c):
                 return self.html(409, "Cannot approve", "<p>The desk drafted no statement for this case; it can only be "
                                  "answered by hand.</p>")
+            if approved and (c.get("calc") or {}).get("kind") == "recompute" and c["calc"].get("changed"):
+                # R33: what is approved is what is mailed. The page showed the payments counted to the day it was
+                # opened; a payment made since (the first of a month passed) changes the adjustment.
+                now_n = recompute.recount(c["calc"], today())["payments_at_estimate"]
+                if str(b.get("count")) != str(now_n):
+                    return self.html(409, "Figures changed", f"<p>Case #{cid}: the payments made at the estimate now "
+                                     f"count {now_n}, not what the page showed ({html.escape(str(b.get('count')))}). "
+                                     f"<a href='/queue/{cid}'>Reload it</a> and decide again.</p>")
             if approved and (c.get("calc") or {}).get("kind") == "election":
                 # The statement named may have changed while this answer waited (another election approved on it):
                 # the stops are checked again now, and approval stays impossible if one fires.

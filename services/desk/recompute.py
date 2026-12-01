@@ -186,14 +186,14 @@ def assess(x, member, today, reasons, ctx):
              adjust_from=readings.ADJUST_FROM, no_entry=not changed,
              entry_type="M" if changed else None, entry_date=ret.isoformat())
     k = recount(k, today)
-    n, adjustment = k["payments_at_estimate"], dec(k["adjustment"])
     if changed:
         both = (f"recomputed with the final earnings of {', '.join(map(str, years))}: {k1['monthly']:,.2f} a month "
                 f"({k1['annual']:,.2f} a year); the statement mailed {k['statement_mailed']} said {k0['monthly']:,.2f} "
                 f"a month ({k0['annual']:,.2f} a year)")
-        if n and adjustment:
-            both += (f"; {n} payment{'s' if n > 1 else ''} made at the estimate: "
-                     f"{'arrears owed to the member' if adjustment > 0 else 'overpaid'} {abs(adjustment):,.2f} (R33)")
+        if k["payments_at_estimate"] and k["adjustment"]:
+            # the count is not written here: it moves on the first of each month, and the reviewer's page and the
+            # statement show it counted to the desk's day (`recount`)
+            both += "; payments were made at the estimate: the adjustment (R33) is on the statement, counted to today"
         rule = readings.REVIEW_LOWER if lower else readings.REVIEW_HIGHER
         if rule:
             reasons.append(f"{'lower' if lower else 'higher'} amount, which goes to the reviewer (R34): {both}")

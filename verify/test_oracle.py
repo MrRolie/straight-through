@@ -278,9 +278,14 @@ class NoAmount(unittest.TestCase):
 
 
 class Figures(unittest.TestCase):
-    def test_2026_needs_2023_ympe(self):
+    def test_2025_needs_2022_ympe(self):
         with self.assertRaises(UnsupportedYear):
-            expected(m("1964-03-01", "2000-03-01"), "2026-03-01")
+            expected(m("1963-03-01", "2000-03-01", {"2022": 1, "2023": 1, "2024": 1}), "2025-03-01")
+
+    def test_2026_has_its_figures(self):
+        """2026: YMPE 2023-2025 (66,600, 68,500, 71,300) and the 2026 limit are supplied."""
+        r = expected(m("1964-03-01", "2000-03-01", {"2023": 60000, "2024": 61000, "2025": 62000}), "2026-03-01")
+        self.assertEqual(r["average_ympe"], "68800")
 
     def test_2028_needs_2028_db_limit(self):
         with self.assertRaises(UnsupportedYear):

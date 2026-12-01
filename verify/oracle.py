@@ -20,6 +20,7 @@ from fractions import Fraction
 # Published figures (Canada Revenue Agency, read from canada.ca on 2026-11-25), as supplied to this oracle.
 # Year's Maximum Pensionable Earnings.
 YMPE = {
+    2023: Decimal("66600"),         # supplied 2026-12-01 for 2026 retirements (the year-end recompute's spread)
     2024: Decimal("68500"),
     2025: Decimal("71300"),
     2026: Decimal("74600"),

@@ -46,7 +46,7 @@ class Offset(unittest.TestCase):
     def test_the_ceiling_is_never_passed(self):
         # payment 2,517.95: 25% = 629.4875, cut to 629.48 (half up, 629.49, would pass the Act's ceiling)
         self.assertEqual(recompute.offset(Decimal("100"), Decimal("2517.95")),
-                         {"per_payment": "629.48", "payments": 1, "last": "100"})
+                         {"per_payment": "629.48", "payments": 1, "last": "100.00"})
 
 
 class ExampleR(unittest.TestCase):

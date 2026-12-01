@@ -10,14 +10,13 @@ Python standard library only. Not actuarial advice.
 from __future__ import annotations
 
 from datetime import date
-from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 import oracle
 
 # Its own copies of the readings, kept apart on purpose: a ruling changed in one place only makes the agreement test
 # (tests/test_recompute.py) fail until both say the same.
 V33_FROM_RETIREMENT_DATE = True              # R33: each payment from the retirement date to the count day differs
-V33_OFFSET = (Decimal("0.25"), Decimal("0.50"))   # R33, Act s. 163.1 (1) and (2)
 V35_COMPARE = ("monthly", "annual")         # R35: the two amounts paid, to the cent
 
 
@@ -35,22 +34,33 @@ def payments(start: date, day: date) -> int:
     return n
 
 
-def _cents_down(x: Decimal) -> Decimal:
-    return x.quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+def _whole_cents(x) -> int:
+    """An amount of money as a whole number of cents (the amounts here are already to the cent)."""
+    return int((Decimal(str(x)) * 100).to_integral_value())
+
+
+def _money(cents: int) -> str:
+    return f"{cents // 100}.{cents % 100:02d}"
 
 
 def offset(owed: Decimal, payment: Decimal):
-    """V33, Act s. 163.1: each later payment reduced by the greater of 25% of it and 1/12 of the amount owed, at most
-    50% of it; the last payment takes what is left. The Act sets a ceiling: the limit is cut to the cent, never
-    rounded up."""
-    share, cap = V33_OFFSET
-    limit = _cents_down(max(payment * share, min(owed / 12, payment * cap)))
-    count, left = 0, owed
-    while left > 0:
-        count += 1
-        last = min(limit, left)
-        left -= last
-    return {"per_payment": str(limit), "payments": count, "last": str(last)}
+    """V33. The Act, s. 163.1, in this file's own words: from one pension payment, the committee may keep back, toward
+    a debt owed to the fund, as much as the larger of two amounts and no more (without the member's written consent):
+    (1) a quarter of that payment; (2) a twelfth of the amount to be recovered, but never above half of that payment.
+
+    Worked in whole cents. Each allowance is a most, so a part of a cent is never kept: a quarter of 251,795 cents is
+    62,948.75, of which 62,948 may be kept. "The amount to be recovered" is read as the debt when the deductions are
+    set (R33, as the page says), so the same most applies to every payment until the last, which keeps what is left."""
+    pay, debt = _whole_cents(payment), _whole_cents(owed)
+    quarter = pay // 4                                  # (1)
+    twelfth = min(debt // 12, pay // 2)                 # (2), with its ceiling
+    most = quarter if quarter >= twelfth else twelfth
+    if most <= 0:
+        return None
+    deductions = []
+    while sum(deductions) < debt:
+        deductions.append(min(most, debt - sum(deductions)))
+    return {"per_payment": _money(most), "payments": len(deductions), "last": _money(deductions[-1])}
 
 
 def expected_recompute(member: dict, retirement_date: str, final: dict, recompute_day: str,

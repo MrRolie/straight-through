@@ -21,13 +21,16 @@ Canada Revenue Agency figures, read from canada.ca on 2026-11-25:
 
 | Year | YMPE | Defined benefit limit |
 |---|---|---|
+| 2023 | 66,600 | (not needed) |
 | 2024 | 68,500 | 3,610.00 |
 | 2025 | 71,300 | 3,756.67 |
 | 2026 | 74,600 | 3,932.22 |
 | 2027 | 76,700 | 4,043.33 |
 
-**Supported retirement years: 2027 only.** A pension starting in year Y needs the YMPE for Y-3, Y-2 and Y-1
-(2.5) and the defined benefit limit for Y (4.2). Only Y = 2027 has all four. For any other year, a case that
+**Supported retirement years: 2026 and 2027.** A pension starting in year Y needs the YMPE for Y-3, Y-2 and Y-1
+(2.5) and the defined benefit limit for Y (4.2). Only Y = 2026 and 2027 have all four (the 2023 YMPE, from the same
+page, was supplied on 2026-12-01 so that the year-end recompute's agreement test can cover a pension that started in
+2026). For any other year, a case that
 reaches the amount calculation raises `UnsupportedYear`, a refusal and not a case outcome: the oracle never
 fills a figure it was not given. Cases stopped earlier by a gate that needs no figure (not the 1st, on or before
 joining, under 55, postponed; see "No amount") return normally in any year.
