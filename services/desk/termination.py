@@ -62,6 +62,11 @@ def normal_retirement_date(dob):
     return shift(date(dob.year + 65, dob.month, 1), 1)                       # plan 2.1
 
 
+def transfer_cutoff(nrd):
+    """The last termination date with a transfer right: NRD minus 10 years (Act s. 99; R3 as the author approved)."""
+    return date(nrd.year - 10, nrd.month, nrd.day)
+
+
 def reduction_months(dob, service, start):
     """plan 5.2, 5.3 and 9.3: points count age only after termination; complete months to the earlier end."""
     age = whole_months(dob, start)
@@ -167,7 +172,7 @@ def assess(member, last_day, received, accrued):
     """accrued: the plan's section 2 and 4 figures at the last day (calc.calculate). Returns (calc, reasons)."""
     dob = date.fromisoformat(member["dob"])
     nrd = normal_retirement_date(dob)
-    cutoff = date(nrd.year - 10, nrd.month, nrd.day)                         # s. 99; R3 as the author approved
+    cutoff = transfer_cutoff(nrd)
     exact = accrued["capped_fraction"]                                        # the rational pension (calc)
     annual = float(exact)
     k = {"kind": "termination", "termination_date": last_day.isoformat(), "valuation_date": last_day.isoformat(),

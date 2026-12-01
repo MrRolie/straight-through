@@ -5,7 +5,8 @@ real plan or employer. Nothing here is actuarial or legal advice.
 
 Approved by the author on 2026-11-25 (see `docs/worked-examples.md` for the choices made). In 5.3, "each complete month" counts whole months only.
 
-Section 9 was approved by the author on 2026-11-26 (see `docs/termination.md`, readings).
+Section 9 was approved by the author on 2026-11-26 (see `docs/termination.md`, readings); 9.13 was adopted on
+2026-12-01 (Reading R21, approved by the author that day).
 
 ## 1. Registration and governing law
 1.1 The plan is a defined benefit plan registered in Québec under the Supplemental Pension Plans Act (CQLR c
@@ -92,3 +93,8 @@ balance within the period of s. 146 of the Act.
 refund of it instead (s. 66 of the Act).
 9.11 The plan sends the statement of s. 113 of the Act within 60 days after it learns of the termination.
 9.12 Every termination case is referred to a reviewer.
+9.13 An application to transfer the value of the deferred pension is complete when it names the destination and comes
+with the receiving institution's written acceptance, naming the type of contract or account that receives the value.
+Without it the application waits, and the reviewer sees why. Once the value is paid, the deferred pension ends, except
+the balance owed under 9.8. *(Adopted 2026-12-01: the project's wording of Reading R21 of `docs/termination.md`
+section 12, which the author approved as drafted on 2026-12-01.)*

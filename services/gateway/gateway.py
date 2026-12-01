@@ -75,6 +75,45 @@ notes: anything odd (contradictions, corrections in the text); else null.
 language: the language the message itself is written in, judged from its sentences, never from names or places.
 A field with no value is JSON null, never the string "null"."""
 
+# The answer to a termination statement (docs/termination.md section 12). A second reading, chosen by the desk
+# (`kind: "election"`: the election form's comment box, or a message quoting a statement reference), so the measured
+# prompt above is unchanged for every other request. No labelled set measures this one yet (docs/prompt-log.md).
+ELECTION_FIELDS = {
+    "request_type": {"type": "string", "enum": ["election", "other"]},
+    "case_ref": {"type": ["string", "null"], "description": "the statement's reference, ST- and 16 characters"},
+    "member_no": {"type": ["string", "null"]},
+    "given_name": {"type": ["string", "null"]},
+    "surname": {"type": ["string", "null"]},
+    "date_of_birth": {"type": ["string", "null"], "description": "YYYY-MM-DD"},
+    "choice": {"type": ["string", "null"], "enum": ["transfer", "deferred", "refund", None]},
+    "destination_type": {"type": ["string", "null"], "enum": ["lira", "lif", "annuity", "plan", "vrsp", None]},
+    "institution": {"type": ["string", "null"]},
+    "account_no": {"type": ["string", "null"]},
+    "acceptance": {"type": ["string", "null"], "enum": ["attached", "to follow", None]},
+    "language": {"type": "string", "enum": ["fr", "en"]},
+    "member_questions": {"type": ["string", "null"]},
+    "notes": {"type": ["string", "null"]},
+}
+ELECTION_SCHEMA = {"type": "object", "additionalProperties": False, "required": list(ELECTION_FIELDS),
+                   "properties": ELECTION_FIELDS}
+ELECTION_SYSTEM = """You read messages sent to a pension plan's administration desk, in French or English, by a member who
+received a statement on the end of active membership and answers it. Return only what the text states. Never guess: a
+field the text does not state is null. Dates as YYYY-MM-DD; a date written with slashes is day/month/year unless the
+text shows otherwise.
+request_type: "election" when the member answers the statement with a choice; anything else is "other".
+case_ref: the statement's reference exactly as written (it starts with ST-).
+choice: "transfer" (transfer the value out of the plan), "deferred" (keep the deferred pension in the plan), "refund"
+(a refund of the value); null if the message makes no choice.
+For a transfer only: destination_type "lira" (locked-in retirement account, CRI), "lif" (life income fund, FRV),
+"annuity" (annuity contract with an insurer), "plan" (another pension plan), "vrsp" (locked-in account of a voluntary
+retirement savings plan, RVER); institution and account_no as written; acceptance "attached" or "to follow" when the
+message says the receiving institution's acceptance is attached or will follow. Otherwise these are null.
+member_questions: any question or request that a person must answer; else null.
+notes: anything odd (contradictions, corrections in the text); else null.
+language: the language the message itself is written in, judged from its sentences, never from names or places.
+A field with no value is JSON null, never the string "null"."""
+PROMPTS = {"request": ("desk_request", SYSTEM, SCHEMA), "election": ("desk_election", ELECTION_SYSTEM, ELECTION_SCHEMA)}
+
 
 def now():
     return datetime.now(timezone.utc)
@@ -102,9 +141,9 @@ def price_key(model_name):
     return max(keys, key=len) if keys else None
 
 
-def worst_case(text):
+def worst_case(text, kind="request"):
     p = PRICES["models"][MODEL]
-    tokens_in = (len(SYSTEM) + len(text)) // 2 + 200          # well above any tokenizer's count
+    tokens_in = (len(PROMPTS[kind][1]) + len(text)) // 2 + 200          # well above any tokenizer's count
     return (tokens_in * p["input"] + MAX_OUT * p["output"]) / 1_000_000
 
 
@@ -130,11 +169,12 @@ def record(run_id, case_id, usage, usd, t0, outcome, model_named=None):
         f.write(json.dumps(row) + "\n")
 
 
-def call(text):
+def call(text, kind="request"):
+    name, system, schema = PROMPTS[kind]
     body = {"model": MODEL,
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": text}],
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": text}],
             "response_format": {"type": "json_schema",
-                                "json_schema": {"name": "desk_request", "strict": True, "schema": SCHEMA}}}
+                                "json_schema": {"name": name, "strict": True, "schema": schema}}}
     if EFFORT:
         body["reasoning_effort"] = EFFORT
     body["max_completion_tokens"] = MAX_OUT
@@ -182,10 +222,13 @@ class H(BaseHTTPRequestHandler):
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
         run_id = req.get("run_id") or "intake-" + now().strftime("%Y-%m-%d")
         case_id, text = req.get("case_id"), req.get("text") or ""
+        kind = req.get("kind") or "request"
+        if kind not in PROMPTS:
+            return self.reply(400, {"error": "unknown_kind", "detail": f"no reading named '{kind}'"})
         for attempt in range(1, TRIES + 1):
             cid = object()
             with LOCK:
-                cap = worst_case(text) if MODEL in PRICES["models"] else 0.0
+                cap = worst_case(text, kind) if MODEL in PRICES["models"] else 0.0
                 refused = refusal(run_id, cap)
                 if refused:
                     return self.reply(429, refused)       # refused before the call: no ledger row
@@ -193,7 +236,7 @@ class H(BaseHTTPRequestHandler):
             t0 = time.time()
             try:
                 try:
-                    resp = call(text)
+                    resp = call(text, kind)
                 except urllib.error.HTTPError as e:
                     record(run_id, case_id, {}, 0.0, t0, f"http_{e.code}")   # refused by the provider: not billed
                     if e.code == 429 or e.code >= 500:

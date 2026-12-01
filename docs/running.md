@@ -114,7 +114,7 @@ Everything binds `127.0.0.1` unless `BIND_ADDR` names another address. Three por
 
 | Port | Serves |
 |---|---|
-| 8866 | n8n: the editor (owner's sign-in) and the two forms |
+| 8866 | n8n: the editor (owner's sign-in) and the three forms |
 | 8867 | the reviewer's screens (sign-in) |
 | 8868 | the old system's screens, with a fixed test sign-in (`services/legacy/legacy.py`); they hold only invented records |
 
@@ -156,6 +156,11 @@ so every checkout has the same ones. The desk checks stated facts against the ol
   mismatch with the record, sends the request to review, which is the desk working, not failing.
 - **Termination form:** `http://127.0.0.1:8866/form/termination-request`. For example `VB100003`, Luc Gagné, born
   1975-02-04, last day 2026-11-20, spouse Isabelle Ouellet born 1970-05-28, `luc.gagne.3@members.example.test`.
+- **Answer form:** `http://127.0.0.1:8866/form/election-reply`, the member's answer to a termination statement
+  that was sent (keep the deferred pension, transfer the value, or a refund where the statement says so), quoting
+  the reference printed at the foot of the statement (`ST-` and 16 characters). An email to the desk that quotes the
+  reference is read as an answer too. Every answer goes to the reviewer; a wrong member, an unsent statement, a
+  choice not offered or a closed window leave no approve control (`docs/termination.md`, section 12).
 
 The form's fields go to the desk directly. Only a non-empty comment box is sent to the model, which reads it for
 questions and notes: one call.

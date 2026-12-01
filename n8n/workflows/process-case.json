@@ -250,7 +250,7 @@
     "sendBody": true,
     "contentType": "json",
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({run_id: $('Start').item.json.run_id, case_id: $('Start').item.json.id, text: $('Start').item.json.model_text}) }}"
+    "jsonBody": "={{ JSON.stringify({run_id: $('Start').item.json.run_id, case_id: $('Start').item.json.id, text: $('Start').item.json.model_text, kind: $('Start').item.json.model_kind}) }}"
    },
    "name": "Read with the model",
    "type": "n8n-nodes-base.httpRequest",

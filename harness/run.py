@@ -29,6 +29,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from email.message import EmailMessage
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "verify"))
 import oracle  # noqa: E402  (the separate calculator; shares no code with the desk)
@@ -45,6 +46,12 @@ TFORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "terminati
 FORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "retirement_date", "spouse", "spouse_name",
               "spouse_date_of_birth", "email", "language", "comments"]
 STALL_MINUTES = 10
+
+
+def send_day(instant=None):
+    """The day a request is sent, as the desk dates its receipt: the calendar date in Québec (docs/termination.md
+    12.3, R27), never the UTC date. The harness's own conversion: it shares no code with the desk."""
+    return (instant or datetime.now(timezone.utc)).astimezone(ZoneInfo("America/Toronto")).date()
 
 
 def call(method, url, body=None):
@@ -521,9 +528,9 @@ def main():
             if r["id"] in skipped:
                 continue
             if r.get("request"):
-                # the label's `received` becomes the day the request is actually sent (UTC, as the desk dates its
-                # receipt), so the s. 113 due date can be compared
-                r["request"] = dict(r["request"], received=datetime.now(timezone.utc).date().isoformat())
+                # the label's `received` becomes the day the request is actually sent, so the s. 113 due date can be
+                # compared: the Québec calendar date, as the desk dates its receipt (R27)
+                r["request"] = dict(r["request"], received=send_day().isoformat())
             send_email(r, run) if r["message"]["channel"] == "email" else send_form(r)
             time.sleep(0.3)
         while True:

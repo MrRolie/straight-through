@@ -75,7 +75,8 @@ inc., registered in Québec under the Supplemental Pension Plans Act and with th
 
 **What n8n does.** n8n carries each request through its steps. There are three workflows:
 
-- **Intake:** the mail trigger (IMAP) and the two web forms. It turns each arrival into a desk case.
+- **Intake:** the mail trigger (IMAP) and the web forms (retirement, termination, and since version 2.0 the answer to a
+  termination statement). It turns each arrival into a desk case.
 - **Process case:** it calls each service over HTTP in turn, waits for the reviewer when a case is flagged, and
   mails the statement.
 - **Error path:** it marks the failing case failed, with the node and the message.

@@ -140,3 +140,34 @@ short videos, six stills and the two statements as mailed.
       never on the desk's inputs (past the cutoff: the pension, the dates and every start option), and keeps the
       desk's figures in the measurement file so that a later calculator can be compared without sending the
       requests again.
+14. **The member's answer to the termination statement (version 2.0).** Read the section "Election: what
+    the spike taught" in `docs/problem.md` first, then **`docs/termination.md` section 12**, the specification, whose
+    readings R19 to R28 the author approved on 2026-12-01, as drafted.
+    - **`services/desk/readings.py`**: every reading the answer rests on, one named setting each with its R number (the
+      local clock, receipt of the statement, day counting, the acceptance, the windows, the spouse, the "keep"
+      confirmation, the refund formulas, and open question 4, whether every answer goes to the reviewer). A different
+      ruling is a one-line change there. It is shaped this way because the code was built before the author ruled on
+      the readings (2026-12-01: all approved as drafted, plan 9.13 adopted, every answer to the reviewer); the ruling
+      changed no setting.
+    - **`services/desk/election.py`**: the windows (a pure function of dates), the check, and the document mailed.
+      `assess` is called from `calc.assess` after the checks every request goes through (plan 8.3, each date read
+      must be written in the message, a question mark goes to a person), so no path can skip them: the spike's answer
+      path skipped them. A stop (a wrong member, an unsent statement, a choice not offered, a closed window, a transfer
+      with no destination or acceptance, a value already being paid) leaves the calculation with the reasons and no
+      figure from the statement. `drafted()` is then false, so the reviewer's screen has no approve control and no
+      confirmation. `decide` in `desk.py` refuses an approval anyway and checks the stops again. The spike's flag
+      showed the reviewer a confirmation carrying another member's figures.
+    - **The reference.** The termination statement prints the case's `ST-` reference (`reference_line` in
+      `termination_statement.py`). The desk matches the answer on it, never on its own row number, which a desk
+      reset renumbers. The retirement statement is unchanged (`tests/golden/`).
+    - **One local clock.** `desk.arrival_date` and `first_event` give every legal date as the Québec calendar date
+      (R27). The spike's answer sent at 20:48 local time was received "tomorrow" in UTC.
+    - **The gateway's second reading** (`ELECTION_SYSTEM`), chosen by the desk (`model_kind`), so the measured prompt
+      is sent unchanged for every other request. Not measured (`docs/prompt-log.md`).
+    - **`n8n/build_workflows.py`**: the answer form (`election-reply`) and the reading's kind. **`services/legacy/legacy.py`**
+      takes the answer as a dossier of type X, D or B; nothing links it to the T dossier.
+    - **`verify/election.py`** writes the window arithmetic again, from section 12.2.
+      `tests/test_election.py` compares the two at every edge of every generated member's windows and shows a mutant
+      failing. Agreement cannot catch an error both copies share, so one test also checks each side against the page:
+      an answer within 90 days of the statement is in the first window, even where the cutoff window holds it too.
+      The known limits are in section 12.10.

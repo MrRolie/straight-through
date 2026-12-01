@@ -118,4 +118,14 @@ split; the `heldout` split is never used to change it.
   `mutated-heldout7-20261127T190641Z`, a reproduction from a fresh clone of commit f863fc6 through the README's own
   commands, on a new stack. Same routes, amounts and legal checks as the reruns; reading errors as listed in
   `docs/measurements/history.md`.
+- 2026-12-01, a second prompt, not a change to the first: `ELECTION_SYSTEM` and `ELECTION_SCHEMA` in
+  `services/gateway/gateway.py` read the member's answer to a termination statement (`docs/termination.md`, section
+  12). The desk picks it (`kind: "election"`) only for the answer form's comment box and for an email that quotes a
+  statement reference (`ST-` and 16 characters). Every other request is read with `SYSTEM` and `SCHEMA`, sent
+  unchanged (`tests/test_gateway.py`, `TwoReadings`), so the measured results above still describe them. Written
+  before any labelled answer existed. **Not measured:** no labelled set covers it, and the end-to-end run's answers
+  are not used to tune it. The desk does not trust its reading: the reference must be written in the message, each
+  date it reads must be written there too, and a question mark goes to a person. An email that quotes a reference
+  but asks something else is still read with the election prompt and goes to the reviewer (`docs/termination.md`
+  12.10).
 
