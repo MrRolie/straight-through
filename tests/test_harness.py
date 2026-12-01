@@ -153,6 +153,22 @@ class RescoreAsOfArrival(unittest.TestCase):
                 got = json.load(open(os.path.join(tmp, "docs", "measurements", "eval-x-rescored.json")))["rows"]
                 self.assertFalse(any("another election" in r for r in got[0]["reasons"]), got[0]["reasons"])
                 self.assertTrue(any("another election" in r for r in got[1]["reasons"]), got[1]["reasons"])
+                # The field table counts the answers whose label names a vehicle, as the run's own page does, and says
+                # so (an agent review of 4abb929, L4): answer 2 names none, and the model read one there.
+                rows[1]["errors"] = {"destination_type": {"want": None, "got": "lira"}}
+                with open(os.path.join(tmp, "docs", "measurements", "eval-x.json"), "w", encoding="utf-8") as f:
+                    json.dump({"split": "x", "rows": rows}, f)
+                os.makedirs(os.path.join(tmp, "labelled"))
+                with open(os.path.join(tmp, "labelled", "x.json"), "w", encoding="utf-8") as f:
+                    json.dump({"requests": [{"id": "0001", "expect_fields": {"destination_type": "lira"}},
+                                            {"id": "0002", "expect_fields": {"destination_type": None}}]}, f)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    elections.rescore("eval-x", os.path.join(tmp, "run.sqlite"))
+                res = json.load(open(os.path.join(tmp, "docs", "measurements", "eval-x-rescored.json")))
+                self.assertEqual((res["transfer_fields"]["destination_type"]["answers"],
+                                  res["transfer_fields"]["destination_type"]["misread"]), (1, 0))
+                page = open(os.path.join(tmp, "docs", "measurements", "eval-x-rescored.md"), encoding="utf-8").read()
+                self.assertIn("Field table basis: the 1 answers whose label names a vehicle", page)
             finally:
                 os.chdir(cwd)
                 desk.DB = saved
