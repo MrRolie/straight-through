@@ -16,8 +16,9 @@ R17 (the value unchanged, determined at the termination date on R11's candidates
 offered", printed on both statements as the later of `U` and `E`, so that no statement shows a date it does not offer; a
 request received on or after `NRD` referred); the separate calculator's readings 28 and 29 (`verify/README.md`); in
 section 1, the two kinds of case; in section 6, the paragraph on the SOP 3530.06 branch and its two guards; R3's last
-sentence; and in Rounding, the exact arithmetic. Sections 1 to 11 wait for nothing. Section 12 (the member's
-election, readings R19 to R28) is UNREVIEWED and waits for the author.
+sentence; and in Rounding, the exact arithmetic. Approved by the author on 2026-12-01 (the author's card): section 12
+(the member's election) with its readings R19 to R28, accepted as drafted; plan 9.13 adopted (R21); and every
+election goes to the reviewer. Nothing on this page waits for the author.
 
 This page specifies how the desk handles a member who leaves employment before retirement (plan section 9,
 approved by the author on 2026-11-26). The author's rulings are marked as such. The readings are the project's:
@@ -228,12 +229,13 @@ statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11); e
 - **Due** within 60 days after the committee learns of the termination (Act s. 113), as in section 10.
 - **Not built:** 58(3), as in section 10.
 
-## 12. The member's election: the reply to the statement (UNREVIEWED)
+## 12. The member's election: the reply to the statement
 
-**Status: UNREVIEWED.** This section and its readings R19 to R28 were drafted from the election spike
-(`docs/problem.md`, "Election: what the spike taught") and wait for the author. The desk applies each reading as
-drafted. Every choice that depends on one is a named setting in `services/desk/readings.py`, so a different ruling
-is a one-line change there plus its tests. The separate calculator (`verify/election.py`) keeps its own copy of the
+**Status.** This section and its readings R19 to R28 were drafted from the election spike (`docs/problem.md`,
+"Election: what the spike taught"). Approved by the author on 2026-12-01 (the author's card): every reading accepted
+as drafted; R21 written into the plan as 9.13, adopted that day; and every election goes to the reviewer (open
+question 4). Every choice that depends on a reading is a named setting in `services/desk/readings.py`, so a later
+ruling is a one-line change there plus its tests. The separate calculator (`verify/election.py`) keeps its own copy of the
 window readings, so a changed ruling is made in both, and their agreement test fails until it is. R29 (the balance
 rests on plan 9.8) is settled and is in section 7.
 
@@ -307,13 +309,13 @@ it names. Each stop is the same discipline as `drafted()` for a termination with
 6. A transfer or refund applied for outside every window (12.2).
 7. A transfer with no destination named: no r. 6 s. 28 vehicle, or no receiving institution, or no account,
    contract or plan number.
-8. A transfer without the receiving institution's acceptance (R21, a proposed plan provision): the election waits.
+8. A transfer without the receiving institution's acceptance (R21; plan 9.13): the election waits.
 9. A transfer or refund already approved on the same statement: the value is already being paid.
 
 ### 12.5 For the reviewer (approval stays possible)
 
-Every election goes to the reviewer (open question 4: whether a "keep" with no flag could go out untouched is the
-author's; it is the setting `EVERY_ELECTION_TO_REVIEW`). The reviewer also sees the plan 8.3 checks (surname, date
+Every election goes to the reviewer (open question 4, ruled by the author on 2026-12-01; the setting
+`EVERY_ELECTION_TO_REVIEW`). The reviewer also sees the plan 8.3 checks (surname, date
 of birth, the address on record), the reading checks every path shares (each date the model read must be written in
 the message; a question mark goes to a person), another election open on the same statement, a later window (the
 value on the day of application), the s. 8517 cash part (plan 9.9), the spouse on record (R24), and that the desk
@@ -328,7 +330,8 @@ in the old system and mails one document to the address on record:
   value range at `T` from the statement (first window only); interest to the transfer at the rate used for the
   value (s. 98, second paragraph); the payment by `D + 60` (s. 99); the first payment at the degree of solvency
   and the balance under plan 9.8, within the period of s. 146 (section 7, R29); the cash part above the s. 8517
-  limit (plan 9.9); with a spouse on record, that the receiving contract carries the spouse's death benefit (R24).
+  limit (plan 9.9); that once the value is paid the deferred pension ends, except the plan 9.8 balance (plan 9.13);
+  with a spouse on record, that the receiving contract carries the spouse's death benefit (R24).
 - **Keep:** the deferred pension and its date; that keeping closes nothing (s. 69); the member's own transfer
   windows from `D` on, as computed (never a generic "after each 5th anniversary"), or none; early start on written
   application from the earliest start date (s. 71; plan 9.3); an updated statement on written request (s. 113,
@@ -352,19 +355,21 @@ r. 6 s. 67.5); attachments (the form asks only whether the acceptance is attache
 progress (Act ss. 107 to 110); the s. 71 application to start the pension early; withdrawing an application (the
 texts read are silent); interest to the payment date as an amount.
 
-### 12.9 Readings R19 to R28 (UNREVIEWED; the setting each one is)
+### 12.9 Readings R19 to R28 (the setting each one is)
 
-- **R19. When the statement is received** (s. 99(2)(1), s. 66): the texts do not define receipt. Draft: the day the
-  desk mailed it (`STATEMENT_RECEIVED_DAYS_AFTER_MAILING = 0`). Counting from the mailing day can only shorten the
-  first window, and a stop sends the case to a person, never to a refusal.
+The project's readings, all approved by the author on 2026-12-01 (the author's card), accepted as drafted.
+
+- **R19. When the statement is received** (s. 99(2)(1), s. 66): the texts do not define receipt. The day the desk
+  mailed it (`STATEMENT_RECEIVED_DAYS_AFTER_MAILING = 0`). Counting from the mailing day can only shorten the first
+  window, so a late answer is referred to the reviewer, never refused.
 - **R20. Counting days** ("within 90 days from", "60 days from", "within 30 days of"): the start day is day 0
   (`WINDOW_LAST_DAY = 90`, `TRANSFER_DUE_DAYS = 60`, `NOTICE_REPLY_DAYS = 30`). The texts read set no computation
   rule; an interpretation statute may (not read).
 - **R21. The receiving institution's acceptance.** r. 6 ss. 19, 29 and 30 require the receiving LIF, LIRA or
   annuity contract to conform to a standard contract registered with Retraite Québec; nothing says how the plan
-  knows. Draft: a plan provision, proposed plan 9.13 (`plan/plan-text.md`, awaiting the author), requiring the
-  institution's written acceptance with a transfer application; without it the election waits
-  (`ACCEPTANCE_REQUIRED = True`).
+  knows. A plan provision, plan 9.13 (`plan/plan-text.md`, adopted 2026-12-01): a transfer application comes with
+  the institution's written acceptance naming the account type; without it the election waits and the reviewer sees
+  why (`ACCEPTANCE_REQUIRED = True`); once the value is paid the deferred pension ends, except the plan 9.8 balance.
 - **R22. The fifth-anniversary windows** stop at the cutoff for a transfer (`ANNIVERSARIES_STOP_AT_CUTOFF = True`);
   for a refund they run to `NRD` (`REFUND_ANNIVERSARIES_BEFORE_NRD = True`).
 - **R23. "Attains an age which is 10 years under normal retirement age"** (s. 99(2)(3)) is reached on the transfer

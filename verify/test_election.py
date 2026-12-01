@@ -1,5 +1,5 @@
-"""Hand-worked windows of the member's election (docs/termination.md section 12.2, UNREVIEWED), counted on a
-calendar, against verify/election.py. FICTIONAL members."""
+"""Hand-worked windows of the member's election (docs/termination.md section 12.2, approved by the author on
+2026-12-01), counted on a calendar, against verify/election.py. FICTIONAL members."""
 import os
 import sys
 import unittest

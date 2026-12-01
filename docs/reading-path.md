@@ -138,14 +138,15 @@ short videos, six stills and the two statements as mailed.
       never on the desk's inputs (past the cutoff: the pension, the dates and every start option), and keeps the
       desk's figures in the measurement file so that a later calculator can be compared without sending the
       requests again.
-14. **The member's answer to the termination statement (version 2.0; UNREVIEWED).** Read the section "Election: what
+14. **The member's answer to the termination statement (version 2.0).** Read the section "Election: what
     the spike taught" in `docs/problem.md` first, then **`docs/termination.md` section 12**, the specification, whose
-    readings R19 to R28 wait for the author.
+    readings R19 to R28 the author approved on 2026-12-01, as drafted.
     - **`services/desk/readings.py`**: every reading the answer rests on, one named setting each with its R number (the
       local clock, receipt of the statement, day counting, the acceptance, the windows, the spouse, the "keep"
       confirmation, the refund formulas, and open question 4, whether every answer goes to the reviewer). A different
-      ruling is a one-line change there. It is shaped this way because the rules are not yet approved: the code should
-      not have to move when they are.
+      ruling is a one-line change there. It is shaped this way because the code was built before the author ruled on
+      the readings (2026-12-01: all approved as drafted, plan 9.13 adopted, every answer to the reviewer); the ruling
+      changed no setting.
     - **`services/desk/election.py`**: the windows (a pure function of dates), the check, and the document mailed.
       `assess` is called from `calc.assess` after the checks every request goes through (plan 8.3, each date read
       must be written in the message, a question mark goes to a person), so no path can skip them: the spike's answer

@@ -107,7 +107,7 @@ TFORM = [
 ]
 # The answer to a termination statement (docs/termination.md section 12): tied to its statement by the reference the
 # statement prints. Each field and its source: section 12.1 (choice, destination), Act s. 98 (the destination named),
-# plan 8.3 (who answers), R21 (the acceptance, UNREVIEWED).
+# plan 8.3 (who answers), R21 and plan 9.13 (the acceptance).
 EFORM = [
     ("case_ref", "Reference on your statement (ST-…) / Référence sur votre relevé (ST-…)", "text", True),
     ("member_no", "Member number / No de participant", "text", True),

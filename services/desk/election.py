@@ -1,4 +1,4 @@
-"""The member's election: the reply to the termination statement (docs/termination.md section 12, UNREVIEWED).
+"""The member's election: the reply to the termination statement (docs/termination.md section 12).
 
 The statement offers keeping the deferred pension (Act s. 69), a transfer of its value where the member has the
 right (Act ss. 98, 99; plan 9.6), and a refund where the member is entitled (Act s. 66; plan 9.10). `assess` checks
@@ -8,7 +8,7 @@ approves: a confirmation, or for a refund the committee's s. 66 notice.
 
 A stop (section 12.4) makes approval impossible: the calculation then carries the stop reasons and no figure from
 the statement it names, `desk.drafted()` is false, and the desk refuses an approval. Every reading this rests on is
-a named setting in readings.py (R19 to R28), each UNREVIEWED.
+a named setting in readings.py (R19 to R28), approved by the author on 2026-12-01.
 """
 import html
 import re
@@ -149,17 +149,16 @@ def assess(x, member, received, reasons, ctx, text=None):
                          "plan number is missing (Act s. 98)")
         if readings.ACCEPTANCE_REQUIRED and x.get("acceptance") != "attached":
             stops.append("the receiving institution's acceptance is not attached: the election waits for it (R21, "
-                         "proposed plan 9.13, UNREVIEWED)")
+                         "plan 9.13)")
         elif x.get("acceptance") == "attached":
             flags.append("the desk holds no attachment: the reviewer confirms the receiving institution's acceptance "
-                         "is on file (R21, UNREVIEWED)")
+                         "is on file (R21; plan 9.13)")
         if member.get("spouse"):
             if readings.SPOUSE_CONSENT_REQUIRED:
                 stops.append("a spouse is on record and the spouse's consent is required (R24 as ruled)")
             else:
                 flags.append("a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death "
-                             f"benefit follows into the vehicle ({SPOUSE_FOLLOWS.get(dest, 'per its contract')}) (R24, "
-                             "UNREVIEWED)")
+                             f"benefit follows into the vehicle ({SPOUSE_FOLLOWS.get(dest, 'per its contract')}) (R24)")
         if max(k.get("cash_above_limit") or [0]) > 0:
             lo, hi = k["cash_above_limit"]
             flags.append(f"part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): "
@@ -171,7 +170,7 @@ def assess(x, member, received, reasons, ctx, text=None):
         else:
             wins = windows("refund", term, got, None, nrd)
             flags.append("refund: on approval the desk mails the committee's s. 66 notice asking for instructions "
-                         "(R28, UNREVIEWED)")
+                         "(R28)")
     else:                                                                        # keep the deferred pension
         if not readings.CONFIRM_KEEP:
             stops.append("a 'keep' answer is answered by hand (R26 as ruled)")
@@ -299,6 +298,10 @@ def render(c, page, money, mailed_on=None):
                            "(régime 9.9 ; recalculé au transfert)",
                            f"the excess over the limit is paid in cash, taxable: {rng(k['cash_above_limit'])} "
                            "(plan 9.9; recomputed at the transfer)")))
+        rows.append((t("Votre rente différée", "Your deferred pension"),
+                     t("une fois la valeur versée, votre rente différée prend fin, sauf le solde dû selon le régime "
+                       "(9.8) (régime 9.13)", "once the value is paid, your deferred pension ends, except the balance "
+                       "owed under the plan (9.8) (plan 9.13)")))
         if k.get("has_spouse") and k["destination_type"] in SPOUSE_FOLLOWS:
             cite = SPOUSE_FOLLOWS[k["destination_type"]]
             rows.append((t("Votre conjoint", "Your spouse"),

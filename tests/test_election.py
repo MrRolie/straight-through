@@ -1,5 +1,6 @@
-"""The member's election (docs/termination.md section 12, UNREVIEWED): the hard stops, the checks every path shares,
-the windows against the separate calculator, the local clock, the reference, and what is mailed.
+"""The member's election (docs/termination.md section 12, approved by the author on 2026-12-01): the hard stops, the
+checks every path shares, the windows against the separate calculator, the local clock, the reference, and what is
+mailed.
 
 Every member and figure here is FICTIONAL. The termination figures below are synthetic (shaped like the desk's
 output), not checked amounts: these tests check what the election does with them."""
@@ -476,7 +477,8 @@ class WhatIsMailed(unittest.TestCase):
     def test_transfer(self):
         t = self.doc()
         for want in ("by 2027-01-30", "Act s. 99, last paragraph", "plan 9.8", "within the period of Act s. 146",
-                     "2026-12-01 to 2027-03-01", "Act s. 99, second paragraph, subparagraph 1", "plan 9.9", REF):
+                     "2026-12-01 to 2027-03-01", "Act s. 99, second paragraph, subparagraph 1", "plan 9.9", REF,
+                     "your deferred pension ends, except the balance owed under the plan (9.8) (plan 9.13)"):
             self.assertIn(want, t)
         self.assertNotIn("s. 66", t)
 

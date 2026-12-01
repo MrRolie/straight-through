@@ -160,7 +160,7 @@ so every checkout has the same ones. The desk checks stated facts against the ol
   that was sent (keep the deferred pension, transfer the value, or a refund where the statement says so), quoting
   the reference printed at the foot of the statement (`ST-` and 16 characters). An email to the desk that quotes the
   reference is read as an answer too. Every answer goes to the reviewer; a wrong member, an unsent statement, a
-  choice not offered or a closed window leave no approve control (`docs/termination.md`, section 12, UNREVIEWED).
+  choice not offered or a closed window leave no approve control (`docs/termination.md`, section 12).
 
 The form's fields go to the desk directly. Only a non-empty comment box is sent to the model, which reads it for
 questions and notes: one call.

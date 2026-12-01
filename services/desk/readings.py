@@ -1,48 +1,50 @@
-"""The drafted readings the member's election rests on, in one place: R19 to R28 of docs/termination.md section 12.
+"""The readings the member's election rests on, in one place: R19 to R28 of docs/termination.md section 12.
 
-UNREVIEWED. None of these is approved by the author. Each setting below is one reading, named by its R number; a
-different ruling is a one-line change here plus its tests (tests/test_election.py) and the separate calculator's
-copy (verify/election.py), whose agreement test fails until both say the same.
+Approved by the author on 2026-12-01 (the author's card: every reading accepted as drafted, plan 9.13 adopted, and
+every election goes to the reviewer). Each setting below is one reading, named by its R number; a later ruling is a
+one-line change here plus its tests (tests/test_election.py) and the separate calculator's copy
+(verify/election.py), whose agreement test fails until both say the same.
 """
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-# R27 (UNREVIEWED): every legal date the desk derives from an instant is the calendar date here, on every path
-# (retirement, termination, election). The model cost runs (intake-YYYY-MM-DD) are not legal dates and stay UTC.
+# R27 (approved 2026-12-01): every legal date the desk derives from an instant is the calendar date here, on every
+# path (retirement, termination, election). The model cost runs (intake-YYYY-MM-DD) are not legal dates and stay UTC.
 LEGAL_TIMEZONE = "America/Toronto"
 
-# R19 (UNREVIEWED): the member receives the s. 113 statement this many days after the desk mailed it.
+# R19 (approved 2026-12-01): the member receives the s. 113 statement this many days after the desk mailed it. A late
+# answer is referred to the reviewer, never refused.
 STATEMENT_RECEIVED_DAYS_AFTER_MAILING = 0
 
-# R20 (UNREVIEWED): "within 90 days from" a date counts that date as day 0, so the last day inside is day 90; the
-# committee's 60 days (s. 99, last paragraph) and the s. 66 notice's 30 days count the same way.
+# R20 (approved 2026-12-01): "within 90 days from" a date counts that date as day 0, so the last day inside is day
+# 90; the committee's 60 days (s. 99, last paragraph) and the s. 66 notice's 30 days count the same way.
 WINDOW_LAST_DAY = 90
 TRANSFER_DUE_DAYS = 60
 NOTICE_REPLY_DAYS = 30
 
-# R21 (UNREVIEWED; proposed plan 9.13, awaiting the author): a transfer application needs the receiving
+# R21 (approved 2026-12-01; plan 9.13, adopted that day): a transfer application needs the receiving
 # institution's written acceptance; without it the election waits (a stop, not a flag).
 ACCEPTANCE_REQUIRED = True
 
-# R22 (UNREVIEWED): a fifth anniversary after the transfer cutoff opens no transfer window (s. 99(2)(2)); for a
-# refund (s. 66, which sets no end) the anniversaries before the normal retirement date are listed.
+# R22 (approved 2026-12-01): a fifth anniversary after the transfer cutoff opens no transfer window (s. 99(2)(2));
+# for a refund (s. 66, which sets no end) the anniversaries before the normal retirement date are listed.
 ANNIVERSARIES_STOP_AT_CUTOFF = True
 REFUND_ANNIVERSARIES_BEFORE_NRD = True
 
-# R23 (UNREVIEWED): the day the member "attains an age which is 10 years under normal retirement age"
+# R23 (approved 2026-12-01): the day the member "attains an age which is 10 years under normal retirement age"
 # (s. 99(2)(3)): "transfer_cutoff" (NRD minus 10 years, as R3) or "birthday_55".
 CUTOFF_WINDOW_FROM = "transfer_cutoff"
 
-# R24 (UNREVIEWED): no text requires the spouse's consent to a transfer. True would stop every transfer by a
-# member with a spouse on record (the form asks for no consent).
+# R24 (approved 2026-12-01): no text requires the spouse's consent to a transfer. True would stop every transfer by
+# a member with a spouse on record (the form asks for no consent).
 SPOUSE_CONSENT_REQUIRED = False
 
-# R26 (UNREVIEWED): keeping the deferred pension is not an application (s. 69); a "keep" answer is entered and
-# confirmed. False: the reviewer answers a "keep" by hand (no approval offered).
+# R26 (approved 2026-12-01): keeping the deferred pension is not an application (s. 69); a "keep" answer is entered
+# and confirmed. False: the reviewer answers a "keep" by hand (no approval offered).
 CONFIRM_KEEP = True
 
-# R28 (UNREVIEWED): a refund is two steps, the application then the committee's s. 66 notice; the formulas the
-# notice offers (r. 6 s. 28(3)), each (English, French).
+# R28 (approved 2026-12-01): a refund is two steps, the application then the committee's s. 66 notice; the formulas
+# the notice offers (r. 6 s. 28(3)), each (English, French).
 REFUND_FORMULAS = (
     ("in cash, subject to tax", "en espèces, imposable"),
     ("a transfer to a registered retirement savings plan (RRSP; r. 6 s. 28(3))",
@@ -53,8 +55,8 @@ REFUND_FORMULAS = (
      "un transfert au compte non immobilisé d'un régime volontaire d'épargne-retraite (RVER ; r. 6, art. 28(3))"),
 )
 
-# Open question 4 (the author's): every election goes to the reviewer. False lets an election with no stop and no
-# flag go out untouched (in practice a "keep" from the form).
+# Open question 4, ruled by the author on 2026-12-01: every election goes to the reviewer. False lets an election
+# with no stop and no flag go out untouched (in practice a "keep" from the form).
 EVERY_ELECTION_TO_REVIEW = True
 
 

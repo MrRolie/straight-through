@@ -37,8 +37,8 @@ its value, or take a refund where the statement says so. The answer is tied to i
 statement prints. It always goes to the reviewer. Approval is impossible when the answer names another member's
 statement, a statement not yet sent, a choice the statement did not offer, or a closed window. Once the reviewer
 approves, the desk enters the answer in the old system and mails a confirmation, or for a refund the committee's
-notice asking for instructions. The readings these rules rest on are drafted and wait for the author
-(`docs/termination.md`, section 12, UNREVIEWED). No labelled set measures this path yet.
+notice asking for instructions. The readings these rules rest on were approved by the author on 2026-12-01
+(`docs/termination.md`, section 12). No labelled set measures this path yet.
 
 ## Results
 
