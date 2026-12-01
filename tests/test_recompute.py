@@ -957,7 +957,7 @@ class EstimateUntilTheFinalMark(unittest.TestCase):
         """Received 2027-01-15, 2026 over but not yet final in the old system: an estimate, the row says why."""
         m = screens(dict(members()[self.NO], lang="en"))
         _, _, k = assess_request(m, date(2027, 1, 15))
-        self.assertEqual((k["estimated_years"], k["estimated_after_year_end"]), ([2026], [2026]))
+        self.assertEqual((k["estimated_years"], k.get("estimated_after_year_end")), ([2026], [2026]))
         doc = self.statement(m, k)
         self.assertIn("<th>Estimate (2.4)</th><td>the earnings for 2026 are the annual base salary on record, as the "
                       "final payroll figure for 2026 is not yet on record: this pension is an estimate, confirmed once "
@@ -987,7 +987,7 @@ class EstimateUntilTheFinalMark(unittest.TestCase):
         """verify/year_end.open_years against the desk, on every generated member retiring 2027-03-01 (where the plan
         gives an amount), for a record with no year-end screen, before the mark, and after it (members in the payroll
         file), received in November and in January."""
-        cases, diffs = 0, []
+        cases, diffs, calendar_differs = 0, [], 0
         for no, m in members().items():
             if verify.oracle.expected(m, "2027-03-01", cpm_path="/nonexistent")["monthly"] is None:
                 continue                                                          # no amount: nothing is estimated
@@ -1003,7 +1003,12 @@ class EstimateUntilTheFinalMark(unittest.TestCase):
                     cases += 1
                     if k["estimated_years"] != want:
                         diffs.append((no, screen, received, k["estimated_years"], want))
+                    if want != [y for y in k["fae_years"] if y >= received.year]:     # the calendar rule before R36
+                        calendar_differs += 1
+        print(f"\nR36 agreement: {cases} cases, {len(diffs)} differences, {calendar_differs} where the calendar "
+              f"rule would differ", file=sys.stderr)
         self.assertGreater(cases, 1000)
+        self.assertGreater(calendar_differs, 500)
         self.assertEqual(diffs[:5], [])
 
 
