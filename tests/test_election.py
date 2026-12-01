@@ -335,6 +335,28 @@ class Grounding(unittest.TestCase):
         self.assertTrue(any("destination read (lira)" in s for s in self.read(quoted_vehicle, destination_type="lira")))
         self.assertEqual(self.clean(quoted_vehicle, destination_type="lif"), [])
 
+    def test_outlook_headers_with_french_spaces(self):
+        """French mail puts a no-break space (U+00A0) or a narrow no-break space (U+202F) before a colon: an Outlook
+        header "De : ... Envoyé : ... Objet :" written so is still a quote; so is an English header whose second
+        line is "To:" or "Subject:" rather than "Sent:". Found after eval-elect_ground-20261201T214438Z."""
+        body = "\n\nBonjour,\n\nVous trouverez ci-joint votre relevé de fin de participation active."
+        quotes = {f"fr {name}": (f"De{sp}: Administration du régime <plan@desk.example.test>\nEnvoyé{sp}: 1er décembre "
+                                 f"2026 13:05\nÀ{sp}: vous\nObjet{sp}: Relevé de fin de participation active" + body)
+                  for name, sp in (("no-break space", " "), ("narrow no-break space", " "))}
+        quotes["fr no-break space, Objet second"] = ("De : Administration du régime <plan@desk.example.test>\n"
+                                                    "Objet : Relevé" + body)
+        quotes["en From/To/Subject"] = ("From: Plan administration <plan@desk.example.test>\nTo: Luc\nSubject: "
+                                        "Statement\n\nHello,\n\nYour statement on the end of active membership is "
+                                        "attached.")
+        quotes["en From/Sent/Subject"] = ("From: Plan administration <plan@desk.example.test>\nSent: Tuesday\n"
+                                          "Subject: Statement\n\nYour statement is attached.")
+        own = "Transférez ma valeur dans mon CRI chez Fiducie Pointe-Grise, compte 88-1."
+        for name, quote in quotes.items():
+            with self.subTest(quote=name):
+                got = self.read(f"{own}\n\nMerci,\nLuc\n\n{quote}", acceptance="attached")
+                self.assertTrue(any("acceptance read (attached)" in s for s in got), got)
+                self.assertEqual(self.clean(f"{own} L'acceptation est jointe.\n\n{quote}", acceptance="attached"), [])
+
     def test_a_negated_acceptance(self):
         for text in ("Transfer to my LIRA, account 88-1. The acceptance letter is not attached; I do not have it yet.",
                      "Transfer to my LIRA, account 88-1. I haven't attached the institution's acceptance.",
