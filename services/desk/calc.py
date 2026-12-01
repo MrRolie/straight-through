@@ -12,6 +12,7 @@ import os
 import unicodedata
 
 import election
+import recompute
 import statutes
 import termination
 from datetime import date, timedelta
@@ -171,8 +172,9 @@ def calculate(member, ret):
 def assess(fields, member, received, source, sender, text=None, others=(), free_text=None, election_ctx=None):
     """fields: what the request states. member: the record read from the old system's screens (or None).
     text: the free text the model read (email), or None for the form. election_ctx: for an answer to a termination
-    statement, what the desk holds about the statement it names (election.assess). Every path, the election
-    included, goes through the checks below before its own. Returns (route, reasons, calc)."""
+    statement, what the desk holds about the statement it names (election.assess); for a year-end recompute, the
+    retirement case it recomputes (recompute.assess), with `received` the desk's day. Every path, the election and
+    the recompute included, goes through the checks below before its own. Returns (route, reasons, calc)."""
     reasons = []
     for o in others:                       # one member, one retirement: a second open request is never sent untouched
         reasons.append(f"possible duplicate of case #{o['id']} ({o['state']}) for the same member")
@@ -185,7 +187,7 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     if not fields:
         return "review", ["the request could not be read"], None
     kind = x.get("request_type")
-    if kind not in ("retirement", "termination", "election"):
+    if kind not in ("retirement", "termination", "election", "recompute"):
         reasons.append(f"neither a retirement nor a termination request (read as '{kind}')")
     if x.get("member_questions"):
         reasons.append(f"the member asks: {x['member_questions']}")
@@ -210,6 +212,8 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
         reasons.append("sent from an address that is not the one on record (plan 8.3)")
     if kind == "election":                       # docs/termination.md section 12, after the checks above
         return election.assess(x, member, received, reasons, election_ctx or {}, text)
+    if kind == "recompute":                      # plan 2.4 (R30): the statement's own facts against the record now
+        return recompute.assess(x, member, received, reasons, election_ctx or {})
     if kind == "termination":
         return assess_termination(x, member, received, reasons)
     if member.get("employment_last_day"):
