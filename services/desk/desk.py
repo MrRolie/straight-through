@@ -83,10 +83,11 @@ CSRF_SECRET = os.urandom(32)
 LOCK = threading.RLock()
 # Each step may only be recorded from the state it follows (compare-and-set): a second pass over the same
 # case, or a late retry, is refused instead of writing over the first.
-# A confirmation with nothing to enter (a recompute whose amount is unchanged, R32) is mailed from assessed or approved;
-# `mailing` checks that next_step says "send".
+# Mailing follows the old system's entry for every case, except a confirmation that has nothing to enter (a
+# recompute whose amount is unchanged, R32): it is mailed straight from assessed when it went out untouched, or from
+# approved after the reviewer (`expected`).
 EXPECT = {"read": {"received"}, "member": {"read"}, "assess": {"looked_up"}, "queue": {"assessed"},
-          "entered": {"assessed", "approved"}, "mailing": {"entered", "assessed", "approved"}, "sent": {"mailing"}}
+          "entered": {"assessed", "approved"}, "mailing": {"entered"}, "sent": {"mailing"}}
 ORDER = ["received", "read", "looked_up", "assessed", "in_review", "approved", "entered", "sent"]
 DONE = {"sent", "closed", "confirmed"}
 WAITING = {"in_review", "awaiting_final"}       # waiting for a person, or for the old system's final figure
@@ -203,6 +204,15 @@ def estimated(c):
 def recompute_id(c, purpose="recompute"):
     """The request id of the statement's year-end recompute (or its overdue alert): one per statement and years."""
     return f"{purpose}:{c['ref']}:{'-'.join(map(str, c['calc']['estimated_years']))}"
+
+
+def expected(c, step):
+    """The states `step` may be recorded from for this case. Only a recompute's confirmation (no_entry) adds the
+    states before an entry to `mailing`: approved, or assessed on the untouched "confirm" route."""
+    k = c.get("calc") or {}
+    if step == "mailing" and k.get("kind") == "recompute" and k.get("no_entry"):
+        return EXPECT[step] | {"approved"} | ({"assessed"} if c.get("route") == "confirm" else set())
+    return EXPECT[step]
 
 
 def next_step(c):
@@ -442,7 +452,11 @@ def recompute_scan():
         age = time.time() - datetime.strptime(x["updated"], "%Y-%m-%dT%H:%M:%SZ").replace(
             tzinfo=timezone.utc).timestamp()
         if x["failed"] and x["state"] != "mailing":
-            con.execute("UPDATE cases SET failed=0, last_error=NULL, updated=? WHERE id=?", (now(), x["id"]))
+            # a case failed while in review has no waiting n8n run: it goes back to assessed and is queued again,
+            # as a re-drive does
+            state = "assessed" if x["state"] == "in_review" else x["state"]
+            con.execute("UPDATE cases SET failed=0, last_error=NULL, state=?, updated=? WHERE id=?",
+                        (state, now(), x["id"]))
             event(con, x["id"], "resumed_by_scan", {"state": x["state"]})
             out["resumed"].append(x["id"])
         elif x["state"] == "awaiting_final" and not lease_live(x):
@@ -642,7 +656,8 @@ def lang_tools(m):
 def retirement_rows(m, k, extra=(), waiver=True, member_row=True):
     """The retirement statement's rows for the calculation k. The year-end recompute's revised statement uses them
     too, with its own rows after the form (`extra`), without the member row it prints itself, and without the
-    spouse's waiver, which can be revoked only before the first payment (Act s. 88.1)."""
+    spouse's waiver once the pension's first payment is made: Act s. 88.1 lets the spouse revoke a waiver of the
+    s. 87, second paragraph, pension only before the first payment of the member's pension."""
     fr, t, cur, cur4, n = lang_tools(m)
     pct = t(" %", "%")
     form = {"JS60": t("rente réversible à 60 % au conjoint, sans réduction", "joint and survivor, 60% to the spouse, unreduced"),
@@ -889,11 +904,11 @@ class H(BaseHTTPRequestHandler):
                 return self.start(c, str(b.get("execution_id")))
             if step not in EXPECT:
                 return self.out(404, {"error": "unknown step"})
-            if c["state"] not in EXPECT[step] or c["failed"]:
+            if c["state"] not in expected(c, step) or c["failed"]:
                 con = db()
                 event(con, cid, "step_refused", {"step": step, "state": c["state"], "failed": c["failed"]})
                 con.commit()
-                return self.out(409, {"error": "state", "step": step, "expected": sorted(EXPECT[step]),
+                return self.out(409, {"error": "state", "step": step, "expected": sorted(expected(c, step)),
                                       "found": c["state"], "failed": bool(c["failed"])})
             if step == "read":
                 if b.get("fields"):     # the model sometimes writes "null" as a string; a string is not a fact
@@ -937,10 +952,14 @@ class H(BaseHTTPRequestHandler):
                 con = update(cid, legacy_no=b.get("legacy_no"), state="entered")
                 event(con, cid, "entered", b)
             elif step == "mailing":
-                if c["state"] != "entered" and c["next_step"] != "send":
-                    return self.out(409, {"error": "state", "detail": "only a confirmation is mailed without an entry"})
-                con = update(cid, state="mailing")
-                event(con, cid, "mailing")
+                kw = {}
+                if (c.get("calc") or {}).get("kind") == "recompute":       # R33: counted again on the mailing day
+                    k = recompute.recount(c["calc"], today())
+                    if k != c["calc"]:
+                        kw["calc"] = k
+                con = update(cid, state="mailing", **kw)
+                event(con, cid, "mailing", {"recounted": {f: kw["calc"][f] for f in (
+                    "payments_at_estimate", "payments_through", "adjustment")}} if kw else "")
                 con.commit()
                 return self.out(200, self.mail(get(cid)))
             elif step == "sent":
@@ -1074,7 +1093,10 @@ class H(BaseHTTPRequestHandler):
             state = "approved" if approved else "closed"
             if approved and k.get("kind") == "recompute" and k.get("no_entry") and not readings.CONFIRM_UNCHANGED_BY_MAIL:
                 state = "confirmed"
-            con = update(cid, decision=decision, state=state)
+            kw = {}
+            if approved and k.get("kind") == "recompute":       # R33: the payments counted again on the approval day
+                kw["calc"] = recompute.recount(k, today())
+            con = update(cid, decision=decision, state=state, **kw)
             event(con, cid, "decided", decision)
             con.commit()
             try:

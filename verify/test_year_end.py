@@ -38,6 +38,16 @@ class Offset(unittest.TestCase):
         self.assertEqual(recompute.offset(Decimal("4800"), Decimal("1000")),
                          {"per_payment": "400.00", "payments": 12, "last": "400.00"})
 
+    def test_a_twelfth_cut_to_the_cent(self):
+        # 4,000 owed, payments of 1,000: 1/12 = 333.333...; cut to 333.33; 12 x 333.33 = 3,999.96, a 13th of 0.04
+        self.assertEqual(recompute.offset(Decimal("4000"), Decimal("1000")),
+                         {"per_payment": "333.33", "payments": 13, "last": "0.04"})
+
+    def test_the_ceiling_is_never_passed(self):
+        # payment 2,517.95: 25% = 629.4875, cut to 629.48 (half up, 629.49, would pass the Act's ceiling)
+        self.assertEqual(recompute.offset(Decimal("100"), Decimal("2517.95")),
+                         {"per_payment": "629.48", "payments": 1, "last": "100"})
+
 
 class ExampleR(unittest.TestCase):
     """Born 1962-01-15, joined 1990-01-01, retiring 2027-01-01: 444 months of service, 64 years 11 months of age
@@ -55,6 +65,14 @@ class ExampleR(unittest.TestCase):
         self.assertEqual((v["changed"], v["direction"], v["monthly_difference"]), (True, "lower", "-40.09"))
         self.assertEqual((v["payments_at_estimate"], v["adjustment"]), (1, "-40.09"))
         self.assertEqual(v["offset"], {"per_payment": "611.27", "payments": 1, "last": "40.09"})
+
+    def test_counted_again_after_the_first_of_the_month(self):
+        """Recomputed on 2027-01-20, counted again on 2027-02-03 (the approval, after the February payment): two
+        payments at the estimate, 80.18 overpaid; 25% of 2,445.08 is 611.27, so one reduction."""
+        v = recompute.expected_recompute(self.M, "2027-01-01", {"2026": {"base_paid": 61000, "bonus": 0}}, "2027-01-20",
+                                         "2027-02-03")
+        self.assertEqual((v["payments_at_estimate"], v["adjustment"]), (2, "-80.18"))
+        self.assertEqual(v["offset"], {"per_payment": "611.27", "payments": 1, "last": "80.18"})
 
     def test_a_bonus_is_not_base_salary(self):
         """Paid the 64,000 on record and a 5,000 bonus: plan 2.3 counts base salary only, so nothing changes."""

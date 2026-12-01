@@ -14,7 +14,7 @@ FICTIONAL plan and members; not actuarial advice.
 """
 import html
 from datetime import date, timedelta
-from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 
 import calc
 import readings
@@ -24,10 +24,6 @@ CENT = Decimal("0.01")
 
 def dec(x):
     return Decimal(str(x))
-
-
-def half_up(x):
-    return x.quantize(CENT, rounding=ROUND_HALF_UP)
 
 
 # ---------- dates (R31, R33) ----------
@@ -51,7 +47,8 @@ def due(years, today):
 
 def payments_made(start, today):
     """R33: the monthly payments made at the estimate: one on the first of each month from the retirement date
-    (plan 8.2) up to and including `today`."""
+    (plan 8.2) up to and including `today`, the day they are counted (the recompute, then again the approval and the
+    mailing: `recount`)."""
     if today < start:
         return 0
     return (today.year - start.year) * 12 + today.month - start.month + 1
@@ -59,13 +56,32 @@ def payments_made(start, today):
 
 def offset(owed, payment):
     """R33, Act s. 163.1: each later payment is reduced by the greater of 25% of it and 1/12 of the amount owed, at
-    most 50% of it, until the overpayment is recovered. Returns (per payment, number of payments, the last one)."""
-    limit = half_up(max(payment * dec(readings.OFFSET_SHARE),
-                        min(owed / 12, payment * dec(readings.OFFSET_TWELFTH_CAP))))
+    most 50% of it, until the overpayment is recovered. The limit is a ceiling the Act sets, so it is rounded down to
+    the cent, never up. Returns (per payment, number of payments, the last one)."""
+    limit = max(payment * dec(readings.OFFSET_SHARE),
+                min(owed / 12, payment * dec(readings.OFFSET_TWELFTH_CAP))).quantize(CENT, rounding=ROUND_FLOOR)
     if limit <= 0:
         return None
     n = (owed / limit).to_integral_value(rounding=ROUND_CEILING)
     return {"per_payment": float(limit), "payments": int(n), "last": float(owed - limit * (n - 1))}
+
+
+def recount(k, day):
+    """R33: the payments made at the estimate, counted again on `day`, with the adjustment and the s. 163.1 offset
+    that follow from them. The drafted figures are counted on the day of the recompute; the desk counts again when the
+    reviewer approves and when mailing begins, so the revised statement's "paid with the first payment at the new
+    amount" or "deducted from your next payment" holds on the day it is mailed (r. 6 s. 15.20, third paragraph, by
+    analogy: the first payment at the adjusted amount includes the adjustment of every payment made since it took
+    effect). Returns a new calculation; one that is not a recompute's figures is returned as it is."""
+    if k.get("kind") != "recompute" or k.get("monthly") is None or "monthly_difference" not in k:
+        return k
+    diff = dec(k["monthly_difference"])
+    n = payments_made(calc.d(k["retirement_date"]), day) if readings.ADJUST_FROM == "retirement_date" else 0
+    adjustment = diff * n if k.get("changed") else Decimal(0)
+    recovery = (offset(-adjustment, dec(k["monthly"])) if adjustment < 0
+                and readings.OVERPAYMENT_RECOVERY == "offset_s163_1" else None)
+    return dict(k, payments_at_estimate=n, payments_through=day.isoformat(), adjustment=float(adjustment),
+                offset=recovery)
 
 
 # ---------- the check ----------
@@ -162,18 +178,15 @@ def assess(x, member, today, reasons, ctx):
     changed = any(k1[f] != k0[f] for f in readings.UNCHANGED_COMPARES)       # R35
     diff = dec(k1["monthly"]) - dec(k0["monthly"])
     lower = diff < 0 or (diff == 0 and dec(k1["annual"]) < dec(k0["annual"]))
-    n = payments_made(ret, today) if readings.ADJUST_FROM == "retirement_date" else 0
-    adjustment = diff * n if changed else Decimal(0)
-    recovery = (offset(-adjustment, dec(k1["monthly"])) if adjustment < 0
-                and readings.OVERPAYMENT_RECOVERY == "offset_s163_1" else None)
     k = dict(k1, **base)
     k.update(finals={str(y): dict(finals[y], on_record=m0["earnings"].get(str(y))) for y in years},
              original={f: k0.get(f) for f in ("monthly", "annual", "survivor_annual", "survivor_monthly", "fae")},
              changed=changed, direction=None if not changed else "lower" if lower else "higher",
-             monthly_difference=float(diff), payments_at_estimate=n, payments_through=today.isoformat(),
-             adjustment=float(adjustment), offset=recovery, arrears_interest=readings.ARREARS_INTEREST_RATE,
+             monthly_difference=float(diff), arrears_interest=readings.ARREARS_INTEREST_RATE,
              adjust_from=readings.ADJUST_FROM, no_entry=not changed,
              entry_type="M" if changed else None, entry_date=ret.isoformat())
+    k = recount(k, today)
+    n, adjustment = k["payments_at_estimate"], dec(k["adjustment"])
     if changed:
         both = (f"recomputed with the final earnings of {', '.join(map(str, years))}: {k1['monthly']:,.2f} a month "
                 f"({k1['annual']:,.2f} a year); the statement mailed {k['statement_mailed']} said {k0['monthly']:,.2f} "
@@ -236,12 +249,14 @@ def render(c, page, money, rows, tools):
                f"<p style='font-size:12px'>{t('Les numéros renvoient aux articles du texte du régime.', 'Numbers refer to sections of the plan text.')}</p>"
                f"<p style='font-size:12px'>{t('Demande', 'Request')} #{c['id']}</p>")
         return page("Confirmation", doc)
+    d = k["monthly_difference"]
+    sign = "+" if d > 0 else "−" if d < 0 else ""          # a change in the annual amount alone (R35): no sign
     change = [(t("Changement (2.4)", "Change (2.4)"),
                t(f"rente mensuelle {cur(k['original']['monthly'])} → <b>{cur(k['monthly'])}</b> "
-                 f"({'+' if k['monthly_difference'] > 0 else '−'}{cur(abs(k['monthly_difference']))} par mois), "
+                 f"({sign}{cur(abs(k['monthly_difference']))} par mois), "
                  f"dès la date de retraite {k['retirement_date']}",
                  f"monthly pension {cur(k['original']['monthly'])} → <b>{cur(k['monthly'])}</b> "
-                 f"({'+' if k['monthly_difference'] > 0 else '−'}{cur(abs(k['monthly_difference']))} a month), "
+                 f"({sign}{cur(abs(k['monthly_difference']))} a month), "
                  f"from the retirement date {k['retirement_date']}"))]
     if k["payments_at_estimate"] and k["adjustment"]:
         p, a = k["payments_at_estimate"], abs(k["adjustment"])
@@ -273,8 +288,12 @@ def render(c, page, money, rows, tools):
                      f"{p} monthly payment{'s' if p > 1 else ''} made at the estimate to {k['payments_through']}: "
                      f"{cur(a)} was paid to you in excess") + rec
         change.append((t("Versements faits à l'estimation", "Payments made at the estimate"), line))
-    body = "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in head + rows(m, k, extra=change, waiver=False))
-    ss = "72, 87, 113, 114" + (", 163.1" if k.get("offset") else "")
+    # Act s. 88.1: the spouse may revoke the waiver of the s. 87 pension before the first payment of the member's
+    # pension; a revised statement dated before the retirement date keeps that line
+    waiver = calc.d(k["payments_through"]) < calc.d(k["retirement_date"])
+    body = "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in head + rows(m, k, extra=change, waiver=waiver))
+    ss = "72, 87" + (", 88.1" if waiver and k.get("survivor_annual") is not None else "") + ", 113, 114" + (
+        ", 163.1" if k.get("offset") else "")
     doc = (f"<h1>{t('Relevé de rente de retraite révisé', 'Revised retirement pension statement')}</h1>"
            f"<p>{t(PLAN_FR, PLAN_EN)}</p><p>{t(f'Ce relevé remplace l{chr(39)}estimation de votre relevé du ', 'This statement replaces the estimate in your statement of ')}"
            f"{k['statement_mailed']}.</p><table>{body}</table>"

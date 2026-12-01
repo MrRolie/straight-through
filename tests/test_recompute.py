@@ -120,42 +120,72 @@ def desk_side(m, ret, entry, day):
 
 
 RETS, DAYS = (date(2027, 1, 1), date(2027, 6, 1)), (date(2027, 1, 20), date(2027, 8, 31))
+# A long unpaid leave (base salary paid: 15% of the rate) counted late, so that the s. 163.1 limit's three branches
+# all occur: 25% of the payment, 1/12 of the debt, and the 50% cap. Invented here from the generated rate, on the
+# first 120 members in the payroll file (the mutant tests' spread).
+LONG_LEAVE, LATE_DAYS = Decimal("0.15"), (date(2027, 12, 31), date(2028, 8, 31))
+RECOUNT_AFTER = 14          # days from the recompute to the approval or mailing: past the first of the next month
+
+
+def branch(v):
+    """Which part of s. 163.1's limit the separate calculator's offset took."""
+    p, per = Decimal(v["revised_monthly"]), Decimal(v["offset"]["per_payment"])
+    cut = lambda x: x.quantize(Decimal("0.01"), rounding="ROUND_DOWN")       # noqa: E731
+    return "cap" if per == cut(p / 2) else "share" if per == cut(p / 4) else "twelfth"
 
 
 def compare(limit=None):
     """Desk and separate calculator on every generated member in the payroll file, two retirement dates and two
-    recompute days. Returns (cases, differences, counts)."""
-    cases, diffs, counts = 0, [], {"changed": 0, "lower": 0, "higher": 0, "unchanged": 0, "arrears": 0, "offset": 0,
-                                   "before_start": 0}
+    recompute days, plus a long unpaid leave counted late on the first 120. Each case is compared as assessed, and
+    counted again 14 days later (the approval or the mailing, after the first of a month: `recompute.recount`).
+    Returns (cases, differences, counts)."""
+    cases, diffs = 0, []
+    counts = dict.fromkeys(("changed", "lower", "higher", "unchanged", "arrears", "offset", "before_start", "share",
+                            "twelfth", "cap"), 0)
+    taken = 0
     for no, m in list(members().items())[:limit]:
         entry = payroll().get(no)
         if entry is None:
             continue
-        for ret in RETS:
-            for day in DAYS:
-                v = verify.expected_recompute(m, ret.isoformat(), {"2026": entry}, day.isoformat())
-                if not v["eligible"]:
-                    continue
-                cases += 1
-                route, reasons, k = desk_side(m, ret, entry, day)
-                got = {"estimate_monthly": k["original"]["monthly"], "revised_monthly": k["monthly"],
-                       "revised_annual": k["annual"], "changed": k["changed"], "direction": k["direction"],
-                       "monthly_difference": k["monthly_difference"], "payments_at_estimate": k["payments_at_estimate"],
-                       "adjustment": k["adjustment"], "offset": k["offset"]}
-                want = {"estimate_monthly": float(v["estimate_monthly"]), "revised_monthly": float(v["revised_monthly"]),
-                        "revised_annual": float(v["revised_annual"]), "changed": v["changed"],
-                        "direction": v["direction"], "monthly_difference": float(v["monthly_difference"]),
-                        "payments_at_estimate": v["payments_at_estimate"], "adjustment": float(v["adjustment"]),
-                        "offset": None if v["offset"] is None else {"per_payment": float(v["offset"]["per_payment"]),
-                                                                   "payments": v["offset"]["payments"],
-                                                                   "last": float(v["offset"]["last"])}}
-                if got != want:
-                    diffs.append((no, ret, day, {f: (got[f], want[f]) for f in got if got[f] != want[f]}))
-                counts["changed" if v["changed"] else "unchanged"] += 1
-                if v["changed"]:
-                    counts[v["direction"]] += 1
-                    counts["arrears" if Decimal(v["adjustment"]) > 0 else "offset" if v["offset"] else
-                           "before_start"] += 1
+        spread = [(entry, DAYS)]
+        if taken < 120:
+            rate = Decimal(str(m["earnings"]["2026"]))
+            spread.append(({"base_paid": float((rate * LONG_LEAVE).quantize(Decimal("0.01"))), "bonus": 0.0},
+                           LATE_DAYS))
+        taken += 1
+        for e, days in spread:
+            for ret in RETS:
+                for day in days:
+                    _, _, k0 = desk_side(m, ret, e, day)
+                    for count in (day, date.fromordinal(day.toordinal() + RECOUNT_AFTER)):
+                        v = verify.expected_recompute(m, ret.isoformat(), {"2026": e}, day.isoformat(),
+                                                      count.isoformat())
+                        if not v["eligible"]:
+                            continue
+                        cases += 1
+                        k = desk_recompute.recount(k0, count)
+                        got = {"estimate_monthly": k["original"]["monthly"], "revised_monthly": k["monthly"],
+                               "revised_annual": k["annual"], "changed": k["changed"], "direction": k["direction"],
+                               "monthly_difference": k["monthly_difference"],
+                               "payments_at_estimate": k["payments_at_estimate"], "adjustment": k["adjustment"],
+                               "offset": k["offset"]}
+                        want = {"estimate_monthly": float(v["estimate_monthly"]),
+                                "revised_monthly": float(v["revised_monthly"]),
+                                "revised_annual": float(v["revised_annual"]), "changed": v["changed"],
+                                "direction": v["direction"], "monthly_difference": float(v["monthly_difference"]),
+                                "payments_at_estimate": v["payments_at_estimate"], "adjustment": float(v["adjustment"]),
+                                "offset": None if v["offset"] is None else {
+                                    "per_payment": float(v["offset"]["per_payment"]),
+                                    "payments": v["offset"]["payments"], "last": float(v["offset"]["last"])}}
+                        if got != want:
+                            diffs.append((no, ret, day, count, {f: (got[f], want[f]) for f in got if got[f] != want[f]}))
+                        counts["changed" if v["changed"] else "unchanged"] += 1
+                        if v["changed"]:
+                            counts[v["direction"]] += 1
+                            counts["arrears" if Decimal(v["adjustment"]) > 0 else "offset" if v["offset"] else
+                                   "before_start"] += 1
+                        if v["offset"]:
+                            counts[branch(v)] += 1
     return cases, diffs, counts
 
 
@@ -167,6 +197,51 @@ class AgreesWithTheSeparateCalculator(unittest.TestCase):
         self.assertGreater(cases, 1000)
         for k in ("lower", "higher", "unchanged", "arrears", "offset", "before_start"):
             self.assertGreater(counts[k], 20, k)
+        for k in ("share", "twelfth", "cap"):                                   # every branch of s. 163.1's limit
+            self.assertGreater(counts[k], 10, k)
+
+    def offset_mutant(self, limit_of):
+        """The desk's offset with its limit computed by limit_of(owed, payment) instead."""
+        def mutant(owed, payment):
+            limit = limit_of(owed, payment).quantize(Decimal("0.01"), rounding="ROUND_FLOOR")
+            n = (owed / limit).to_integral_value(rounding="ROUND_CEILING")
+            return {"per_payment": float(limit), "payments": int(n), "last": float(owed - limit * (n - 1))}
+        with mock.patch.object(desk_recompute, "offset", mutant):
+            return compare(limit=120)[1]
+
+    def test_a_desk_without_the_half_cap_disagrees(self):
+        """Mutant (the review's Z1): 1/12 of the debt taken even above 50% of the payment."""
+        diffs = self.offset_mutant(lambda owed, p: max(p * Decimal("0.25"), owed / 12))
+        self.assertGreater(len(diffs), 10, "the comparison must fail on this mutant")
+
+    def test_a_desk_without_the_twelfth_disagrees(self):
+        """Mutant (the review's Z2): always 25% of the payment, never 1/12 of the debt."""
+        diffs = self.offset_mutant(lambda owed, p: p * Decimal("0.25"))
+        self.assertGreater(len(diffs), 10, "the comparison must fail on this mutant")
+
+    def test_a_desk_that_rounds_the_limit_up_disagrees(self):
+        """Mutant (L1): the limit rounded half up can pass the Act's ceiling by half a cent."""
+        real = desk_recompute.offset
+
+        def mutant(owed, payment):
+            exact = max(payment * Decimal("0.25"), min(owed / 12, payment * Decimal("0.50")))
+            up = exact.quantize(Decimal("0.01"), rounding="ROUND_HALF_UP")
+            o = real(owed, payment)
+            if o and Decimal(str(o["per_payment"])) != up:
+                n = (owed / up).to_integral_value(rounding="ROUND_CEILING")
+                o = {"per_payment": float(up), "payments": int(n), "last": float(owed - up * (n - 1))}
+            return o
+        with mock.patch.object(desk_recompute, "offset", mutant):
+            diffs = compare(limit=120)[1]
+        self.assertGreater(len(diffs), 3, "the comparison must fail on this mutant")
+
+    def test_a_desk_that_never_counts_again_disagrees(self):
+        """Mutant (M1): the payments stay counted to the recompute day, whatever the approval or mailing day."""
+        real = desk_recompute.recount
+        with mock.patch.object(desk_recompute, "recount",
+                               lambda k, day: k if "payments_through" in k else real(k, day)):
+            diffs = compare(limit=120)[1]
+        self.assertGreater(len(diffs), 10, "the comparison must fail on this mutant")
 
     def test_a_desk_that_keeps_the_estimate_disagrees(self):
         """Mutant: the desk recomputes with the 2026 salary on record (the estimate), never the final figure."""
@@ -223,6 +298,34 @@ class HandWorked(unittest.TestCase):
         v = verify.expected_recompute(self.M, "2027-01-01", {"2026": {"base_paid": 61000.0, "bonus": 0.0}}, "2027-01-20")
         self.assertEqual((v["estimate_monthly"], v["revised_monthly"], v["adjustment"]), ("2485.17", "2445.08", "-40.09"))
         self.assertEqual(v["offset"], {"per_payment": "611.27", "payments": 1, "last": "40.09"})
+
+
+class Offset(unittest.TestCase):
+    """Act s. 163.1 on the desk: the greater of 25% of the payment and 1/12 of the debt, at most 50% of the payment,
+    cut to the cent (a ceiling is never rounded up). The same cases as verify/test_year_end.py, by hand."""
+
+    def off(self, owed, payment):
+        return desk_recompute.offset(Decimal(owed), Decimal(payment))
+
+    def test_a_quarter_of_the_payment(self):
+        # 1,200 owed, payments of 3,000: max(750, min(100, 1,500)) = 750; 750 + 450
+        self.assertEqual(self.off("1200", "3000"), {"per_payment": 750.0, "payments": 2, "last": 450.0})
+
+    def test_a_twelfth_between_the_two(self):
+        # 4,800 owed, payments of 1,000: max(250, min(400, 500)) = 400; 12 payments of 400
+        self.assertEqual(self.off("4800", "1000"), {"per_payment": 400.0, "payments": 12, "last": 400.0})
+
+    def test_capped_at_half_the_payment(self):
+        # 24,000 owed, payments of 1,000: max(250, min(2,000, 500)) = 500; 48 payments of 500
+        self.assertEqual(self.off("24000", "1000"), {"per_payment": 500.0, "payments": 48, "last": 500.0})
+
+    def test_a_twelfth_cut_to_the_cent(self):
+        # 4,000 owed, payments of 1,000: 1/12 = 333.333...; cut to 333.33; 12 x 333.33 = 3,999.96, a 13th of 0.04
+        self.assertEqual(self.off("4000", "1000"), {"per_payment": 333.33, "payments": 13, "last": 0.04})
+
+    def test_the_ceiling_is_never_passed(self):
+        # payment 2,517.95: 25% = 629.4875; rounded half up it would be 629.49, above the limit the Act allows
+        self.assertEqual(self.off("100", "2517.95"), {"per_payment": 629.48, "payments": 1, "last": 100.0})
 
 
 class Readings(unittest.TestCase):
@@ -426,6 +529,130 @@ class DeskFlow(unittest.TestCase):
         self.assertEqual(self.post(f"/cases/{rid}/entered", {"legacy_no": "M-000002"})[0], 200)
         status, mail = self.post(f"/cases/{rid}/mailing", {})
         self.assertEqual((status, mail["subject"]), (200, "Your revised retirement pension statement"))
+
+    def approve(self, cid):
+        h = self.desk.H.__new__(self.desk.H)
+        h.html = lambda status, title, b: setattr(h, "status", status)
+        with mock.patch.object(self.desk.urllib.request, "urlopen"):
+            h.decide(cid, {"decision": "approve"})
+        return h.status
+
+    def test_payments_counted_again_at_approval_and_mailing(self):
+        """M1: recomputed on 2027-01-20 (one payment at the estimate, 40.09 overpaid), approved on 2027-02-03 after
+        the February payment (two: 80.18), mailed on 2027-03-02 after the March payment (three: 120.27). The mailed
+        statement must say what is true on the day it is mailed."""
+        self.sent_retirement(self.M)
+        self.post("/clock", {"today": "2027-01-20"})
+        rid = self.post("/recompute/scan")[1]["opened"][0]
+        c = self.drive(rid, now_member(self.M, 61000.0))
+        self.assertEqual((c["calc"]["payments_at_estimate"], c["calc"]["adjustment"]), (1, -40.09))
+        self.assertEqual(self.post(f"/cases/{rid}/queue", {"resume_url": "http://n8n:5678/webhook-waiting/1"})[0], 200)
+        self.post("/clock", {"today": "2027-02-03"})
+        self.assertEqual(self.approve(rid), 200)
+        k = self.desk.get(rid)["calc"]
+        self.assertEqual((k["payments_at_estimate"], k["payments_through"], k["adjustment"]), (2, "2027-02-03", -80.18))
+        self.assertEqual(k["offset"], {"per_payment": 611.27, "payments": 1, "last": 80.18})
+        self.assertEqual(self.post(f"/cases/{rid}/entered", {"legacy_no": "M-000002"})[0], 200)
+        self.post("/clock", {"today": "2027-03-02"})
+        self.assertEqual(self.post(f"/cases/{rid}/mailing", {})[0], 200)
+        doc = self.desk.statement(self.desk.get(rid))
+        self.assertIn("3 monthly payments made at the estimate to 2027-03-02: 120.27 $ was paid to you in excess", doc)
+        self.assertNotIn("40.09 $ was paid", doc)
+
+    def test_arrears_counted_again_when_mailed_untouched(self):
+        """M1, the untouched route (R34 off for a higher amount): assessed on 2027-01-20, mailed on 2027-02-02."""
+        self.sent_retirement(self.M)
+        self.post("/clock", {"today": "2027-01-20"})
+        rid = self.post("/recompute/scan")[1]["opened"][0]
+        with mock.patch.object(readings, "REVIEW_HIGHER", False):
+            c = self.drive(rid, now_member(self.M, 66000.0))
+        self.assertEqual((c["route"], c["calc"]["adjustment"]), ("clean", 26.72))
+        self.assertEqual(self.post(f"/cases/{rid}/entered", {"legacy_no": "M-000003"})[0], 200)
+        self.post("/clock", {"today": "2027-02-02"})
+        self.post(f"/cases/{rid}/mailing", {})
+        self.assertIn("2 monthly payments made at the estimate to 2027-02-02: the difference, 53.44 $, is owed to you",
+                      self.desk.statement(self.desk.get(rid)))
+
+    def insert(self, state, route, k, ref):
+        con = self.desk.db()
+        cur = con.execute("INSERT INTO cases (request_id, ref, source, sender, text, received, state, route, member, "
+                          "extracted, calc, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                          (f"x-{ref}", ref, "form", self.M["email"], "", "2027-01-20", state, route,
+                           json.dumps(self.M), json.dumps({}), json.dumps(k), "2027-01-20T15:00:00Z",
+                           "2027-01-20T15:00:00Z"))
+        con.commit()
+        return cur.lastrowid
+
+    def test_mailing_needs_the_entry(self):
+        """M2: a case the old system must hold is never mailed before its entry, whatever next_step or a late retry
+        says: an approved changed recompute, an assessed clean retirement case, an approved retirement case. Only a
+        recompute's confirmation (nothing to enter) is mailed without one."""
+        _, _, changed = desk_side(self.M, date(2027, 1, 1), {"base_paid": 61000.0, "bonus": 0.0}, date(2027, 1, 20))
+        _, _, same = desk_side(self.M, date(2027, 1, 1), {"base_paid": 64000.0, "bonus": 0.0}, date(2027, 1, 20))
+        ret = original(self.M, date(2027, 1, 1))["calc"]
+        for state, route, k, ref in (("approved", "review", changed, "ST-0000000000000C01"),
+                                     ("assessed", "clean", changed, "ST-0000000000000C02"),
+                                     ("assessed", "clean", ret, "ST-0000000000000C03"),
+                                     ("approved", "review", ret, "ST-0000000000000C04"),
+                                     ("assessed", "review", same, "ST-0000000000000C05")):  # unchanged, not yet reviewed
+            cid = self.insert(state, route, k, ref)
+            # next_step is bypassed on purpose: the refusal must come from the state machine itself
+            with mock.patch.object(self.desk, "next_step", lambda c: "send"):
+                self.assertEqual(self.post(f"/cases/{cid}/mailing", {})[0], 409, (state, route, ref))
+            self.assertEqual(self.desk.get(cid)["state"], state)
+        for state, route in (("assessed", "confirm"), ("approved", "review")):
+            cid = self.insert(state, route, same, f"ST-000000000000D{state[:3].upper()}")
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", {})[0], 200, state)
+
+    def test_the_waiver_line_while_no_payment_is_made(self):
+        """L2: Act s. 88.1: the spouse may revoke a waiver of the s. 87 pension before the first payment. A revised
+        statement dated before the retirement date keeps the line; one dated after the first payment drops it."""
+        m = dict(self.M, spouse={"given": "Marc", "surname": "Roy", "dob": "1963-03-03"})
+        for ret, day, kept in ((date(2027, 6, 1), date(2027, 1, 20), True), (date(2027, 1, 1), date(2027, 1, 20), False)):
+            _, _, k = desk_side(m, ret, {"base_paid": 61000.0, "bonus": 0.0}, day)
+            doc = self.desk.statement({"id": 7, "member": m, "calc": k, "legacy_no": None})
+            self.assertEqual("Spouse's waiver (Act s. 88.1)" in doc, kept, ret)
+            self.assertEqual("88.1, 113" in doc, kept, ret)
+            self.assertIn("Survivor pension", doc)
+
+    def test_no_sign_on_a_zero_monthly_difference(self):
+        """L3: a change in the annual amount alone (R35) prints the monthly difference with no sign, never -0.00."""
+        _, _, k = desk_side(self.M, date(2027, 1, 1), {"base_paid": 61000.0, "bonus": 0.0}, date(2027, 1, 20))
+        k = dict(k, monthly=2485.17, monthly_difference=0.0, adjustment=0.0, offset=None)
+        doc = self.desk.statement({"id": 8, "member": self.M, "calc": k, "legacy_no": None})
+        self.assertIn("(0.00 $ a month)", doc)
+        self.assertNotIn("−0.00", doc)
+        self.assertNotIn("+0.00", doc)
+
+    def test_a_failed_case_in_review_is_queued_again_by_the_scan(self):
+        """L4: a recompute in review that lost its waiting n8n run (marked failed) goes back to assessed, so the
+        scan's pass queues it again instead of finding it 'waiting' with nobody waiting."""
+        self.sent_retirement(self.M)
+        self.post("/clock", {"today": "2027-01-20"})
+        rid = self.post("/recompute/scan")[1]["opened"][0]
+        self.drive(rid, now_member(self.M, 61000.0))
+        self.post(f"/cases/{rid}/queue", {"resume_url": "http://n8n:5678/webhook-waiting/9"})
+        self.desk.update(rid, failed=1, last_error="no waiting run").commit()
+        scan = self.post("/recompute/scan")[1]
+        self.assertIn(rid, scan["resumed"])
+        c = self.desk.get(rid)
+        self.assertEqual((c["state"], c["failed"], c["next_step"]), ("assessed", 0, "queue"))
+
+    def test_record_only_confirmation_after_review(self):
+        """L4, R32 off: an unchanged amount that went to the reviewer (here, the record's 2025 earnings changed) is
+        approved into 'confirmed': recorded, nothing mailed."""
+        self.sent_retirement(self.M)
+        self.post("/clock", {"today": "2027-01-20"})
+        rid = self.post("/recompute/scan")[1]["opened"][0]
+        now = dict(now_member(self.M, 64000.0), earnings=dict(self.M["earnings"], **{"2025": 70000.0, "2026": 64000.0}))
+        with mock.patch.object(readings, "CONFIRM_UNCHANGED_BY_MAIL", False):
+            c = self.drive(rid, now)
+            self.assertEqual((c["route"], c["calc"]["changed"]), ("review", False))
+            self.post(f"/cases/{rid}/queue", {"resume_url": "http://n8n:5678/webhook-waiting/3"})
+            self.assertEqual(self.approve(rid), 200)
+        c = self.desk.get(rid)
+        self.assertEqual((c["state"], c["next_step"]), ("confirmed", "done"))
+        self.assertEqual(self.post(f"/cases/{rid}/mailing", {})[0], 409)
 
     def test_record_only_confirmation(self):
         self.sent_retirement(self.M)

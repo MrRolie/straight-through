@@ -10,13 +10,13 @@ Python standard library only. Not actuarial advice.
 from __future__ import annotations
 
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 
 import oracle
 
 # Its own copies of the readings, kept apart on purpose: a ruling changed in one place only makes the agreement test
 # (tests/test_recompute.py) fail until both say the same.
-V33_FROM_RETIREMENT_DATE = True              # R33: each payment from the retirement date to the recompute day differs
+V33_FROM_RETIREMENT_DATE = True              # R33: each payment from the retirement date to the count day differs
 V33_OFFSET = (Decimal("0.25"), Decimal("0.50"))   # R33, Act s. 163.1 (1) and (2)
 V35_COMPARE = ("monthly", "annual")         # R35: the two amounts paid, to the cent
 
@@ -35,11 +35,16 @@ def payments(start: date, day: date) -> int:
     return n
 
 
+def _cents_down(x: Decimal) -> Decimal:
+    return x.quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+
+
 def offset(owed: Decimal, payment: Decimal):
     """V33, Act s. 163.1: each later payment reduced by the greater of 25% of it and 1/12 of the amount owed, at most
-    50% of it; the last payment takes what is left."""
+    50% of it; the last payment takes what is left. The Act sets a ceiling: the limit is cut to the cent, never
+    rounded up."""
     share, cap = V33_OFFSET
-    limit = _cents(max(payment * share, min(owed / 12, payment * cap)))
+    limit = _cents_down(max(payment * share, min(owed / 12, payment * cap)))
     count, left = 0, owed
     while left > 0:
         count += 1
@@ -48,10 +53,13 @@ def offset(owed: Decimal, payment: Decimal):
     return {"per_payment": str(limit), "payments": count, "last": str(last)}
 
 
-def expected_recompute(member: dict, retirement_date: str, final: dict, recompute_day: str) -> dict:
+def expected_recompute(member: dict, retirement_date: str, final: dict, recompute_day: str,
+                       count_day: str | None = None) -> dict:
     """member: the record the statement used ({"dob", "joined", "earnings", "spouse"}), the open years' earnings being
     the salary on record. final: the payroll's year-end entries for those years, {"YYYY": {"base_paid", "bonus"}};
     the bonus is not base salary (plan 2.3) and is never added. recompute_day: the day of the recompute (ISO).
+    count_day: the day the payments made at the estimate are counted to (ISO; the approval or the mailing, which
+    the payment after it is the first at the revised amount); the recompute day when absent.
 
     Returns the estimate and the revised amounts (strings, cents), whether the amount changed (R35), the monthly
     difference, the payments made at the estimate and the adjustment (R33), and the s. 163.1 offset of an
@@ -67,7 +75,8 @@ def expected_recompute(member: dict, retirement_date: str, final: dict, recomput
                "revised": {"monthly": Decimal(rev["monthly"]), "annual": _cents(rev["annual"])}}
     changed = any(amounts["estimate"][k] != amounts["revised"][k] for k in V35_COMPARE)
     diff = amounts["revised"]["monthly"] - amounts["estimate"]["monthly"]
-    n = payments(date.fromisoformat(retirement_date), date.fromisoformat(recompute_day)) if V33_FROM_RETIREMENT_DATE else 0
+    day = date.fromisoformat(count_day or recompute_day)
+    n = payments(date.fromisoformat(retirement_date), day) if V33_FROM_RETIREMENT_DATE else 0
     adjustment = diff * n if changed else Decimal(0)
     return {"eligible": True,
             "estimate_monthly": str(amounts["estimate"]["monthly"]), "estimate_annual": str(amounts["estimate"]["annual"]),
