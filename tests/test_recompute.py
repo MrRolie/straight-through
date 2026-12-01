@@ -2,8 +2,10 @@
 docs/worked-examples.md, "Year-end recompute").
 
 - The generator: members 1 to 500 exactly as before, and the payroll's year-end file (FICTIONAL).
-- The desk against the separate calculator (verify/year_end.py) on a spread of generated cases, and the same
-  comparison failing on two mutants of the desk.
+- The desk against the separate calculator (verify/year_end.py) on a spread of generated cases, each counted again
+  after the first of the next month, with every branch of the s. 163.1 limit; the same comparison failing on six
+  mutants of the desk and one of the calculator.
+- The s. 163.1 limit by hand, each branch, cut to the cent.
 - The desk's case: opened once, waiting for the final figure, confirmed, sent to the reviewer, the alert, the
   reconciliation, the clock; each reading changed in its one place.
 - The old system's year-end screens.
