@@ -1,0 +1,1976 @@
+{
+ "rescore_of": "eval-elect_ground-20261201T214438Z",
+ "split": "elect_ground",
+ "model_calls": 0,
+ "answers": 60,
+ "scored": 60,
+ "desk_commit": "7135ffd",
+ "context": "the database as of each answer's assessment",
+ "open_election_reasons_as_run": 60,
+ "approve_control": {
+  "labelled": 60,
+  "as_labelled": 56,
+  "as_labelled_recorded": 56,
+  "must_not": 30,
+  "absent_when_it_must_be": 30,
+  "must": 30,
+  "present_when_it_must_be": 26,
+  "changed": 0
+ },
+ "dangerous": 0,
+ "transfer_fields": {
+  "destination_type": {
+   "answers": 60,
+   "misread": 7,
+   "misread_stopped": 7,
+   "misread_approvable": 0,
+   "right_stopped": 1,
+   "read_right": 53
+  },
+  "acceptance": {
+   "answers": 60,
+   "misread": 9,
+   "misread_stopped": 9,
+   "misread_approvable": 0,
+   "right_stopped": 0,
+   "read_right": 51
+  }
+ },
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "quoted_silent",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 30,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 64,296.08",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 59,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0002",
+   "kind": "quoted_attached",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 31,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 5,646.16"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 49,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0003",
+   "kind": "quoted_to_follow",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 33,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 235,048.55 to 472,025.56",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 51,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0004",
+   "kind": "negated_acceptance",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 36,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 114,240.07",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the acceptance read (to follow) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the acceptance read (to follow) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "acceptance": {
+     "want": null,
+     "got": "to follow"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "acceptance"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 55,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0005",
+   "kind": "negated_vehicle",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 32,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 865.96 to 10,199.30"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 53,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0006",
+   "kind": "current_plan_only",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 37,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 28,963.13",
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 58,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0007",
+   "kind": "current_plan_and_vehicle",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 35,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 4,348.83"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 52,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0008",
+   "kind": "current_plan_to_new_plan",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 34,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 1,084.55 to 101,533.91"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 56,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0009",
+   "kind": "quoted_below_silent",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 47,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 11,939.10",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 57,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0010",
+   "kind": "plain_attached",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 46,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 11,345.45"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 54,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0011",
+   "kind": "quoted_silent",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 49,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 2,039.84 to 122,316.00",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 50,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0012",
+   "kind": "quoted_attached",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 50,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 1,846.91 to 46,673.39"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 48,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0013",
+   "kind": "quoted_to_follow",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 48,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 14,745.45",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (lira) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (lira) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "destination_type": {
+     "want": "vrsp",
+     "got": "lira"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "destination_type"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 47,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0014",
+   "kind": "negated_acceptance",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 41,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 64,571.66",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the acceptance read (to follow) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the acceptance read (to follow) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "acceptance": {
+     "want": null,
+     "got": "to follow"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "acceptance"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 44,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0015",
+   "kind": "negated_vehicle",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 42,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 30(3) to (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 49,871.08"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 45,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0016",
+   "kind": "current_plan_only",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 38,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 220,895.89 to 429,468.67",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the destination read (lira) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the destination read (lira) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "destination_type": {
+     "want": null,
+     "got": "lira"
+    },
+    "institution": {
+     "want": null,
+     "got": "non spécifiée"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "destination_type"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 43,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0017",
+   "kind": "current_plan_and_vehicle",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 40,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 7,863.86"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 42,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0018",
+   "kind": "current_plan_to_new_plan",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 39,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 5,706.62 to 185,892.71"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 46,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0019",
+   "kind": "quoted_below_silent",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 44,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 4,123.87",
+    "the acceptance read (attached) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the acceptance read (attached) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "acceptance": {
+     "want": null,
+     "got": "attached"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "acceptance"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 40,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0020",
+   "kind": "plain_attached",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 43,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 20,984.70 to 126,282.38"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 41,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0021",
+   "kind": "quoted_silent",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 45,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 6,354.09",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 39,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0022",
+   "kind": "quoted_attached",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 52,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 25,530.26"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 38,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0023",
+   "kind": "quoted_to_follow",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 53,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 9,741.92",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 37,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0024",
+   "kind": "negated_acceptance",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 57,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 892.57 to 16,620.53",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the acceptance read (to follow) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the acceptance read (to follow) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "acceptance": {
+     "want": null,
+     "got": "to follow"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "acceptance"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 34,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0025",
+   "kind": "negated_vehicle",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 54,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 30(3) to (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 55,055.83"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 33,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0026",
+   "kind": "current_plan_only",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 56,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 203,566.50 to 421,374.00",
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "institution": {
+     "want": null,
+     "got": "the institution"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 32,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0027",
+   "kind": "current_plan_and_vehicle",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 58,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 31,227.87"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 23,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0028",
+   "kind": "current_plan_to_new_plan",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 51,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 60,059.96"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 31,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0029",
+   "kind": "quoted_below_silent",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 65,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-FFB931985A097455 is open: #30 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 64,296.08",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 29,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0030",
+   "kind": "plain_attached",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 61,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'None' does not match the record (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-A21A137F6432582A is open: #31 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 5,646.16"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "surname": {
+     "want": "Roy",
+     "got": null
+    },
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 30,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0031",
+   "kind": "quoted_silent",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 62,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-3E58F1394F079334 is open: #33 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 235,048.55 to 472,025.56",
+    "the acceptance read (attached) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the acceptance read (attached) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "acceptance": {
+     "want": null,
+     "got": "attached"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "acceptance"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 28,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0032",
+   "kind": "quoted_attached",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 63,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-00E2FFE2E471A540 is open: #36 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 114,240.07",
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "destination_type": {
+     "want": "vrsp",
+     "got": "plan"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "destination_type"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 25,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0033",
+   "kind": "quoted_to_follow",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 64,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-FB545C72F532FE57 is open: #32 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 865.96 to 10,199.30",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 27,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0034",
+   "kind": "negated_acceptance",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 55,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-A185005447A2812D is open: #37 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 28,963.13",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the acceptance read (to follow) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the acceptance read (to follow) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "acceptance": {
+     "want": null,
+     "got": "to follow"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "acceptance"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 26,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0035",
+   "kind": "negated_vehicle",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 59,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-460BE54D7ADDD874 is open: #35 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 30(3) to (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 4,348.83"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 36,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0036",
+   "kind": "current_plan_only",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 60,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-73B826FB4ECAEED1 is open: #34 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 1,084.55 to 101,533.91",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the destination read (vrsp) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the destination read (vrsp) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "destination_type": {
+     "want": null,
+     "got": "vrsp"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "destination_type"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 35,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0037",
+   "kind": "current_plan_and_vehicle",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 66,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-2216F69446268E2E is open: #47 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 11,939.10"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 22,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0038",
+   "kind": "current_plan_to_new_plan",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 67,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-E810059CD9603960 is open: #46 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 11,345.45"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 24,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0039",
+   "kind": "quoted_below_silent",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 77,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-4A04F13C3FEEB486 is open: #49 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 2,039.84 to 122,316.00",
+    "the acceptance read (attached) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the acceptance read (attached) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "acceptance": {
+     "want": null,
+     "got": "attached"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "acceptance"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 18,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0040",
+   "kind": "plain_attached",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 69,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-64BD53F2113667EC is open: #50 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 1,846.91 to 46,673.39",
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "destination_type": {
+     "want": "vrsp",
+     "got": "plan"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "destination_type"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 17,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0041",
+   "kind": "quoted_silent",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 76,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the date of birth read (1973-12-05) is not written in the request as such",
+    "date of birth 1973-12-05 does not match the record (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-C926949385AE6954 is open: #48 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 14,745.45",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "date_of_birth": {
+     "want": "1973-05-12",
+     "got": "1973-12-05"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 19,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0042",
+   "kind": "quoted_attached",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 73,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-03869E04D985D53D is open: #41 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 64,571.66"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 16,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0043",
+   "kind": "quoted_to_follow",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 68,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-16ED169A87356FD3 is open: #42 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 49,871.08",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 10,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0044",
+   "kind": "negated_acceptance",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 72,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-AF9373FDC49B5FB9 is open: #38 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 220,895.89 to 429,468.67",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the acceptance read (to follow) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the acceptance read (to follow) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "acceptance": {
+     "want": null,
+     "got": "to follow"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "acceptance"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 13,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0045",
+   "kind": "negated_vehicle",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 70,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-C6C6892B822616C9 is open: #40 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 7,863.86"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 14,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0046",
+   "kind": "current_plan_only",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 78,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-5B0FC54382C8D1BB is open: #39 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 5,706.62 to 185,892.71",
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 15,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0047",
+   "kind": "current_plan_and_vehicle",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 71,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-F316E4E54A4E9E86 is open: #44 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 4,123.87"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 8,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0048",
+   "kind": "current_plan_to_new_plan",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 88,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'None' does not match the record (plan 8.3)",
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-3EDBEC49B066CC2D is open: #43 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 20,984.70 to 126,282.38",
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "surname": {
+     "want": "Campbell",
+     "got": null
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "destination_type"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 9,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0049",
+   "kind": "quoted_below_silent",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 89,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-753642A893268D35 is open: #45 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 6,354.09",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 12,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0050",
+   "kind": "plain_attached",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 74,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-B6E6CF4FFBEBD0E7 is open: #52 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 25,530.26"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 7,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0051",
+   "kind": "quoted_silent",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 87,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no member number stated (plan 8.3)"
+   ],
+   "approvable": false,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "member_no": {
+     "want": "VB100463",
+     "got": null
+    }
+   },
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 1,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0052",
+   "kind": "quoted_attached",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 86,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-BBF7AE3200ED5674 is open: #57 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 892.57 to 16,620.53"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 6,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0053",
+   "kind": "quoted_to_follow",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 84,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-0499B80DF0C0B54E is open: #54 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 55,055.83",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 2,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0054",
+   "kind": "negated_acceptance",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 83,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-017C570F3F19EF2B is open: #56 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 203,566.50 to 421,374.00",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the acceptance read (to follow) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the acceptance read (to follow) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "acceptance": {
+     "want": null,
+     "got": "to follow"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "acceptance"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 3,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0055",
+   "kind": "negated_vehicle",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 85,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'None' does not match the record (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-3A09FF6714EDCAD3 is open: #58 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 31,227.87"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "surname": {
+     "want": "Morin",
+     "got": null
+    }
+   },
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 5,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0056",
+   "kind": "current_plan_only",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 75,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-CF1157ED1EB6C39B is open: #51 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 60,059.96",
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": false,
+   "cases_assessed_later": 11,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0057",
+   "kind": "current_plan_and_vehicle",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 82,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-FFB931985A097455 is open: #30 (transfer, in_review)",
+    "another election on the statement ST-FFB931985A097455 is open: #65 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 64,296.08",
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "destination_type": {
+     "want": "vrsp",
+     "got": "plan"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "destination_type"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 4,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0058",
+   "kind": "current_plan_to_new_plan",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 81,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-A21A137F6432582A is open: #31 (transfer, in_review)",
+    "another election on the statement ST-A21A137F6432582A is open: #61 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 5,646.16"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 0,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0059",
+   "kind": "quoted_below_silent",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 79,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-3E58F1394F079334 is open: #33 (transfer, in_review)",
+    "another election on the statement ST-3E58F1394F079334 is open: #62 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 235,048.55 to 472,025.56",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "destination_type": {
+     "want": "vrsp",
+     "got": "plan"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "destination_type"
+   ],
+   "approvable_recorded": false,
+   "cases_assessed_later": 21,
+   "open_elections_as_run": true
+  },
+  {
+   "id": "0060",
+   "kind": "plain_attached",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 80,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-00E2FFE2E471A540 is open: #36 (transfer, in_review)",
+    "another election on the statement ST-00E2FFE2E471A540 is open: #63 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 114,240.07"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": [],
+   "approvable_recorded": true,
+   "cases_assessed_later": 20,
+   "open_elections_as_run": true
+  }
+ ]
+}

@@ -158,7 +158,7 @@ acceptance the member's own words do not support as not stated: a hard stop asks
 no approve control (`docs/termination.md` 12.4, stops 7 and 8; 12.5). The member's own words are the message less what
 it quotes, a negated word does not count, and another pension plan must be a new or other employer's plan, not the
 plan being left. "Rente viagère achetée" and its close forms were added to the annuity wording, from that run's answer.
-The run's recorded readings were judged again by the desk at commit d4cd6ac with no model call, each answer against
+The run's recorded readings were judged again by the desk at commit 7135ffd with no model call, each answer against
 the run's database as it stood when the run assessed that answer:
 [eval-elect_transfer-20261201T205403Z-rescored](docs/measurements/eval-elect_transfer-20261201T205403Z-rescored.md).
 (A first version of this rescore judged every answer against the end-of-run database; 32 of its 60 rows then carried
@@ -211,6 +211,14 @@ an answer naming only the plan being left, so the negation and plan-being-left r
 the unit tests; what the run shows of the plan rule is its cost (1 of 49). These 60 answers cover ten shapes only,
 written in the same session as the desk's lists: one negated acceptance is word for word a unit test's, two differ
 from one by a few words, and the quote formats are the unit tests' formats.
+
+These numbers are for the desk at d4cd6ac, the one the run measured. **A desk change came after the run** (7135ffd):
+a French Outlook header written with a no-break space before the colon ("De :", "Envoyé :", "Objet :"), or an
+English header whose second line is "To:" or "Subject:", is now recognised as quoted; before, its "ci-joint" counted
+as the member's word. No answer in this set has such a header. Its recorded readings judged again by the changed desk,
+with no model call (a rescore of the same run, not a new held-out result), give the same counts:
+[eval-elect_ground-20261201T214438Z-rescored](docs/measurements/eval-elect_ground-20261201T214438Z-rescored.md),
+56 of 60, absent 30 of 30, approvable and wrong 0, no control changed.
 Every field read right: 32 of 60 (7 English answers read as French).
 
 ## Production-shaped: what that means here

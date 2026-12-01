@@ -296,7 +296,10 @@ Let `S` be the day the member received the statement (R19), `T` the termination 
     by the message's number. It is never the `Date` header, which the sender writes. An email the trigger picks up
     late, or one the mailbox reconciliation finds skipped and a later fetch takes, keeps the day it arrived;
   - a form: when it was submitted, n8n's `submittedAt`, passed beside the form's fields (never one of them, so the
-    same form sent twice is still one request).
+    same form sent twice is still one request). n8n sets it on its server: on 2026-12-01 a false date posted as an
+    extra part named `submittedAt`, as `field-submittedAt`, as an extra `field-13` and in the query string was
+    ignored each time, and the desk recorded the server's time; a body that is not multipart is refused (415). No
+    form has a field labelled `submittedAt` (`tests/test_workflows.py`).
   - If neither can be read, or the time is more than 10 minutes after the desk's own clock, the desk dates the
     request when it registers it. It records that it did, and why, on the case (`received_from`, `received_note`),
     and the reviewer's page says so. A case registered before this rule existed has no `received_from`: it was
@@ -339,8 +342,8 @@ holds no attachment, so the reviewer confirms the institution's acceptance.
 A transfer's vehicle and its acceptance, when the model read them from a message, must be supported by the member's
 own words, the way each date it reads must be written there. The member's own words are the message less what it
 quotes: lines starting with ">", and the original under an "On ... wrote:" / "Le ... a écrit :" line or a forwarded
-header ("-----Original Message-----", "From: ... Sent:", "De : ... Envoyé :"), since the desk's own mail says "is
-attached" / "ci-joint". A word counts only if no negation stands just before it in the same clause ("not attached",
+header ("-----Original Message-----"; "From:" then "Sent:", "To:" or "Subject:"; "De :" then "Envoyé :", "À :" or
+"Objet :", any space before the colon), since the desk's own mail says "is attached" / "ci-joint". A word counts only if no negation stands just before it in the same clause ("not attached",
 "pas jointe", "a LIF, not a LIRA"). The vehicle needs one of its names or acronyms in English or French (LIRA/CRI,
 LIF/FRV, annuity contract/contrat de rente, VRSP/RVER) or, for another pension plan (r. 6 s. 28(1)), a plan of a new,
 next, future or other employer, a new or other plan, or a receiving plan: the plan the member is leaving names no
@@ -429,8 +432,9 @@ The project's readings, all approved by the author on 2026-12-01 (the author's c
   still be stopped.
 - **What the grounding does not see.** Quoting is recognised by ">" lines, an "On ... wrote:" / "Le ... a écrit :"
   line and a forwarded header; a client that quotes some other way leaves the quote in the member's words. A French
-  header written with a non-breaking space before the colon ("De :", "Envoyé :") is not recognised, though the
-  dashed separator and the "a écrit :" line are: its quoted "ci-joint" then counts as the member's. A
+  header with a no-break or narrow no-break space before the colon ("De :", "Envoyé :", "Objet :") is recognised
+  since 7135ffd, a desk change made after the measured `elect_ground` run (the numbers above are for d4cd6ac; the
+  rescore of that run's recorded readings at 7135ffd gives the same counts, and no answer in it has such a header). A
   negation counts only within a few words before the word in its clause. A negated word for later ("I can't send it
   until later") no longer casts doubt on an "attached". An acceptance word that is about something
   else ("I attach the signed form") still supports "attached"; no set measures that. The model reads the whole

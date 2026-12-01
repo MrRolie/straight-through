@@ -180,5 +180,7 @@ split; the `heldout` split is never used to change it.
     on the member's own words; "to follow" on all 6 negated acceptances (label: not mentioned; stopped either way).
     The 4 missing controls: three French VRSPs read as another pension plan (stopped), and "the registered pension
     plan at my new job" read right but stopped (not in the plan list). Every field right 32 of 60; language 7
-    (English read as French), destination_type 7, acceptance 9. No change came from this run.
+    (English read as French), destination_type 7, acceptance 9. No change came from this run. After it, a desk
+    change (7135ffd) recognises quote headers with a French no-break space before the colon; a rescore of this run's
+    recorded readings at 7135ffd (not a new held-out result, no model call) gives the same counts.
 
