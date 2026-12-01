@@ -42,6 +42,9 @@ Split `elect_ground`, 60 answers by email to termination statements (60 scored),
 
 ## A transfer's vehicle and acceptance (answers that name a vehicle)
 
+Basis (a note added after the run, at an agent review's request; no number changed): the 54 answers whose label
+names a vehicle; the 6 `current_plan_only` answers, which name none, are left out even where the model read one.
+
 | Field | Read right | Misread | Misread, stopped by the desk (12.4, 12.5) | Misread, approve control present | Read right, stopped anyway |
 |---|---|---|---|---|---|
 | destination_type | 49/54 (90.7%) | 5 | 5/5 | 0 | 1/49 |

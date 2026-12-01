@@ -182,5 +182,8 @@ split; the `heldout` split is never used to change it.
     plan at my new job" read right but stopped (not in the plan list). Every field right 32 of 60; language 7
     (English read as French), destination_type 7, acceptance 9. No change came from this run. After it, a desk
     change (7135ffd) recognises quote headers with a French no-break space before the colon; a rescore of this run's
-    recorded readings at 7135ffd (not a new held-out result, no model call) gives the same counts.
+    recorded readings at 7135ffd (not a new held-out result, no model call) gives the same counts. A second desk change
+    (a137eaa: negations to the clause start, "no" before a noun, "will come" / "viendra", three more quote styles,
+    the desk's own sentences pasted) followed; both runs' recorded readings judged again at 66cf323 change no approve
+    control and no stop.
 

@@ -171,9 +171,10 @@ short videos, six stills and the two statements as mailed.
       `tests/test_arrival.py`.
     - **A transfer's vehicle and acceptance must be the member's own words (version 2.2).** `election.unsupported`
       checks what the model read against `own_words(text)`: the message less what it quotes (">" lines, the original
-      under "On ... wrote:" / "Le ... a écrit :" or a forwarded header), because the desk's own statement mail says
-      "is attached" and a reply quotes it. `says` skips a word with a negation just before it in its clause ("not
-      attached", "a LIF, not a LIRA"); another pension plan needs a new or other employer's plan, never the plan being
+      under an attribution line, a forwarded header or a rule line), because the desk's own statement mail says
+      "is attached" and a reply quotes it, and less any of the desk's own sentences pasted without a mark
+      (`desk.desk_texts`: its mails and the statement the answer names). `says` skips a word with a negation before
+      it in its clause ("not attached", "no acceptance letter attached", "a LIF, not a LIRA"); another pension plan needs a new or other employer's plan, never the plan being
       left. A field with no support is a stop (12.4, stops 7 and 8), so the model alone cannot put an approve control
       on the reviewer's screen. The model still reads the whole message, quote included, since the reference may only
       be there. Measured on `elect_ground`, a held-out split of quoted replies, negations and the plan being left

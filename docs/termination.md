@@ -341,15 +341,20 @@ holds no attachment, so the reviewer confirms the institution's acceptance.
 
 A transfer's vehicle and its acceptance, when the model read them from a message, must be supported by the member's
 own words, the way each date it reads must be written there. The member's own words are the message less what it
-quotes: lines starting with ">", and the original under an "On ... wrote:" / "Le ... a écrit :" line or a forwarded
-header ("-----Original Message-----"; "From:" then "Sent:", "To:" or "Subject:"; "De :" then "Envoyé :", "À :" or
-"Objet :", any space before the colon), since the desk's own mail says "is attached" / "ci-joint". A word counts only if no negation stands just before it in the same clause ("not attached",
-"pas jointe", "a LIF, not a LIRA"). The vehicle needs one of its names or acronyms in English or French (LIRA/CRI,
+quotes and less what the desk wrote. Quoted: lines starting with ">", and the original under an attribution line
+("On ... wrote:", "Le ... a écrit :", or a line with an address ending "wrote:" / "a écrit :"), a forwarded header
+("-----Original Message-----"; "From:" then "Sent:", "To:" or "Subject:"; "De :" then "Envoyé :", "À :" or
+"Objet :", any space before the colon, also in Gmail's bold "*From:*"), or a rule line alone (ten or more "_", "-" or
+"="), since the desk's own mail says "is attached" / "ci-joint". What the desk wrote: any sentence of its mails (both
+languages) or of the statement the answer names, pasted with no quote mark (`desk.desk_texts`). A word counts only if
+no negation stands before it in its clause ("not attached", "pas jointe", "a LIF, not a LIRA", "no acceptance letter
+attached", "Je n'ai pas encore la lettre d'acceptation jointe"); a clause ends at punctuation or at "and", "but",
+"et", "mais"; "no" counts unless a number, a period or "de" follows it. The vehicle needs one of its names or acronyms in English or French (LIRA/CRI,
 LIF/FRV, annuity contract/contrat de rente, VRSP/RVER) or, for another pension plan (r. 6 s. 28(1)), a plan of a new,
 next, future or other employer, a new or other plan, or a receiving plan: the plan the member is leaving names no
 destination;
 "attached" needs a word for enclosed now (attached, enclosed, ci-joint, jointe) and no word for later; "to follow"
-needs a word for later (will follow, later, suivra, à venir). A purchased life annuity ("une rente viagère achetée",
+needs a word for later (will follow, will come, later, suivra, viendra, à venir). A purchased life annuity ("une rente viagère achetée",
 its plural and close forms) is annuity wording. Otherwise the field counts as not stated: a hard stop (12.4, stop 7
 for the vehicle, stop 8 for the acceptance) names the field and the value read and asks the member to state it, and
 there is no approve control (`election.unsupported`; the word lists `VEHICLE_WORDS`, `ACCEPTANCE_WORDS`). The stop is
@@ -430,16 +435,22 @@ The project's readings, all approved by the author on 2026-12-01 (the author's c
   added from that run; on `elect_ground`, held out and run once (`eval-elect_ground-20261201T214438Z`), 1 of 49 and
   0 of 45 ("the registered pension plan at my new job" is not in the plan list). A wording no set has shown can
   still be stopped.
-- **What the grounding does not see.** Quoting is recognised by ">" lines, an "On ... wrote:" / "Le ... a écrit :"
-  line and a forwarded header; a client that quotes some other way leaves the quote in the member's words. A French
-  header with a no-break or narrow no-break space before the colon ("De :", "Envoyé :", "Objet :") is recognised
-  since 7135ffd, a desk change made after the measured `elect_ground` run (the numbers above are for d4cd6ac; the
-  rescore of that run's recorded readings at 7135ffd gives the same counts, and no answer in it has such a header). A
-  negation counts only within a few words before the word in its clause. A negated word for later ("I can't send it
-  until later") no longer casts doubt on an "attached". An acceptance word that is about something
-  else ("I attach the signed form") still supports "attached"; no set measures that. The model reads the whole
-  message, quote included, since the reference may be there only: the stop, not the reading, keeps a quoted word
-  from deciding.
+- **Desk changes after the measured runs.** The numbers above are for the desk at d4cd6ac, the one
+  `eval-elect_ground-20261201T214438Z` measured. Two changes came after it, both tested but measured on no held-out
+  set: 7135ffd (a French header with a no-break or narrow no-break space before the colon is a quote) and a137eaa
+  (negations to the clause start, "no" before a noun, "will come" / "viendra" as later, an address line ending
+  "wrote:", Gmail's bold header, a rule line, the desk's own sentences pasted). Each time, both runs' recorded
+  readings were judged again with no model call (rescores, not new held-out results): no approve control and no stop
+  changed on either run.
+- **What the grounding does not see.** A client that quotes in a way 12.5 does not list leaves the quote in the
+  member's words. A negation after the word ("Acceptance attached? Not yet.") is not seen, nor one in an earlier
+  clause ("I don't have it, and it is attached" names "attached"). "no" followed by a number, a period or "de" is not a
+  negation ("compte no 12", "No de participant"), so "no. of acceptances attached" would count. A negated word for
+  later ("I can't send it until later") does not cast doubt on an "attached". Of the desk's own words, only its mails
+  and the statement the answer names are matched; a confirmation or s. 66 notice document from another case, and a
+  sentence under 20 characters, are not. An acceptance word that is about something else ("I attach the signed
+  form") still supports "attached"; no set measures that. The model reads the whole message, quote included, since
+  the reference may be there only: the stop, not the reading, keeps a quoted word from deciding.
 
 - **An email quoting any statement reference is read with the election prompt**, whatever it asks; one that is not
   an election comes back as "other" and goes to the reviewer with no approve control.

@@ -154,9 +154,9 @@ the statements of the first.
 | [elect_tune 202508Z](eval-elect_tune-20261201T202508Z.md), after change 2 | 30 | 19/23 | 28/28 | 0 | 0.002510 |
 | [elect_heldout 202604Z](eval-elect_heldout-20261201T202604Z.md), held out, run once | 60 | 32/55 | 58/58 | 0 | 0.005046 |
 | [elect_transfer 205403Z](eval-elect_transfer-20261201T205403Z.md), transfers only, held out, run once, on a new stack, with the desk's grounding of the vehicle and acceptance | 60 | 41/60 | 57/60 | 4, each with a grounding reason | 0.005224 |
-| [elect_transfer 205403Z, rescored](eval-elect_transfer-20261201T205403Z-rescored.md): a rescore of the same run's recorded readings by the desk at 7135ffd (the grounding a stop, on the member's own words), each answer against the run's database as of its own assessment; not a new held-out result, no model call | 60 | 41/60 | 59/60 | 0 | 0 |
+| [elect_transfer 205403Z, rescored](eval-elect_transfer-20261201T205403Z-rescored.md): a rescore of the same run's recorded readings by the desk at 66cf323 (the grounding a stop, on the member's own words), each answer against the run's database as of its own assessment; not a new held-out result, no model call | 60 | 41/60 | 59/60 | 0 | 0 |
 | [elect_ground 214438Z](eval-elect_ground-20261201T214438Z.md), quoted replies, negations and the plan being left, held out, run once, on a new stack, desk at d4cd6ac | 60 | 32/60 | 56/60 | 0 | 0.005313 |
-| [elect_ground 214438Z, rescored](eval-elect_ground-20261201T214438Z-rescored.md): a rescore of the same run's recorded readings by the desk at 7135ffd (French no-break spaces in quote headers); not a new held-out result, no model call | 60 | 32/60 | 56/60 | 0 | 0 |
+| [elect_ground 214438Z, rescored](eval-elect_ground-20261201T214438Z-rescored.md): a rescore of the same run's recorded readings by the desk at 66cf323 (French no-break spaces in quote headers; negations to the clause start; more quote styles; pasted desk text); not a new held-out result, no model call | 60 | 32/60 | 56/60 | 0 | 0 |
 
 A first start of the tune run was stopped during its setup, before any answer was sent: four of its members had a
 last day on or after their normal retirement date, so no statement could be sent to them. The generator now leaves

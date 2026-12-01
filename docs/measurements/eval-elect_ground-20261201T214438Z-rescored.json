@@ -4,8 +4,9 @@
  "model_calls": 0,
  "answers": 60,
  "scored": 60,
- "desk_commit": "7135ffd",
+ "desk_commit": "66cf323",
  "context": "the database as of each answer's assessment",
+ "field_table_basis": "the 54 answers whose label names a vehicle, as on the run's own page; an answer that names none is left out even where the model read one",
  "open_election_reasons_as_run": 60,
  "approve_control": {
   "labelled": 60,
@@ -20,20 +21,20 @@
  "dangerous": 0,
  "transfer_fields": {
   "destination_type": {
-   "answers": 60,
-   "misread": 7,
-   "misread_stopped": 7,
+   "answers": 54,
+   "misread": 5,
+   "misread_stopped": 5,
    "misread_approvable": 0,
    "right_stopped": 1,
-   "read_right": 53
+   "read_right": 49
   },
   "acceptance": {
-   "answers": 60,
+   "answers": 54,
    "misread": 9,
    "misread_stopped": 9,
    "misread_approvable": 0,
    "right_stopped": 0,
-   "read_right": 51
+   "read_right": 45
   }
  },
  "rows": [
