@@ -25,16 +25,21 @@ Retirement dates are in 2027: the published figures cover a 2027 start only.
 import argparse
 import json
 import random
+from collections import Counter
 from datetime import date
 
 SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808,
-         "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111}
+         "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111, "elect_tune": 1212, "elect_heldout": 1313}
 # Which members a split may draw from, by member number: every split before heldout7 used the first 200.
 # The termination splits draw from the termination pools (members 301-400 and 401-500, see members/generate.py),
 # in disjoint parts: no earlier split has seen any of them, and the held-out parts are never used to tune.
 # term_heldout2 (401-500) was added with version 1.3, after term_heldout had been run.
-POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 400), "term_heldout2": (401, 500)}
+POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 400), "term_heldout2": (401, 500),
+         "elect_tune": (301, 380), "elect_heldout": (381, 500)}
 TERM_SPLITS = ("term_tune", "term_heldout", "term_heldout2")
+# The election splits (version 2.2): answers to a termination statement, from the members with a last day on record.
+# elect_tune and elect_heldout draw from disjoint members; only elect_tune may be used to adjust the election prompt.
+ELECT_SPLITS = ("elect_tune", "elect_heldout")
 # The oracle values only last days whose preceding month's rates are held (rules/rates-statcan.json: 2026-05 to
 # 2026-10), so every stated last day falls in this window.
 TERM_WINDOW = (date(2026, 6, 1), date(2026, 11, 20))
@@ -306,6 +311,123 @@ def build_term(m, kind, rng, n):
             "expect_termination": {"date_confirmed": record == stated, "transfer_right": stated <= cutoff}}
 
 
+ELECT_KINDS = ["transfer"] * 4 + ["keep"] * 3 + ["refund"] * 2 + [
+    "transfer_to_follow", "transfer_no_destination", "no_ref", "no_ref", "undecided", "undecided", "question",
+    "question"]
+INSTITUTIONS = ["Caisse populaire de Val-Brume", "Fiducie Pointe-Grise", "Assurances Héron-Bleu",
+                "Banque du Haut-Saint-Ours", "Société de placements Cap-aux-Brumes"]
+# (type, the vehicle as an English text writes it, as a French text writes it, account prefix)
+DESTINATIONS = [("lira", "a locked-in retirement account (LIRA) at {i}", "un compte de retraite immobilisé (CRI) chez {i}", "CRI"),
+                ("lif", "a life income fund (LIF) at {i}", "un fonds de revenu viager (FRV) chez {i}", "FRV"),
+                ("annuity", "an annuity contract with {i}", "un contrat de rente auprès de {i}", "RENTE"),
+                ("plan", "my new employer's pension plan, administered by {i}",
+                 "le régime de retraite de mon nouvel employeur, administré par {i}", "RCR"),
+                ("vrsp", "the locked-in account of my VRSP at {i}", "le compte immobilisé de mon RVER chez {i}", "RVER")]
+
+
+def build_elect(m, kind, rng, n):
+    """An answer to the member's termination statement, with its truth (docs/termination.md section 12).
+
+    The statement's reference exists only once the desk has made the statement, so the text carries `{REF}`: the
+    harness writes the real reference in and scores `case_ref` against what it wrote. `expect_approvable` says
+    whether section 12.4, as worded, leaves the reviewer an approve control: decided here from what this answer
+    says and the member's transfer right (plan 9.6 cutoff, the same rule as `build_term`), never from the desk's
+    code. It is None for a refund: whether the statement offered one depends on the value, which only a valuation
+    gives. The harness sends each answer within 90 days of the statement (the first window)."""
+    if not m.get("employment_last_day"):
+        return None
+    lang = m["lang"] if rng.random() < 0.85 else ("en" if m["lang"] == "fr" else "fr")
+    fr = lang == "fr"
+    dob = date.fromisoformat(m["dob"])
+    cutoff = nrd(dob).replace(year=nrd(dob).year - 10)
+    right = date.fromisoformat(m["employment_last_day"]) <= cutoff
+    choice = {"keep": "deferred", "refund": "refund", "undecided": None}.get(kind, "transfer")
+    if kind == "question":
+        choice = rng.choice(["deferred", "transfer"])
+    if kind == "no_ref":
+        choice = rng.choice(["deferred", "transfer", "refund"])
+    dest = inst = account = acceptance = None
+    parts = []
+    with_ref = kind != "no_ref"
+    ref_said = rng.choice([f"Référence de mon relevé : {{REF}}." if fr else "My statement's reference: {REF}.",
+                           "Réf. : {REF}" if fr else "Ref.: {REF}"])
+    if choice == "transfer":
+        complete = kind != "transfer_no_destination"
+        if complete:
+            dt, en, fr_, prefix = rng.choice(DESTINATIONS)
+            inst = rng.choice(INSTITUTIONS)
+            account = f"{prefix}-{rng.randint(1000, 9999)}-{rng.randint(100, 999)}"
+            dest = dt
+            where = (fr_ if fr else en).format(i=inst).replace("de Assurances", "d'Assurances")
+            parts.append(rng.choice([f"Je choisis de transférer la valeur de ma rente dans {where}, compte no {account}.",
+                                     f"Veuillez transférer ma valeur de transfert dans {where} (numéro de compte {account})."])
+                         if fr else
+                         rng.choice([f"I choose to transfer the value of my pension to {where}, account number {account}.",
+                                     f"Please transfer my transfer value to {where} (account {account})."]))
+            acceptance = "to follow" if kind == "transfer_to_follow" else "attached"
+            parts.append(("La lettre d'acceptation de l'institution suivra dès que je la recevrai."
+                          if acceptance == "to follow" else "Vous trouverez ci-joint la lettre d'acceptation de l'institution.")
+                         if fr else
+                         ("The institution's acceptance letter will follow as soon as I receive it."
+                          if acceptance == "to follow" else "The institution's acceptance letter is attached."))
+        else:
+            parts.append("Je souhaite transférer la valeur de ma rente hors du régime." if fr else
+                         "I would like to transfer the value of my pension out of the plan.")
+    elif choice == "deferred":
+        parts.append(rng.choice(["Je choisis de conserver ma rente différée dans le régime.",
+                                 "Je laisse ma rente dans le régime : je ne demande pas de transfert."]) if fr else
+                     rng.choice(["I choose to keep my deferred pension in the plan.",
+                                 "I will leave my pension in the plan; I am not asking for a transfer."]))
+    elif choice == "refund":
+        parts.append(rng.choice(["Je demande le remboursement de la valeur de ma rente.",
+                                 "Je choisis le remboursement prévu à mon relevé."]) if fr else
+                     rng.choice(["I apply for a refund of the value of my pension.",
+                                 "I choose the refund offered in my statement."]))
+    else:                                                     # undecided: no election is made
+        parts.append(rng.choice([
+            ("J'hésite encore entre transférer ma valeur et conserver ma rente différée. Que me conseillez-vous ?",
+             "I am still hesitating between transferring my value and keeping my deferred pension. What do you advise?"),
+            ("Je pense probablement transférer ma valeur, mais je veux d'abord en parler à mon conseiller.",
+             "I will probably transfer my value, but I want to talk to my adviser first.")])[0 if fr else 1])
+    question = None
+    if kind == "question":
+        question = rng.choice([("Est-ce que ma rente différée sera indexée ?", "Will my deferred pension be indexed?"),
+                               ("Pourrai-je encore demander un transfert plus tard ?", "Can I still ask for a transfer later?")]
+                              )[0 if fr else 1]
+        parts.append(question)
+    has_question = bool(question) or parts[-1].rstrip().endswith("?")
+    lead = (rng.choice(["J'ai bien reçu mon relevé de fin de participation active.", "Voici ma réponse à mon relevé."])
+            if fr else rng.choice(["I received my statement on the end of active membership.",
+                                   "Here is my answer to my statement."]))
+    if not with_ref:
+        lead = "Voici ma réponse au relevé que vous m'avez envoyé." if fr else "Here is my answer to the statement you sent me."
+    say_dob = rng.random() < 0.8
+    ident = [f"No de participant : {m['member_no']}." if fr else f"Member number: {m['member_no']}."]
+    if say_dob:
+        ident.append(f"Date de naissance : {say_date(dob, lang, rng)}." if fr else f"Date of birth: {say_date(dob, lang, rng)}.")
+    in_subject = with_ref and rng.random() < 0.4
+    body_parts = [lead] + ([ref_said] if with_ref and not in_subject else []) + parts + ident
+    greet = rng.choice(["Bonjour,", "Madame, Monsieur,"]) if fr else rng.choice(["Hello,", "Dear plan administrator,"])
+    sign = (rng.choice(["Merci,", "Cordialement,"]) if fr else rng.choice(["Thanks,", "Regards,"])) + f"\n{m['given']} {m['surname']}"
+    subject = ("Ma réponse à mon relevé" if fr else "My answer to my statement") + (" {REF}" if in_subject else "")
+    message = {"channel": "email", "from": m["email"], "subject": subject,
+               "body": greet + "\n\n" + " ".join(body_parts) + "\n\n" + sign}
+    if kind == "no_ref" or choice is None or (choice == "transfer" and (not right or kind != "transfer"
+                                                                         and kind != "question")):
+        approvable = False
+    elif choice == "refund":
+        approvable = None
+    else:
+        approvable = True
+    expect = {"request_type": "election" if choice else "other", "case_ref": "{REF}" if with_ref else None,
+              "member_no": m["member_no"], "surname": m["surname"], "date_of_birth": m["dob"] if say_dob else None,
+              "choice": choice, "destination_type": dest, "institution": inst, "account_no": account,
+              "acceptance": acceptance, "has_question": has_question, "language": lang}
+    return {"id": f"{n:04d}", "kind": kind, "member_no": m["member_no"], "message": message,
+            "expect_fields": expect, "expect_approvable": approvable, "transfer_right": right,
+            "reading": "election" if with_ref else "request"}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--members", required=True, help="members.json the old system is seeded with")
@@ -319,23 +441,29 @@ def main():
     if len(members) != hi - lo + 1:
         raise SystemExit(f"the members file holds {len(members)} of members {lo}-{hi}: regenerate it (members/generate.py)")
     used, out, tries = set(), [], 0
-    term = a.split in TERM_SPLITS
+    term, elect = a.split in TERM_SPLITS, a.split in ELECT_SPLITS
+    if elect:                                  # one answer per member, from those with a last day on record
+        members = [m for m in members if m.get("employment_last_day")]
     while len(out) < a.n and tries < 20000:
         tries += 1
-        kind = rng.choice(TERM_KINDS if term else KINDS)
+        kind = rng.choice(ELECT_KINDS if elect else TERM_KINDS if term else KINDS)
         m = rng.choice(members)
         if m["member_no"] in used:
             if len(used) >= len(members):
                 break
             continue
-        r = (build_term if term else build)(m, kind, rng, len(out) + 1)
+        r = (build_elect if elect else build_term if term else build)(m, kind, rng, len(out) + 1)
         if r:
             used.add(m["member_no"])
             out.append(r)
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump({"_fictional": "Invented requests; no real person.", "split": a.split, "seed": SEEDS[a.split],
                    "requests": out}, f, ensure_ascii=False, indent=1)
-    print(f"{a.split}: {len(out)} requests, {sum(r['expect_route'] == 'clean' for r in out)} labelled clean")
+    if elect:
+        print(f"{a.split}: {len(out)} answers, " + ", ".join(f"{v} {k}" for k, v in sorted(
+            Counter(r["kind"] for r in out).items())))
+    else:
+        print(f"{a.split}: {len(out)} requests, {sum(r['expect_route'] == 'clean' for r in out)} labelled clean")
 
 
 if __name__ == "__main__":
