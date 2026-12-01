@@ -8,6 +8,10 @@ States: received -> read -> looked_up -> assessed -> (in_review -> approved | cl
         -> entered -> sent.   A failed step sets `failed` and leaves the state at the
         last step that completed; a re-drive clears it and resumes from there.
 
+A member's answer to a termination statement (an election, docs/termination.md section 12) is a case of its own,
+tied to the statement by the reference the statement prints; it is checked by election.assess, from calc.assess.
+Every legal date is the Québec calendar date (readings.py, R27).
+
 API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /intake                      register an arrival; says whether to process it
   GET  /cases/<id>                  the case, with next_step

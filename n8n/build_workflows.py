@@ -1,7 +1,8 @@
 """Write the n8n workflow files in n8n/workflows/ (imported by scripts/up.sh).
 
 Three workflows:
-- Desk: intake         mail (IMAP) and the web form in; registers each arrival with the desk and
+- Desk: intake         mail (IMAP) and the three web forms in (retirement, termination, the answer to a
+                       termination statement); registers each arrival with the desk and
                        hands new or stalled cases to "process case".
 - Desk: process case   drives one case from its recorded state to the end: read, look up the
                        record through the old system's screens, check and calculate, enter the

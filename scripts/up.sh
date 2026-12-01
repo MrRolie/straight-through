@@ -218,5 +218,6 @@ a=$(envget BIND_ADDR); n=$(envget N8N_PORT)
 echo "n8n editor:   http://$a:$n/   (owner $(envget N8N_OWNER_EMAIL); password in $ST_CONFIG/owner_password)"
 echo "request form: http://$a:$n/form/retirement-request"
 echo "termination:  http://$a:$n/form/termination-request"
+echo "answer:       http://$a:$n/form/election-reply"
 echo "desk:         http://$a:$(envget DESK_PORT)/   (sign in as reviewer; password in $ST_CONFIG/reviewer_password)"
 echo "old system:   http://$a:$(envget LEGACY_PORT)/"

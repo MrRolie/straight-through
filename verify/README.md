@@ -356,3 +356,23 @@ the options past the cutoff, and T3 for the statement's options.
 29. **U and E (R17 drafting).** U stays the first of the value's candidates (R11) with no reduction, so it can fall before
     E when the request arrives late; the options list shows each start's own reduction. *Approved by the author
     on 2026-11-27.*
+
+## Election (`election.py`): the windows of the member's answer (UNREVIEWED)
+
+`windows(right, dob, termination_date, statement_mailed)` and `classify(right, dob, termination_date,
+statement_mailed, applied)`, from `docs/termination.md` section 12.2 and plan 2.1 only: every window of a transfer
+(Act s. 99, second paragraph) or a refund (Act s. 66, first paragraph), sorted by start, and where an application
+falls (open or not, the window, the value's basis `a` or `b`, the windows after it). It computes the normal
+retirement date and the transfer cutoff from the date of birth itself. Run its hand-worked cases with
+`python3 -I -m unittest discover -s verify -p 'test_election.py'`.
+
+**What it is worth.** The same agent session wrote this file, the desk's `services/desk/election.py` and section 12,
+after reading the election spike's window code. Agreement (`tests/test_election.py`,
+`AgreesWithTheSeparateCalculator`, on the generated members 301 to 500 with a last day, at every window edge) shows
+the desk's code follows the page. It does not show the page is right, and the page itself is UNREVIEWED. The same
+test shows the comparison can fail: with the desk's day 90 moved to 91, it reports differences.
+
+Its readings are its own copies, kept apart on purpose so that a ruling changed in one place only makes the
+agreement test fail: E19 (R19, the statement is received the day it is mailed), E20 (R20, the start day is day 0,
+day 90 the last inside), E22 (R22, transfer anniversaries not after the cutoff, refund anniversaries before the
+normal retirement date), E23 (R23, the cutoff window opens on the cutoff). All UNREVIEWED.
