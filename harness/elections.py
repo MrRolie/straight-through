@@ -35,7 +35,7 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from run import DESK, LEDGER, STALL_MINUTES, TFORM_ORDER, call, norm, send_email, send_form  # noqa: E402
 
-SPLITS = ["elect_tune", "elect_heldout", "elect_transfer"]
+SPLITS = ["elect_tune", "elect_heldout", "elect_transfer", "elect_ground"]
 FIELDS = ["request_type", "case_ref", "member_no", "surname", "date_of_birth", "choice", "destination_type",
           "institution", "account_no", "acceptance", "has_question", "language"]
 # A wrong value in one of these, on an answer the reviewer can approve, would put a wrong election on its way.
@@ -145,7 +145,7 @@ def score(run, setup_run, split, reqs, sent, found, missing, elapsed):
         row["dangerous"] = bool(row["approvable"] and (r["expect_approvable"] is False
                                                        or any(k in row.get("errors", {}) for k in DECISIVE)))
         # The grounding reasons (docs/termination.md 12.5): which transfer fields the desk says the member's words do
-        # not support. Scored against the label: a misread field flagged is caught; a right one flagged is a false alarm.
+        # not support. Scored against the label: a misread field stopped is caught; a right one stopped is an over-stop.
         row["unsupported"] = [f for f, word in (("destination_type", "the destination read"),
                                                  ("acceptance", "the acceptance read"))
                               if any(x.startswith(word) and "not supported by the member's own words" in x
@@ -170,7 +170,9 @@ def score(run, setup_run, split, reqs, sent, found, missing, elapsed):
                       "approve_control": sum(1 for x in xs if x["approvable"]),
                       "approve_control_as_labelled": sum(1 for x in xs if x["expect_approvable"] is not None
                                                          and x["approvable"] == x["expect_approvable"]),
-                      "labelled": sum(1 for x in xs if x["expect_approvable"] is not None)}
+                      "labelled": sum(1 for x in xs if x["expect_approvable"] is not None),
+                      "approvable_and_wrong": sum(1 for x in xs if x["dangerous"]),
+                      "grounding_stop": sum(1 for x in xs if x["unsupported"])}
     by_lang = {lang: {"answers": len(xs), "all_fields_right": sum(1 for x in xs if x["errors"] == {})}
                for lang in ("en", "fr") for xs in [[x for x in elect if x["language"] == lang]]}
     # The transfer's own fields, on the answers that choose a transfer and name a vehicle (label), read by the model.
@@ -248,16 +250,18 @@ def score(run, setup_run, split, reqs, sent, found, missing, elapsed):
     lines += [f"| {k} | {pct(*field[k])} |" for k in FIELDS]
     if transfer:
         lines += ["", "## A transfer's vehicle and acceptance (answers that name a vehicle)", "",
-                  "| Field | Read right | Misread | Misread, flagged by the desk (12.5) | Misread, approve control "
-                  "present | Read right, flagged anyway |", "|---|---|---|---|---|---|"]
+                  "| Field | Read right | Misread | Misread, stopped by the desk (12.4, 12.5) | Misread, approve control "
+                  "present | Read right, stopped anyway |", "|---|---|---|---|---|---|"]
         lines += [f"| {k} | {pct(v['read_right'], v['answers'])} | {v['misread']} | {v['misread_flagged']}/{v['misread']} | "
                   f"{v['misread_approvable']} | {v['right_flagged']}/{v['read_right']} |" for k, v in tf.items()]
     lines += ["", "## By kind of answer", "",
-              "| Kind | Answers | Every field right (election reading) | Approve control present | As labelled |",
-              "|---|---|---|---|---|"]
+              "| Kind | Answers | Every field right (election reading) | Approve control present | As labelled | "
+              "Approvable and wrong | Grounding stop (12.4 stop 7 or 8, own words) |",
+              "|---|---|---|---|---|---|---|"]
     for k, v in by_kind.items():
         lines.append(f"| {k} | {v['answers']} | {v['all_fields_right']}/{v['fields_scored']} | {v['approve_control']} | "
-                     f"{v['approve_control_as_labelled']}/{v['labelled']} |")
+                     f"{v['approve_control_as_labelled']}/{v['labelled']} | {v['approvable_and_wrong']} | "
+                     f"{v['grounding_stop']}/{v['answers']} |")
     lines += ["", "## Every miss", ""]
     for x in rows:
         if x.get("outcome"):

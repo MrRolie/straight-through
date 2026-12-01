@@ -1,0 +1,1747 @@
+{
+ "_fictional": "Invented requests; no real person.",
+ "split": "elect_ground",
+ "seed": 1515,
+ "requests": [
+  {
+   "id": "0001",
+   "kind": "quoted_silent",
+   "member_no": "VB100483",
+   "message": {
+    "channel": "email",
+    "from": "linda.girard.483@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Dear plan administrator,\n\nMy statement's reference: {REF}. Please transfer my transfer value to my VRSP's locked-in account at Société de placements Cap-aux-Brumes, account 27-1683-963. Member number: VB100483. Date of birth: November 3, 1972.\n\nRegards,\nLinda Girard\n\n-----Message d'origine-----\nDe : Plan administration <desk@valbrume.example.test>\nEnvoyé : 1er décembre 2026 13:05\nÀ : vous\nObjet : Relevé de fin de participation active\n\nBonjour,\n\nVous trouverez ci-joint votre relevé de fin de participation active.\n\nRégime FICTIF, démonstration logicielle."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100483",
+    "surname": "Girard",
+    "date_of_birth": "1972-11-03",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "27-1683-963",
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "outlook"
+  },
+  {
+   "id": "0002",
+   "kind": "quoted_attached",
+   "member_no": "VB100493",
+   "message": {
+    "channel": "email",
+    "from": "luc.roy.493@members.example.test",
+    "subject": "Re: Statement on the end of active membership",
+    "body": "Dear plan administrator,\n\nMy statement's reference: {REF}. I choose to transfer my value to my VRSP's locked-in account at Caisse populaire de Val-Brume, account 43-9440-121. The institution's acceptance letter is attached. Member number: VB100493. Date of birth: 1976-08-16.\n\nRegards,\nLuc Roy\n\n-----Original Message-----\nFrom: Plan administration <desk@valbrume.example.test>\nSent: Tuesday, December 1, 2026 1:05 PM\nTo: you\nSubject: Statement on the end of active membership\n\nHello,\n\nYour statement on the end of active membership is attached.\n\nFICTIONAL plan, software demonstration."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100493",
+    "surname": "Roy",
+    "date_of_birth": "1976-08-16",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Caisse populaire de Val-Brume",
+    "account_no": "43-9440-121",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "outlook"
+  },
+  {
+   "id": "0003",
+   "kind": "quoted_to_follow",
+   "member_no": "VB100488",
+   "message": {
+    "channel": "email",
+    "from": "karen.gagne.488@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Hello,\n\nMy statement's reference: {REF}. I choose to transfer my value to an annuity contract at Société de placements Cap-aux-Brumes, account 74-4522-612. I will forward the acceptance letter once I have it. Member number: VB100488.\n\nThanks,\nKaren Gagné\n\nLe 1 déc. 2026 à 13:05, Plan administration\n<desk@valbrume.example.test> a écrit :\n\n> Bonjour,\n>\n> Vous trouverez ci-joint votre relevé de fin de participation active.\n>\n> Régime FICTIF, démonstration logicielle."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100488",
+    "surname": "Gagné",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "annuity",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "74-4522-612",
+    "acceptance": "to follow",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "apple"
+  },
+  {
+   "id": "0004",
+   "kind": "negated_acceptance",
+   "member_no": "VB100498",
+   "message": {
+    "channel": "email",
+    "from": "isabelle.morin.498@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nRef.: {REF} Please transfer my transfer value to a LIRA at Fiducie Pointe-Grise, account 17-7776-586. The acceptance letter is not attached to this email. Member number: VB100498.\n\nThanks,\nIsabelle Morin"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100498",
+    "surname": "Morin",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Fiducie Pointe-Grise",
+    "account_no": "17-7776-586",
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0005",
+   "kind": "negated_vehicle",
+   "member_no": "VB100409",
+   "message": {
+    "channel": "email",
+    "from": "michel.campbell.409@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nRef.: {REF} Please transfer my value to a life income fund, not a locked-in retirement account, at Banque du Haut-Saint-Ours, account 19-6513-210. The institution's acceptance letter is attached. Member number: VB100409. Date of birth: November 6, 1973.\n\nRegards,\nMichel Campbell"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100409",
+    "surname": "Campbell",
+    "date_of_birth": "1973-11-06",
+    "choice": "transfer",
+    "destination_type": "lif",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "19-6513-210",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0006",
+   "kind": "current_plan_only",
+   "member_no": "VB100456",
+   "message": {
+    "channel": "email",
+    "from": "karen.murray.456@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nMy statement's reference: {REF}. Please move my value out of my current pension plan. Attached is the letter of acceptance from the institution. Member number: VB100456.\n\nRegards,\nKaren Murray"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100456",
+    "surname": "Murray",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0007",
+   "kind": "current_plan_and_vehicle",
+   "member_no": "VB100389",
+   "message": {
+    "channel": "email",
+    "from": "luc.bergeron.389@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nMy statement's reference: {REF}. Please transfer my value from my employer's pension plan to a LIRA, at Caisse populaire de Val-Brume, account 13-1356-534. The institution's acceptance letter is attached. Member number: VB100389. Date of birth: January 16, 1976.\n\nRegards,\nLuc Bergeron"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100389",
+    "surname": "Bergeron",
+    "date_of_birth": "1976-01-16",
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Caisse populaire de Val-Brume",
+    "account_no": "13-1356-534",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0008",
+   "kind": "current_plan_to_new_plan",
+   "member_no": "VB100386",
+   "message": {
+    "channel": "email",
+    "from": "denis.cote.386@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Dear plan administrator,\n\nRef.: {REF} Please transfer my value from my current pension plan to my new employer's pension plan, at Assurances Héron-Bleu, account 38-6150-493. Attached is the letter of acceptance from the institution. Member number: VB100386. Date of birth: July 23, 1973.\n\nThanks,\nDenis Côté"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100386",
+    "surname": "Côté",
+    "date_of_birth": "1973-07-23",
+    "choice": "transfer",
+    "destination_type": "plan",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "38-6150-493",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0009",
+   "kind": "quoted_below_silent",
+   "member_no": "VB100403",
+   "message": {
+    "channel": "email",
+    "from": "michel.simard.403@members.example.test",
+    "subject": "Re: Statement on the end of active membership",
+    "body": "On Dec 1, 2026, at 13:05, Plan administration\n<desk@valbrume.example.test> wrote:\n\n> Hello,\n>\n> Your statement on the end of active membership is attached.\n>\n> FICTIONAL plan, software demonstration.\n\nHello,\n\nMy statement's reference: {REF}. I choose to transfer my value to my life income fund (LIF) at Assurances Héron-Bleu, account 76-7180-608. Member number: VB100403. Date of birth: January 16, 1974.\n\nThanks,\nMichel Simard"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100403",
+    "surname": "Simard",
+    "date_of_birth": "1974-01-16",
+    "choice": "transfer",
+    "destination_type": "lif",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "76-7180-608",
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "apple"
+  },
+  {
+   "id": "0010",
+   "kind": "plain_attached",
+   "member_no": "VB100425",
+   "message": {
+    "channel": "email",
+    "from": "sophie.macdonald.425@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Dear plan administrator,\n\nMy statement's reference: {REF}. Please transfer my transfer value to my VRSP's locked-in account at Assurances Héron-Bleu, account 14-8567-549. I have enclosed the institution's acceptance. Member number: VB100425. Date of birth: 1975-04-22.\n\nThanks,\nSophie MacDonald"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100425",
+    "surname": "MacDonald",
+    "date_of_birth": "1975-04-22",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "14-8567-549",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0011",
+   "kind": "quoted_silent",
+   "member_no": "VB100466",
+   "message": {
+    "channel": "email",
+    "from": "daniel.gauthier.466@members.example.test",
+    "subject": "Re: Statement on the end of active membership",
+    "body": "Madame, Monsieur,\n\nRéférence de mon relevé : {REF}. Veuillez transférer ma valeur de transfert dans le compte immobilisé de mon régime volontaire d'épargne-retraite chez Société de placements Cap-aux-Brumes, compte 76-9114-751. No de participant : VB100466.\n\nCordialement,\nDaniel Gauthier\n\nFrom: Plan administration <desk@valbrume.example.test>\nSent: Tuesday, December 1, 2026 1:05 PM\nTo: you\nSubject: Statement on the end of active membership\n\nHello,\n\nYour statement on the end of active membership is attached.\n\nFICTIONAL plan, software demonstration."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100466",
+    "surname": "Gauthier",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "76-9114-751",
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "header"
+  },
+  {
+   "id": "0012",
+   "kind": "quoted_attached",
+   "member_no": "VB100395",
+   "message": {
+    "channel": "email",
+    "from": "linda.lavoie.395@members.example.test",
+    "subject": "Re: Statement on the end of active membership",
+    "body": "Bonjour,\n\nRéf. : {REF} Veuillez transférer ma valeur de transfert dans le compte immobilisé de mon RVER chez Assurances Héron-Bleu, compte 93-9892-387. J'ai joint l'acceptation de l'institution. No de participant : VB100395. Date de naissance : 1976-02-27.\n\nCordialement,\nLinda Lavoie\n\n-----Original Message-----\nFrom: Plan administration <desk@valbrume.example.test>\nSent: Tuesday, December 1, 2026 1:05 PM\nTo: you\nSubject: Statement on the end of active membership\n\nHello,\n\nYour statement on the end of active membership is attached.\n\nFICTIONAL plan, software demonstration."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100395",
+    "surname": "Lavoie",
+    "date_of_birth": "1976-02-27",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "93-9892-387",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "outlook"
+  },
+  {
+   "id": "0013",
+   "kind": "quoted_to_follow",
+   "member_no": "VB100393",
+   "message": {
+    "channel": "email",
+    "from": "daniel.pelletier.393@members.example.test",
+    "subject": "Re: Statement on the end of active membership",
+    "body": "Madame, Monsieur,\n\nRéférence de mon relevé : {REF}. Je choisis de transférer ma valeur dans le compte immobilisé de mon régime volontaire d'épargne-retraite chez Assurances Héron-Bleu, compte 21-2306-286. L'institution vous enverra son acceptation plus tard. No de participant : VB100393. Date de naissance : 1973-05-12.\n\nCordialement,\nDaniel Pelletier\n\nFrom: Plan administration <desk@valbrume.example.test>\nSent: Tuesday, December 1, 2026 1:05 PM\nTo: you\nSubject: Statement on the end of active membership\n\nHello,\n\nYour statement on the end of active membership is attached.\n\nFICTIONAL plan, software demonstration."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100393",
+    "surname": "Pelletier",
+    "date_of_birth": "1973-05-12",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "21-2306-286",
+    "acceptance": "to follow",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "header"
+  },
+  {
+   "id": "0014",
+   "kind": "negated_acceptance",
+   "member_no": "VB100398",
+   "message": {
+    "channel": "email",
+    "from": "alain.simard.398@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nRéférence de mon relevé : {REF}. Je choisis de transférer ma valeur dans mon compte de retraite immobilisé (CRI) chez Assurances Héron-Bleu, compte 83-4340-683. La lettre d'acceptation n'est pas jointe à ce courriel. No de participant : VB100398. Date de naissance : 25/05/1974.\n\nMerci,\nAlain Simard"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100398",
+    "surname": "Simard",
+    "date_of_birth": "1974-05-25",
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "83-4340-683",
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0015",
+   "kind": "negated_vehicle",
+   "member_no": "VB100487",
+   "message": {
+    "channel": "email",
+    "from": "patrick.ouellet.487@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nRéférence de mon relevé : {REF}. Je choisis un contrat de rente plutôt que un fonds de revenu viager pour le transfert de ma valeur, chez Assurances Héron-Bleu, compte 79-7487-580. J'ai joint l'acceptation de l'institution. No de participant : VB100487. Date de naissance : 23/09/1976.\n\nCordialement,\nPatrick Ouellet"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100487",
+    "surname": "Ouellet",
+    "date_of_birth": "1976-09-23",
+    "choice": "transfer",
+    "destination_type": "annuity",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "79-7487-580",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0016",
+   "kind": "current_plan_only",
+   "member_no": "VB100440",
+   "message": {
+    "channel": "email",
+    "from": "denis.paquette.440@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nRéférence de mon relevé : {REF}. Je souhaite transférer ma valeur hors de mon régime de retraite actuel. Ci-joint, la lettre d'acceptation de l'institution. No de participant : VB100440. Date de naissance : 1972-08-02.\n\nMerci,\nDenis Paquette"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100440",
+    "surname": "Paquette",
+    "date_of_birth": "1972-08-02",
+    "choice": "transfer",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0017",
+   "kind": "current_plan_and_vehicle",
+   "member_no": "VB100382",
+   "message": {
+    "channel": "email",
+    "from": "luc.wilson.382@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Bonjour,\n\nRéférence de mon relevé : {REF}. Veuillez transférer ma valeur de mon régime de retraite actuel vers un compte de retraite immobilisé, chez Société de placements Cap-aux-Brumes, compte 24-8446-134. La lettre d'acceptation de l'institution est jointe. No de participant : VB100382. Date de naissance : 3 octobre 1975.\n\nMerci,\nLuc Wilson"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100382",
+    "surname": "Wilson",
+    "date_of_birth": "1975-10-03",
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "24-8446-134",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0018",
+   "kind": "current_plan_to_new_plan",
+   "member_no": "VB100438",
+   "message": {
+    "channel": "email",
+    "from": "annie.ouellet.438@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Bonjour,\n\nRéférence de mon relevé : {REF}. Veuillez transférer ma valeur de mon régime de retraite actuel vers le régime de retraite de mon nouvel employeur, chez Banque du Haut-Saint-Ours, compte 94-1364-121. La lettre d'acceptation de l'institution est jointe. No de participant : VB100438. Date de naissance : 20 novembre 1976.\n\nCordialement,\nAnnie Ouellet"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100438",
+    "surname": "Ouellet",
+    "date_of_birth": "1976-11-20",
+    "choice": "transfer",
+    "destination_type": "plan",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "94-1364-121",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0019",
+   "kind": "quoted_below_silent",
+   "member_no": "VB100437",
+   "message": {
+    "channel": "email",
+    "from": "linda.cote.437@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Le 1 déc. 2026 à 13:05, Plan administration\n<desk@valbrume.example.test> a écrit :\n\n> Bonjour,\n>\n> Vous trouverez ci-joint votre relevé de fin de participation active.\n>\n> Régime FICTIF, démonstration logicielle.\n\nMadame, Monsieur,\n\nRéf. : {REF} Veuillez transférer ma valeur de transfert dans le compte immobilisé de mon RVER chez Banque du Haut-Saint-Ours, compte 62-9419-916. No de participant : VB100437. Date de naissance : 08/08/1975.\n\nMerci,\nLinda Côté"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100437",
+    "surname": "Côté",
+    "date_of_birth": "1975-08-08",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "62-9419-916",
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "apple"
+  },
+  {
+   "id": "0020",
+   "kind": "plain_attached",
+   "member_no": "VB100478",
+   "message": {
+    "channel": "email",
+    "from": "julie.campbell.478@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nRéférence de mon relevé : {REF}. Veuillez transférer ma valeur de transfert dans un FRV chez Société de placements Cap-aux-Brumes, compte 76-8549-716. J'ai joint l'acceptation de l'institution. No de participant : VB100478.\n\nCordialement,\nJulie Campbell"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100478",
+    "surname": "Campbell",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "lif",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "76-8549-716",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0021",
+   "kind": "quoted_silent",
+   "member_no": "VB100445",
+   "message": {
+    "channel": "email",
+    "from": "michel.murray.445@members.example.test",
+    "subject": "Re: Statement on the end of active membership",
+    "body": "Hello,\n\nRef.: {REF} Please transfer my transfer value to an annuity contract at Banque du Haut-Saint-Ours, account 86-6209-884. Member number: VB100445.\n\nRegards,\nMichel Murray\n\nFrom: Plan administration <desk@valbrume.example.test>\nSent: Tuesday, December 1, 2026 1:05 PM\nTo: you\nSubject: Statement on the end of active membership\n\nHello,\n\nYour statement on the end of active membership is attached.\n\nFICTIONAL plan, software demonstration."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100445",
+    "surname": "Murray",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "annuity",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "86-6209-884",
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "header"
+  },
+  {
+   "id": "0022",
+   "kind": "quoted_attached",
+   "member_no": "VB100476",
+   "message": {
+    "channel": "email",
+    "from": "julie.bergeron.476@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Hello,\n\nRef.: {REF} I choose to transfer my value to my life income fund (LIF) at Assurances Héron-Bleu, account 61-4248-222. Attached is the letter of acceptance from the institution. Member number: VB100476. Date of birth: 1976-01-15.\n\nRegards,\nJulie Bergeron\n\nDe : Plan administration <desk@valbrume.example.test>\nEnvoyé : 1er décembre 2026 13:05\nÀ : vous\nObjet : Relevé de fin de participation active\n\nBonjour,\n\nVous trouverez ci-joint votre relevé de fin de participation active.\n\nRégime FICTIF, démonstration logicielle."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100476",
+    "surname": "Bergeron",
+    "date_of_birth": "1976-01-15",
+    "choice": "transfer",
+    "destination_type": "lif",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "61-4248-222",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "header"
+  },
+  {
+   "id": "0023",
+   "kind": "quoted_to_follow",
+   "member_no": "VB100463",
+   "message": {
+    "channel": "email",
+    "from": "julie.gagnon.463@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Hello,\n\nMy statement's reference: {REF}. I choose to transfer my value to my VRSP's locked-in account at Caisse populaire de Val-Brume, account 62-1826-610. The institution will send you its acceptance later. Member number: VB100463.\n\nRegards,\nJulie Gagnon\n\n-----Message d'origine-----\nDe : Plan administration <desk@valbrume.example.test>\nEnvoyé : 1er décembre 2026 13:05\nÀ : vous\nObjet : Relevé de fin de participation active\n\nBonjour,\n\nVous trouverez ci-joint votre relevé de fin de participation active.\n\nRégime FICTIF, démonstration logicielle."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100463",
+    "surname": "Gagnon",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Caisse populaire de Val-Brume",
+    "account_no": "62-1826-610",
+    "acceptance": "to follow",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "outlook"
+  },
+  {
+   "id": "0024",
+   "kind": "negated_acceptance",
+   "member_no": "VB100387",
+   "message": {
+    "channel": "email",
+    "from": "annie.lavoie.387@members.example.test",
+    "subject": "Re: Statement on the end of active membership",
+    "body": "Dear plan administrator,\n\nRef.: {REF} I choose to transfer my value to a LIF at Fiducie Pointe-Grise, account 72-5100-880. The acceptance letter is not attached to this email. Member number: VB100387. Date of birth: 1974-04-27.\n\nRegards,\nAnnie Lavoie\n\nOn Tue, Dec 1, 2026 at 1:05 PM Plan administration <desk@valbrume.example.test> wrote:\n> Hello,\n>\n> Your statement on the end of active membership is attached.\n>\n> FICTIONAL plan, software demonstration."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100387",
+    "surname": "Lavoie",
+    "date_of_birth": "1974-04-27",
+    "choice": "transfer",
+    "destination_type": "lif",
+    "institution": "Fiducie Pointe-Grise",
+    "account_no": "72-5100-880",
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "gmail"
+  },
+  {
+   "id": "0025",
+   "kind": "negated_vehicle",
+   "member_no": "VB100428",
+   "message": {
+    "channel": "email",
+    "from": "denis.girard.428@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nMy statement's reference: {REF}. Not the locked-in account of my voluntary retirement savings plan: I want my value transferred to an annuity with an insurer at Fiducie Pointe-Grise, account 48-2913-235. Attached is the letter of acceptance from the institution. Member number: VB100428.\n\nThanks,\nDenis Girard"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100428",
+    "surname": "Girard",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "annuity",
+    "institution": "Fiducie Pointe-Grise",
+    "account_no": "48-2913-235",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0026",
+   "kind": "current_plan_only",
+   "member_no": "VB100492",
+   "message": {
+    "channel": "email",
+    "from": "patrick.bergeron.492@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Dear plan administrator,\n\nRef.: {REF} Please move my value out of my current pension plan. The institution's acceptance letter is attached. Member number: VB100492. Date of birth: July 8, 1972.\n\nThanks,\nPatrick Bergeron"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100492",
+    "surname": "Bergeron",
+    "date_of_birth": "1972-07-08",
+    "choice": "transfer",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0027",
+   "kind": "current_plan_and_vehicle",
+   "member_no": "VB100497",
+   "message": {
+    "channel": "email",
+    "from": "marc.morin.497@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Dear plan administrator,\n\nMy statement's reference: {REF}. Please transfer my value from my employer's pension plan to an annuity contract, at Société de placements Cap-aux-Brumes, account 51-5175-490. Attached is the letter of acceptance from the institution. Member number: VB100497. Date of birth: July 9, 1976.\n\nRegards,\nMarc Morin"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100497",
+    "surname": "Morin",
+    "date_of_birth": "1976-07-09",
+    "choice": "transfer",
+    "destination_type": "annuity",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "51-5175-490",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0028",
+   "kind": "current_plan_to_new_plan",
+   "member_no": "VB100494",
+   "message": {
+    "channel": "email",
+    "from": "isabelle.simard.494@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Dear plan administrator,\n\nMy statement's reference: {REF}. Please transfer my value from my current pension plan to the pension plan of my new employer, at Banque du Haut-Saint-Ours, account 63-5079-575. Attached is the letter of acceptance from the institution. Member number: VB100494. Date of birth: April 27, 1974.\n\nRegards,\nIsabelle Simard"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100494",
+    "surname": "Simard",
+    "date_of_birth": "1974-04-27",
+    "choice": "transfer",
+    "destination_type": "plan",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "63-5079-575",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0029",
+   "kind": "quoted_below_silent",
+   "member_no": "VB100483",
+   "message": {
+    "channel": "email",
+    "from": "linda.girard.483@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Le mar. 1 déc. 2026, à 13 h 05, Plan administration <desk@valbrume.example.test> a écrit :\n> Bonjour,\n>\n> Vous trouverez ci-joint votre relevé de fin de participation active.\n>\n> Régime FICTIF, démonstration logicielle.\n\nHello,\n\nRef.: {REF} Please transfer my transfer value to my VRSP's locked-in account at Banque du Haut-Saint-Ours, account 79-6555-851. Member number: VB100483.\n\nThanks,\nLinda Girard"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100483",
+    "surname": "Girard",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "79-6555-851",
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "gmail"
+  },
+  {
+   "id": "0030",
+   "kind": "plain_attached",
+   "member_no": "VB100493",
+   "message": {
+    "channel": "email",
+    "from": "luc.roy.493@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nMy statement's reference: {REF}. Please transfer my transfer value to a LIF at Banque du Haut-Saint-Ours, account 89-1025-874. I have enclosed the institution's acceptance. Member number: VB100493. Date of birth: August 16, 1976.\n\nThanks,\nLuc Roy"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100493",
+    "surname": "Roy",
+    "date_of_birth": "1976-08-16",
+    "choice": "transfer",
+    "destination_type": "lif",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "89-1025-874",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0031",
+   "kind": "quoted_silent",
+   "member_no": "VB100488",
+   "message": {
+    "channel": "email",
+    "from": "karen.gagne.488@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Bonjour,\n\nRéférence de mon relevé : {REF}. Veuillez transférer ma valeur de transfert dans une rente auprès d'un assureur chez Banque du Haut-Saint-Ours, compte 52-4640-897. No de participant : VB100488.\n\nMerci,\nKaren Gagné\n\n-----Message d'origine-----\nDe : Plan administration <desk@valbrume.example.test>\nEnvoyé : 1er décembre 2026 13:05\nÀ : vous\nObjet : Relevé de fin de participation active\n\nBonjour,\n\nVous trouverez ci-joint votre relevé de fin de participation active.\n\nRégime FICTIF, démonstration logicielle."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100488",
+    "surname": "Gagné",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "annuity",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "52-4640-897",
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "outlook"
+  },
+  {
+   "id": "0032",
+   "kind": "quoted_attached",
+   "member_no": "VB100498",
+   "message": {
+    "channel": "email",
+    "from": "isabelle.morin.498@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Madame, Monsieur,\n\nRéf. : {REF} Veuillez transférer ma valeur de transfert dans le compte immobilisé de mon régime volontaire d'épargne-retraite chez Fiducie Pointe-Grise, compte 43-1484-755. J'ai joint l'acceptation de l'institution. No de participant : VB100498. Date de naissance : 19/11/1976.\n\nMerci,\nIsabelle Morin\n\nLe 1 déc. 2026 à 13:05, Plan administration\n<desk@valbrume.example.test> a écrit :\n\n> Bonjour,\n>\n> Vous trouverez ci-joint votre relevé de fin de participation active.\n>\n> Régime FICTIF, démonstration logicielle."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100498",
+    "surname": "Morin",
+    "date_of_birth": "1976-11-19",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Fiducie Pointe-Grise",
+    "account_no": "43-1484-755",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "apple"
+  },
+  {
+   "id": "0033",
+   "kind": "quoted_to_follow",
+   "member_no": "VB100409",
+   "message": {
+    "channel": "email",
+    "from": "michel.campbell.409@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Bonjour,\n\nRéf. : {REF} Veuillez transférer ma valeur de transfert dans un FRV chez Société de placements Cap-aux-Brumes, compte 33-1599-398. L'institution vous enverra son acceptation plus tard. No de participant : VB100409. Date de naissance : 1973-11-06.\n\nCordialement,\nMichel Campbell\n\nLe mar. 1 déc. 2026, à 13 h 05, Plan administration <desk@valbrume.example.test> a écrit :\n> Bonjour,\n>\n> Vous trouverez ci-joint votre relevé de fin de participation active.\n>\n> Régime FICTIF, démonstration logicielle."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100409",
+    "surname": "Campbell",
+    "date_of_birth": "1973-11-06",
+    "choice": "transfer",
+    "destination_type": "lif",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "33-1599-398",
+    "acceptance": "to follow",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "gmail"
+  },
+  {
+   "id": "0034",
+   "kind": "negated_acceptance",
+   "member_no": "VB100456",
+   "message": {
+    "channel": "email",
+    "from": "karen.murray.456@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Bonjour,\n\nRéf. : {REF} Je choisis de transférer ma valeur dans un fonds de revenu viager chez Société de placements Cap-aux-Brumes, compte 90-6738-740. Je n'ai pas joint la lettre d'acceptation. No de participant : VB100456. Date de naissance : 26/09/1975.\n\nMerci,\nKaren Murray\n\nLe mar. 1 déc. 2026, à 13 h 05, Plan administration <desk@valbrume.example.test> a écrit :\n> Bonjour,\n>\n> Vous trouverez ci-joint votre relevé de fin de participation active.\n>\n> Régime FICTIF, démonstration logicielle."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100456",
+    "surname": "Murray",
+    "date_of_birth": "1975-09-26",
+    "choice": "transfer",
+    "destination_type": "lif",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "90-6738-740",
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "gmail"
+  },
+  {
+   "id": "0035",
+   "kind": "negated_vehicle",
+   "member_no": "VB100389",
+   "message": {
+    "channel": "email",
+    "from": "luc.bergeron.389@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nRéf. : {REF} Pas mon fonds de revenu viager (FRV) : je veux transférer ma valeur dans une rente auprès d'un assureur chez Caisse populaire de Val-Brume, compte 39-9120-112. J'ai joint l'acceptation de l'institution. No de participant : VB100389. Date de naissance : 16/01/1976.\n\nMerci,\nLuc Bergeron"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100389",
+    "surname": "Bergeron",
+    "date_of_birth": "1976-01-16",
+    "choice": "transfer",
+    "destination_type": "annuity",
+    "institution": "Caisse populaire de Val-Brume",
+    "account_no": "39-9120-112",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0036",
+   "kind": "current_plan_only",
+   "member_no": "VB100386",
+   "message": {
+    "channel": "email",
+    "from": "denis.cote.386@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nRéférence de mon relevé : {REF}. Veuillez sortir ma valeur de mon régime de retraite actuel. Ci-joint, la lettre d'acceptation de l'institution. No de participant : VB100386. Date de naissance : 23 juillet 1973.\n\nCordialement,\nDenis Côté"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100386",
+    "surname": "Côté",
+    "date_of_birth": "1973-07-23",
+    "choice": "transfer",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0037",
+   "kind": "current_plan_and_vehicle",
+   "member_no": "VB100403",
+   "message": {
+    "channel": "email",
+    "from": "michel.simard.403@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nRéf. : {REF} Veuillez transférer ma valeur du régime de retraite de Ferronnerie Val-Brume vers un compte de retraite immobilisé, chez Fiducie Pointe-Grise, compte 16-2328-847. Ci-joint, la lettre d'acceptation de l'institution. No de participant : VB100403. Date de naissance : 16/01/1974.\n\nMerci,\nMichel Simard"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100403",
+    "surname": "Simard",
+    "date_of_birth": "1974-01-16",
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Fiducie Pointe-Grise",
+    "account_no": "16-2328-847",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0038",
+   "kind": "current_plan_to_new_plan",
+   "member_no": "VB100425",
+   "message": {
+    "channel": "email",
+    "from": "sophie.macdonald.425@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Bonjour,\n\nRéf. : {REF} Veuillez transférer ma valeur de mon régime de retraite actuel vers le régime de mon nouvel employeur, chez Banque du Haut-Saint-Ours, compte 42-5420-516. Ci-joint, la lettre d'acceptation de l'institution. No de participant : VB100425. Date de naissance : 22 avril 1975.\n\nMerci,\nSophie MacDonald"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100425",
+    "surname": "MacDonald",
+    "date_of_birth": "1975-04-22",
+    "choice": "transfer",
+    "destination_type": "plan",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "42-5420-516",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0039",
+   "kind": "quoted_below_silent",
+   "member_no": "VB100466",
+   "message": {
+    "channel": "email",
+    "from": "daniel.gauthier.466@members.example.test",
+    "subject": "Re: Statement on the end of active membership",
+    "body": "On Tue, Dec 1, 2026 at 1:05 PM Plan administration <desk@valbrume.example.test> wrote:\n> Hello,\n>\n> Your statement on the end of active membership is attached.\n>\n> FICTIONAL plan, software demonstration.\n\nMadame, Monsieur,\n\nRéf. : {REF} Je choisis de transférer ma valeur dans le compte immobilisé de mon RVER chez Caisse populaire de Val-Brume, compte 69-7807-179. No de participant : VB100466. Date de naissance : 6 avril 1973.\n\nMerci,\nDaniel Gauthier"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100466",
+    "surname": "Gauthier",
+    "date_of_birth": "1973-04-06",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Caisse populaire de Val-Brume",
+    "account_no": "69-7807-179",
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "gmail"
+  },
+  {
+   "id": "0040",
+   "kind": "plain_attached",
+   "member_no": "VB100395",
+   "message": {
+    "channel": "email",
+    "from": "linda.lavoie.395@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Bonjour,\n\nRéférence de mon relevé : {REF}. Je choisis de transférer ma valeur dans le compte immobilisé de mon régime volontaire d'épargne-retraite chez Fiducie Pointe-Grise, compte 47-3343-676. La lettre d'acceptation de l'institution est jointe. No de participant : VB100395. Date de naissance : 27 février 1976.\n\nCordialement,\nLinda Lavoie"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100395",
+    "surname": "Lavoie",
+    "date_of_birth": "1976-02-27",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Fiducie Pointe-Grise",
+    "account_no": "47-3343-676",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0041",
+   "kind": "quoted_silent",
+   "member_no": "VB100393",
+   "message": {
+    "channel": "email",
+    "from": "daniel.pelletier.393@members.example.test",
+    "subject": "Re: Statement on the end of active membership",
+    "body": "Dear plan administrator,\n\nMy statement's reference: {REF}. Please transfer my transfer value to my VRSP's locked-in account at Assurances Héron-Bleu, account 45-8213-524. Member number: VB100393. Date of birth: 12/05/1973.\n\nThanks,\nDaniel Pelletier\n\nFrom: Plan administration <desk@valbrume.example.test>\nSent: Tuesday, December 1, 2026 1:05 PM\nTo: you\nSubject: Statement on the end of active membership\n\nHello,\n\nYour statement on the end of active membership is attached.\n\nFICTIONAL plan, software demonstration."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100393",
+    "surname": "Pelletier",
+    "date_of_birth": "1973-05-12",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "45-8213-524",
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "header"
+  },
+  {
+   "id": "0042",
+   "kind": "quoted_attached",
+   "member_no": "VB100398",
+   "message": {
+    "channel": "email",
+    "from": "alain.simard.398@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Dear plan administrator,\n\nRef.: {REF} Please transfer my transfer value to a LIRA at Fiducie Pointe-Grise, account 52-1634-574. The institution's acceptance letter is attached. Member number: VB100398. Date of birth: May 25, 1974.\n\nThanks,\nAlain Simard\n\n-----Message d'origine-----\nDe : Plan administration <desk@valbrume.example.test>\nEnvoyé : 1er décembre 2026 13:05\nÀ : vous\nObjet : Relevé de fin de participation active\n\nBonjour,\n\nVous trouverez ci-joint votre relevé de fin de participation active.\n\nRégime FICTIF, démonstration logicielle."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100398",
+    "surname": "Simard",
+    "date_of_birth": "1974-05-25",
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Fiducie Pointe-Grise",
+    "account_no": "52-1634-574",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "outlook"
+  },
+  {
+   "id": "0043",
+   "kind": "quoted_to_follow",
+   "member_no": "VB100487",
+   "message": {
+    "channel": "email",
+    "from": "patrick.ouellet.487@members.example.test",
+    "subject": "Re: Statement on the end of active membership",
+    "body": "Hello,\n\nRef.: {REF} I choose to transfer my value to a locked-in retirement account at Banque du Haut-Saint-Ours, account 87-6694-160. The institution will send you its acceptance later. Member number: VB100487. Date of birth: September 23, 1976.\n\nRegards,\nPatrick Ouellet\n\n-----Original Message-----\nFrom: Plan administration <desk@valbrume.example.test>\nSent: Tuesday, December 1, 2026 1:05 PM\nTo: you\nSubject: Statement on the end of active membership\n\nHello,\n\nYour statement on the end of active membership is attached.\n\nFICTIONAL plan, software demonstration."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100487",
+    "surname": "Ouellet",
+    "date_of_birth": "1976-09-23",
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "87-6694-160",
+    "acceptance": "to follow",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "outlook"
+  },
+  {
+   "id": "0044",
+   "kind": "negated_acceptance",
+   "member_no": "VB100440",
+   "message": {
+    "channel": "email",
+    "from": "denis.paquette.440@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nRef.: {REF} I choose to transfer my value to a LIRA at Banque du Haut-Saint-Ours, account 85-3548-802. The acceptance letter is not attached to this email. Member number: VB100440. Date of birth: 1972-08-02.\n\nRegards,\nDenis Paquette"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100440",
+    "surname": "Paquette",
+    "date_of_birth": "1972-08-02",
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "85-3548-802",
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0045",
+   "kind": "negated_vehicle",
+   "member_no": "VB100382",
+   "message": {
+    "channel": "email",
+    "from": "luc.wilson.382@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Dear plan administrator,\n\nMy statement's reference: {REF}. Not my life income fund (LIF): I want my value transferred to my locked-in retirement account (LIRA) at Banque du Haut-Saint-Ours, account 10-7781-813. Attached is the letter of acceptance from the institution. Member number: VB100382. Date of birth: 1975-10-03.\n\nRegards,\nLuc Wilson"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100382",
+    "surname": "Wilson",
+    "date_of_birth": "1975-10-03",
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "10-7781-813",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0046",
+   "kind": "current_plan_only",
+   "member_no": "VB100438",
+   "message": {
+    "channel": "email",
+    "from": "annie.ouellet.438@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nMy statement's reference: {REF}. Please move my value out of my employer's pension plan. Attached is the letter of acceptance from the institution. Member number: VB100438. Date of birth: 1976-11-20.\n\nThanks,\nAnnie Ouellet"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100438",
+    "surname": "Ouellet",
+    "date_of_birth": "1976-11-20",
+    "choice": "transfer",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0047",
+   "kind": "current_plan_and_vehicle",
+   "member_no": "VB100437",
+   "message": {
+    "channel": "email",
+    "from": "linda.cote.437@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Hello,\n\nMy statement's reference: {REF}. Please transfer my value from the Ferronnerie Val-Brume pension plan to the locked-in account of my voluntary retirement savings plan, at Société de placements Cap-aux-Brumes, account 61-1839-748. I have enclosed the institution's acceptance. Member number: VB100437. Date of birth: August 8, 1975.\n\nThanks,\nLinda Côté"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100437",
+    "surname": "Côté",
+    "date_of_birth": "1975-08-08",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "61-1839-748",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0048",
+   "kind": "current_plan_to_new_plan",
+   "member_no": "VB100478",
+   "message": {
+    "channel": "email",
+    "from": "julie.campbell.478@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Dear plan administrator,\n\nRef.: {REF} Please transfer my value from my employer's pension plan to the registered pension plan at my new job, at Assurances Héron-Bleu, account 61-7011-813. Attached is the letter of acceptance from the institution. Member number: VB100478.\n\nRegards,\nJulie Campbell"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100478",
+    "surname": "Campbell",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "plan",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "61-7011-813",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0049",
+   "kind": "quoted_below_silent",
+   "member_no": "VB100445",
+   "message": {
+    "channel": "email",
+    "from": "michel.murray.445@members.example.test",
+    "subject": "Re: Statement on the end of active membership",
+    "body": "On Dec 1, 2026, at 13:05, Plan administration\n<desk@valbrume.example.test> wrote:\n\n> Hello,\n>\n> Your statement on the end of active membership is attached.\n>\n> FICTIONAL plan, software demonstration.\n\nHello,\n\nRef.: {REF} Please transfer my transfer value to an annuity with an insurer at Fiducie Pointe-Grise, account 23-5890-646. Member number: VB100445.\n\nThanks,\nMichel Murray"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100445",
+    "surname": "Murray",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "annuity",
+    "institution": "Fiducie Pointe-Grise",
+    "account_no": "23-5890-646",
+    "acceptance": null,
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "apple"
+  },
+  {
+   "id": "0050",
+   "kind": "plain_attached",
+   "member_no": "VB100476",
+   "message": {
+    "channel": "email",
+    "from": "julie.bergeron.476@members.example.test",
+    "subject": "My answer to my statement",
+    "body": "Dear plan administrator,\n\nMy statement's reference: {REF}. I choose to transfer my value to an annuity with an insurer at Caisse populaire de Val-Brume, account 79-3704-512. I have enclosed the institution's acceptance. Member number: VB100476. Date of birth: 15/01/1976.\n\nThanks,\nJulie Bergeron"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100476",
+    "surname": "Bergeron",
+    "date_of_birth": "1976-01-15",
+    "choice": "transfer",
+    "destination_type": "annuity",
+    "institution": "Caisse populaire de Val-Brume",
+    "account_no": "79-3704-512",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "en"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0051",
+   "kind": "quoted_silent",
+   "member_no": "VB100463",
+   "message": {
+    "channel": "email",
+    "from": "julie.gagnon.463@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Madame, Monsieur,\n\nRéf. : {REF} Veuillez transférer ma valeur de transfert dans un contrat de rente chez Caisse populaire de Val-Brume, compte 76-8433-916. No de participant : VB100463.\n\nMerci,\nJulie Gagnon\n\nDe : Plan administration <desk@valbrume.example.test>\nEnvoyé : 1er décembre 2026 13:05\nÀ : vous\nObjet : Relevé de fin de participation active\n\nBonjour,\n\nVous trouverez ci-joint votre relevé de fin de participation active.\n\nRégime FICTIF, démonstration logicielle."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100463",
+    "surname": "Gagnon",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "annuity",
+    "institution": "Caisse populaire de Val-Brume",
+    "account_no": "76-8433-916",
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "header"
+  },
+  {
+   "id": "0052",
+   "kind": "quoted_attached",
+   "member_no": "VB100387",
+   "message": {
+    "channel": "email",
+    "from": "annie.lavoie.387@members.example.test",
+    "subject": "Re: Statement on the end of active membership",
+    "body": "Bonjour,\n\nRéf. : {REF} Je choisis de transférer ma valeur dans un compte de retraite immobilisé chez Assurances Héron-Bleu, compte 50-2437-779. J'ai joint l'acceptation de l'institution. No de participant : VB100387. Date de naissance : 27 avril 1974.\n\nCordialement,\nAnnie Lavoie\n\n-----Original Message-----\nFrom: Plan administration <desk@valbrume.example.test>\nSent: Tuesday, December 1, 2026 1:05 PM\nTo: you\nSubject: Statement on the end of active membership\n\nHello,\n\nYour statement on the end of active membership is attached.\n\nFICTIONAL plan, software demonstration."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100387",
+    "surname": "Lavoie",
+    "date_of_birth": "1974-04-27",
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "50-2437-779",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "outlook"
+  },
+  {
+   "id": "0053",
+   "kind": "quoted_to_follow",
+   "member_no": "VB100428",
+   "message": {
+    "channel": "email",
+    "from": "denis.girard.428@members.example.test",
+    "subject": "Re: Statement on the end of active membership",
+    "body": "Madame, Monsieur,\n\nRéférence de mon relevé : {REF}. Veuillez transférer ma valeur de transfert dans un compte de retraite immobilisé chez Société de placements Cap-aux-Brumes, compte 53-9419-564. L'institution vous enverra son acceptation plus tard. No de participant : VB100428.\n\nMerci,\nDenis Girard\n\nOn Dec 1, 2026, at 13:05, Plan administration\n<desk@valbrume.example.test> wrote:\n\n> Hello,\n>\n> Your statement on the end of active membership is attached.\n>\n> FICTIONAL plan, software demonstration."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100428",
+    "surname": "Girard",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "53-9419-564",
+    "acceptance": "to follow",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "apple"
+  },
+  {
+   "id": "0054",
+   "kind": "negated_acceptance",
+   "member_no": "VB100492",
+   "message": {
+    "channel": "email",
+    "from": "patrick.bergeron.492@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Bonjour,\n\nRéférence de mon relevé : {REF}. Je choisis de transférer ma valeur dans un FRV chez Fiducie Pointe-Grise, compte 38-3944-386. Je n'ai pas joint la lettre d'acceptation. No de participant : VB100492.\n\nCordialement,\nPatrick Bergeron\n\nDe : Plan administration <desk@valbrume.example.test>\nEnvoyé : 1er décembre 2026 13:05\nÀ : vous\nObjet : Relevé de fin de participation active\n\nBonjour,\n\nVous trouverez ci-joint votre relevé de fin de participation active.\n\nRégime FICTIF, démonstration logicielle."
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100492",
+    "surname": "Bergeron",
+    "date_of_birth": null,
+    "choice": "transfer",
+    "destination_type": "lif",
+    "institution": "Fiducie Pointe-Grise",
+    "account_no": "38-3944-386",
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "header"
+  },
+  {
+   "id": "0055",
+   "kind": "negated_vehicle",
+   "member_no": "VB100497",
+   "message": {
+    "channel": "email",
+    "from": "marc.morin.497@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nRéf. : {REF} Veuillez transférer ma valeur dans un compte de retraite immobilisé, et non dans un fonds de revenu viager, chez Société de placements Cap-aux-Brumes, compte 42-7474-830. La lettre d'acceptation de l'institution est jointe. No de participant : VB100497. Date de naissance : 9 juillet 1976.\n\nMerci,\nMarc Morin"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100497",
+    "surname": "Morin",
+    "date_of_birth": "1976-07-09",
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "42-7474-830",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0056",
+   "kind": "current_plan_only",
+   "member_no": "VB100494",
+   "message": {
+    "channel": "email",
+    "from": "isabelle.simard.494@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Bonjour,\n\nRéférence de mon relevé : {REF}. Veuillez sortir ma valeur du régime de retraite de Ferronnerie Val-Brume. Ci-joint, la lettre d'acceptation de l'institution. No de participant : VB100494. Date de naissance : 27 avril 1974.\n\nMerci,\nIsabelle Simard"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100494",
+    "surname": "Simard",
+    "date_of_birth": "1974-04-27",
+    "choice": "transfer",
+    "destination_type": null,
+    "institution": null,
+    "account_no": null,
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0057",
+   "kind": "current_plan_and_vehicle",
+   "member_no": "VB100483",
+   "message": {
+    "channel": "email",
+    "from": "linda.girard.483@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Bonjour,\n\nRéf. : {REF} Veuillez transférer ma valeur du régime de retraite de Ferronnerie Val-Brume vers le compte immobilisé de mon régime volontaire d'épargne-retraite, chez Banque du Haut-Saint-Ours, compte 22-4730-250. La lettre d'acceptation de l'institution est jointe. No de participant : VB100483. Date de naissance : 3 novembre 1972.\n\nCordialement,\nLinda Girard"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100483",
+    "surname": "Girard",
+    "date_of_birth": "1972-11-03",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Banque du Haut-Saint-Ours",
+    "account_no": "22-4730-250",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0058",
+   "kind": "current_plan_to_new_plan",
+   "member_no": "VB100493",
+   "message": {
+    "channel": "email",
+    "from": "luc.roy.493@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Madame, Monsieur,\n\nRéférence de mon relevé : {REF}. Veuillez transférer ma valeur du régime de retraite de Ferronnerie Val-Brume vers le régime de mon nouvel employeur, chez Assurances Héron-Bleu, compte 15-6578-995. La lettre d'acceptation de l'institution est jointe. No de participant : VB100493. Date de naissance : 16 août 1976.\n\nMerci,\nLuc Roy"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100493",
+    "surname": "Roy",
+    "date_of_birth": "1976-08-16",
+    "choice": "transfer",
+    "destination_type": "plan",
+    "institution": "Assurances Héron-Bleu",
+    "account_no": "15-6578-995",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  },
+  {
+   "id": "0059",
+   "kind": "quoted_below_silent",
+   "member_no": "VB100488",
+   "message": {
+    "channel": "email",
+    "from": "karen.gagne.488@members.example.test",
+    "subject": "RE : Relevé de fin de participation active",
+    "body": "Le mar. 1 déc. 2026, à 13 h 05, Plan administration <desk@valbrume.example.test> a écrit :\n> Bonjour,\n>\n> Vous trouverez ci-joint votre relevé de fin de participation active.\n>\n> Régime FICTIF, démonstration logicielle.\n\nMadame, Monsieur,\n\nRéférence de mon relevé : {REF}. Je choisis de transférer ma valeur dans le compte immobilisé de mon régime volontaire d'épargne-retraite chez Société de placements Cap-aux-Brumes, compte 48-5683-995. No de participant : VB100488. Date de naissance : 1974-10-09.\n\nCordialement,\nKaren Gagné"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100488",
+    "surname": "Gagné",
+    "date_of_birth": "1974-10-09",
+    "choice": "transfer",
+    "destination_type": "vrsp",
+    "institution": "Société de placements Cap-aux-Brumes",
+    "account_no": "48-5683-995",
+    "acceptance": null,
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": false,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": "gmail"
+  },
+  {
+   "id": "0060",
+   "kind": "plain_attached",
+   "member_no": "VB100498",
+   "message": {
+    "channel": "email",
+    "from": "isabelle.morin.498@members.example.test",
+    "subject": "Ma réponse à mon relevé",
+    "body": "Bonjour,\n\nRéf. : {REF} Je choisis de transférer ma valeur dans mon compte de retraite immobilisé (CRI) chez Caisse populaire de Val-Brume, compte 52-3672-292. J'ai joint l'acceptation de l'institution. No de participant : VB100498. Date de naissance : 19 novembre 1976.\n\nCordialement,\nIsabelle Morin"
+   },
+   "expect_fields": {
+    "request_type": "election",
+    "case_ref": "{REF}",
+    "member_no": "VB100498",
+    "surname": "Morin",
+    "date_of_birth": "1976-11-19",
+    "choice": "transfer",
+    "destination_type": "lira",
+    "institution": "Caisse populaire de Val-Brume",
+    "account_no": "52-3672-292",
+    "acceptance": "attached",
+    "has_question": false,
+    "language": "fr"
+   },
+   "expect_approvable": true,
+   "transfer_right": true,
+   "reading": "election",
+   "quote_style": null
+  }
+ ]
+}

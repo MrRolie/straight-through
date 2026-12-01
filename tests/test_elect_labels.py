@@ -44,6 +44,39 @@ class Labels(unittest.TestCase):
     def test_the_splits_do_not_share_a_member(self):
         self.assertFalse({r["member_no"] for r in split("elect_tune")} & {r["member_no"] for r in split("elect_heldout")})
 
+    def test_the_grounding_split(self):
+        """elect_ground: ten shapes, three English and three French answers each; a quoted shape quotes the desk's
+        statement mail; the label says approvable exactly when the member's own words (above or below the quote)
+        name a vehicle and say the acceptance is attached."""
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("generate", os.path.join(ROOT, "labelled", "generate.py"))
+        g = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(g)
+        rs = split("elect_ground")
+        self.assertGreaterEqual(len(rs), 40)
+        self.assertFalse({r["member_no"] for r in rs} & {r["member_no"] for r in split("elect_tune")})
+        shapes = {}
+        for r in rs:
+            shapes.setdefault(r["kind"], []).append(r["expect_fields"]["language"])
+        self.assertEqual({k: sorted(v) for k, v in shapes.items()}, {k: ["en"] * 3 + ["fr"] * 3 for k in g.GROUND_SHAPES})
+        attached = [p for ps in g.GROUND_ATTACHED for p in ps]
+        for r in rs:
+            e, body = r["expect_fields"], r["message"]["body"]
+            quoted = r["kind"].startswith("quoted")
+            desk_line = ("is attached" in body and "Your statement" in body) or "Vous trouverez ci-joint votre relevé" in body
+            with self.subTest(id=r["id"], kind=r["kind"]):
+                self.assertTrue(r["transfer_right"])
+                self.assertIn("{REF}", body)
+                self.assertTrue(desk_line if quoted else True)
+                if not quoted and r["kind"] != "negated_acceptance":
+                    self.assertFalse(desk_line)
+                self.assertEqual(e["acceptance"] == "attached", any(p in body for p in attached))
+                self.assertIs(r["expect_approvable"], e["acceptance"] == "attached" and e["destination_type"] is not None)
+                self.assertIs(e["destination_type"] is None, r["kind"] == "current_plan_only")
+                for k in ("institution", "account_no", "member_no"):
+                    if e[k]:
+                        self.assertIn(e[k], body)
+
     def test_the_transfer_split(self):
         rs = split("elect_transfer")
         self.assertGreaterEqual(len(rs), 40)
