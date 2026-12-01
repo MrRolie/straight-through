@@ -381,3 +381,32 @@ agreement test fail: E19 (R19, the statement is received the day it is mailed), 
 day 90 the last inside), E22 (R22, transfer anniversaries not after the cutoff, refund anniversaries before the
 normal retirement date), E23 (R23, the cutoff window opens on the cutoff). All approved by the author on 2026-12-01,
 as drafted.
+
+## Year-end recompute (`year_end.py`): the estimate against the final figure
+
+`expected_recompute(member, retirement_date, final, recompute_day)` (`final` is `{"YYYY": {"base_paid": ...,
+"bonus": ...}}`), from the section "Year-end recompute" of `docs/worked-examples.md` and plan 2.3 and 2.4 only: the
+pension at the estimate and the revised pension, both from `oracle.expected` (the estimate with the earnings on
+record, the revised one with the estimated year's earnings replaced by the base salary paid; a bonus never counts),
+whether the amount changed, the monthly difference, the payments made at the estimate (`payments`: the first of each
+month from the retirement date up to and including the recompute day), the adjustment and, for an overpayment, the
+Act s. 163.1 offset (`offset`: each later payment reduced by the greater of 25% of it and 1/12 of the amount owed, at
+most 50% of it, rounded half up; the number of payments rounded up; the last takes what is left). It is named
+`year_end` because `verify/` is put on the path first by the harness and must not shadow the desk's modules. Run
+its hand-worked cases with `python3 -I -m unittest discover -s verify -p 'test_year_end.py'`.
+
+**What it is worth.** The same agent session wrote this file, the desk's `services/desk/recompute.py` and the
+section it follows, after reading the desk's `calc.py` and this folder's `oracle.py`. Agreement
+(`tests/test_recompute.py`, `AgreesWithTheSeparateCalculator`, 1,150 cases: every generated member in the payroll
+file at two retirement dates and two recompute days) shows the desk's code follows the page: the agreement test
+found the desk's rounding of the number of offset payments wrong (a Decimal floor division truncates) before the
+first commit of this code. It does not show the page is right: readings R31 to R36 are UNREVIEWED. The same test
+shows the comparison can fail: a desk that keeps the estimate, a desk that counts the bonus, and a calculator that
+counts payments from the month after the retirement date each report differences. The hand-worked cases
+(`test_year_end.py`, example R of the section) are checked against the page, not against the desk.
+
+Its readings are its own copies, kept apart on purpose so that a ruling changed in one place only makes the
+agreement test fail: V33 (R33, payments from the retirement date; the s. 163.1 shares 25% and 50%) and V35 (R35,
+"unchanged" compares the monthly and the annual amount to the cent). Both UNREVIEWED. R31 and R32 (when the year
+closes, how an unchanged amount is confirmed) and R34 (what goes to the reviewer) decide routing, not amounts, and
+are tested on the desk only (`tests/test_recompute.py`, `Readings`).
