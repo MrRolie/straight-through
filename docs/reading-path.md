@@ -130,8 +130,8 @@ short videos, six stills and the two statements as mailed.
       purchasing policy (58(11)) and the member's rights to the data used and the plan's documents (Act ss. 113,
       114). The retirement statement (`statement()` in `desk.py`) also gives the survivor amount (58(4)(c.2)) and
       the spouse's waiver (Act s. 88.1) where there is a spouse, and, when a final-average-earnings year was not yet
-      complete at the request, that the pension is an estimate confirmed after that year's last pay (plan 2.4, R30;
-      `estimated_years` in `calc.assess`). The recomputation once that year closes is stop 15.
+      marked final in the old system, that the pension is an estimate confirmed after that year's last pay (plan 2.4,
+      R30; `calc.estimated_years`, R36). The recomputation once that year closes is stop 15.
     - **`n8n/build_workflows.py`**: a second form (termination), the termination entry in the old system, and the
       robot's own error text carried to the case. `tests/test_workflows.py` fails when the export differs from the
       build (the spike's failure).
@@ -173,8 +173,8 @@ short videos, six stills and the two statements as mailed.
       an answer within 90 days of the statement is in the first window, even where the cutoff window holds it too.
       The known limits are in section 12.10.
 15. **The year-end recompute of an estimated pension (version 2.1).** Read the last section of
-    `docs/worked-examples.md`, "Year-end recompute", first: the specification and readings R31 to R36, UNREVIEWED
-    (the author has not seen them).
+    `docs/worked-examples.md`, "Year-end recompute", first: the specification and readings R31 to R36, approved by the
+    author on 2026-12-01, each as recommended (R36 built: a year is an estimate until the old system marks it final).
     - **`members/generate.py`** `year_end`: the payroll's year-end file, invented and seeded per member so that
       members 1 to 500 are unchanged (`tests/test_recompute.py` checks their hash). It gives the base salary paid, a
       bonus apart, and the reason (leave, a raise paid back, nothing), and leaves a few members out.
@@ -182,6 +182,11 @@ short videos, six stills and the two statements as mailed.
       posts the year-end file for a whole year at once, and the robot reads the year-end screen into the record
       (`year_end`). The desk never reads the payroll file itself: a figure counts only once the old system shows it.
     - **`services/desk/readings.py`**, R31 to R36: one named setting each, as for the election.
+    - **`calc.estimated_years`** (R36): which years are an estimate, from the year-end screen the robot read (F10;
+      the simulated old system shows the years before the payroll file's year final), not from the calendar; a record
+      without that screen makes every year an estimate. `desk.retirement_rows` words the Estimate row for a year that
+      is over but not final; `tests/golden/retirement-estimate-november-*.html`, written with the code before R36,
+      shows the November statement unchanged. `verify/year_end.open_years` says the same from the plan sentence.
     - **`services/desk/recompute.py`**: when a year counts as closed, the payments made at the estimate (`recount`:
       the reviewer's page and the unmailed statement are counted to the desk's day, `desk.shown`; an approval carries
       the count it saw and is refused once a payment has been made since; a payment between approval and mailing sends

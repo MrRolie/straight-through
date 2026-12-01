@@ -44,9 +44,10 @@ A retirement statement sent before the last pay of a year it averages says the p
 is over and the old system shows the payroll's final figure, a daily workflow recomputes the pension with the same
 rules: an unchanged amount is confirmed to the member; a changed one goes to the reviewer with both amounts and a
 drafted revised statement, which gives the adjustment for the payments already made at the estimate. A final figure
-still missing after 45 days raises an alert to the reviewer. The readings this rests on (R31 to R36,
-`docs/worked-examples.md`, "Year-end recompute") are UNREVIEWED: the author has not ruled on them. No labelled set
-measures this path.
+still missing after 45 days raises an alert to the reviewer. A year counts as an estimate until the old system marks it final, so a
+request received in January, before that mark, is an estimate too. The readings this rests on (R31 to R36,
+`docs/worked-examples.md`, "Year-end recompute") were approved by the author on 2026-12-01, each as recommended. No
+labelled set measures this path.
 
 ## Results
 

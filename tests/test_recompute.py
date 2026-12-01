@@ -1,4 +1,4 @@
-"""The year-end recompute of an estimated retirement pension (plan 2.4, R30; readings R31 to R36, UNREVIEWED;
+"""The year-end recompute of an estimated retirement pension (plan 2.4, R30; readings R31 to R36, approved by the author on 2026-12-01;
 docs/worked-examples.md, "Year-end recompute").
 
 - The generator: members 1 to 500 exactly as before, and the payroll's year-end file (FICTIONAL).

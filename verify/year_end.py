@@ -1,6 +1,6 @@
 """The year-end recompute of an estimated retirement pension, computed again apart from the desk (FICTIONAL plan).
 
-Written from docs/worked-examples.md, "Year-end recompute" (plan 2.3, 2.4 and readings R31 to R36, UNREVIEWED), with
+Written from docs/worked-examples.md, "Year-end recompute" (plan 2.3, 2.4 and readings R31 to R36, approved by the author on 2026-12-01), with
 this directory's own pension arithmetic (oracle.py). It shares no code with the desk. What that is worth is in
 verify/README.md, "Year-end recompute": the same agent session wrote this file, the desk's recompute.py and the
 specification, having read the desk's calc.py and this directory's oracle.py.

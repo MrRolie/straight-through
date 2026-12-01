@@ -1,7 +1,7 @@
 # Worked examples
 
-**Status: approved by the author on 2026-11-25,** except the last section (the year-end recompute, readings R31 to
-R36), which is UNREVIEWED. The author's choices: question 1, complete months; question 2, build the s. 72
+**Status: approved by the author on 2026-11-25;** the last section (the year-end recompute, readings R31 to R36)
+approved on 2026-12-01. The author's choices: question 1, complete months; question 2, build the s. 72
 and s. 8503 checks now (`docs/legal-checks.md`); question 4, section 8.3 as drafted; questions 5 and 6, accepted
 as drafted. The tables below show B and C under the count-up reading the author did not choose; the amounts that
 apply are B 6 months, 5,156.29 and C 31 months, 797.24. Every plan, member and number here is fictional; the YMPE and the defined benefit limit are the
@@ -125,15 +125,20 @@ Member VB100196 (fictional): born 1964-06-27, joined 2007-12-01, no spouse; reti
 
 ## Year-end recompute (plan 2.4, R30): the specification and readings R31 to R36
 
-**Status: UNREVIEWED.** Drafted by the project on 2026-12-01 from the author's card of that day ("Estimate, confirm
-later", plan 2.4). The author has not seen this section or its readings; the code follows it so that a different
-ruling is a one-line change (`services/desk/readings.py`). Every member, figure and case is fictional.
+**Status: approved by the author on 2026-12-01.** Drafted by the project that day from the author's card ("Estimate,
+confirm later", plan 2.4); the author's card on its readings the same day accepted each recommended option: R31
+"Final mark, alert at 45 days (Recommended)", R32 and R35 "Mail a short confirmation (Recommended)", R33 and R34
+"Accept as drafted (Recommended)" (the s. 163.1 reading of the amount to be recovered and every change to the
+reviewer included), R36 "Estimate until the final mark (Recommended)". R31 to R35 changed no setting; R36 is built
+(below). A later ruling is a one-line change (`services/desk/readings.py`). Every member, figure and case is
+fictional.
 
 ### What it does
 
-A retirement statement mailed while a final-average-earnings year was not complete when the request was received
-carries that year at the annual base salary on record and says the pension is an estimate, "confirmed after the last
-pay of" that year (plan 2.4; `estimated_years`). Once every such year has closed (R31), the desk opens a recompute
+A retirement statement mailed while a final-average-earnings year was not yet marked final in the old system carries
+that year at the annual base salary on record and says the pension is an estimate, "confirmed after the last pay of"
+that year, or, for a year already over, "confirmed once that figure is recorded" (plan 2.4; R36;
+`calc.estimated_years`). Once every such year has closed (R31), the desk opens a recompute
 case of its own for the statement:
 
 1. **Opened once.** Its request id is the statement's reference plus the years, so a second scan finds it instead of
@@ -219,14 +224,14 @@ civil law on payments made in error was not read and is not cited):
 
 ### The readings (each one setting in `services/desk/readings.py`)
 
-| R | Reading (UNREVIEWED) | Setting | Other choice |
+| R | Reading (approved 2026-12-01) | Setting | Other choice |
 |---|---|---|---|
 | R31 | A year counts as closed once the Québec calendar year is over and the old system marks it final (the last pay posted). With no mark 45 days after the year ends, an alert goes to the reviewer and the recompute keeps waiting. | `YEAR_CLOSED_BY = "final_mark"`, `FINAL_FIGURE_OVERDUE_DAYS = 45` | `"fixed_date"`: closed on 31 January (`FIXED_CLOSE`) with the earnings on record that day, mark or not. If the payroll has not posted by then, the rate is taken as final and the estimate "confirmed". |
 | R32 | An unchanged amount is confirmed to the member by mail. | `CONFIRM_UNCHANGED_BY_MAIL = True` | `False`: recorded on the desk only (state `confirmed`). |
 | R33 | A changed amount applies from the retirement date; the payments made at the estimate are counted to the desk's day on the reviewer's page and the unmailed statement, and an approval holds only for the count it saw; arrears paid with the next payment, no interest; an overpayment offset within s. 163.1, its limit set once from the debt when the deductions are set and cut to the cent. | `ADJUST_FROM = "retirement_date"`, `ARREARS_INTEREST_RATE = None`, `OVERPAYMENT_RECOVERY = "offset_s163_1"` | `"next_payment"` (past payments stand); `"reviewer"` (no offset drafted). |
 | R34 | Every changed amount goes to the reviewer, lower and higher. | `REVIEW_LOWER = True`, `REVIEW_HIGHER = True` | `False` for either: that direction is entered and mailed untouched. |
 | R35 | "Unchanged" compares the amounts paid to the cent: monthly and annual. A final figure that moves the FAE but neither amount is unchanged. | `UNCHANGED_COMPARES = ("monthly", "annual")` | add `"fae"`. |
-| R36 | Open, not built: a request received in January, before the final mark of the year just over. R30's calendar test (a year counts as an estimate when it is not before the year the request is received) treats that year as complete, so the statement is not marked as an estimate although the earnings on record may still be the salary rate. | none: the approved R30 line is unchanged | make R30's test the old system's final mark instead of the calendar. |
+| R36 | A year counts as an estimate until the old system marks it final (plan 2.4 as amended), read by the robot on the year-end screen, the source the recompute uses, not from the calendar. A record read without that screen counts every year with earnings as an estimate. A request received in January before the mark gets the Estimate row ("as the final payroll figure for 2026 is not yet on record") and is recomputed like the others. Statements for requests received before the mark read as before, byte for byte. | none: `calc.estimated_years` | the calendar (the rule before the ruling). |
 
 ### Examples (figures from the separate calculator, `verify/year_end.py`)
 

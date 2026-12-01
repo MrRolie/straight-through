@@ -407,8 +407,8 @@ file at two retirement dates and three recompute days through 2028; on groups of
 counted late, two estimated years, pensions that started in 2026, a base salary a few cents off the rate, and R31's
 fixed date; each case counted again 1 to 75 days later) shows the desk's code follows the page: the
 agreement test found the desk's rounding of the number of offset payments wrong (a Decimal floor division
-truncates) before the first commit of this code. It does not show the page is right: readings R31 to R36 are
-UNREVIEWED. The same test shows the comparison can fail: a desk that keeps the estimate, counts the bonus, drops the
+truncates) before the first commit of this code. It does not show the page is right: readings R31 to R36 rest on
+the author's approval of 2026-12-01. The same test shows the comparison can fail: a desk that keeps the estimate, counts the bonus, drops the
 50% cap, drops the 1/12 of the debt, rounds the limit up, or never counts the payments again, and a calculator that
 counts payments from the month after the retirement date, each report differences. A separate review found the
 1/12 and 50% branches never generated, the limit rounded up past the Act's ceiling, and this file's offset sharing
@@ -420,6 +420,9 @@ page, not against the desk.
 
 Its readings are its own copies, kept apart on purpose so that a ruling changed in one place only makes the
 agreement test fail: V33 (R33, payments from the retirement date; s. 163.1 in `offset`'s own words) and V35 (R35,
-"unchanged" compares the monthly and the annual amount to the cent). Both UNREVIEWED. R31 and R32 (when the year
+"unchanged" compares the monthly and the annual amount to the cent). Both approved by the author on 2026-12-01.
+`open_years(member, retirement_date, screen)` says which FAE years are still an estimate (plan 2.4 as amended on
+R36: until the old system's year-end screen shows the year final; a screen not read shows nothing final);
+`tests/test_recompute.py`, `EstimateUntilTheFinalMark`, compares it with the desk on every generated member. R31 and R32 (when the year
 closes, how an unchanged amount is confirmed) and R34 (what goes to the reviewer) decide routing, not amounts, and
 are tested on the desk only (`tests/test_recompute.py`, `Readings`).

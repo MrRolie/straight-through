@@ -1,8 +1,8 @@
-"""The year-end recompute of an estimated retirement pension: plan 2.4 (R30) and readings R31 to R36 (UNREVIEWED, in
-readings.py), specified in docs/worked-examples.md, "Year-end recompute".
+"""The year-end recompute of an estimated retirement pension: plan 2.4 (R30) and readings R31 to R36 (approved by the
+author on 2026-12-01, in readings.py), specified in docs/worked-examples.md, "Year-end recompute".
 
-A retirement statement mailed while a final-average-earnings year was not yet complete carries `estimated_years`: that
-year counted at the annual base salary on record. Once the year closes (R31), the desk opens a case of its own for the
+A retirement statement mailed while a final-average-earnings year was not yet final in the old system carries
+`estimated_years` (calc.estimated_years, R36): that year counted at the annual base salary on record. Once the year closes (R31), the desk opens a case of its own for the
 recompute, tied to the statement by its reference. The process reads the member through the old system's screens, as
 the first lookup did, and `assess` recomputes the pension with the same `calc` code. It uses the record the statement
 used, with only the estimated years' earnings replaced by the final figures; any other change in the re-read record
