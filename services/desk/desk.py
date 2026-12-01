@@ -375,6 +375,13 @@ def statement(c):
         (t("Rente mensuelle", "Monthly pension"), f"<b>{cur(k['monthly'])}</b>"),
         (t("Forme (6)", "Form (6)"), form),
     ]
+    if k.get("estimated_years"):                                      # plan 2.4, R30 (the author's card 2026-12-01)
+        ys = ", ".join(map(str, k["estimated_years"]))
+        rows.append((t("Estimation (2.4)", "Estimate (2.4)"),
+                     t(f"les gains de {ys} sont le salaire de base annuel au dossier, l'année n'étant pas encore entièrement "
+                       f"payée : cette rente est une estimation, confirmée après la dernière paie de {ys}",
+                       f"the earnings for {ys} are the annual base salary on record, as the year is not yet fully paid: "
+                       f"this pension is an estimate, confirmed after the last pay of {ys}")))
     if k.get("survivor_annual") is not None:                          # plan 6.1, JS60 only
         rows += [
             (t("Rente du conjoint survivant (6.1 ; Loi, art. 87 ; r. 6, art. 58(4)c.2))",
