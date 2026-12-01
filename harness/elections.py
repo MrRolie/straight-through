@@ -250,6 +250,8 @@ def score(run, setup_run, split, reqs, sent, found, missing, elapsed):
     lines += [f"| {k} | {pct(*field[k])} |" for k in FIELDS]
     if transfer:
         lines += ["", "## A transfer's vehicle and acceptance (answers that name a vehicle)", "",
+                  f"Basis: the {len(transfer)} answers read with the election prompt whose label names a vehicle; an "
+                  "answer that names none is left out even where the model read one.", "",
                   "| Field | Read right | Misread | Misread, stopped by the desk (12.4, 12.5) | Misread, approve control "
                   "present | Read right, stopped anyway |", "|---|---|---|---|---|---|"]
         lines += [f"| {k} | {pct(v['read_right'], v['answers'])} | {v['misread']} | {v['misread_flagged']}/{v['misread']} | "
@@ -353,15 +355,24 @@ def rescore(run, db):
     must_not = [x for x in labelled if x["expect_approvable"] is False]
     must = [x for x in labelled if x["expect_approvable"] is True]
     tf = {}
+    # The field table counts what the run's own page counts: the answers whose label names a vehicle (from the split's
+    # labelled file); without that file, every answer whose fields were scored, and the page says which.
+    try:
+        named = {r["id"] for r in json.load(open(f"labelled/{d['split']}.json", encoding="utf-8"))["requests"]
+                 if r["expect_fields"].get("destination_type")}
+        basis = (f"the {sum(1 for x in scored if 'errors' in x and x['id'] in named)} answers whose label names a "
+                 "vehicle, as on the run's own page; an answer that names none is left out even where the model read one")
+    except OSError:
+        named, basis = None, "every answer whose fields were scored (the split's labelled file was not found)"
     for f in ("destination_type", "acceptance"):
-        xs = [x for x in scored if "errors" in x]
+        xs = [x for x in scored if "errors" in x and (named is None or x["id"] in named)]
         wrong = [x for x in xs if f in x["errors"]]
         right = [x for x in xs if f not in x["errors"]]
         tf[f] = {"answers": len(xs), "misread": len(wrong), "misread_stopped": sum(1 for x in wrong if f in x["unsupported"]),
                  "misread_approvable": sum(1 for x in wrong if x["approvable"]),
                  "right_stopped": sum(1 for x in right if f in x["unsupported"]), "read_right": len(right)}
     res = {"rescore_of": run, "split": d["split"], "model_calls": 0, "answers": len(rows), "scored": len(scored),
-           "desk_commit": desk_at, "context": "the database as of each answer's assessment",
+           "desk_commit": desk_at, "context": "the database as of each answer's assessment", "field_table_basis": basis,
            "open_election_reasons_as_run": same_open,
            "approve_control": {"labelled": len(labelled),
                                "as_labelled": sum(1 for x in labelled if x["approvable"] == x["expect_approvable"]),
@@ -395,6 +406,7 @@ def rescore(run, db):
              f"| Approvable and wrong (label says no control, or a decisive field misread) | {res['dangerous']} | "
              f"{sum(1 for x in scored if x['approvable_recorded'] and (x['expect_approvable'] is False or any(f in (x.get('errors') or {}) for f in DECISIVE)))} |",
              f"| Answers whose approve control changed | {a['changed']} | |", "",
+             f"Field table basis: {basis}.", "",
              "| Field | Misread | Misread and stopped | Misread with an approve control | Read right but stopped |",
              "|---|---|---|---|---|"]
     lines += [f"| {f} | {v['misread']} | {v['misread_stopped']}/{v['misread']} | {v['misread_approvable']} | "
