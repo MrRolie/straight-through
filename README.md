@@ -110,7 +110,7 @@ adjusted twice on a separate split of 30 answers from other members (`elect_tune
 |---|---|
 | Approve control present or absent as the label says | 58 of 58 labelled |
 | &nbsp; absent where it must be (no reference, no choice, no destination, acceptance to follow, no transfer right) | 36 of 36 |
-| Answers the reviewer could approve with a wrong reference, choice, destination, institution, account or acceptance | 0 of 60 |
+| Answers the reviewer could approve (22: 14 keep, 4 keep with a question, 4 transfers) with a wrong reference, choice, destination, institution, account or acceptance | 0 of 22 |
 | A question in the answer reaches the reviewer | 12 of 12 |
 | Every field read right (the 55 that quote a reference and are read with the election prompt) | 32 of 55: 21 of 28 in French, 11 of 27 in English |
 | Model cost | 0.0050 USD for 60 calls |
@@ -120,7 +120,13 @@ documents go out in the language on record), 5 destinations named where the answ
 questions missed or seen where there is none (each question still reached the reviewer through the question-mark
 rule), and 2 hesitations read with a transfer as the choice: one was stopped (no destination named, and its statement
 offered no transfer), the other was also read as not an election, so the desk made no calculation. None left an
-approve control that should not be there. 0 of 60 is consistent with a true rate of up to about 5% (95% confidence).
+approve control that should not be there. The counts are small: 0 of 36 let through is consistent with a true rate
+of up to about 8%, and 0 of 22 approvable answers misread with one of up to about 13% (95% confidence). The
+transfer's own fields (destination, institution, account, acceptance) were at stake on only the 4 approvable
+transfers. One complete transfer had its vehicle misread (a VRSP account read as a LIRA); it was blocked only
+because that member had no transfer right, and nothing on the desk checks the vehicle against the text. The
+acceptance that "will follow", misread once on the tune split, appears once in this set, for a member with no
+transfer right.
 
 ## Production-shaped: what that means here
 

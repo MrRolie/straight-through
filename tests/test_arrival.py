@@ -137,7 +137,12 @@ class Arrival(unittest.TestCase):
         FakeMailbox.down = True
         row = self.intake(self.email(9), datetime(2026, 12, 2, 4, 30, tzinfo=timezone.utc))
         self.assertEqual((row["received"], row["received_from"]), ("2026-12-01", "registration"))
-        self.assertIn("mailbox", (desk.get(row["id"])["received_note"] or ""))
+        c = desk.get(row["id"])
+        self.assertIn("mailbox", (c["received_note"] or ""))
+        line = desk.received_line(c)              # what the reviewer's page says
+        self.assertIn("Received 2026-12-01", line)
+        self.assertIn("when the desk registered it (2026-12-02T04:30:00Z), a fallback: the mailbox could not be read",
+                      line)
 
     def test_a_mailbox_time_after_registration_is_not_believed(self):
         FakeMailbox.box = {4: "05-Dec-2026 10:00:00 -0500"}
@@ -164,6 +169,9 @@ class Arrival(unittest.TestCase):
         row = self.intake(self.email(6), datetime(2026, 12, 1, 15, 20, tzinfo=timezone.utc))
         c = desk.get(row["id"])
         self.assertEqual((c["received_from"], c["received_at"]), ("mailbox", "2026-12-01T15:15:00Z"))
+        self.assertIn("dated when the mailbox received it (2026-12-01T15:15:00Z).", desk.received_line(c))
+        old = dict(c, received_from=None, received_at=None)            # a case from before the rule
+        self.assertTrue(desk.received_line(old).endswith("dated when the desk registered it."))
 
 
 if __name__ == "__main__":

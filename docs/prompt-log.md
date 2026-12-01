@@ -143,9 +143,13 @@ split; the `heldout` split is never used to change it.
   - `eval-elect_tune-20261201T202508Z`: 19 of 23 (2 English answers read as French, 2 vehicles named where none
     is); approve control as labelled 28 of 28. The prompt was frozen.
   - `eval-elect_heldout-20261201T202604Z`, run once: approve control as labelled 58 of 58 (36 of 36 absent where it
-    must be); 0 of 60 approvable with a wrong reference, choice, destination, institution, account or acceptance;
-    12 of 12 questions reach the reviewer; every field right 32 of 55 (21 of 28 in French, 11 of 27 in English).
-    Errors by field: language 12 (every one English read as French), has_question 6, destination_type 5, choice 2,
-    request_type, surname and date of birth 1 each. The English-as-French error the tune split showed is not fixed
-    by the two changes on the held-out set. No change came from this run.
+    must be); 0 of the 22 approvable answers (14 keep, 4 keep with a question, 4 transfers) with a wrong reference,
+    choice, destination, institution, account or acceptance; 12 of 12 questions reach the reviewer; every field right
+    32 of 55 (21 of 28 in French, 11 of 27 in English). Errors by field: language 12 (every one English read as
+    French), has_question 6 (3 of them on "I want to talk to my adviser first", which the generator labels as no
+    question), destination_type 5, choice 2, request_type, surname and date of birth 1 each. The English-as-French
+    error is not fixed by the two changes. What the set tests thinly: the transfer's own fields were at stake on 4
+    approvable transfers; one complete transfer's vehicle was misread (VRSP as LIRA) and was blocked only because
+    the member had no transfer right; the "will follow" acceptance that change 1 addressed appears once, for a member
+    with no transfer right (read right). No change came from this run.
 
