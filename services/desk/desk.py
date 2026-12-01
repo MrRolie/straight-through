@@ -215,6 +215,8 @@ def expected(c, step):
         return EXPECT[step] | {"approved"} | ({"assessed"} if c.get("route") == "confirm" else set())
     if step == "mailing" and k.get("kind") == "recompute" and k.get("entered_as"):
         return EXPECT[step] | {"approved"}
+    if step == "entered" and k.get("entered_as"):
+        return set()                  # already entered in the old system: never entered twice, its number never replaced
     return EXPECT[step]
 
 

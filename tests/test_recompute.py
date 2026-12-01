@@ -722,6 +722,9 @@ class DeskFlow(unittest.TestCase):
         self.assertIn("3 monthly payments made at the estimate to 2027-03-02: 120.27 $ was paid to you in excess", shown)
         self.assertEqual(self.approve(rid), 200)
         self.assertEqual(self.desk.get(rid)["next_step"], "send")                 # not entered twice
+        # nor can a late or stray call enter it again: its old-system number stays the first entry's
+        self.assertEqual(self.post(f"/cases/{rid}/entered", {"legacy_no": "M-000099"})[0], 409)
+        self.assertEqual((self.desk.get(rid)["legacy_no"], self.desk.get(rid)["state"]), ("M-000002", "approved"))
         self.assertEqual(self.post(f"/cases/{rid}/mailing", {})[0], 200)
         self.assertEqual(self.payments_row(self.desk.statement(self.desk.get(rid))), shown)
 
