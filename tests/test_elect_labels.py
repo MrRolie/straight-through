@@ -44,6 +44,24 @@ class Labels(unittest.TestCase):
     def test_the_splits_do_not_share_a_member(self):
         self.assertFalse({r["member_no"] for r in split("elect_tune")} & {r["member_no"] for r in split("elect_heldout")})
 
+    def test_the_transfer_split(self):
+        rs = split("elect_transfer")
+        self.assertGreaterEqual(len(rs), 40)
+        combos = {(r["expect_fields"]["destination_type"], r["expect_fields"]["acceptance"], r["expect_fields"]["language"])
+                  for r in rs}
+        self.assertEqual(len(combos), 5 * 3 * 2)                     # every vehicle x acceptance x language
+        self.assertFalse({r["member_no"] for r in rs} & {r["member_no"] for r in split("elect_tune")})
+        for r in rs:
+            e, text = r["expect_fields"], r["message"]["subject"] + "\n" + r["message"]["body"]
+            with self.subTest(id=r["id"]):
+                self.assertTrue(r["transfer_right"])
+                self.assertIs(r["expect_approvable"], e["acceptance"] == "attached")
+                self.assertIn("{REF}", text)
+                for k in ("institution", "account_no", "member_no"):
+                    self.assertIn(e[k], text)
+                self.assertIn(r["vehicle_words"], text)
+                self.assertRegex(e["account_no"], r"^\d{2}-\d{4}-\d{3}$")   # no vehicle's acronym in the number
+
     def test_both_languages_every_choice_and_the_hard_kinds(self):
         rs = split("elect_heldout")
         self.assertEqual({r["expect_fields"]["language"] for r in rs}, {"en", "fr"})

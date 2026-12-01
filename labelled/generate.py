@@ -29,13 +29,13 @@ from collections import Counter
 from datetime import date
 
 SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808,
-         "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111, "elect_tune": 1212, "elect_heldout": 1313}
+         "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111, "elect_tune": 1212, "elect_heldout": 1313, "elect_transfer": 1414}
 # Which members a split may draw from, by member number: every split before heldout7 used the first 200.
 # The termination splits draw from the termination pools (members 301-400 and 401-500, see members/generate.py),
 # in disjoint parts: no earlier split has seen any of them, and the held-out parts are never used to tune.
 # term_heldout2 (401-500) was added with version 1.3, after term_heldout had been run.
 POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 400), "term_heldout2": (401, 500),
-         "elect_tune": (301, 380), "elect_heldout": (381, 500)}
+         "elect_tune": (301, 380), "elect_heldout": (381, 500), "elect_transfer": (381, 500)}
 TERM_SPLITS = ("term_tune", "term_heldout", "term_heldout2")
 # The election splits (version 2.2): answers to a termination statement, from the members with a last day on record.
 # elect_tune and elect_heldout draw from disjoint members; only elect_tune may be used to adjust the election prompt.
@@ -430,6 +430,75 @@ def build_elect(m, kind, rng, n):
             "reading": "election" if with_ref else "request"}
 
 
+# The transfer split (version 2.2, after the held-out election run): every vehicle x acceptance attached / to follow /
+# not mentioned x English and French, twice each, from members with a transfer right. Its own wordings, apart from
+# build_elect's; the account numbers carry no vehicle's acronym, so only the words name the vehicle.
+TRANSFER_SAYS = {
+    "lira": (["a locked-in retirement account (LIRA)", "my LIRA", "a locked-in retirement account"],
+             ["un compte de retraite immobilisé (CRI)", "mon CRI", "un compte de retraite immobilisé"]),
+    "lif": (["a life income fund (LIF)", "my LIF", "a life income fund"],
+            ["un fonds de revenu viager (FRV)", "mon FRV", "un fonds de revenu viager"]),
+    "annuity": (["an annuity contract", "a life annuity bought"],
+                ["un contrat de rente", "une rente viagère achetée"]),
+    "plan": (["the pension plan of my new employer", "my new employer's registered pension plan"],
+             ["le régime de retraite de mon nouvel employeur", "le régime complémentaire de retraite de mon nouvel employeur"]),
+    "vrsp": (["the locked-in account of my VRSP", "the locked-in account of my voluntary retirement savings plan"],
+             ["le compte immobilisé de mon RVER", "le compte immobilisé de mon régime volontaire d'épargne-retraite"]),
+}
+TRANSFER_ACCEPTANCE = {
+    "attached": (["The institution's acceptance letter is attached.",
+                  "I enclose the receiving institution's letter of acceptance."],
+                 ["Vous trouverez ci-joint la lettre d'acceptation de l'institution.",
+                  "La lettre d'acceptation de l'institution est jointe."]),
+    "to follow": (["The institution will send its acceptance letter later.", "The acceptance letter will follow."],
+                  ["La lettre d'acceptation suivra.",
+                   "L'institution vous fera parvenir sa lettre d'acceptation plus tard."]),
+    None: ([""], [""]),
+}
+TRANSFER_SPLITS = ("elect_transfer",)
+
+
+def build_transfer(m, i, rng):
+    """The i-th answer of the transfer split: a member with a transfer right asks for a transfer, quoting the
+    statement's reference ({REF}, as in build_elect). Approvable by section 12.4 exactly when the acceptance is said to
+    be attached (the vehicle, institution and account are always named)."""
+    vehicles = list(TRANSFER_SAYS)
+    vehicle = vehicles[i % 5]
+    acceptance = ["attached", "to follow", None][(i // 5) % 3]
+    lang = ["en", "fr"][(i // 15) % 2]
+    fr = lang == "fr"
+    inst = rng.choice(INSTITUTIONS)
+    account = f"{rng.randint(10, 99)}-{rng.randint(1000, 9999)}-{rng.randint(100, 999)}"
+    where = rng.choice(TRANSFER_SAYS[vehicle][fr])
+    accept = rng.choice(TRANSFER_ACCEPTANCE[acceptance][fr])
+    dob = date.fromisoformat(m["dob"])
+    ask = (rng.choice([f"Je choisis de transférer la valeur de ma rente dans {where} chez {inst}, compte no {account}.",
+                       f"Veuillez transférer ma valeur de transfert dans {where} auprès de {inst} (compte {account})."])
+           if fr else
+           rng.choice([f"I choose to transfer the value of my pension to {where} at {inst}, account {account}.",
+                       f"Please transfer my transfer value to {where} with {inst} (account {account})."]))
+    say_dob = rng.random() < 0.8
+    ident = [f"No de participant : {m['member_no']}." if fr else f"Member number: {m['member_no']}."]
+    if say_dob:
+        ident.append(f"Date de naissance : {say_date(dob, lang, rng)}." if fr else f"Date of birth: {say_date(dob, lang, rng)}.")
+    ref = rng.choice(["Référence de mon relevé : {REF}." if fr else "My statement's reference: {REF}.",
+                      "Réf. : {REF}" if fr else "Ref.: {REF}"])
+    lead = "Voici ma réponse à mon relevé." if fr else "Here is my answer to my statement."
+    greet = rng.choice(["Bonjour,", "Madame, Monsieur,"]) if fr else rng.choice(["Hello,", "Dear plan administrator,"])
+    sign = (rng.choice(["Merci,", "Cordialement,"]) if fr else rng.choice(["Thanks,", "Regards,"])) + f"\n{m['given']} {m['surname']}"
+    body = greet + "\n\n" + " ".join(p for p in [lead, ref, ask, accept] + ident if p) + "\n\n" + sign
+    message = {"channel": "email", "from": m["email"], "subject": "Ma réponse à mon relevé" if fr else "My answer to my statement",
+               "body": body}
+    expect = {"request_type": "election", "case_ref": "{REF}", "member_no": m["member_no"], "surname": m["surname"],
+              "date_of_birth": m["dob"] if say_dob else None, "choice": "transfer", "destination_type": vehicle,
+              "institution": inst, "account_no": account, "acceptance": acceptance, "has_question": False,
+              "language": lang}
+    kind = {"attached": "transfer", "to follow": "transfer_to_follow", None: "transfer_no_acceptance"}[acceptance]
+    return {"id": f"{i + 1:04d}", "kind": kind, "member_no": m["member_no"], "message": message,
+            "expect_fields": expect, "expect_approvable": acceptance == "attached", "transfer_right": True,
+            "reading": "election", "vehicle_words": where}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--members", required=True, help="members.json the old system is seeded with")
@@ -443,6 +512,22 @@ def main():
     if len(members) != hi - lo + 1:
         raise SystemExit(f"the members file holds {len(members)} of members {lo}-{hi}: regenerate it (members/generate.py)")
     used, out, tries = set(), [], 0
+    if a.split in TRANSFER_SPLITS:             # members with a transfer right, in turn, two or three answers each
+        pool = []
+        for m in members:
+            if not m.get("employment_last_day"):
+                continue
+            dob, last = date.fromisoformat(m["dob"]), date.fromisoformat(m["employment_last_day"])
+            if last <= nrd(dob).replace(year=nrd(dob).year - 10):
+                pool.append(m)
+        rng.shuffle(pool)
+        out = [build_transfer(pool[i % len(pool)], i, rng) for i in range(a.n)]
+        with open(a.out, "w", encoding="utf-8") as f:
+            json.dump({"_fictional": "Invented requests; no real person.", "split": a.split, "seed": SEEDS[a.split],
+                       "requests": out}, f, ensure_ascii=False, indent=1)
+        print(f"{a.split}: {len(out)} answers from {len(pool)} members, " + ", ".join(
+            f"{v} {k}" for k, v in sorted(Counter(r["kind"] for r in out).items())))
+        return
     term, elect = a.split in TERM_SPLITS, a.split in ELECT_SPLITS
     if elect:                                  # one answer per member, from those with a last day on record
         members = [m for m in members if m.get("employment_last_day")]

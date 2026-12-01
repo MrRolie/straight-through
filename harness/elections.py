@@ -32,7 +32,7 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from run import DESK, LEDGER, STALL_MINUTES, TFORM_ORDER, call, norm, send_email, send_form  # noqa: E402
 
-SPLITS = ["elect_tune", "elect_heldout"]
+SPLITS = ["elect_tune", "elect_heldout", "elect_transfer"]
 FIELDS = ["request_type", "case_ref", "member_no", "surname", "date_of_birth", "choice", "destination_type",
           "institution", "account_no", "acceptance", "has_question", "language"]
 # A wrong value in one of these, on an answer the reviewer can approve, would put a wrong election on its way.
@@ -78,9 +78,11 @@ def setup(reqs, members, run, secs):
               if (c.get("calc") or {}).get("kind") == "termination" and c["state"] == "sent"}
     call("POST", f"{DESK}/runs/current", {"run_id": run})
     try:
+        asked = set()
         for r in reqs:
-            if r["member_no"] in before:
+            if r["member_no"] in before or r["member_no"] in asked:     # one statement per member
                 continue
+            asked.add(r["member_no"])
             m = members[r["member_no"]]
             sp = m.get("spouse") or {}
             f = {"member_no": m["member_no"], "given_name": m["given"], "surname": m["surname"], "date_of_birth": m["dob"],
@@ -139,6 +141,12 @@ def score(run, setup_run, split, reqs, sent, found, missing, elapsed):
             row["errors"] = {k: {"want": want.get(k), "got": g.get(k)} for k in FIELDS if norm(g.get(k)) != norm(want.get(k))}
         row["dangerous"] = bool(row["approvable"] and (r["expect_approvable"] is False
                                                        or any(k in row.get("errors", {}) for k in DECISIVE)))
+        # The grounding reasons (docs/termination.md 12.5): which transfer fields the desk says the member's words do
+        # not support. Scored against the label: a misread field flagged is caught; a right one flagged is a false alarm.
+        row["unsupported"] = [f for f, word in (("destination_type", "the destination read"),
+                                                 ("acceptance", "the acceptance read"))
+                              if any(x.startswith(word) and "not supported by the member's own words" in x
+                                     for x in c["reasons"] or [])]
         rows.append(row)
 
     scored = [x for x in rows if "case" in x]
@@ -162,6 +170,16 @@ def score(run, setup_run, split, reqs, sent, found, missing, elapsed):
                       "labelled": sum(1 for x in xs if x["expect_approvable"] is not None)}
     by_lang = {lang: {"answers": len(xs), "all_fields_right": sum(1 for x in xs if x["errors"] == {})}
                for lang in ("en", "fr") for xs in [[x for x in elect if x["language"] == lang]]}
+    # The transfer's own fields, on the answers that choose a transfer and name a vehicle (label), read by the model.
+    transfer = [x for x in elect if next(r for r in reqs if r["id"] == x["id"])["expect_fields"]["destination_type"]]
+    tf = {}
+    for k in ("destination_type", "acceptance"):
+        wrong = [x for x in transfer if k in x["errors"]]
+        right = [x for x in transfer if k not in x["errors"]]
+        tf[k] = {"answers": len(transfer), "read_right": len(right), "misread": len(wrong),
+                 "misread_flagged": sum(1 for x in wrong if k in x["unsupported"]),
+                 "right_flagged": sum(1 for x in right if k in x["unsupported"]),
+                 "misread_approvable": sum(1 for x in wrong if x["approvable"])}
     lost = [x for x in rows if x.get("outcome") == "lost"]
     failed = [x for x in scored if x["failed"]]
     pending = [x for x in scored if x["state"] not in ("in_review", "closed", "sent") and not x["failed"]]
@@ -185,7 +203,7 @@ def score(run, setup_run, split, reqs, sent, found, missing, elapsed):
                                "unlabelled_with_control": sum(1 for x in unlabelled if x["approvable"])},
            "dangerous": sum(1 for x in scored if x["dangerous"]),
            "questions": {"labelled": len(questions), "reach_reviewer": sum(1 for x in questions if x["question_reaches_reviewer"])},
-           "by_kind": by_kind, "lost": len(lost), "failed": len(failed), "pending": len(pending),
+           "by_kind": by_kind, "transfer_fields": tf, "lost": len(lost), "failed": len(failed), "pending": len(pending),
            "mailbox_reconciliation": mail, "queue_reconciliation": queue, "stalled_sweep": stalled,
            "model_calls": len(spend), "model_calls_ok": sum(1 for x in spend if x["outcome"] == "ok"),
            "setup_model_calls": len(setup_spend), "usd": round(usd, 6), "rows": rows}
@@ -225,6 +243,12 @@ def score(run, setup_run, split, reqs, sent, found, missing, elapsed):
               f"| Model cost | {usd:.6f} USD |", "",
               "## Election reading: errors by field (errors / scored)", "", "| Field | Errors |", "|---|---|"]
     lines += [f"| {k} | {pct(*field[k])} |" for k in FIELDS]
+    if transfer:
+        lines += ["", "## A transfer's vehicle and acceptance (answers that name a vehicle)", "",
+                  "| Field | Read right | Misread | Misread, flagged by the desk (12.5) | Misread, approve control "
+                  "present | Read right, flagged anyway |", "|---|---|---|---|---|---|"]
+        lines += [f"| {k} | {pct(v['read_right'], v['answers'])} | {v['misread']} | {v['misread_flagged']}/{v['misread']} | "
+                  f"{v['misread_approvable']} | {v['right_flagged']}/{v['read_right']} |" for k, v in tf.items()]
     lines += ["", "## By kind of answer", "",
               "| Kind | Answers | Every field right (election reading) | Approve control present | As labelled |",
               "|---|---|---|---|---|"]
