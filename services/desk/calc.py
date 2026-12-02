@@ -389,8 +389,9 @@ SLASH_DATE = re.compile(r"\d{1,2}/\d{1,2}/\d{4}|\d{2}-\d{2}-\d{4}")
 def written(text, iso_date):
     """Is this date written in the request? The model's reading of a date is used only when the date can be found
     in the text; a date it produced on its own sends the case to review. It says the date is there, not whose date
-    it is: another date written in the message (a spouse's, a quoted one) passes, and for a start date
-    `other_start_dates` refers a message that names more than one."""
+    it is: another date written in the message (a spouse's, a signature's) passes. `assess` looks only in the lines
+    the member did not quote (`member_words`), and for a start date `other_start_dates` refers a message that names
+    more than one."""
     if not text or not iso_date:
         return False
     dt = d(iso_date)
@@ -403,6 +404,13 @@ def written(text, iso_date):
         if SLASH_DATE.fullmatch(w) and dt in slash_readings(toks, i):
             return True
     return named_in_words(toks, dt)
+
+
+def member_words(text):
+    """The text the dates are looked for in: the message less its ">" quoted lines, so a date found only in a quote
+    is not taken as the member's. A forwarded message stays in: members forward their own mail to HR, and
+    `election.own_words`, which drops it, sent 1 clean blind-set request of 11 to review."""
+    return "\n".join(ln for ln in (text or "").split("\n") if not ln.lstrip().startswith(">"))
 
 
 START_HORIZON_YEARS = 10
@@ -531,9 +539,10 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     for o in others:                       # one member, one retirement: a second open request is never sent untouched
         reasons.append(f"possible duplicate of case #{o['id']} ({o['state']}) for the same member")
     if text is not None and fields:
+        own = member_words(text)
         for k, what in (("requested_retirement_date", "retirement date"), ("termination_date", "last day of employment"),
                         ("date_of_birth", "date of birth")):
-            if fields.get(k) and not written(text, fields[k]):
+            if fields.get(k) and not written(own, fields[k]):
                 reasons.append(f"the {what} read ({fields[k]}) is not written in the request as such")
         if fields.get("requested_retirement_date") and received:
             more = other_start_dates(text, fields["requested_retirement_date"], received)

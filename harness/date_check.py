@@ -65,7 +65,7 @@ def judge(con, reqs, run):
         for k in FIELDS:
             if x.get(k):
                 dates.append({"field": k, "read": x[k], "truth": truth.get(k), "right": str(x[k]) == str(truth.get(k)),
-                              "before": written_before_2_3(text, x[k]), "now": calc.written(text, x[k])})
+                              "before": written_before_2_3(text, x[k]), "now": calc.written(calc.member_words(text), x[k])})
         base = [y for y in json.loads(c["reasons"] or "[]") if DATE_REASON not in y and START_REASON not in y]
         received = calc.d((c["received"] or "")[:10])
         starts = (calc.other_start_dates(text, x["requested_retirement_date"], received)

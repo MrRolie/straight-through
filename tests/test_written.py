@@ -226,6 +226,21 @@ class TwoStartDates(unittest.TestCase):
         _, reasons, _ = calc.assess(fields, None, calc.date.fromisoformat(day), "email", None, text, (), text)
         self.assertFalse(any("could be the start" in r for r in reasons), reasons)
 
+    def test_a_date_only_in_a_quote_is_not_the_members(self):
+        """Dates are looked for in the member's own words: a date found only in quoted lines is not written by the
+        member (review v23, 5)."""
+        for text in ("Yes, please go ahead.\n\n> Your pension could start on 1 August 2027.",
+                     "Yes, please go ahead.\n\nOn Mon, Nov 30, 2026, the plan's desk wrote:\n> Your pension could start "
+                     "on 1 August 2027."):
+            fields = {"request_type": "retirement", "requested_retirement_date": "2027-08-01"}
+            _, reasons, _ = calc.assess(fields, None, calc.date(2026, 12, 1), "email", None, text, (), text)
+            with self.subTest(text=text):
+                self.assertTrue(any("retirement date read (2027-08-01) is not written" in r for r in reasons), reasons)
+        text = "Please start my pension on 1 August 2027.\n\n> Your pension could start on 1 August 2027."
+        fields = {"request_type": "retirement", "requested_retirement_date": "2027-08-01"}
+        _, reasons, _ = calc.assess(fields, None, calc.date(2026, 12, 1), "email", None, text, (), text)
+        self.assertFalse(any("is not written" in r or "could be the start" in r for r in reasons), reasons)
+
 
 def _all_months(month):
     return [(w,) for names in calc.MONTH_NAMES for w in names]
