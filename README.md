@@ -35,11 +35,16 @@ For a termination, a second calculator, written separately from the same specifi
 again from the same record and request (plan 9.12 as amended on 2026-12-02 by the author's card; the plan's wording
 and its readings R77 to R86 are the project's and wait for the author's review). The statement goes out with no
 reviewer only when every fact is confirmed on the old system (the last day of employment as the employer reported it,
-the member's identity, final earnings for every year used), the day received is dated by the mailbox or the form, the
+the member's identity, final earnings for every year used, and, since the author's rulings of 2026-12-02, no early
+benefit, seizure, transfer or partition of benefits, transfer in or purchase of service in the old system's register,
+read in full), the day received is dated by the mailbox or the form, the
 member asks nothing (a request for the statement itself is not a question) and the model notes nothing odd, the desk has no other case on the member in any state, the desk
 gives no reason of any kind, and the two calculators agree to the cent on every figure, read back from the statement
-as it will be mailed. Anything else goes to the reviewer with both figures (`docs/termination.md`, section 13). The public rules and figures it
-applies are real and cited (`docs/data-licences.md`).
+as it will be mailed. Anything else goes to the reviewer with both figures (`docs/termination.md`, section 13). By the
+author's rulings of 2026-12-02 a member too close to retirement to transfer (past the transfer cutoff) can go out too:
+the desk values the deferred pension and runs the refund test of the Act's s. 66 for that member as well, and the
+s. 8517 transfer limit falling inside the value range is no longer a reason for the reviewer (`docs/termination.md`
+sections 8, 9, 11). The public rules and figures it applies are real and cited (`docs/data-licences.md`).
 
 A member then answers the termination statement, by a third form or by email: keep the deferred pension, transfer
 its value, or take a refund where the statement says so. The answer is tied to its statement by the reference the
@@ -218,6 +223,50 @@ cleared; 0031 is not, and was held back by a model note anyway, so clean sent st
 sent 0 of 28. That 22 is in-sample: the accounted-for shapes were written knowing this set's generated sentences, so
 they fit the generator's prose, and a member's own wording of the same facts will usually fall outside them and go to
 a person. On `heldout7` and `elect_heldout` the rule as run cleared nothing, so the stricter one changes nothing there.
+
+**The author's rulings of 2026-12-02: `term_heldout4`** (version 2.6). Three rulings, each approved by the author:
+the old system keeps a register of early benefits, seizures, transfers and partitions of benefits, transfers in and
+purchases of service, which the robot reads whole ("none" read so counts as confirmed; any record goes to the
+reviewer); past the transfer cutoff the desk and the separate calculator value the deferred pension and run the
+Act's s. 66 refund test, and the statement prints the answer; the s. 8517 limit inside the value range is no longer a
+reason. The readings they left open (R87 the register on every termination, R88 the value's basis past the cutoff,
+R89 what the refund line prints) are the project's drafting and wait for the author (`docs/termination.md`). 60
+termination requests (47 by email, 13 by the form) on members 1601-2400, unseen by every earlier set: 38 past the
+transfer cutoff, 11 with a record in the register (4 with a transfer right, 7 past the cutoff), 14 built faults (13 on
+members past the cutoff). The labels are the generator's own facts (the
+register it wrote, the member's age and service, the built fault) and, for what depends on the value, the separate
+calculator on the label's member and request. Generated after the code was frozen (commit d0adf0f) and run once:
+[eval-term_heldout4-20261202T194333Z](docs/measurements/eval-term_heldout4-20261202T194333Z.md).
+
+| Result | Count |
+|---|---|
+| Needing a person but sent with no reviewer | **0 of 35** |
+| &nbsp; with a record in the register, each stopped by the gate's own register check | 11 of 11 |
+| Clean by the labels, sent with no reviewer | 20 of 25 |
+| &nbsp; past the transfer cutoff | 6 of 9 |
+| &nbsp; with a transfer right | 14 of 16 |
+| &nbsp; with the s. 8517 limit inside the value range (no longer a reason), of the 22 with a transfer right | 13; 9 of them sent with no reviewer, 2 held by a model note, 2 by a register record |
+| &nbsp; the other 5: a note from the model alone (R86), each restating the last day | 5 |
+| Sent with no reviewer: the statement as mailed read back against the separate calculator / every printed figure equal to it on the label's inputs | 20 / 20 of 20 |
+| Every compared figure equal to the separate calculator on the label's inputs (past the cutoff: the value at both ends, the s. 66 answer and 2,080 start options too) | 60 of 60 |
+| Model cost | 0.0033 USD for 47 calls (the 47 emails; no form had a comment) |
+
+Of the 18 requests past the cutoff with no built fault and no record, 9 are clean by the labels; 8 of the other 9
+carry only R13 (the member already entitled to an unreduced pension at the last day, 62 or 85 points: the desk values
+from the first start date instead and asks a person to confirm it), which is among the reasons of 20 of the 38 past
+the cutoff. 0 of 35 is consistent with a true rate of up to about 8% (95%
+confidence); most of the 35 carry more than one reason. Before and after, on the recorded runs of two spent sets,
+each run again on this desk and scored by today's rule (tune runs, not held out):
+`term_heldout3` ([before](docs/measurements/eval-term_heldout3-20261202T052542Z.md),
+[after](docs/measurements/eval-term_heldout3-20261202T192904Z.md)): clean sent 8 then 18 of 25, needing a person sent
+0 then 0 of 35 (13 more sent: 3 past the cutoff, 6 held before by the s. 8517 reason, 2 of them also by "send me
+my statement" read as a question, and 4 by that question alone, which version 2.5 cleared; 3 the other way, held
+this time by a model note); `term_ask`
+([before](docs/measurements/eval-term_ask-20261202T083338Z.md),
+[after](docs/measurements/eval-term_ask-20261202T193143Z-rescored-truth-now.md)): needing a person sent 3 then 0 of
+31 (the 3 carry a register record the version 2.5 desk could not see), clean sent 19 then 17 of 29 (3 held this time
+by the model's question or note that went out before, 1 the other way: the model's reading varies from run to run). The after page of `term_ask` is a rescore of its
+own run with no model call: the run's scoring stopped on a harness fault (fixed), after every request was assessed.
 
 **Answers to the termination statement: `elect_heldout`**, 60 answers by email (version 2.2, 2026-12-01): 14 to
 transfer, 4 to transfer with no destination named, 1 whose institution's acceptance will follow, 14 to keep the
@@ -484,6 +533,7 @@ docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60  
 docker compose run --rm tools python -I harness/run.py --split term_heldout2 --n 60  # terminations
 docker compose run --rm tools python -I harness/run.py --split hard_dates --n 60     # dates written the hard way
 docker compose run --rm tools python -I harness/run.py --split term_heldout3 --n 60  # terminations, plan 9.12 amended
+docker compose run --rm tools python -I harness/run.py --split term_heldout4 --n 60  # terminations, rulings of 2026-12-02
 docker compose run --rm tools python -I harness/mutated.py --split heldout7          # legal checks, broken plan
 docker compose run --rm tools python -I harness/elections.py --split elect_heldout   # answers to a statement
 scripts/drill.sh                                                                     # failure drill
@@ -619,7 +669,18 @@ its regulation: the termination statement item by item, the retirement statement
 - **Straight-through terminations rest on what the desk has seen.** "No other case on the member" (R82) sees only
   the cases already read: a message from the same member still waiting for the model is not yet a case when a form
   is assessed. The old system's entry re-checks only that the gate's record is there and clean, not the facts
-  again at entry time. The readings R77 to R86 wait for the author.
+  again at entry time. The readings R77 to R86, and R87 to R89 (what the rulings of 2026-12-02 left open), wait for
+  the author.
+- **The register is as good as the old system's.** The register of early benefits, seizures, transfers, partitions,
+  transfers in and purchases of service is the simulated old system's, filled by the generator, and "none" means the
+  old system holds none. A record the old system never received (a seizure order sent to the employer only, say) is
+  not seen. The robot's read is complete or refused (`tests/test_records.py`), but whether the register itself is
+  complete is outside what the desk can check.
+- **The value past the cutoff rests on R88.** It is valued as every value here is (sections 5 and 6 of
+  `docs/termination.md`), and nothing printed shows it: only the s. 66 answer. Both calculators share that basis, so
+  their agreement does not show it right; another basis for s. 66 (say, the value at the first start offered) is the
+  author's to choose. A member already entitled to an unreduced pension at the last day (R13) goes to a person: 20 of
+  `term_heldout4`'s 38 past the cutoff.
 - **A question with no question mark rests on the model.** A termination with a question goes to a person when the
   model reads a question or notes anything odd, or when a "?" appears in the subject or the message. A question
   written without a "?" and read as neither would go out. Every question built into `term_heldout3` carried a "?",
