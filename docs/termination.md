@@ -499,11 +499,11 @@ without the separate calculator's record.
   the model alone (README, Limits). **As amended 2026-12-02 (version 2.5, UNREVIEWED;
   `STATEMENT_ASK_IS_NO_QUESTION`):** a reading whose whole text only asks to be sent the statement the desk drafts
   anyway ("Please send me my termination statement.", "Merci de m'envoyer le relevé prévu."), in the fixed forms of
-  `calc.STATEMENT_ASK`, is the request itself, not a question, provided the member's own unquoted words also hold a
-  listed form of the request and nothing but sentences the desk accounts for (greetings, a sign-off, the record's name,
-  a subject naming the termination, the member's own last day, number, date of birth or spouse in listed shapes);
-  any other sentence keeps it a question, and a question mark of any script still stops the case. The model's
-  paraphrase alone never clears the stop.
+  `calc.STATEMENT_ASK`, is the request itself, not a question, provided the member's own words also hold a listed
+  form of the request and nothing but sentences the desk accounts for (greetings, a sign-off, the record's name with
+  nothing else on its line, a subject naming the termination, the member's own last day with the plan's employer if
+  named, number, date of birth or the record's spouse in listed shapes); any other sentence, any line starting with
+  ">", or a question mark of any script keeps it a question. The model's paraphrase alone never clears the stop.
 - **R82. No other case on the member** (`NO_OTHER_OPEN_CASE`): an election, a recompute, a retirement or the same
   request again, in **any** state, closed included: a termination a reviewer rejected to answer by hand is closed, and
   the member's next request must not go out over that hand answer. The number is matched without regard to case or

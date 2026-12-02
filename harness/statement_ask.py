@@ -11,10 +11,10 @@ Version 2.5 stopped counting, on a termination, a reading that only asks for the
 - **as run**: the rule the run was made with (commit b9be2fb): the model's whole text a listed form
   (`calc.statement_ask`), whatever the member wrote. The route is the one the run recorded.
 - **now**: the desk's rule as it stands (`calc.asks_a_question`): since the stricter rule of 2026-12-02, the member's
-  own unquoted words must also hold a listed form and nothing but sentences the desk accounts for (an allow-list;
-  the shapes were written knowing term_ask, so "now" on it is in-sample). It can only add a stop to the rule as
-  run, so a case the run sent clean goes to "review" exactly when its reading was cleared as run and is not now; the
-  route is otherwise the recorded one. A re-judge, not a run.
+  own words (no line starting with ">") must also hold a listed form and nothing but sentences the desk accounts
+  for (an allow-list; the shapes were written knowing term_ask, so "now" on it is in-sample). It can only add a stop
+  to the rule as run, so a case the run sent clean goes to "review" exactly when its reading was cleared as run and
+  is not now; the route is otherwise the recorded one. A re-judge, not a run.
 
 For every case of the run it reports, against the generator's labels (`labelled/generate.py`, `build_ask`): whether
 the label asks a real question; what the model read (`member_questions`, `notes`); whether each rule cleared that

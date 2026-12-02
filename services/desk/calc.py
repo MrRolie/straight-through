@@ -721,18 +721,19 @@ def statement_ask(text):
 # The member's own words must carry the request too (added after the term_ask run): the model's text alone is a
 # paraphrase, and on term_ask it turned a wording outside the forms ("Pourriez-vous m'envoyer mon relevé.") into one
 # inside them ("Send me my statement"); a shortening can as well drop a second request or a question. So the member's
-# own unquoted text (the subject and the body, or the form's comment box), read line by line and sentence by sentence,
-# must consist ONLY of sentences the desk accounts for: a listed form of the request (at least one), a greeting, a
-# sign-off, the name on the record, a subject line naming the termination, or a statement of the member's own facts in
-# the shapes below (last day, member number, date of birth, spouse). Any other sentence, any question mark (ASCII,
-# full-width or inverted), or no text at all keeps the question: an allow-list, so a doubt keeps it. The shapes were
-# written knowing term_ask's generated sentences, so its figures with them are in-sample (docs/prompt-log.md).
+# own text (the subject and the body, or the form's comment box), read line by line and sentence by sentence, must
+# consist ONLY of sentences the desk accounts for: a listed form of the request (at least one), a greeting, a sign-off,
+# the name on the record, a subject line naming the termination, or a statement of the member's own facts in the shapes
+# below (last day, with the plan's employer if any; member number; date of birth; the record's spouse). Any other
+# sentence, any question mark (ASCII, full-width, inverted or Arabic), any line starting with ">" (not read, so it could
+# hold anything), or no text at all keeps the question: an allow-list, so a doubt keeps it. The shapes were written
+# knowing term_ask's generated sentences, so its figures with them are in-sample (docs/prompt-log.md).
 QUESTION_MARKS = ("?", "¿", "؟", "⸮", "？", "﹖")
 _MONTHS_EN = "january|february|march|april|may|june|july|august|september|october|november|december"
 _MONTHS_FR = "janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"
 _DATE = (rf"(?:\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}/\d{{1,2}}/\d{{4}}|(?:{_MONTHS_EN})\s+\d{{1,2}},?\s+\d{{4}}|"
          rf"(?:1er|\d{{1,2}})\s+(?:{_MONTHS_FR})\s+\d{{4}})")
-_NAME = r"[^\W\d_][\w'-]*(?:\s+[^\W\d_][\w'-]*){0,3}"
+_EMPLOYER = r"ferronnerie\s+val-brume(?:\s+inc)?"          # the plan's (invented) employer, plan/plan-text.md
 _NO = r"[a-z]{0,3}\s?\d{4,8}"
 ACCOUNTED = re.compile("|".join([
     # greetings and sign-offs
@@ -744,24 +745,25 @@ ACCOUNTED = re.compile("|".join([
     r"(?:end\s+of\s+employment|leaving\s+the\s+company|termination|termination\s+statement|fin\s+d'emploi|"
     r"départ\s+de\s+l'entreprise|relevé\s+de\s+cessation|relevé\s+de\s+fin\s+de\s+participation)",
     # the member's own facts, English
-    rf"my\s+last\s+day\s+of\s+employment(?:\s+with\s+{_NAME})?\s+was\s+{_DATE}",
+    rf"my\s+last\s+day\s+of\s+employment(?:\s+with\s+{_EMPLOYER})?\s+was\s+{_DATE}",
     r"i\s+left\s+the\s+company",
     rf"my\s+last\s+day\s+of\s+work\s+was\s+{_DATE}",
     rf"my\s+employment\s+ended\s+on\s+{_DATE}(?:,\s+my\s+last\s+day\s+at\s+work)?",
     rf"member\s+number\s*:?\s*{_NO}",
     rf"date\s+of\s+birth\s*:?\s*{_DATE}",
     r"i\s+do\s+not\s+have\s+a\s+spouse",
-    rf"my\s+spouse\s+is\s+{_NAME},\s+born\s+{_DATE}",
     # and French
-    rf"mon\s+dernier\s+jour\s+d'emploi(?:\s+chez\s+{_NAME})?\s+a\s+été\s+le\s+{_DATE}",
+    rf"mon\s+dernier\s+jour\s+d'emploi(?:\s+chez\s+{_EMPLOYER})?\s+a\s+été\s+le\s+{_DATE}",
     r"j'ai\s+quitté\s+mon\s+emploi",
     rf"mon\s+dernier\s+jour\s+de\s+travail\s+était\s+le\s+{_DATE}",
     rf"ma\s+participation\s+active\s+a\s+pris\s+fin\s+le\s+{_DATE}(?:,\s+mon\s+dernier\s+jour\s+d'emploi)?",
     rf"(?:no|numéro)\s+de\s+participant\s*:?\s*{_NO}",
     rf"date\s+de\s+naissance\s*:?\s*{_DATE}",
     r"je\s+n'ai\s+pas\s+de\s+conjoint",
-    rf"ma\s+conjointe\s+ou\s+mon\s+conjoint\s*:?\s*{_NAME},\s+né\(e\)\s+le\s+{_DATE}",
 ]))
+# The spouse, named: accounted for only when the name is the record's spouse (`name_key`).
+SPOUSE_SHAPES = (re.compile(rf"my\s+spouse\s+is\s+(?P<name>[^,]+),\s+born\s+{_DATE}"),
+                 re.compile(rf"ma\s+conjointe\s+ou\s+mon\s+conjoint\s*:?\s*(?P<name>[^,]+),\s+né\(e\)\s+le\s+{_DATE}"))
 
 
 def has_question_mark(text):
@@ -777,30 +779,56 @@ def sentence(s):
     return " ".join(t.split()).strip(" ,:")
 
 
-def accounted_for(s, names):
+def name_key(s):
+    """A name as the allow-list compares it: accents (combining marks) and case set aside, hyphens and apostrophes as
+    spaces; every other character is kept, so "Marc Murray 🙏" or a name followed by another script is not the name.
+    (`norm` deletes every character with no ASCII form, which made those equal to the name.)"""
+    t = "".join(c for c in unicodedata.normalize("NFKD", s or "") if not unicodedata.combining(c))
+    return " ".join(t.casefold().replace("-", " ").replace("'", " ").split())
+
+
+def accounted_for(s, names, spouse=None):
     """True when sentence `s` (already through `sentence`) is one the desk accounts for: a greeting, a sign-off, a
-    subject naming the termination, a statement of the member's facts in the listed shapes, or the record's name."""
-    return ACCOUNTED.fullmatch(s) is not None or norm(s) in names
+    subject naming the termination, a statement of the member's facts in the listed shapes, the record's spouse in a
+    spouse shape, or the record's name (`names`, `spouse`: through `name_key`)."""
+    if ACCOUNTED.fullmatch(s) is not None or name_key(s) in names:
+        return True
+    for shape in SPOUSE_SHAPES:
+        m = shape.fullmatch(s)
+        if m and spouse and name_key(m.group("name")) == spouse:
+            return True
+    return False
+
+
+def own_lines(said):
+    """The member's lines, or None when any line starts with ">": such a line is a quote the desk does not read, or
+    the member's own text hidden behind the mark, and either way it is not accounted for."""
+    lines = said.split("\n")
+    return None if any(x.lstrip().startswith(">") for x in lines) else lines
 
 
 def member_asks_only_for_statement(said, member=None):
-    """True only when what the member wrote (`said`: the subject and the body, or the form's comment box), in its
-    unquoted lines, holds at least one listed form of the request for the statement and nothing but sentences the desk
-    accounts for (`accounted_for`). No text, a question mark, or any other sentence: False."""
+    """True only when what the member wrote (`said`: the subject and the body, or the form's comment box) holds at
+    least one listed form of the request for the statement and nothing but sentences the desk accounts for
+    (`accounted_for`). No text, a question mark, a ">" line, or any other sentence: False."""
     if not said or not isinstance(said, str) or has_question_mark(said):
         return False
+    lines = own_lines(said)
+    if lines is None:
+        return False
     m = member or {}
-    names = {norm(x) for x in (m.get("given"), m.get("surname"), f"{m.get('given') or ''} {m.get('surname') or ''}")
+    names = {name_key(x) for x in (m.get("given"), m.get("surname"), f"{m.get('given') or ''} {m.get('surname') or ''}")
              if x and x.strip()}
+    spouse = name_key((m.get("spouse") or {}).get("name")) or None
     asks = 0
-    for line in member_words(said).split("\n"):
+    for line in lines:
         for s in re.split(r"[.!;]+", line):
             s = sentence(s)
             if not s:
                 continue
             if statement_ask(s):
                 asks += 1
-            elif not accounted_for(s, names):
+            elif not accounted_for(s, names, spouse):
                 return False
     return asks >= 1
 

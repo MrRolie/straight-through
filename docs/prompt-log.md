@@ -258,3 +258,17 @@ split; the `heldout` split is never used to change it.
     them, which sends the case to a person. On `heldout7` 083602Z and `elect_heldout` 083710Z the rule as run cleared
     no reading, and the stricter one clears none either. No form of the request was widened ("what I am entitled
     to", "my options" stay questions).
+  - A second review of the allow-list (same day) found four gaps, each closed with a test that failed first or that
+    fails on the guard removed. The record's name was compared through `calc.norm`, which deletes every character
+    with no ASCII form, so "Marc Murray 请寄表格", an Arabic or Cyrillic request or an emoji beside the name counted
+    as the name; it is now compared through `calc.name_key`, which sets aside only accents and case (15 kept rows
+    on the name line: nine scripts, an emoji, dashes, a symbol, a zero-width space, a soft hyphen; and 56 more with
+    such text after the request, a greeting, a sign-off, a fact or the subject, each kept). The employer
+    and spouse slots took any four words ("with you and the forms"); they now take only the plan's invented employer
+    and the record's spouse, and a spouse named with none on record keeps the question. A line the member began with
+    ">" was dropped unread, so "> And the transfer forms." cleared; now any ">" line keeps the question, so a reply
+    that quotes goes to a person (this supersedes "unquoted" above). And no test pinned the full-width question mark
+    on a case the model read no question in, nor the quoted line read as the member's; both now fail on their
+    mutant. Re-judged offline (in-sample), the counts do not move: 7 readings cleared, 22 of 32 clean sent, 0 of 28
+    needing a person sent. In `term_ask`'s recorded messages, the 21 spouse sentences and the 18 naming an employer
+    are all accounted for with the tightened slots, as before. The regression runs still clear none.

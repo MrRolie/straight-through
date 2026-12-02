@@ -203,13 +203,15 @@ clear one, not that the model never misses one. The same session wrote the forms
 **The stricter rule (after the run; re-judged, not run).** The run measured the rule as frozen, which looked only at
 the model's text. In one case (0031) the member wrote "Pourriez-vous m'envoyer mon relevé.", a wording outside the
 forms, and the model wrote "Send me my statement", inside them: the rule cleared the model's paraphrase. A paraphrase
-can as well drop a second request or a question, so the desk now clears the reading only when the member's own
-unquoted words (the subject and body, or the comment box), read line by line, consist of nothing but listed forms of
-the request (at least one) and sentences the desk accounts for: a greeting, a sign-off, the name on the record, a
-subject naming the termination, or the member's own last day, member number, date of birth or spouse in listed
-shapes (`calc.member_asks_only_for_statement`, `calc.ACCOUNTED`). Any other sentence ("And the transfer forms.",
-"Will my pension be indexed." with no "?"), a question mark of any script, or no text keeps the question: an
-allow-list, so a doubt keeps it. It can only add stops, so the same run's recorded readings were judged again with
+can as well drop a second request or a question, so the desk now clears the reading only when the member's own words
+(the subject and body, or the comment box), read line by line, consist of nothing but listed forms of the request (at
+least one) and sentences the desk accounts for: a greeting, a sign-off, the name on the record (accents and case
+aside, nothing else on the line), a subject naming the termination, or the member's own last day (with the plan's
+invented employer, if named), member number, date of birth or the record's spouse in listed shapes
+(`calc.member_asks_only_for_statement`, `calc.ACCOUNTED`). Any other sentence ("And the transfer forms.", "Will my
+pension be indexed." with no "?", "Marc Murray 请寄表格"), a question mark of any script, any line starting with ">"
+(a quote the desk does not read, so it could hold anything), or no text keeps the question: an allow-list, so a doubt
+keeps it. It can only add stops, so the same run's recorded readings were judged again with
 it, with no model call (the "now" columns of the `r81-check-` page): 7 of the 8 readings cleared as run are still
 cleared; 0031 is not, and was held back by a model note anyway, so clean sent stays 22 of 32 and needing a person
 sent 0 of 28. That 22 is in-sample: the accounted-for shapes were written knowing this set's generated sentences, so
@@ -625,7 +627,9 @@ its regulation: the termination statement item by item, the retirement statement
   2.5 a reading that only asks for the statement is cleared, but only when the member's own words are that request
   and nothing but sentences the desk accounts for (an allow-list of greetings, sign-offs, the record's name and the
   member's own facts in listed shapes): a question the model leaves out of its reading then stops the case whatever
-  its wording, unless it is itself written in one of those shapes.
+  its wording or script, unless it is itself written in one of those shapes. Their only free parts are a date and a
+  member number; the employer is the plan's and the spouse the record's. A reply that quotes anything (a line
+  starting with ">") goes to a person.
 - **The accounted-for shapes fit the generator, not members.** They were written after the `term_ask` run, knowing its
   generated sentences, so the re-judged figures with them are in-sample. On members' own prose most messages will
   hold a sentence outside them and go to a person: the rule then frees little, and its cost is review time, not a
