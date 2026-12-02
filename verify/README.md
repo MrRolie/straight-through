@@ -91,8 +91,9 @@ Readings 1 to 11 below were the oracle's own; the author approved them on 2026-1
 which covers reading 1, the 29 February birthday), after ruling reading 3 (complete months) the same day.
 Readings 12 to 27 (legal checks) and 28 and 29 (R17, R18) were approved by the author on 2026-11-27 ("accept as
 drafted"), except reading 23, which stays the project's bounding reading. The termination readings T1 to T15 are
-all approved by the author (marked one by one in that section). Reading 23 is the only one not approved by the
-author; a disagreement with the automation on it is a reading difference to be ruled on, not a bug on either
+all approved by the author (marked one by one in that section); T15 as revised and T16 follow the author's ruling
+of 2026-12-02, and T16's basis (the spec's R88) is the project's drafting, UNREVIEWED. Reading 23 is the only other
+one not approved by the author; a disagreement with the automation on it is a reading difference to be ruled on, not a bug on either
 side.
 
 1. **Month arithmetic at month ends (29 February births, joins on the 29th to 31st).** The plan counts
@@ -247,8 +248,8 @@ The calculator checks amounts, dates, options and scope (`in_scope`); review rea
 check: section 6's two guards (no range when SOP 3530.06 applies at one end only, or when the high-spread value
 exceeds the zero-spread value; by the spec's own argument they never fire for this plan); the R13 reason (a member
 already unreduced at the valuation date); the R3-window reason (a member between the 55th birthday and the cutoff,
-whose 58(5)(a) and (b) lines are not built); section 11's record reasons (no record of an early benefit, seizure,
-partition, transfer in or past-service purchase). Since 2026-12-02 it returns the printed earliest unreduced start
+whose 58(5)(a) and (b) lines are not built); the old system's register of benefit records (spec 11.1: a record, or a
+register not read in full, is the desk's reason and the gate's own check, never a figure here). Since 2026-12-02 it returns the printed earliest unreduced start
 offered, the later of U and E (`unreduced_offered`). The reasons it does not check rest on the desk's own tests.
 
 ### Readings taken for termination
@@ -267,7 +268,7 @@ only that part is marked. The parts that went beyond the spec text were accepted
 - T13: an inner spread corner outside the two ends adds a review reason.
 - T14: a missing earnings record for a year with months of membership stops the calculation with a review reason
   (it is not read as zero).
-No termination reading is pending.
+Pending: T16's basis (the spec's R88), drafted 2026-12-02.
 
 T1. **Credited service** = complete months from the date of joining to the termination date itself (plan 9.1, "as
     if it were a retirement date", and spec section 2, "to the termination date"), the termination date being the
@@ -344,7 +345,17 @@ T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `
     2026-06-01 to 2026-11-30. *Approved: the cutoff (R3; section 4, line 77); the start options (section 11,
     lines 192 to 196; R17); no value, so sections 5 to 9 do not apply (section 11, line 191); the s. 66 test
     not computed, open for the author (R14, lines 265 to 266; section 11, line 214); none on or after NRD,
-    postponed, to the reviewer (section 11, lines 197 to 199).*
+    postponed, to the reviewer (section 11, lines 197 to 199).* **Revised 2026-12-02 (the author's ruling "s. 66:
+    compute value, run test"):** past the cutoff `value`, the corners, `rates_month` and `s66` are computed as within
+    the cutoff (T16); `s8517` and `s143` stay null (no transfer); neither "Act s. 99" (a line of the statement) nor
+    "s. 66 past the cutoff: open for the author" is a review reason any more. With no start option (postponed), no
+    value either: `s66.right` stays "not computed", with the postponed reason.
+T16. **The value past the cutoff** (added 2026-12-02, the author's ruling of that day; the spec's R88, drafted by the
+    project, UNREVIEWED): the same commuted value as within the cutoff (spec 5 and 6: valuation date the termination
+    date, candidates every first of a month strictly after it from the 55th birthday to NRD, SOP 3530.06 at each
+    corner, all four corners with the inner ones checked inside), used only for the s. 66 test (spec 9: "under" is
+    strict, at both ends). Written in this calculator by the session that built the desk's side (less independent
+    than T1 to T15); its outside anchor is the in-scope machinery it reuses unchanged.
 
 ## R17 and R18: the author's rulings of 2026-11-26 and the project's drafting
 

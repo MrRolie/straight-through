@@ -17,6 +17,7 @@ from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from fractions import Fraction
 
+import readings
 import statutes
 
 BAND_ENDS = ((Decimal("0"), Decimal("0")), (Decimal("0.015"), Decimal("0.015")))     # the author's ruling
@@ -209,27 +210,58 @@ def assess(member, last_day, received, accrued):
     k["earliest_start"] = offered[0].isoformat()
     # the statements print the earliest unreduced start offered: U can fall before E when the request is late
     k["unreduced_offered"] = max(unreduced, offered[0]).isoformat()
-    if not k["transfer_right"]:
-        return immediate(k, reasons, dob, accrued["service_months"], exact, offered, unreduced, cutoff, last_day)
-    if age_at_least(dob, last_day, 55):
-        reasons.append(f"the member was 55 or over on the last day and is before the transfer cutoff {cutoff} (Reading "
-                       "R3): also entitled to an immediate pension, whose r. 6 s. 58(5)(a) and (b) lines (the date it "
-                       "may start and its amount) the transfer statement does not carry; the reviewer adds them")
+    reasons += record_reasons(k, member)
     if age_at_least(dob, last_day, 55) and reduction_months(dob, accrued["service_months"], last_day) == 0:
         reasons.append("SOP 3530.06, last sentence: the member is already entitled to an unreduced pension at the "
                        "valuation date, which it takes as the retirement date; the desk values from the first start "
                        f"date {starts[0]} instead (Reading R13): the reviewer confirms the value")
+    if not k["transfer_right"]:
+        return immediate(k, reasons, member, dob, accrued["service_months"], exact, offered, starts, nrd, unreduced,
+                         last_day)
+    if age_at_least(dob, last_day, 55):
+        reasons.append(f"the member was 55 or over on the last day and is before the transfer cutoff {cutoff} (Reading "
+                       "R3): also entitled to an immediate pension, whose r. 6 s. 58(5)(a) and (b) lines (the date it "
+                       "may start and its amount) the transfer statement does not carry; the reviewer adds them")
+    value = band_value(k, reasons, member, accrued["service_months"], annual, last_day, starts, nrd, unreduced)
+    if value is None:
+        return k, reasons
+    low, high = value
+    plan = plan_data()
+    dos = min(Decimal(1), Decimal(str(plan["degree_of_solvency"]["value"])))
+    age = statutes.years_frac(dob, last_day)
+    limit = cents(annual * factor_8517(age))
+    if not refund_test(k, reasons, low, high, last_day):
+        k.pop("low"), k.pop("high")                    # no s. 66 line: no transfer statement drafted (as before)
+        return k, reasons
+    first =[(v * dos).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) for v in (low, high)]
+    k.update({"degree_of_solvency": plan["degree_of_solvency"]["value"],
+              "degree_as_at": plan["degree_of_solvency"]["as_at"],
+              "first_payment": [float(x) for x in first],
+              "balance": [float(low - first[0]), float(high - first[1])],
+              "age_8517": round(age, 4), "factor_8517": round(factor_8517(age), 4), "limit_8517": float(limit),
+              "cash_above_limit": [float(max(Decimal(0), low - limit)), float(max(Decimal(0), high - limit))],
+              "annuity_purchasing_policy": bool(plan.get("annuity_purchasing_policy"))})
+    # Section 8 as the author ruled on 2026-12-02 ("s. 8517 inside range may go out"): the limit inside the range is no
+    # reason; the statement prints the cash part at both ends and that the limit is recomputed at the transfer.
+    if readings.S8517_INSIDE_RANGE_IS_REASON and low < limit < high:
+        reasons.append("the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied")
+    return k, reasons
+
+
+def band_value(k, reasons, member, service, annual, last_day, starts, nrd, unreduced):
+    """Sections 5 and 6: the value at the two ends of the spread band, at the termination date, on R11's candidates,
+    with SOP 3530.06. Writes rates_month, ends, low and high into k and returns (low, high) rounded to the cent, or
+    None with the reason when there is no range."""
     try:
         tab = statutes.table()
         month, i7, il = published_rates(last_day)
     except statutes.Unavailable as e:
         reasons.append(f"the value cannot be computed: {e}")
-        return k, reasons
+        return None
     ends = []
     for s1, s2 in BAND_ENDS:
         r1, r2 = statutes.interest(i7, il, s1, s2)
-        cv, detail = commuted_value(Valuation(tab, member, accrued["service_months"], annual, last_day, r1, r2),
-                                    starts, nrd, unreduced)
+        cv, detail = commuted_value(Valuation(tab, member, service, annual, last_day, r1, r2), starts, nrd, unreduced)
         ends.append({"s1": float(s1), "s2": float(s2), "rate_10y": float(r1), "rate_after": float(r2),
                      "cv": float(cents(cv)), "cv_exact": cv, **detail})
     high, low = cents(ends[0]["cv_exact"]), cents(ends[1]["cv_exact"])     # Rounding: the value first
@@ -237,51 +269,53 @@ def assess(member, last_day, received, accrued):
         k["ends"] = ends
         reasons.append("SOP 3530.06 applies at one end of the band and not at the other: the two ends do not bound the "
                        "value (section 6), so no range and no statement are drafted")
-        return k, reasons
+        return None
     if low > high:
         k["ends"] = ends
         reasons.append("the value at the high end of the band exceeds the value at zero spreads: no range and no "
                        "statement are drafted")
-        return k, reasons
-    plan = plan_data()
-    dos = min(Decimal(1), Decimal(str(plan["degree_of_solvency"]["value"])))
-    age = statutes.years_frac(dob, last_day)
-    limit = cents(annual * factor_8517(age))
+        return None
+    k.update({"rates_month": month, "ends": ends, "low": float(low), "high": float(high)})
+    return low, high
+
+
+def refund_right(low, high, threshold):
+    """Act s. 66, first paragraph, tested at both ends (section 9): a value under 20% of the MPE. Strictly under: a
+    value at exactly the threshold gives no right."""
+    return "yes" if high < threshold else "no" if low >= threshold else "to be determined"
+
+
+def refund_test(k, reasons, low, high, last_day):
+    """Section 9 (and, past the cutoff, R14 as the author ruled on 2026-12-02): writes the threshold and the answer
+    into k with its reasons; False when the test cannot run."""
     with open(os.environ.get("FIGURES", "/rules/figures.json")) as f:
         ympe = json.load(f)["ympe"].get(str(last_day.year))
     if ympe is None:
         reasons.append(f"no YMPE for {last_day.year}: the Act s. 66 refund test cannot run")
-        return k, reasons
+        return False
     threshold = cents(0.2 * ympe)                                             # Act s. 66; R8
-    refund = "yes" if high < threshold else "no" if low >= threshold else "to be determined"
-    first = [(v * dos).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) for v in (low, high)]
-    k.update({"rates_month": month, "ends": ends, "low": float(low), "high": float(high),
-              "degree_of_solvency": plan["degree_of_solvency"]["value"], "degree_as_at": plan["degree_of_solvency"]["as_at"],
-              "first_payment": [float(x) for x in first],
-              "balance": [float(low - first[0]), float(high - first[1])],
-              "age_8517": round(age, 4), "factor_8517": round(factor_8517(age), 4), "limit_8517": float(limit),
-              "cash_above_limit": [float(max(Decimal(0), low - limit)), float(max(Decimal(0), high - limit))],
-              "refund_threshold": float(threshold), "refund": refund,
-              "annuity_purchasing_policy": bool(plan.get("annuity_purchasing_policy"))})
-    if low < limit < high:
-        reasons.append("the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied")
+    refund = refund_right(low, high, threshold)
+    k.update({"refund_threshold": float(threshold), "refund": refund})
     if refund == "yes":
         reasons.append("the value is under 20% of the Maximum Pensionable Earnings: the member may ask for a refund "
                        "(Act s. 66); the committee first asks for instructions")
     elif refund == "to be determined":
         reasons.append("the Act s. 66 refund threshold lies inside the value range")
-    return k, reasons
+    return True
 
 
 def age_at_least(dob, d, years):
     return d >= statutes.anniversary(dob, years)
 
 
-def immediate(k, reasons, dob, service, annual, starts, unreduced, cutoff, last_day):
+def immediate(k, reasons, member, dob, service, annual, offered, starts, nrd, unreduced, last_day):
     """A member past the transfer cutoff (docs/termination.md section 11): the immediate early pension and its
-    options, for the r. 6 s. 58(5) statement. No value is computed, so no s. 66 test (Reading R14)."""
+    options, for the r. 6 s. 58(5) statement. That the value cannot be transferred (Act s. 99) is a line of the
+    statement, not a reason (R83's count, 2026-12-02). R14 as the author ruled on 2026-12-02 ("s. 66: compute value,
+    run test"): the value is computed on the basis of sections 5 and 6 (R88) and the s. 66 test run on it (section 9);
+    the statement prints the test's answer, not the value (R15, R89)."""
     options = []
-    for d in starts:
+    for d in offered:
         red = reduction_months(dob, service, d)
         amount = annual * (1 - Fraction(red, 400))                           # plan 5.3: 0.25% a month, exactly
         options.append({"commencement": d.isoformat(), "reduction_months": red, "annual": float(cents(amount)),
@@ -292,12 +326,48 @@ def immediate(k, reasons, dob, service, annual, starts, unreduced, cutoff, last_
               "earliest_annual": first["annual"], "earliest_monthly": first["monthly"],
               "refund": "not computed",
               "annuity_purchasing_policy": bool(plan.get("annuity_purchasing_policy"))})
-    reasons.append(f"the last day {last_day} is after the transfer cutoff {cutoff} (Act s. 99): no transfer right; the "
-                   "member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement")
-    reasons.append("the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): "
-                   "the reviewer checks it (Reading R14)")
-    reasons.append("r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of "
-                   "benefits; the statement says none, and the reviewer confirms none applies")
-    reasons.append("r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; "
-                   "the reviewer confirms none applies")
+    if not readings.PAST_CUTOFF_REFUND_TEST:
+        reasons.append("the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): "
+                       "the reviewer checks it (Reading R14 as read before 2026-12-02)")
+        return k, reasons
+    value = band_value(k, reasons, member, service, float(annual), last_day, starts, nrd, unreduced)
+    if value is not None:
+        refund_test(k, reasons, value[0], value[1], last_day)
     return k, reasons
+
+
+# ---------- the old system's register (F11): r. 6 s. 58(5)(b) and (g) ----------
+
+# The register's codes (FICTIONAL old system), each with the paragraph of r. 6 s. 58(5) it bears on and its words.
+RECORD_KINDS = {
+    "PA": ("b", "an early benefit", "une prestation anticipée"),
+    "SA": ("b", "a seizure of benefits", "une saisie de droits"),
+    "CE": ("b", "a transfer of benefits", "une cession de droits"),
+    "PT": ("b", "a partition of benefits", "un partage de droits"),
+    "TR": ("g", "a transfer of benefits or assets to the plan", "un transfert de droits ou d'actifs au régime"),
+    "RS": ("g", "a purchase of past service", "un rachat de service passé"),
+}
+
+
+def record_reasons(k, member):
+    """The author's ruling of 2026-12-02 ("Add records to old system"): the register the robot read from screen F11 is
+    kept on the calculation. "None" read in full confirms that no early benefit, seizure, transfer or partition of
+    benefits (58(5)(b)) and no transfer in or purchase of past service (58(5)(g)) applies; any record sends the case
+    to the reviewer. A register not read, or read only in part (`records` absent or null), is not "none". Past the
+    cutoff the 58(5) statement prints it; with a transfer right the same holds (R87, UNREVIEWED)."""
+    recs = member.get("records")
+    k["records"] = None if recs is None else list(recs)
+    if not (readings.RECORDS_ON_EVERY_TERMINATION or not k["transfer_right"]):
+        return []
+    if recs is None:
+        why = (member.get("records_note") or "not read").strip()
+        return [f"r. 6 s. 58(5)(b), (g): the old system's register of early benefits, seizures, transfers, partitions, "
+                f"transfers in and purchases of service (F11) was not read in full ({why}): the reviewer confirms "
+                "none applies"]
+    out = []
+    for r in recs:
+        para, en, _ = RECORD_KINDS.get(r.get("code"), ("b, g", f"a record of unknown code {r.get('code')!r}", ""))
+        out.append(f"r. 6 s. 58(5)({para}): the old system records {en} on {r.get('date')}"
+                   + (f" ({r['amount']:,.2f})" if isinstance(r.get("amount"), (int, float)) else "")
+                   + ": the reviewer sets its effect on the statement")
+    return out

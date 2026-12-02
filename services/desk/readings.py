@@ -172,9 +172,13 @@ STATEMENT_ASK_IS_NO_QUESTION = True
 NO_OTHER_OPEN_CASE = True
 
 # R83 (UNREVIEWED): no desk reason of any kind. Every reason the termination path gives (the R3 window, R13, a value
-# not computable or not bounded, the s. 8517 limit inside the range, a refund right or one to be determined, the
-# s. 8504 cap, past the transfer cutoff with its not-built items, a postponed pension, a date not written in the
-# request, a spouse that contradicts the record) sends the case to the reviewer, as before.
+# not computable or not bounded, a refund right or one to be determined, the s. 8504 cap, a record in the old system's
+# register or a register not read in full, a postponed pension, a date not written in the request, a spouse that
+# contradicts the record) sends the case to the reviewer, as before. Since the author's rulings of 2026-12-02 the
+# s. 8517 limit inside the range is no reason (approved by the author 2026-12-02), and past the cutoff the 58(5)(b),
+# (g) and R14 items are settled by the register and the s. 66 test (approved by the author 2026-12-02); that the value
+# of a member past the cutoff cannot be transferred (Act s. 99) is a line of the statement, not a reason (the
+# project's count, 2026-12-02: it was counted as one before).
 NO_DESK_REASON = True
 
 # R84 (UNREVIEWED), not a setting: "both calculators agree to the cent" (second.py). The separate calculator
@@ -203,6 +207,41 @@ CONFIRM_RECEIPT_DATED = True
 # With that prompt fixed, R86 alone would hold back about 1 clean email in 5. The cheaper course is a prompt that fills
 # `notes` only for contradictions and corrections, tuned on a tune split and measured on a new held-out one.
 NO_MODEL_NOTE = True
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The author's card of 2026-12-02, three rulings on the termination path (docs/termination.md sections 8, 9, 11; R14,
+# R15's not-built items, the s. 8517 reason). Each is APPROVED BY THE AUTHOR 2026-12-02; the readings it left to draft
+# are R87 to R89, UNREVIEWED.
+
+# "Add records to old system" (approved by the author 2026-12-02): the old system keeps a register (screen F11) of the
+# records r. 6 s. 58(5)(b) and (g) need: an early benefit, a seizure, a transfer or partition of benefits, a transfer in,
+# a purchase of past service. "None", read by the robot from the whole register, counts as confirmed; any record sends
+# the case to the reviewer; a register not read, or read in part, is not "none" (straight.no_benefit_record).
+CONFIRM_NO_BENEFIT_RECORD = True
+
+# R87 (UNREVIEWED): the register counts for every termination, with a transfer right too, not only for the 58(5)
+# statement past the cutoff: a seizure or a partition bears on a transfer value as much. It only adds routes to the
+# reviewer. False: only a case past the cutoff needs the register read and empty.
+RECORDS_ON_EVERY_TERMINATION = True
+
+# R14 as ruled, "s. 66: compute value, run test" (approved by the author 2026-12-02): past the transfer cutoff the
+# value of the deferred pension is computed (sections 5 and 6; R88 the basis) and the Act s. 66 test run on it (its
+# first paragraph: a member who ceases to be active, value under 20% of the MPE, before a pension commences; no age
+# limit in its words). False: no value past the cutoff, and the reviewer checks s. 66 (R14 as read before).
+PAST_CUTOFF_REFUND_TEST = True
+
+# "s. 8517 inside range may go out" (approved by the author 2026-12-02): the s. 8517 limit falling inside the value
+# range is no reason for the reviewer; the statement prints the cash part at both ends and says the limit is recomputed
+# at the transfer. True: the reason, as the desk gave it from version 1 to 2.5.
+S8517_INSIDE_RANGE_IS_REASON = False
+
+# R88 (UNREVIEWED), not a setting: the value tested past the cutoff is the s. 61 value on the basis sections 5 and 6
+# give every value (Act s. 61; r. 6 s. 67.4; SOP 3520 to 3540, with 3530.06, which names "deferred pensions for a plan
+# member who may also be entitled to an immediate pension"): at the termination date, on R11's candidates, at both
+# ends of the band; R13's reason where the member is already unreduced at that date.
+# R89 (UNREVIEWED), not a setting: the 58(2) line past the cutoff prints the threshold and the test's answer, never
+# the value (R15: the 58(5) statement shows no value); "entitled" says the committee gives the amount.
 
 
 def legal_date(instant):

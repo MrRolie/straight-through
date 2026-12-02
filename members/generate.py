@@ -6,7 +6,9 @@ none is chosen to.
 
 Outputs (JSON): the members the old system is seeded with, and the payroll's year-end
 file for 2026 (`payroll_year_end`, FICTIONAL), which the old system posts once the year
-closes. The labelled requests are written by labelled/generate.py from these members.
+closes, and the old system's register of benefit records (`benefit_records`, FICTIONAL: early benefits, seizures,
+transfers and partitions of benefits, transfers in, purchases of past service). The labelled requests are written by
+labelled/generate.py from these members.
 """
 import argparse
 import json
@@ -105,6 +107,31 @@ def year_end(seed, m):
     return {"base_paid": cents(paid), "bonus": bonus, "why": "; ".join(why) or "paid the base salary on record"}
 
 
+# The old system's register of benefit records (screen F11, FICTIONAL): what r. 6 s. 58(5)(b) and (g) ask a statement
+# to mention. Codes: PA an early benefit, SA a seizure, CE a transfer of benefits between spouses, PT a partition of
+# benefits, TR a transfer received by the plan, RS a purchase of past service. Each member's entries come from a random
+# stream of their own, so every member above, drawn from the main stream, is exactly as before (the author's ruling of
+# 2026-12-02, "Add records to old system": some members carry a record so the routing is exercised).
+RECORD_CODES = ("PA", "SA", "SA", "CE", "CE", "PT", "PT", "PT", "TR", "TR", "RS", "RS")
+RECORDS_BEFORE = date(2026, 6, 1)
+
+
+def benefit_records(seed, m):
+    """The register's entries for member `m`: none for most, one for about 1 in 10, two for a few."""
+    rng = random.Random(f"records/{seed}/{m['member_no']}")
+    u = rng.random()
+    n = 2 if u < 0.015 else 1 if u < 0.11 else 0
+    joined = date.fromisoformat(m["joined"])
+    span = (RECORDS_BEFORE - joined).days
+    if span <= 1:
+        return []
+    out = []
+    for _ in range(n):
+        day = date.fromordinal(joined.toordinal() + rng.randrange(1, span))
+        out.append({"code": rng.choice(RECORD_CODES), "date": day.isoformat(), "amount": float(rng.randint(20, 400) * 100)})
+    return sorted(out, key=lambda r: r["date"])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=20261125)
@@ -116,7 +143,9 @@ def main():
     # unseen by every earlier split, and large enough to hold about 60 members with a transfer right (1-500 unchanged).
     # 801-1600: a fourth termination pool, drawn the same way, for term_ask (version 2.5): of 501-800, only 11 unseen
     # members were left whose confirmed termination is clean under plan 9.12 as amended (1-800 unchanged).
-    ap.add_argument("--members", type=int, default=1600)
+    # 1601-2400: a fifth termination pool, drawn the same way, for term_heldout4 (version 2.6, the author's rulings of
+    # 2026-12-02): unseen by every earlier split (1-1600 unchanged).
+    ap.add_argument("--members", type=int, default=2400)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     rng = random.Random(a.seed)
@@ -124,9 +153,11 @@ def main():
     rows = {m["member_no"]: y for m in members if (y := year_end(a.seed, m))}
     payroll = {"_fictional": "FICTIONAL: invented payroll figures for the invented members; no real person or employer.",
                "year": YEAR_END, "last_pay": LAST_PAY, "members": rows}
+    register = {"_fictional": "FICTIONAL: invented benefit records for the invented members; no real person.",
+                "members": {m["member_no"]: r for m in members if (r := benefit_records(a.seed, m))}}
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump({"_fictional": "Invented members; no real person.", "seed": a.seed, "members": members,
-                   "payroll_year_end": payroll}, f, ensure_ascii=False, indent=1)
+                   "payroll_year_end": payroll, "benefit_records": register}, f, ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":

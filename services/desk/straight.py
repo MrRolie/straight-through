@@ -13,8 +13,8 @@ import readings
 import termination
 import termination_statement
 
-REQUIRED = ("last_day", "identity", "receipt_dated", "final_earnings", "no_question", "no_note", "no_other_case",
-            "no_reason", "calculators_agree", "statement_as_mailed")
+REQUIRED = ("last_day", "identity", "receipt_dated", "final_earnings", "no_benefit_record", "no_question", "no_note",
+            "no_other_case", "no_reason", "calculators_agree", "statement_as_mailed")
 
 
 def last_day(f):
@@ -95,6 +95,27 @@ def final_earnings(f):
     return True, f"earnings final for {years}"
 
 
+def no_benefit_record(f):
+    """The author's ruling of 2026-12-02 ("Add records to old system"): the old system's register (F11) read in full by
+    the robot and empty: no early benefit, seizure, transfer or partition of benefits (r. 6 s. 58(5)(b)), no transfer
+    in or purchase of past service (58(5)(g)). A register not read, or read in part (absent or null), is not "none".
+    R87: on every termination; with it off, only past the cutoff."""
+    if not readings.CONFIRM_NO_BENEFIT_RECORD:
+        return True, "not required (the author's ruling of 2026-12-02 off)"
+    k = f["calc"] or {}
+    if not readings.RECORDS_ON_EVERY_TERMINATION and k.get("transfer_right"):
+        return True, "not required with a transfer right (R87 off)"
+    m = f["member"] or {}
+    if "records" not in m or m["records"] is None:
+        return False, f"the old system's register (F11) was not read in full ({m.get('records_note') or 'not read'})"
+    if not isinstance(m["records"], list):
+        return False, "the old system's register (F11) was read in a shape the desk does not know"
+    if m["records"]:
+        return False, "the old system's register (F11) holds " + ", ".join(
+            f"{r.get('code')} of {r.get('date')}" for r in m["records"])
+    return True, "the old system's register (F11), read in full, holds no record"
+
+
 def no_question(f):
     """R81: none read by the model, and no question mark in the subject, the body or the form's comment box. A reading
     that only asks for the statement the desk drafts anyway is not a question (calc.statement_ask, R81 as amended)."""
@@ -168,8 +189,6 @@ def statement_as_mailed(f):
     rec = k.get("second_calculator") or {}
     if not rec.get("figures"):
         return False, "no figure of the separate calculator to read the statement against (R84)"
-    if k.get("immediate"):
-        return False, "a statement past the transfer cutoff is not read back; such a case goes to a person (R84)"
     page = termination_statement.render({"member": m, "calc": k, "ref": None, "legacy_no": None}, body,
                                         termination_statement.money)
     problems = printed.check(page, rec["figures"], m, termination.plan_data())
@@ -179,8 +198,8 @@ def statement_as_mailed(f):
     return True, "the statement as mailed prints the separate calculator's figures, row by row"
 
 
-CHECKS = (last_day, identity, receipt_dated, final_earnings, no_question, no_note, no_other_case, no_reason,
-          calculators_agree, statement_as_mailed)
+CHECKS = (last_day, identity, receipt_dated, final_earnings, no_benefit_record, no_question, no_note, no_other_case,
+          no_reason, calculators_agree, statement_as_mailed)
 
 
 def decide(facts):

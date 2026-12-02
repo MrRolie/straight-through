@@ -47,6 +47,7 @@ _spec.loader.exec_module(verify)
 # sha256 of members/generate.py's output at 86e79c9 (before the year-end file), seed 20261125, 500 members
 MEMBERS_SHA256 = "e4a99c6135588ad4684861f40e7031a52f70f3ec1e9ef550462de20fe2a6bcd0"
 MEMBERS_800_SHA256 = "3834ab918419215c6d7d4237709e336e35cbdf9b586798226269c450af6aac09"   # members 1-800, version 2.4
+MEMBERS_1600_SHA256 = "4c6937cd0a0b83635b5d1ea3a66c9f57f809576dfe073c8c4bfd33ee1bd76dfe"  # members 1-1600, version 2.5
 _GEN = {}
 
 
@@ -73,6 +74,7 @@ class Generator(unittest.TestCase):
         """Members 1 to 500 are byte-for-byte what the generator gave before the year-end file was added."""
         g = dict(generated())
         g.pop("payroll_year_end")
+        g.pop("benefit_records")                     # the old system's register, added in version 2.6 (its own streams)
         g["members"] = g["members"][:500]            # 501-800 were added in version 2.4 (term_heldout3's pool)
         blob = json.dumps(g, ensure_ascii=False, indent=1).encode()
         self.assertEqual(hashlib.sha256(blob).hexdigest(), MEMBERS_SHA256)
@@ -80,6 +82,10 @@ class Generator(unittest.TestCase):
         g["members"] = generated()["members"][:800]
         blob = json.dumps(g, ensure_ascii=False, indent=1).encode()
         self.assertEqual(hashlib.sha256(blob).hexdigest(), MEMBERS_800_SHA256)
+        # 1601-2400 were added in version 2.6 (term_heldout4's pool): 1-1600 are what version 2.5 generated
+        g["members"] = generated()["members"][:1600]
+        blob = json.dumps(g, ensure_ascii=False, indent=1).encode()
+        self.assertEqual(hashlib.sha256(blob).hexdigest(), MEMBERS_1600_SHA256)
 
     def test_year_end_file(self):
         """Every kind is there: paid the rate, more (a raise paid back), less (unpaid leave), a bonus beside an
