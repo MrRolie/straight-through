@@ -18,14 +18,19 @@ request received on or after `NRD` referred); the separate calculator's readings
 section 1, the two kinds of case; in section 6, the paragraph on the SOP 3530.06 branch and its two guards; R3's last
 sentence; and in Rounding, the exact arithmetic. Approved by the author on 2026-12-01 (the author's card): section 12
 (the member's election) with its readings R19 to R28, accepted as drafted; plan 9.13 adopted (R21); and every
-election goes to the reviewer. Approved by the author on 2026-12-02 (the author's card, three rulings): "Add records
-to old system" (the old system's register of the records r. 6 s. 58(5)(b) and (g) need; "none" read by the robot
-counts as confirmed, any record goes to the reviewer: section 11, R15's not-built items settled); "s. 66: compute
-value, run test" (past the transfer cutoff the value is computed and the Act s. 66 test run: sections 9 and 11, R14
-as ruled); "s. 8517 inside range may go out" (section 8: no longer a reason). **Waiting for the author:** plan 9.12
-as amended on 2026-12-02 by the author's card (the project's wording) and its readings R77 to R86 (section 13), and
-R87 to R89, the project's drafting of what the three rulings left open; all drafted by the project and not yet
-reviewed; every other item on this page is approved as above.
+election goes to the reviewer. Approved by the author on 2026-12-02 (the author's card, three rulings, named here by
+the card's own words; what each settles is the project's statement of it): "Add records to old system" (the old
+system's register of the records r. 6 s. 58(5)(b) and (g) need; "none" read by the robot counts as confirmed, any
+record goes to the reviewer: section 11, R15's not-built items settled); "s. 66: compute value, run test" (past the
+transfer cutoff the value is computed and the Act s. 66 test run: sections 9 and 11, R14 as ruled); "s. 8517 inside
+range may go out" (section 8: no longer a reason). **Not on the card, the project's, unreviewed:** that the s. 99 line
+is a statement line and not a reason (R83's count); that a case past the cutoff may go out with no reviewer once the
+register and the s. 66 test clear it, which rests on R88 and R89 and is held behind the setting
+`PAST_CUTOFF_STRAIGHT_THROUGH_R88`, **off**: until the author approves R88 and R89, every case past the cutoff goes to
+the reviewer (section 11). **Waiting for the author:** plan 9.12 as amended on 2026-12-02 by the author's card (the
+project's wording) and its readings R77 to R86 (section 13), and R87 to R89, the project's drafting of what the three
+rulings left open; all drafted by the project and not yet reviewed; every other item on this page is approved as
+above.
 
 This page specifies how the desk handles a member who leaves employment before retirement (plan section 9,
 approved by the author on 2026-11-26). The author's rulings are marked as such. The readings are the project's:
@@ -219,11 +224,16 @@ annual statements).
 
 A member whose termination date is after `NRD` minus 10 years (section 4) has no transfer right (Act s. 99) and is
 entitled to an early pension that may start at once (plan 5.1, 9.3; Act s. 71). Until the member chooses, the s. 113
-statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11). Since the author's rulings of
-2026-12-02 (approved by the author 2026-12-02) such a case goes straight through under plan 9.12 as amended (section
-13) when nothing below refers it: the register settles 58(5)(b) and (g), and the s. 66 test is run (R14 as ruled).
-Until then every such case went to the reviewer. That the value cannot be transferred (Act s. 99) is a line of the
-statement, not a reason (the project's count, 2026-12-02; before, R83 counted it as one).
+statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11). The author's rulings of 2026-12-02
+(approved by the author 2026-12-02) settle 58(5)(b) and (g) by the register and have the s. 66 test run (R14 as
+ruled). Whether such a case may then go out with no reviewer is not ruled: it would go under plan 9.12 as amended
+(section 13, the project's wording) and rests on Readings R88 (the value the s. 66 answer rests on) and R89 (the 58(2)
+line printed), both UNREVIEWED. So the setting `PAST_CUTOFF_STRAIGHT_THROUGH_R88` is off until the author approves
+them: every case past the cutoff goes to the reviewer, its value and s. 66 answer computed, compared with the separate
+calculator and shown, with the reason "R88 and R89 not yet approved". With the setting on, such a case goes straight
+through when nothing below refers it, as `term_heldout4` was run (README). That the value cannot be transferred (Act
+s. 99) is a line of the statement, not a reason: the project's count of 2026-12-02 (R83, UNREVIEWED), not a ruling;
+before, R83 counted it as one.
 
 - **The deferred pension** `P`: section 2, unchanged.
 - **The value, for the s. 66 test only** (R14 as ruled; Reading R88): sections 5 and 6 at the termination date, on
@@ -281,7 +291,23 @@ and returns `records`: the list read, `[]` for none, or null with `records_note`
 table or its total line is missing, the total does not count the lines read, an empty total lacks its "AUCUNE
 INSCRIPTION" line, or a line cannot be read (an unknown code, a date or an amount it cannot parse). Only `[]` counts
 as none: the gate's check `no_benefit_record` (section 13) and the desk's reasons each refuse anything else, and the
-statement as mailed is read back against the register read (a "none" printed over a record is a problem).
+statement as mailed is read back against the register read (a "none" printed over a record is a problem). The screen
+names the member it shows (`NO PARTICIPANT`), and a screen of any other member, or of none, is not read.
+
+**What "read in full" means, and does not.** In full as far as the old system's own total says: the total is the old
+system's count of its own lines, so the check catches the robot's misreading of the screen (a line dropped, a line it
+cannot parse), not a register the old system itself holds incompletely; a record the old system never received (a
+seizure order sent to the employer only) is not seen. A real register that pages and prints a total per page would
+pass the count on its first page: pagination needs its own reading before a real system is connected.
+
+**Read again just before mailing** (fix of 2026-12-02, the project's). A case is decided on the register as read with
+the record; for a case that waits for the reviewer, that read can be days old when the statement is mailed. So the
+robot reads F11 again (`GET /member/<no>/register`) in the step right before the desk prepares the mail, on every
+route to the mail (n8n "Read the register again (screens)"), and the desk compares it with the read the case was
+decided on (`desk.register_changed`). The same whole read mails the statement; a new or removed line, a read not
+whole, or no second read sends the termination back to the reviewer, its old-system entry kept (never entered twice),
+with the register as read now; the desk's own stop is not counted a failure: a new pass queues it for the reviewer.
+Another kind of case is mailed as before.
 
 ## 12. The member's election: the reply to the statement
 
@@ -565,8 +591,10 @@ without the separate calculator's record.
   the s. 8504 cap, a record in the register or a register not read in full, a postponed pension, a date not written
   in the request, a spouse that contradicts the record). Since the author's rulings of 2026-12-02 (approved by the
   author 2026-12-02) the s. 8517 limit inside the range is no reason, and past the cutoff the 58(5)(b), (g) and R14
-  items are settled by the register and the s. 66 test; that the value past the cutoff cannot be transferred
-  (Act s. 99) is a line of the statement, not a reason (the project's count, 2026-12-02).
+  items are settled by the register and the s. 66 test. The project's, not the author's: that the value past the
+  cutoff cannot be transferred (Act s. 99) is a line of the statement, not a reason (the project's count,
+  2026-12-02); and while `PAST_CUTOFF_STRAIGHT_THROUGH_R88` is off, every case past the cutoff carries the reason
+  "R88 and R89 not yet approved" (section 11).
 - **R84. Both calculators agree to the cent** (the rule itself, not a setting): every money figure the statement
   prints equal to the cent; dates, months and the rates exactly; the s. 8517 age and factor at the four places
   printed; the refund answer; and the separate calculator gives no reason of its own. A figure only one side has, an

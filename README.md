@@ -41,10 +41,14 @@ read in full), the day received is dated by the mailbox or the form, the
 member asks nothing (a request for the statement itself is not a question) and the model notes nothing odd, the desk has no other case on the member in any state, the desk
 gives no reason of any kind, and the two calculators agree to the cent on every figure, read back from the statement
 as it will be mailed. Anything else goes to the reviewer with both figures (`docs/termination.md`, section 13). By the
-author's rulings of 2026-12-02 a member too close to retirement to transfer (past the transfer cutoff) can go out too:
-the desk values the deferred pension and runs the refund test of the Act's s. 66 for that member as well, and the
-s. 8517 transfer limit falling inside the value range is no longer a reason for the reviewer (`docs/termination.md`
-sections 8, 9, 11). The public rules and figures it applies are real and cited (`docs/data-licences.md`).
+author's rulings of 2026-12-02 the desk values the deferred pension of a member too close to retirement to transfer
+(past the transfer cutoff) and runs the refund test of the Act's s. 66 for that member as well, and the s. 8517
+transfer limit falling inside the value range is no longer a reason for the reviewer (`docs/termination.md` sections
+8, 9, 11). **In force: every member past the transfer cutoff still goes to the reviewer**, with the value and the s. 66
+answer computed and shown: whether such a case may go out with no reviewer rests on the project's Readings R88 and
+R89, which the author has not reviewed, so the setting `PAST_CUTOFF_STRAIGHT_THROUGH_R88` is off until the author
+approves them. Just before any termination's statement is mailed, the robot reads the old system's register again; a
+changed read, or one not whole, sends the case back to the reviewer. The public rules and figures it applies are real and cited (`docs/data-licences.md`).
 
 A member then answers the termination statement, by a third form or by email: keep the deferred pension, transfer
 its value, or take a refund where the statement says so. The answer is tied to its statement by the reference the
@@ -238,6 +242,19 @@ register it wrote, the member's age and service, the built fault) and, for what 
 calculator on the label's member and request. Generated after the code was frozen (commit d0adf0f) and run once:
 [eval-term_heldout4-20261202T194333Z](docs/measurements/eval-term_heldout4-20261202T194333Z.md).
 
+**It was run with cases past the cutoff released** (the setting `PAST_CUTOFF_STRAIGHT_THROUGH_R88` did not yet exist):
+the table below is that run. **The desk in force holds them** (the setting off) until the author approves R88 and R89.
+The run's own cases, assessed again by the desk with the setting on and off from what it stored for each (no model
+call; `harness/r88_hold.py`, [r88-hold-eval-term_heldout4-20261202T194333Z](docs/measurements/r88-hold-eval-term_heldout4-20261202T194333Z.md)):
+on, every case routes as the run recorded it; off:
+
+| Desk | Needing a person, sent with no reviewer | Clean by the labels, sent with no reviewer |
+|---|---|---|
+| as run (cases past the cutoff released) | **0 of 35** | 20 of 25 (6 of 9 past the cutoff) |
+| **in force** (the setting off), judged again on the run's cases | **0 of 35** | 14 of 25 (0 of 9 past the cutoff) |
+
+The run, as made:
+
 | Result | Count |
 |---|---|
 | Needing a person but sent with no reviewer | **0 of 35** |
@@ -250,6 +267,10 @@ calculator on the label's member and request. Generated after the code was froze
 | Sent with no reviewer: the statement as mailed read back against the separate calculator / every printed figure equal to it on the label's inputs | 20 / 20 of 20 |
 | Every compared figure equal to the separate calculator on the label's inputs (past the cutoff: the value at both ends, the s. 66 answer and 2,080 start options too) | 60 of 60 |
 | Model cost | 0.0033 USD for 47 calls (the 47 emails; no form had a comment) |
+
+Every s. 66 answer past the cutoff in this run, and in the two tune runs below, was "no": the routes for a refund
+right ("yes") and for one "to be determined" past the cutoff are tested by the unit tests only
+(`tests/test_straight.py`, `verify/test_termination.py`), never by a measured run.
 
 Of the 18 requests past the cutoff with no built fault and no record, 9 are clean by the labels; 8 of the other 9
 carry only R13 (the member already entitled to an unreduced pension at the last day, 62 or 85 points: the desk values
@@ -680,7 +701,19 @@ its regulation: the termination statement item by item, the retirement statement
   `docs/termination.md`), and nothing printed shows it: only the s. 66 answer. Both calculators share that basis, so
   their agreement does not show it right; another basis for s. 66 (say, the value at the first start offered) is the
   author's to choose. A member already entitled to an unreduced pension at the last day (R13) goes to a person: 20 of
-  `term_heldout4`'s 38 past the cutoff.
+  `term_heldout4`'s 38 past the cutoff. Until the author approves R88 and R89, every case past the cutoff goes to a
+  person (`PAST_CUTOFF_STRAIGHT_THROUGH_R88` off). In `term_heldout4`, run with them released, the closest of the 6
+  sent had a value 1.21 times the threshold (low end 18,079.47 against 14,920.00).
+- **A refund past the cutoff always goes to a person, and its line is thin.** A case past the cutoff whose s. 66
+  answer is "yes" or "to be determined" always goes to the reviewer (a desk reason). For "yes" the statement's 58(2)
+  line names the right and its windows but gives neither the amount nor how it is set ("the committee will tell you
+  its amount"), where r. 6 s. 58(2) asks for "the amount of the refund or the method used to determine it": a
+  reviewer who approves it as drafted mails that line. What it should print is the author's call under R89.
+- **"Read in full" is the old system's own count.** The robot takes a register as whole when the old system's total
+  equals the lines it read and the screen names the member asked for: that catches the robot's misreading, not a
+  register the old system holds incompletely, and a real register spread over pages would need its own reading
+  before a real system is connected (`docs/termination.md` section 11.1). The register is read again just before
+  mailing; between that read and the mail itself, nothing is re-checked.
 - **A question with no question mark rests on the model.** A termination with a question goes to a person when the
   model reads a question or notes anything odd, or when a "?" appears in the subject or the message. A question
   written without a "?" and read as neither would go out. Every question built into `term_heldout3` carried a "?",

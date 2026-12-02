@@ -170,8 +170,10 @@ def calculators_agree(f):
     if not rec.get("ran"):
         return False, "the separate calculator gave no result (R84)"
     if not rec.get("agree"):
-        return False, (f"the two calculators differ on {len(rec.get('differences') or [])} figure(s), and the separate "
-                       f"calculator gives {len(rec.get('reasons') or [])} reason(s) (R84)")
+        diffs, why = len(rec.get("differences") or []), len(rec.get("reasons") or [])
+        said = ([f"the two calculators differ on {diffs} figure(s)"] if diffs else []) + \
+            ([f"the separate calculator gives {why} reason(s) for a person"] if why else [])
+        return False, "; ".join(said or ["the two calculators do not agree"]) + " (R84)"
     if not rec.get("expected") or rec.get("compared") != rec.get("expected"):
         return False, f"only {rec.get('compared')} of {rec.get('expected')} figures compared (R84)"
     return True, f"both calculators agree on {rec.get('compared')} figures"
@@ -187,6 +189,9 @@ def statement_as_mailed(f):
     calculator's figures (printed.py)."""
     k, m = f["calc"] or {}, f["member"] or {}
     rec = k.get("second_calculator") or {}
+    if not k.get("earliest_start"):
+        return False, "no statement is drafted (no start date to offer: a postponed pension, plan 7.1, or the last " \
+            "day on or after the normal retirement date), so there is none to read back (R84)"
     if not rec.get("figures"):
         return False, "no figure of the separate calculator to read the statement against (R84)"
     page = termination_statement.render({"member": m, "calc": k, "ref": None, "legacy_no": None}, body,

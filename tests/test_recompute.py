@@ -1104,9 +1104,18 @@ class Workflows(unittest.TestCase):
         route = [r["outputKey"] for r in names["Route"]["parameters"]["rules"]["values"]]
         self.assertEqual(route, ["enter", "queue", "send"])
         outs = [[e["node"] for e in o] for o in wf["connections"]["Route"]["main"]]
-        self.assertEqual(outs, [["Enter in the old system (screens)"], ["Queue for the reviewer"], ["Prepare mail"]])
+        again = "Read the register again (screens)"
+        self.assertEqual(outs, [["Enter in the old system (screens)"], ["Queue for the reviewer"], [again]])
         outs = [[e["node"] for e in o] for o in wf["connections"]["After review"]["main"]]
-        self.assertEqual(outs, [["Enter in the old system (screens)"], ["Prepare mail"]])
+        self.assertEqual(outs, [["Enter in the old system (screens)"], [again]])
+        # every way to the mail passes through the register's second read, and only it leads to "Prepare mail"
+        into = sorted(src for src, c in wf["connections"].items() for o in c["main"] for e in o
+                      if e["node"] == "Prepare mail")
+        self.assertEqual(into, [again])
+        self.assertEqual(sorted(src for src, c in wf["connections"].items() for o in c["main"] for e in o
+                                if e["node"] == again), ["After review", "Next step", "Route", "Save entry"])
+        self.assertIn("register: {status: $json.statusCode, body: $json.body}",
+                      names["Prepare mail"]["parameters"]["jsonBody"])
 
     def test_recompute_workflow(self):
         wf = self.load("recompute.json")

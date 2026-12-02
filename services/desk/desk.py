@@ -301,7 +301,8 @@ def expected(c, step):
     k = c.get("calc") or {}
     if step == "mailing" and k.get("kind") == "recompute" and k.get("no_entry"):
         return EXPECT[step] | {"approved"} | ({"assessed"} if c.get("route") == "confirm" else set())
-    if step == "mailing" and k.get("kind") == "recompute" and k.get("entered_as"):
+    if step == "mailing" and k.get("entered_as"):
+        # a revised recompute, or a termination whose register changed before mailing (both sent back after entry)
         return EXPECT[step] | {"approved"}
     if step == "entered" and k.get("entered_as"):
         return set()                  # already entered in the old system: never entered twice, its number never replaced
@@ -678,6 +679,30 @@ def straight_through_holds(c):
         and not rec.get("differences") and not rec.get("reasons") and bool(rec.get("expected")) \
         and rec.get("compared") == rec.get("expected") \
         and all((gate.get("checks") or {}).get(n, {}).get("ok") for n in straight.REQUIRED)
+
+
+def register_key(records):
+    return None if not isinstance(records, list) else sorted(
+        (str(r.get("code")), str(r.get("date")), round(float(r.get("amount") or 0), 2)) for r in records)
+
+
+def register_changed(c, reg):
+    """A termination's register (F11) read again just before its statement is mailed (`reg`: the robot's status and
+    body, as n8n passes them): None when the read is whole and the same as the one the case was decided on; otherwise
+    the reviewer's reason. A register not read again, or read in part, is a change: "none" is never assumed."""
+    before = (c.get("member") or {}).get("records")
+    if not reg or int(reg.get("status") or 0) != 200 or not isinstance((reg.get("body") or {}).get("records"), list):
+        why = ((reg or {}).get("body") or {}).get("records_note") or ((reg or {}).get("body") or {}).get("error") \
+            or f"status {(reg or {}).get('status')}" if reg else "no second read was made"
+        return f"the old system's register (F11) could not be read again in full just before mailing ({why}): the " \
+            "statement waits for the reviewer (the author's ruling of 2026-12-02)"
+    now = reg["body"]["records"]
+    if register_key(now) == register_key(before):
+        return None
+    said = ", ".join(f"{r.get('code')} of {r.get('date')}" for r in now) or "none"
+    return f"the old system's register (F11), read again just before mailing, differs from the read the case was " \
+        f"decided on ({'not read in full' if before is None else len(before)} then, now: {said}): the statement waits " \
+        "for the reviewer (the author's ruling of 2026-12-02)"
 
 
 def reconcile_straight_through():
@@ -1199,6 +1224,23 @@ class H(BaseHTTPRequestHandler):
                 event(con, cid, "entered", b)
             elif step == "mailing":
                 kw = {}
+                if (c.get("calc") or {}).get("kind") == "termination":
+                    why = register_changed(c, b.get("register"))
+                    if why:
+                        # nothing is mailed: back to the reviewer with the register as read now; the entry already
+                        # made stands (entered_as), and the error path hands the case to the reviewer's queue
+                        body = (b.get("register") or {}).get("body") or {}
+                        now_read = body.get("records") if isinstance(body.get("records"), list) else None
+                        member = dict(c.get("member") or {}, records=now_read,
+                                      records_note=None if now_read is not None else
+                                      (body.get("records_note") or "not read again in full before mailing"))
+                        k = dict(c["calc"], entered_as=c.get("legacy_no") or c["calc"].get("entered_as"),
+                                 sent_back_by=c.get("execution_id"))
+                        con = update(cid, state="assessed", route="review", calc=k, member=member, lease_exec=None,
+                                     reasons=(c.get("reasons") or []) + [why])
+                        event(con, cid, "register_changed_before_mailing", {"reason": why})
+                        con.commit()
+                        return self.out(409, {"error": "register", "detail": why})
                 if (c.get("calc") or {}).get("kind") == "recompute":       # R33: counted to the mailing day
                     k = recompute.recount(c["calc"], today())
                     approved = (c.get("decision") or {}).get("decision") == "approve"
@@ -1295,15 +1337,38 @@ class H(BaseHTTPRequestHandler):
 
     def error(self, b):
         ex = str(b.get("execution_id") or "")
+        resume = None
         with LOCK:
             con = db()
             r = con.execute("SELECT id FROM cases WHERE (execution_id=? OR lease_exec=?) AND ? != ''", (ex, ex, ex)).fetchone()
             msg = f"{b.get('node')}: {b.get('message')}"
-            if r:
-                con.execute("UPDATE cases SET failed=1, last_error=?, lease_exec=NULL, updated=? WHERE id=?", (msg, now(), r["id"]))
-            event(con, r["id"] if r else 0, "failed", b)
-            con.commit()
-        return self.out(200, {"case_id": r["id"] if r else None, "marked_failed": bool(r)})
+            c = get(r["id"]) if r else None
+            if c and c["state"] == "assessed" and c["route"] == "review" and ex and \
+                    (c.get("calc") or {}).get("sent_back_by") == ex:
+                # the desk itself stopped this mailing (a termination's register changed before mailing): not a
+                # failure; a new pass takes the case to the reviewer's queue
+                k = dict(c["calc"])
+                k.pop("sent_back_by")
+                con = update(c["id"], calc=k, lease_exec=None, last_error=None)
+                event(con, c["id"], "back_to_reviewer", b)
+                con.commit()
+                resume = c["id"]
+            else:
+                if r:
+                    con.execute("UPDATE cases SET failed=1, last_error=?, lease_exec=NULL, updated=? WHERE id=?",
+                                (msg, now(), r["id"]))
+                event(con, r["id"] if r else 0, "failed", b)
+                con.commit()
+        if resume is None:
+            return self.out(200, {"case_id": r["id"] if r else None, "marked_failed": bool(r)})
+        try:
+            hook(resume)                         # outside the lock: the new pass calls the desk back
+        except Exception as e:                   # n8n not reached: marked failed, and a person re-drives it
+            with LOCK:
+                con = update(resume, failed=1, last_error=f"{msg}; the pass to the reviewer could not start ({e})")
+                con.commit()
+            return self.out(200, {"case_id": resume, "marked_failed": True})
+        return self.out(200, {"case_id": resume, "marked_failed": False, "resumed": True})
 
     def redrive(self, c, force=False):
         with LOCK:

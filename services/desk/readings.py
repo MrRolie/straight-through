@@ -178,7 +178,8 @@ NO_OTHER_OPEN_CASE = True
 # s. 8517 limit inside the range is no reason (approved by the author 2026-12-02), and past the cutoff the 58(5)(b),
 # (g) and R14 items are settled by the register and the s. 66 test (approved by the author 2026-12-02); that the value
 # of a member past the cutoff cannot be transferred (Act s. 99) is a line of the statement, not a reason (the
-# project's count, 2026-12-02: it was counted as one before).
+# project's count, 2026-12-02, not a ruling: it was counted as one before). While PAST_CUTOFF_STRAIGHT_THROUGH_R88 is
+# off, every case past the cutoff carries the reason "R88 and R89 not yet approved".
 NO_DESK_REASON = True
 
 # R84 (UNREVIEWED), not a setting: "both calculators agree to the cent" (second.py). The separate calculator
@@ -235,6 +236,13 @@ PAST_CUTOFF_REFUND_TEST = True
 # range is no reason for the reviewer; the statement prints the cash part at both ends and says the limit is recomputed
 # at the transfer. True: the reason, as the desk gave it from version 1 to 2.5.
 S8517_INSIDE_RANGE_IS_REASON = False
+
+# R88 and R89 decide what a case past the cutoff is sent with: R88 the value the s. 66 answer rests on, R89 the 58(2)
+# line printed. Both are the project's drafting, UNREVIEWED, and no case goes out on an unreviewed reading. False (in
+# force until the author approves R88 and R89): every case past the transfer cutoff goes to the reviewer, its value
+# and s. 66 answer computed and shown, with the reason "R88 not yet approved". True: such a case goes straight through
+# when nothing else stops it, as term_heldout4 was run (2026-12-02).
+PAST_CUTOFF_STRAIGHT_THROUGH_R88 = False
 
 # R88 (UNREVIEWED), not a setting: the value tested past the cutoff is the s. 61 value on the basis sections 5 and 6
 # give every value (Act s. 61; r. 6 s. 67.4; SOP 3520 to 3540, with 3530.06, which names "deferred pensions for a plan

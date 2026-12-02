@@ -572,10 +572,24 @@ class WholeCases(unittest.TestCase):
         self.assertTrue(any("58(5)(g): the old system records" in r for r in reasons))
         self.assertTrue(k["second_calculator"]["agree"])
 
+    def test_past_the_cutoff_goes_to_the_reviewer_until_r88_is_approved(self):
+        """In force (PAST_CUTOFF_STRAIGHT_THROUGH_R88 off): the same four members go to the reviewer with one reason,
+        R88 and R89 not yet approved, their value and s. 66 answer computed and both calculators agreeing."""
+        self.assertFalse(readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88)
+        for no in ("VB100306", "VB100310", "VB100312", "VB100323"):
+            route, reasons, k = self.assess(record(no))
+            self.assertEqual(route, "review", no)
+            self.assertEqual(len(reasons), 1, (no, reasons))
+            self.assertIn("Reading R88", reasons[0])
+            self.assertEqual(k["refund"], "no")
+            self.assertTrue(k["second_calculator"]["agree"], no)
+            self.assertEqual(k["straight_through"]["missing"], ["no_reason"], no)
+
+    @mock.patch.object(readings, "PAST_CUTOFF_STRAIGHT_THROUGH_R88", True)
     def test_past_the_cutoff_goes_out(self):
-        """The author's rulings of 2026-12-02: a member past the transfer cutoff, with the register read and empty and
-        the value not under 20% of the MPE, goes straight through, the 58(5) statement read back. VB100306 (a spouse,
-        English) and VB100310 (none), VB100312 and VB100323 (French)."""
+        """Once the author approves R88 and R89 (the setting on; as term_heldout4 was run): a member past the transfer
+        cutoff, with the register read and empty and the value not under 20% of the MPE, goes straight through, the
+        58(5) statement read back. VB100306 (a spouse, English) and VB100310 (none), VB100312 and VB100323 (French)."""
         for no in ("VB100306", "VB100310", "VB100312", "VB100323"):
             m = record(no)
             route, reasons, k = self.assess(m)
@@ -589,6 +603,7 @@ class WholeCases(unittest.TestCase):
             for name in ("low", "high", "refund_threshold", "refund", "rates_month", "form"):
                 self.assertIn(name, k["second_calculator"]["figures"], (no, name))
 
+    @mock.patch.object(readings, "PAST_CUTOFF_STRAIGHT_THROUGH_R88", True)
     def test_the_two_calculators_agree_past_the_cutoff_on_a_spread(self):
         """Every generated member 301-400 past the transfer cutoff, with a last day in the computable window and a start
         still offered: the desk and the separate calculator (its own process) give every compared figure equal, the
@@ -613,6 +628,33 @@ class WholeCases(unittest.TestCase):
             routes[route] += 1
         self.assertGreaterEqual(n, 25)
         self.assertTrue(routes["clean"] and routes["review"], routes)
+
+    def test_received_on_or_after_the_normal_retirement_date(self):
+        """A request received on or after the NRD leaves no start date to offer (plan 9.3, R17): a postponed pension
+        (plan 7.1), to the reviewer, with true reasons only: no check that "could not run", no difference between the
+        two calculators over a statement neither drafts, and the statement check saying why there is nothing to read."""
+        n = 0
+        for no, x in sorted(members().items()):
+            if not x.get("employment_last_day") or n >= 2:
+                continue
+            dob, last = date.fromisoformat(x["dob"]), date.fromisoformat(x["employment_last_day"])
+            nrd = termination.normal_retirement_date(dob)
+            if not (date(2026, 6, 1) <= last < nrd <= RECEIVED):
+                continue
+            route, reasons, k = self.assess(record(no))
+            gate, rec = k["straight_through"], k["second_calculator"]
+            self.assertEqual(route, "review", no)
+            self.assertTrue(any("on or after the normal retirement date" in r for r in reasons), (no, reasons))
+            self.assertTrue(rec["ran"], no)
+            self.assertEqual(rec["differences"], [], no)               # it refers the case for its own reason
+            self.assertTrue(any("postponed" in r for r in rec["reasons"]), (no, rec["reasons"]))
+            notes = {c: v["note"] for c, v in gate["checks"].items()}
+            self.assertFalse([c for c, v in notes.items() if "could not run" in v], (no, notes))
+            self.assertFalse(any("differ" in r for r in reasons), (no, reasons))
+            self.assertIn("no statement is drafted", notes["statement_as_mailed"])
+            self.assertFalse(gate["checks"]["statement_as_mailed"]["ok"])
+            n += 1
+        self.assertEqual(n, 2)
 
     def test_past_the_cutoff_referred(self):
         """Past the cutoff, to the reviewer: a register entry (VB100327, an early benefit); the register not read; a
@@ -781,6 +823,70 @@ class DeskGate(unittest.TestCase):
         cid = self.case("assessed", "clean", self.GOOD)
         status, body = self.post(f"/cases/{cid}/entered", {"legacy_no": "T-000002"})
         self.assertEqual(status, 200, body)
+
+    def mailable(self, records, legacy_no="T-000001", ex=None, state="entered", kind="termination"):
+        cid = self.case(state, "clean", dict(self.GOOD, kind=kind),
+                        member={"member_no": "VB100303", "records": records, "records_note": None})
+        ex = ex or f"e-{cid}"                      # n8n's execution: one per pass, so one per case here
+        self.desk.update(cid, legacy_no=legacy_no, execution_id=ex, lease_exec=ex).commit()
+        return cid
+
+    def test_the_register_is_read_again_before_mailing(self):
+        """L4 (fix round 1): just before a termination's statement is mailed, the old system's register (F11) is read
+        again; the same whole read mails it; a new entry, a read not whole, or no second read at all mails nothing and
+        sends the case back to the reviewer, its entry kept; the desk's own stop is not a failure: a new pass queues
+        it. A case of another kind is mailed without it."""
+        sa = [{"code": "SA", "label": "SAISIE DE DROITS", "date": "2026-04-03", "amount": 2500.0}]
+        with mock.patch.object(self.desk.H, "mail", lambda h, c: {"case_id": c["id"]}, create=True):
+            cid = self.mailable([])
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", {"register": {"status": 200, "body": {
+                "member_no": "VB100303", "records": [], "records_note": None}}})[0], 200)
+            self.assertEqual(self.desk.get(cid)["state"], "mailing")
+            for what, reg, said in (
+                    ("a new entry", {"status": 200, "body": {"records": sa, "records_note": None}}, "differs"),
+                    ("a read not whole", {"status": 200, "body": {"records": None,
+                                                                   "records_note": "the register screen shows no total line"}},
+                     "could not be read again in full"),
+                    ("the robot failed", {"status": 502, "body": {"error": "old system busy after 4 tries"}},
+                     "could not be read again in full"),
+                    ("no second read", None, "could not be read again in full")):
+                cid = self.mailable([])
+                status, body = self.post(f"/cases/{cid}/mailing", {} if reg is None else {"register": reg})
+                self.assertEqual(status, 409, what)
+                c = self.desk.get(cid)
+                self.assertEqual((c["state"], c["route"], c["next_step"], c["calc"]["entered_as"]),
+                                 ("assessed", "review", "queue", "T-000001"), what)
+                self.assertIn(said, c["reasons"][-1], what)
+                self.assertEqual(c["member"]["records"], sa if what == "a new entry" else None, what)
+                # n8n's "Prepare mail" fails on the 409 and its error path reports it: not a failure, a new pass
+                with mock.patch.object(self.desk, "hook") as hook:
+                    status, body = self.post("/errors", {"execution_id": f"e-{cid}", "node": "Prepare mail",
+                                                         "message": "409"})
+                hook.assert_called_once_with(cid)
+                self.assertEqual((body["marked_failed"], self.desk.get(cid)["failed"]), (False, 0), what)
+            # approved by the reviewer, then mailed: never entered twice; the register as read at the send-back stands
+            self.desk.update(cid, state="approved", decision={"decision": "approve"}).commit()
+            self.assertEqual(self.desk.get(cid)["next_step"], "send")
+            self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "T-000099"})[0], 409)
+            status, _ = self.post(f"/cases/{cid}/mailing", {"register": {"status": 200, "body": {"records": [],
+                                                                                                  "records_note": None}}})
+            self.assertEqual(status, 409)                 # it was not read in full before; now it is: a change
+            self.desk.update(cid, state="approved").commit()
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", {"register": {"status": 200, "body": {
+                "records": [], "records_note": None}}})[0], 200)
+            # n8n not reached: marked failed, a person re-drives it
+            cid = self.mailable([])
+            self.post(f"/cases/{cid}/mailing", {"register": {"status": 200, "body": {"records": sa}}})
+            with mock.patch.object(self.desk, "hook", side_effect=OSError("refused")):
+                status, body = self.post("/errors", {"execution_id": f"e-{cid}", "node": "Prepare mail", "message": "409"})
+            self.assertEqual((body["marked_failed"], self.desk.get(cid)["failed"]), (True, 1))
+            # any other failure is marked failed as before
+            cid = self.mailable([], ex="e7")
+            self.assertTrue(self.post("/errors", {"execution_id": "e7", "node": "Print statement", "message": "x"})[1]
+                            ["marked_failed"])
+            # a retirement is mailed with no register read
+            cid = self.mailable(None, kind=None, ex="e8")
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", {})[0], 200)
 
     def test_reconciliation_lists_a_termination_without_its_gate(self):
         good = self.case("sent", "clean", self.GOOD)
@@ -959,6 +1065,10 @@ class PastCutoffAgreementAndMutants(unittest.TestCase):
     as mailed each send the case to the reviewer. VB100306 goes straight through before each mutant."""
 
     def setUp(self):
+        # the release of a case past the cutoff, as it would run once the author approves R88 and R89 (off in force)
+        on = mock.patch.object(readings, "PAST_CUTOFF_STRAIGHT_THROUGH_R88", True)
+        on.start()
+        self.addCleanup(on.stop)
         self.m = record("VB100306")
         route, _, self.k = self.assess()
         self.assertEqual(route, "clean")
@@ -1055,8 +1165,19 @@ class PastCutoffAgreementAndMutants(unittest.TestCase):
 
         def threshold_moved(c, page, money):
             return real(dict(c, calc=dict(c["calc"], refund_threshold=c["calc"]["refund_threshold"] + 0.01)), page, money)
+
+        def both_answers(c, page, money):        # the right answer, and another one beside it in the same row
+            out = real(c, page, money)
+            for no, yes in (("not entitled: the value of your pension is not under the threshold",
+                             "; entitled to a refund"),
+                            ("aucun droit : la valeur de votre rente n'est pas inférieure au seuil",
+                             " ; droit au remboursement")):
+                out = out.replace(no, no + yes)
+            assert out != real(c, page, money)
+            return out
         for what, fn, m in (("pension and early amount swapped", swapped, self.m),
                             ("another refund answer", other_answer, self.m),
+                            ("the right refund answer and another beside it", both_answers, self.m),
                             ("the threshold a cent off", threshold_moved, self.m),
                             ("a register entry printed as none", register_hidden,
                              dict(self.m, records=[{"code": "SA", "date": "2019-05-12", "amount": 1.0}])),

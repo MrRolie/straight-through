@@ -103,6 +103,10 @@ def pairs(k, o):
         out += [("earliest_reduction_months", k.get("earliest_reduction_months"), first.get("reduction_months"), same),
                 ("earliest_annual", k.get("earliest_annual"), first.get("annual_cents"), cents),
                 ("earliest_monthly", k.get("earliest_monthly"), first.get("monthly_cents"), cents)]
+        if not opts_k and not opts_o:
+            # no start date to offer on either side (a request received on or after the NRD: a postponed pension,
+            # plan 7.1): no statement is drafted, so there is no value, form or s. 66 answer to compare
+            return out
         # The value and the s. 66 test past the cutoff (the author's ruling of 2026-12-02): the statement prints the
         # threshold and the answer, not the value (R89), but the answer rests on the value, so both ends are compared.
         out += valued(k, o) + [("refund_threshold", k.get("refund_threshold"), s66.get("threshold"), cents),

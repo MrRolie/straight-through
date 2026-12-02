@@ -253,7 +253,8 @@ class H(BaseHTTPRequestHandler):
             if not con.execute("SELECT 1 FROM registre_charge").fetchone():
                 return self.send("INSCRIPTIONS", '<p class="err">ERR 060 REGISTRE DES INSCRIPTIONS NON CHARGE</p>')
             rows = con.execute("SELECT code, dinscr, montant FROM inscription WHERE no=? ORDER BY seq", (no,)).fetchall()
-            body = ('<table class="scr" id="inscr"><tr><td class="lbl">CODE</td><td class="lbl">LIBELLE</td>'
+            body = (f'<p id="inscrmbr">NO PARTICIPANT {html.escape(no)}</p>'
+                    '<table class="scr" id="inscr"><tr><td class="lbl">CODE</td><td class="lbl">LIBELLE</td>'
                     '<td class="lbl">DATE (JJMMAAAA)</td><td class="lbl">MONTANT ($)</td></tr>')
             body += "".join(f"<tr><td>{r['code']}</td><td>{INSCRIPTIONS.get(r['code'], '?')}</td><td>{r['dinscr']}</td>"
                             f"<td>{money(r['montant'])}</td></tr>" for r in rows)

@@ -192,6 +192,18 @@ short videos, six stills and the two statements as mailed.
         the cutoff (T16), no blanket reason there any more.
       - **`labelled/generate.py`** `term_route` (the register and the value past the cutoff decide the label;
         `attach_records`) and `term_heldout4`; **`harness/run.py`** `--truth-now` scores a spent split by today's rule.
+        The rule is versioned (`RULES`, `SPLIT_RULE`): `term_heldout3` and `term_ask` keep rule "2.5", the one they were
+        labelled (and `term_ask`'s members chosen) with, so **`tests/test_splits.py`** can regenerate every committed
+        split byte for byte; a label rule changed without keeping the old one fails it.
+      - **`readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88`**, off: the release of a case past the cutoff rests on R88 and
+        R89, unreviewed, so until the author approves them every such case goes to the reviewer (`termination.immediate`
+        adds the reason). **`harness/r88_hold.py`** judges a run's recorded cases again with it on and off, no model
+        call; on must reproduce the run.
+      - **The register read again before mailing**: `bot.py` `read_register_screen` (also `GET /member/<no>/register`),
+        the n8n node "Read the register again (screens)" on every route into "Prepare mail", and `desk.register_changed`
+        at the mailing step: a changed or partial read sends the case back to the reviewer, its entry kept; the desk's
+        `error` handler then starts the pass to the reviewer instead of marking a failure. Shaped so because a case
+        that waits days for the reviewer was decided on a register read days before its mail.
     - **`services/desk/termination.py`**:
       - the transfer cutoff, the reduction with points frozen at termination, and the start dates;
       - the value at each date. Before the pension starts there is no mortality discount, because the Act's s. 86

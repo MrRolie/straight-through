@@ -362,9 +362,9 @@ def separate_calculator():
     return _VERIFY[0]
 
 
-def term_route(kind, m, request):
-    """(route, why) for a termination request under plan 9.12 as amended, with the author's rulings of 2026-12-02
-    (version 2.6): the old system's register (`m["records"]`, the generator's own: members/generate.py) refers any case
+def term_route_v26(kind, m, request):
+    """Rule "2.6": (route, why) for a termination request under plan 9.12 as amended, with the author's rulings of
+    2026-12-02 (version 2.6): the old system's register (`m["records"]`, the generator's own: members/generate.py) refers any case
     that carries a record; past the cutoff the value is computed and the s. 66 test run, so a case past the cutoff is
     clean when nothing refers it; the s. 8517 limit inside the range refers nothing. `why` lists every referral found.
     A member without its register is refused: no label without the generator's record."""
@@ -396,6 +396,52 @@ def term_route(kind, m, request):
     if o.get("s8504_binds"):
         why.append("separate calculator: the s. 8504 limit binds")
     return ("review" if why else "clean"), why
+
+
+def term_route_v25(kind, m, request):
+    """Rule "2.5": (route, why) under plan 9.12 as amended, before the author's rulings of 2026-12-02, exactly as
+    versions 2.4 and 2.5 labelled term_heldout3 and term_ask with it (and chose term_ask's members by it, `ask_fits`):
+    kept so that those committed splits regenerate byte for byte. `why` lists every referral found."""
+    if kind not in FAULT_KINDS + CONFIRMED_KINDS:
+        raise ValueError(f"not a termination kind: {kind}")
+    why = [f"built fault: {kind}"] if kind in FAULT_KINDS else []
+    dob, stated = date.fromisoformat(m["dob"]), date.fromisoformat(request["termination_date"])
+    cutoff = nrd(dob).replace(year=nrd(dob).year - 10)
+    if stated > cutoff:     # r. 6 s. 58(5)(b), (g) and R14: facts the old system does not hold, a person confirms
+        why.append("past the transfer cutoff: no record of an early benefit, seizure, partition or transfer in")
+    elif age_months(dob, stated) >= 660:
+        why.append("55 or over before the cutoff (R3): the 58(5)(a), (b) lines are added by a person")
+    else:
+        o = separate_calculator().expected_termination(
+            {k: m[k] for k in ("dob", "joined", "earnings", "spouse", "sex")}, request["termination_date"], request)
+        v, s8517, s66 = o.get("value") or {}, o.get("s8517") or {}, o.get("s66") or {}
+        why += [f"separate calculator: {x}" for x in o.get("review_reasons") or []
+                if not x.startswith("R10")]                              # R10 is the fault itself, named above
+        if not v:
+            why.append("separate calculator: no value")
+        else:
+            lo, hi, lim = Decimal(v["low"]), Decimal(v["high"]), Decimal(s8517["limit"])
+            if lo < lim < hi:
+                why.append("separate calculator: the s. 8517 limit lies inside the value range")
+            if s66.get("right") != "no":
+                why.append(f"separate calculator: the s. 66 refund right is {s66.get('right')}")
+        if o.get("s8504_binds"):
+            why.append("separate calculator: the s. 8504 limit binds")
+    return ("review" if why else "clean"), why
+
+
+# Which rule labelled each committed split that term_route labels (or draws members by): a split keeps the rule it was
+# generated with, so it regenerates byte for byte after the rule changes (tests/test_splits.py). A new split takes
+# the current rule. The harness's --truth-now scores a spent split by the current rule instead, explicitly.
+RULES = {"2.5": term_route_v25, "2.6": term_route_v26}
+CURRENT_RULE = "2.6"
+SPLIT_RULE = {"term_heldout3": "2.5", "term_ask": "2.5", "term_heldout4": "2.6"}
+_RULE = [CURRENT_RULE]                       # the rule of the split being generated (main sets it)
+
+
+def term_route(kind, m, request, rule=None):
+    """(route, why) under the named rule ("2.5" or "2.6"); by default the rule of the split being generated."""
+    return RULES[rule or _RULE[0]](kind, m, request)
 
 
 def attach_records(data):
@@ -1211,6 +1257,7 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     rng = random.Random(SEEDS[a.split])
+    _RULE[0] = SPLIT_RULE.get(a.split, CURRENT_RULE)
     lo, hi = POOLS.get(a.split, (1, 200))
     with open(a.members, encoding="utf-8") as f:
         data = json.load(f)

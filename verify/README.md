@@ -347,9 +347,10 @@ T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `
     not computed, open for the author (R14, lines 265 to 266; section 11, line 214); none on or after NRD,
     postponed, to the reviewer (section 11, lines 197 to 199).* **Revised 2026-12-02 (the author's ruling "s. 66:
     compute value, run test"):** past the cutoff `value`, the corners, `rates_month` and `s66` are computed as within
-    the cutoff (T16); `s8517` and `s143` stay null (no transfer); neither "Act s. 99" (a line of the statement) nor
-    "s. 66 past the cutoff: open for the author" is a review reason any more. With no start option (postponed), no
-    value either: `s66.right` stays "not computed", with the postponed reason.
+    the cutoff (T16); `s8517` and `s143` stay null (no transfer); "s. 66 past the cutoff: open for the author" is no
+    longer a review reason (the ruling settles it). "Act s. 99" is not one either, but that is not the author's: it
+    is the project's count of 2026-12-02 (the spec's R83, UNREVIEWED), a line of the statement rather than a reason.
+    With no start option (postponed), no value either: `s66.right` stays "not computed", with the postponed reason.
 T16. **The value past the cutoff** (added 2026-12-02, the author's ruling of that day; the spec's R88, drafted by the
     project, UNREVIEWED): the same commuted value as within the cutoff (spec 5 and 6: valuation date the termination
     date, candidates every first of a month strictly after it from the 55th birthday to NRD, SOP 3530.06 at each

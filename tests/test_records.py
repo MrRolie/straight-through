@@ -122,6 +122,10 @@ class TheRegister(Register):
                 ("a bad date", lambda p, h: h.replace("12052019", "32052019") if p == "/mbr/inscr" else h),
                 ("a bad amount", lambda p, h: h.replace("12 000,00", "N/D") if p == "/mbr/inscr" else h),
                 ("not loaded", lambda p, h: '<p class="err">ERR 060 REGISTRE DES INSCRIPTIONS NON CHARGE</p>'
+                 if p == "/mbr/inscr" else h),
+                ("another member's register", lambda p, h: h.replace("NO PARTICIPANT VB100005", "NO PARTICIPANT VB100006")
+                 if p == "/mbr/inscr" else h),
+                ("no member number on the screen", lambda p, h: re.sub(r'<p id="inscrmbr">.*?</p>', "", h)
                  if p == "/mbr/inscr" else h)):
             r = self.read("VB100005", alter)
             self.assertIsNone(r["records"], what)
@@ -138,6 +142,33 @@ class TheRegister(Register):
                              if p == "/mbr/inscr" else h)):
             r = self.read("VB100006", alter)
             self.assertIsNone(r["records"], what)
+
+
+class ReadAgainBeforeMailing(Register):
+    """The robot's second read of F11 (GET /member/<no>/register), made just before a termination's statement is
+    mailed: an entry recorded since the first read is seen; another member's screen is not "none"."""
+
+    def again(self, no, alter=None):
+        self.bot.page = ScreenPage(lambda url: self.web.open(url).read().decode("latin-1"), None, alter)
+        return self.bot.read_register_screen(no)
+
+    def test_an_entry_recorded_since_is_seen(self):
+        self.assertEqual(self.again("VB100006"), ([], None))
+        con = self.legacy.db()
+        con.execute("INSERT INTO inscription VALUES (?,?,?,?,?)", ("VB100006", 1, "SA", "03042026", 2500.0))
+        con.commit()
+        records, note = self.again("VB100006")
+        self.assertIsNone(note)
+        self.assertEqual([(r["code"], r["date"], r["amount"]) for r in records], [("SA", "2026-04-03", 2500.0)])
+
+    def test_another_members_screen_or_none(self):
+        records, note = self.again("VB100006", lambda p, h: h.replace("NO PARTICIPANT VB100006", "NO PARTICIPANT VB100007")
+                                   if p == "/mbr/inscr" else h)
+        self.assertIsNone(records)
+        self.assertIn("does not show member VB100006", note)
+        records, note = self.again("VB999999")
+        self.assertIsNone(records)
+        self.assertIn("ERR 004", note)
 
 
 class TheRegisterNotLoaded(Register):

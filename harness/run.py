@@ -399,13 +399,14 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
                 if kind in labels.ASK_COUNTS:            # term_ask's kinds, labelled as build_ask labels them
                     kind = "term_question" if kind in labels.ASK_QUESTION_KINDS else \
                         ("term_form" if kind.endswith("_form") else "term_confirmed")
-                row["truth_route"], row["truth_why"] = labels.term_route(kind, members[r["member_no"]], r["request"])
+                row["truth_route"], row["truth_why"] = labels.term_route(kind, members[r["member_no"]], r["request"],
+                                                                         rule=labels.CURRENT_RULE)
                 row["truth_from"] = ("plan 9.12 as amended with the author's rulings of 2026-12-02, at scoring, from "
                                      "the label's truth fields (--truth-now)")
             else:                                    # an older split, labelled "review" by plan 9.12 before 2026-12-02:
                 import generate as labels           # scored by the amended rule from its truth fields (tune)
                 row["truth_route"], row["truth_why"] = labels.term_route(r["kind"], members[r["member_no"]],
-                                                                         r["request"])
+                                                                         r["request"], rule=labels.CURRENT_RULE)
                 row["truth_from"] = "plan 9.12 as amended, at scoring, from the label's truth fields (tune)"
         if c.get("calc") and c["calc"].get("kind") != "termination":   # the desk's own legal checks, as recorded
             k = c["calc"]

@@ -333,6 +333,10 @@ def immediate(k, reasons, member, dob, service, annual, offered, starts, nrd, un
     value = band_value(k, reasons, member, service, float(annual), last_day, starts, nrd, unreduced)
     if value is not None:
         refund_test(k, reasons, value[0], value[1], last_day)
+    if not readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88:
+        reasons.append("past the transfer cutoff: the s. 66 answer rests on the value's basis (Reading R88) and the "
+                       "58(2) line on Reading R89, neither yet approved by the author: the reviewer confirms both "
+                       "(PAST_CUTOFF_STRAIGHT_THROUGH_R88 off)")
     return k, reasons
 
 
