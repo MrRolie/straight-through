@@ -13,6 +13,7 @@ import re
 import unicodedata
 
 import election
+import readings
 import recompute
 import second
 import statutes
@@ -691,6 +692,42 @@ def calculate(member, ret):
     }, []
 
 
+# ---------- a termination's "question" that only asks for the statement (R81 as amended 2026-12-02, UNREVIEWED) ----------
+# The reading model fills `member_questions` when a member leaving the plan only asks to be sent the statement the desk
+# drafts for every termination anyway ("Please send me my termination statement."), and that alone held back clean
+# terminations from plan 9.12's gate. The model's text is cleared only when the WHOLE of it is such a request, in one
+# of the forms below, after case, spacing, apostrophes and a closing period are evened out; anything more (a second
+# sentence, a question, a word not in the forms, a "?") keeps it a question. Fail-safe: the forms can only clear a
+# question; a doubt keeps it. A question mark anywhere in what the member wrote still stops the case (R81).
+_EN_ASK = (r"(?:(?:please|kindly)\s+)?(?:send|mail|email|e-mail|forward)(?:\s+me)?\s+(?:(?:my|the)\s+)?"
+           r"(?:(?:termination|expected)\s+)?statement(?:\s+(?:i\s+am|i'm)\s+entitled\s+to)?(?:\s*\(relevé\))?"
+           r"(?:,?\s+please)?")
+_FR_ASK = (r"(?:(?:veuillez|merci\s+de)\s+)?(?:m'envoyer|me\s+faire\s+parvenir|envoyer|envoyez(?:-moi)?)\s+"
+           r"(?:mon|le)\s+relevé(?:\s+(?:de\s+fin\s+de\s+participation|de\s+cessation|prévu))?"
+           r"(?:\s+auquel\s+j'ai\s+droit)?(?:,?\s+(?:svp|s'il\s+vous\s+plaît))?")
+STATEMENT_ASK = re.compile(f"(?:{_EN_ASK}|{_FR_ASK})")
+
+
+def statement_ask(text):
+    """True only when the whole of `text` (the model's `member_questions`) asks to be sent the termination statement,
+    in one of the forms above, and nothing else."""
+    if not text or not isinstance(text, str) or "?" in text:
+        return False
+    t = unicodedata.normalize("NFC", text).replace("’", "'").replace(" ", " ").lower()
+    t = " ".join(t.split()).rstrip(".").strip()
+    return STATEMENT_ASK.fullmatch(t) is not None
+
+
+def asks_a_question(fields):
+    """The member asks something a person must answer: the model read a question, other than a termination's request
+    for the statement the desk drafts anyway (`statement_ask`, R81 as amended)."""
+    q = (fields or {}).get("member_questions")
+    if not q:
+        return False
+    return not (readings.STATEMENT_ASK_IS_NO_QUESTION and (fields or {}).get("request_type") == "termination"
+                and statement_ask(q))
+
+
 def assess(fields, member, received, source, sender, text=None, others=(), free_text=None, election_ctx=None,
            receipt=None, history=None, subject=None):
     """fields: what the request states. member: the record read from the old system's screens (or None).
@@ -728,7 +765,7 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     kind = x.get("request_type")
     if kind not in ("retirement", "termination", "election", "recompute"):
         reasons.append(f"neither a retirement nor a termination request (read as '{kind}')")
-    if x.get("member_questions"):
+    if asks_a_question(x):
         reasons.append(f"the member asks: {x['member_questions']}")
     elif free_text and "?" in free_text:
         # The model can miss a question (held-out run eval-heldout3-20261125T213307Z): a question mark in
