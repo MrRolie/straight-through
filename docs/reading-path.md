@@ -47,7 +47,12 @@ short videos, six stills and the two statements as mailed.
    - Its reviewer's screens (class `UI`) are served on their own port, behind a sign-in with a generated local
      password, and each action carries a per-case token.
 8. **`services/desk/calc.py`**: the rules. *What is clean* (plan 8.3) is checked against the old system's record,
-   never against the model's confidence. Every date the model read must be written in the request. A question
+   never against the model's confidence. Every date the model read must be written in the request (`written`):
+   the text is read as words, and a date counts only when one unbroken run names its day, month and year, in
+   figures, in words or with an abbreviated month, and no number continues the run. It is shaped this way because
+   the first version matched substrings and both missed dates written in words and found a 15 July as a 1 July
+   (`docs/problem.md`, "Reviewer drafts", item 2); `tests/test_written.py` is its table, with the loosened copies
+   it must catch. A question
    mark in the member's text, or a second open request for the same member, sends the case to a person. The
    Income Tax Regulations s. 8504 limit applies to the unreduced pension, before the early-retirement reduction.
    Plan 5.3 counts complete months to the earlier of the 62nd birthday and the 85-point date (the author's
@@ -76,6 +81,9 @@ short videos, six stills and the two statements as mailed.
       is a difference, and the calculator refusing is counted as unverified, never as a match.
     - A field present on one side only is a difference (`tests/test_harness.py`).
     - It prints every reconciliation and exits non-zero unless the run can be trusted.
+    - `build_hard` (version 2.3) writes the `hard_dates` split: every date abbreviated, in words or glossed, with the
+      generator's own words for numbers and months, kept apart from the desk's so that a form the date check lacks
+      shows as a referral. It was generated after the check was frozen.
     - **`harness/mutated.py`**: the same members and dates on a deliberately broken plan (no reduction; 1% a
       month), where both sides must fail the targeted check and agree, because on the real plan every case passes
       and agreement on a pass says nothing about a failure.

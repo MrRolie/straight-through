@@ -34,6 +34,8 @@ The README shows only the current runs. The project was built and measured over 
 | [heldout7 023826Z](eval-heldout7-20261126T023826Z.md), version 1.2 | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003634 |
 | [heldout7 022435Z](eval-heldout7-20261127T022435Z.md), rerun after the rules change | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003637 |
 | [heldout7 190508Z](eval-heldout7-20261127T190508Z.md), reproduction from a fresh clone at f863fc6 | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003628 |
+| [heldout7 043638Z](eval-heldout7-20261202T043638Z.md), version 2.3 (the date check widened), on a new stack | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003653 |
+| [hard_dates 043855Z](eval-hard_dates-20261202T043855Z.md), version 2.3, a new set of hard-written dates, run once, after heldout7 and term_heldout2 on the same stack; not trusted: one legal check could not run (below) | 60, email | 37 | 23 (20) | 0 | 37 match | 0.003977 |
 
 How to read the table:
 
@@ -82,6 +84,21 @@ How to read the table:
   version 1.3 run (2026-11-30), and for 0017 and 0040 in the reproduction (2022-11-30 and 2024-11-30). The date
   grounding check flagged every invented date, and those cases went to review.
 
+- **Version 2.3 (2026-12-02)** widened the desk's date check (`calc.written`): dates in words, abbreviated months,
+  ordinal suffixes, a slash date glossed in words; and a month with a year counts as its first day only when no day
+  stands before it. Every split the README cites was run again on it (heldout7, term_heldout2 and the three election
+  sets). On each run's recorded readings, the earlier check and the new one flag the same dates (0 of 325 dates
+  read in the emails moved), so every difference from the earlier runs is the model's. heldout7's routes and amounts
+  are the same as in its four earlier runs.
+- **hard_dates** (seed 1616, members 1 to 200) was generated after the new check was frozen, with the generator's
+  own words for numbers and months, and run once. Its 3 clean requests sent to review are glossed slash dates
+  ("10/01/2027, soit le 1er octobre") that the model read day first, against the gloss; the check refused each date.
+  Its page says not trusted because the s. 72 check could not run on one case: the model turned "the first of the
+  month after I turn 62" into 2026-01-01, before any published bond yields; the case went to review on two other
+  reasons. On the same recorded readings, the earlier check would have completed 1 of the 40 clean requests (it
+  flags 96 of the 118 dates read, 92 of them read right); the new one completes 37 and flags 8 (1 read right: an
+  unglossed 08/01/2027, refused by design because a reader cannot tell 1 August from 8 January).
+
 The broken-plan run on heldout7's 27 clean members and dates changes plan 5.3 on both the desk and the separate
 calculator at once. It ran on version 1.1
 ([mutated-heldout7-20261125T224054Z](mutated-heldout7-20261125T224054Z.md)) and again in the reproduction at
@@ -102,6 +119,7 @@ f863fc6 ([mutated-heldout7-20261127T190641Z](mutated-heldout7-20261127T190641Z.m
 | [term_heldout2 032542Z](eval-term_heldout2-20261126T032542Z.md), version 1.3 | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,176 start options (counted by its rescore) | 0.003138 |
 | [term_heldout2 022332Z](eval-term_heldout2-20261127T022332Z.md), rerun after the rules change | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,100 start options, every one after the day received | 0.003136 |
 | [term_heldout2 190408Z](eval-term_heldout2-20261127T190408Z.md), reproduction from a fresh clone at f863fc6 | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,100 start options | 0.003164 |
+| [term_heldout2 043736Z](eval-term_heldout2-20261202T043736Z.md), version 2.3, after heldout7 on the same new stack | 60: 46 email, 14 form | 49 | 48 of 49 agree; 2,061 start options (sent on 2026-12-01: fewer than 2,100, as the README's "Over time" says); the other, 0039, was read as a retirement and went to review with no termination drafted | 0.003247 |
 
 Notes:
 
@@ -157,6 +175,9 @@ the statements of the first.
 | [elect_transfer 205403Z, rescored](eval-elect_transfer-20261201T205403Z-rescored.md): a rescore of the same run's recorded readings by the desk at 66cf323 (the grounding a stop, on the member's own words), each answer against the run's database as of its own assessment; not a new held-out result, no model call | 60 | 41/60 | 59/60 | 0 | 0 |
 | [elect_ground 214438Z](eval-elect_ground-20261201T214438Z.md), quoted replies, negations and the plan being left, held out, run once, on a new stack, desk at d4cd6ac | 60 | 32/60 | 56/60 | 0 | 0.005313 |
 | [elect_ground 214438Z, rescored](eval-elect_ground-20261201T214438Z-rescored.md): a rescore of the same run's recorded readings by the desk at 66cf323 (French no-break spaces in quote headers; negations to the clause start; more quote styles; pasted desk text); not a new held-out result, no model call | 60 | 32/60 | 56/60 | 0 | 0 |
+| [elect_heldout 044256Z](eval-elect_heldout-20261202T044256Z.md), version 2.3 (the date check widened), a rerun on a new stack (st-v23) | 60 | 33/55 | 58/58 | 0 | 0.005098 |
+| [elect_transfer 044515Z](eval-elect_transfer-20261202T044515Z.md), version 2.3, a rerun, same stack | 60 | 47/60 | 60/60 | 0 | 0.005225 |
+| [elect_ground 044631Z](eval-elect_ground-20261202T044631Z.md), version 2.3, a rerun, same stack | 60 | 36/60 | 56/60 | 0 | 0.005348 |
 
 A first start of the tune run was stopped during its setup, before any answer was sent: four of its members had a
 last day on or after their normal retirement date, so no statement could be sent to them. The generator now leaves

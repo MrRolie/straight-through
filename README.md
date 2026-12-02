@@ -228,6 +228,37 @@ change no approve control and no stop:
 as the run's page does.
 Every field read right: 32 of 60 (7 English answers read as French).
 
+**Dates written the hard way: `hard_dates`**, 60 retirement requests by email (version 2.3, 2026-12-02). Every date
+in them is written as members wrote dates on a test the earlier desk failed: an abbreviated month ("Jul 1st, 2027",
+"1er juil. 2027"), a date in words in English or French ("premier octobre deux mille vingt-sept", "the
+twenty-fifth of June, nineteen sixty-six"), or a slash date written month first with its meaning in words beside it
+("10/01/2027, soit le 1er octobre"). 40 are clean. 20 must go to a reviewer: a date in mid-month, a wrong date of
+birth, a slash date written month first with nothing beside it (08/01/2027 is 1 August or 8 January), and a date the
+member describes instead of writing ("the first of the month after I turn 62"). The set was generated after the
+desk's date check was frozen, with the generator's own words for numbers and months, and run once:
+[eval-hard_dates-20261202T043855Z](docs/measurements/eval-hard_dates-20261202T043855Z.md).
+
+| Result | Count |
+|---|---|
+| Clean requests completed with no human touch | 37 of 40 |
+| Requests needing a person sent to the reviewer | 20 of 20 |
+| Requests needing a person sent out anyway | 0 of 20 |
+| Pensions equal to the separate calculator, exactly to the cent | 37 of the 37 sent |
+| The same readings judged by the date check before version 2.3 (offline, no model call): clean requests completed | 1 of 40 |
+| Model cost | 0.0040 USD for 60 calls |
+
+The 3 clean requests sent to review are slash dates with their meaning in words that the model read day first (10
+January for "10/01/2027, soit le 1er octobre"); the date check refused each reading, so a person sees it. Of the 118
+dates the model read, the earlier check flagged 96, 92 of them read right; the new one flags 8, one of them read
+right: an unglossed 08/01/2027, refused because a reader cannot tell which date it is. The run's page says it is not
+trusted: on one request already going to review, the model turned "the first of the month after I turn 62" into
+2026-01-01, and the s. 72 check could not run for want of bond yields that old. 0 of 20 sent out is consistent with
+a true rate of up to about 14% (95% confidence). The check and this set were written in the same session, so the
+set shows the check knows the forms it was built for, in wordings it did not see; members' real prose is untested.
+
+The five sets above were run again on version 2.3 (`docs/measurements/history.md`). On their recorded readings, the
+check before and after the change flags the same dates (0 of 325 moved), so the tables above stand.
+
 ## Production-shaped: what that means here
 
 Sixty requests do not need any of this. What makes it production-shaped is how it fails. The failure drill
@@ -315,6 +346,7 @@ docker compose run --rm tools python -I tools/fetch_mail.py alain.leblanc.34@mem
 ```
 docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60       # retirement
 docker compose run --rm tools python -I harness/run.py --split term_heldout2 --n 60  # terminations
+docker compose run --rm tools python -I harness/run.py --split hard_dates --n 60     # dates written the hard way
 docker compose run --rm tools python -I harness/mutated.py --split heldout7          # legal checks, broken plan
 docker compose run --rm tools python -I harness/elections.py --split elect_heldout   # answers to a statement
 scripts/drill.sh                                                                     # failure drill
@@ -356,7 +388,8 @@ request is sent, so from 2026-12-01 a rerun offers fewer than 2,100. The bond yi
 ## How it was built and checked
 
 It was built over three days (2026-11-25 to 2026-11-27) with Claude Code; the member's answer to the termination
-statement was added on 2026-12-01, and the year-end recompute the same day. Agents wrote the code, the specifications
+statement was added on 2026-12-01, and the year-end recompute the same day; the date check was widened on 2026-12-02.
+Agents wrote the code, the specifications
 and these documents, and an agent session merged each branch. The author set the requirements and, wherever the plan
 or the law left a choice, chose among options an agent drafted. For example:
 
@@ -402,9 +435,10 @@ its regulation: the termination statement item by item, the retirement statement
 - **One model, one worker.** Only `gpt-5-nano` with minimal reasoning was run, and n8n ran one worker.
 - **A model that misreads.** It read a message's language wrongly 3 to 9 times in 60 across the four runs of
   `heldout7`, and some dates written day first as month first. Statements use the language on the member's record,
-  and a slash date counts only in its day-first reading, so such a misread date sends the case to review. A date the
-  member wrote month first passes that check: a date of birth then fails to match the record, a first of the month
-  becomes another day and is referred, but 01/06/2027 meant as 6 January would be read as 1 June.
+  and a slash date counts only in its day-first reading unless words beside it give the other ("08/01/2027, soit le
+  1er août"), so such a misread date sends the case to review. A date the member wrote month first with nothing
+  beside it passes that check: a date of birth then fails to match the record, a first of the month becomes another
+  day and is referred, but 01/06/2027 meant as 6 January would be read as 1 June.
 - **No actuary.** The value basis rests on the project's readings and on premises with no primary source
   (`docs/legal-checks.md`).
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image

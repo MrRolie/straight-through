@@ -136,8 +136,10 @@ tried first, and on the labelled sets no faulty request went out because of it o
 No other model was tried, so there is no comparison. It costs under half a cent per 60 requests. It makes mistakes,
 and the design does not depend on it being right:
 - the member number, surname and date of birth it reads are checked against the old system's record;
-- every date it reads must be written in the request (the date grounding check). A slash date counts as written
-  only in its day-first reading, so a month-first reading of 05/06/2027 is not found and the case goes to review;
+- every date it reads must be written in the request (the date grounding check): one unbroken run of words names
+  its day, month and year, in figures, in words or with an abbreviated month, and no number continues that run. A
+  slash date counts as written only in its day-first reading unless words beside it name the other ("08/01/2027,
+  soit le 1er août"), so a month-first reading of 05/06/2027 alone is not found and the case goes to review;
 - a question mark in the member's text sends the case to review, whatever the model read;
 - its reading of the message's language is not used: statements use the language on the member's record.
 
@@ -406,6 +408,17 @@ field by field in both, as on version 1.1.
 **The failure drill** at f863fc6 ([drill-20261127T190643Z](measurements/drill-20261127T190643Z.md)) held at every
 step, in 170 seconds. It approved a member past the cutoff, whose case the robot entered in the old system as a
 termination dossier (T-000034), and whose statement was sent.
+
+**Dates written the hard way (version 2.3, 2026-12-02)**, not part of the reproduction above
+([eval-hard_dates-20261202T043855Z](measurements/eval-hard_dates-20261202T043855Z.md)): 60 retirement emails whose
+dates use abbreviated months, words in English or French, or a slash date with its meaning in words beside it,
+generated after the widened date check was frozen and run once. 37 of 40 clean requests completed with no human
+touch and 20 of 20 that need a person went to review; the 37 pensions equal the separate calculator to the cent. The
+same readings judged by the check before version 2.3 complete 1 of the 40. The 3 clean ones referred are glossed
+slash dates the model read day first against their gloss. The run's page is marked not trusted because one s. 72
+check could not run, on a request already referred (the model computed a past date from "the first of the month
+after I turn 62"). On the reruns of `heldout7` and `term_heldout2` on version 2.3 the check flags the same dates as
+before (`docs/measurements/history.md`).
 
 **What these numbers do not show.**
 

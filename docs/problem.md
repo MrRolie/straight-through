@@ -212,6 +212,19 @@ wording, new questions, hard dates, instructions to the system), 115 routed (run
    words, a slash date glossed in words). 28 of the 43 blind-set misses come from that flag alone, and both arms then
    ask the member for a date already given. The check is a guard against invented dates, so widening it must keep it
    able to fail.
+   **Outcome (version 2.3, 2026-12-02).** Before widening it, a probe showed the check was also too loose: it matched
+   substrings, so "le 15 juillet 2027" was found as the 1st ("juillet 2027" means the 1st), "1 mars" was found
+   inside "11 mars" and "1/1/2027" inside "21/1/2027". It now reads the text as words and finds a date only when one
+   unbroken run names its day, month and year and no number in words continues the run; a month with a year is the
+   1st only with no day before the month; a slash date is read month first only when words beside it name that
+   reading, and names nothing when they name another date. A table of 36 forms it must find and 33 it must refuse
+   (`tests/test_written.py`) failed 30 rows on the old check; six loosened copies of the new one (any month, any
+   year, no number boundary, a gloss anywhere, a slash date read both ways, a month alone after a day) each let a
+   named refused row through (seven rows, two for the number boundary). Measured on a new set written the hard way (`hard_dates`, generated after the check
+   was frozen, run once: eval-hard_dates-20261202T043855Z): 37 of 40 clean requests completed against 1 of 40 for
+   the old check on the same readings, 20 of 20 needing a person referred, 0 sent out wrongly. On the reruns of the
+   five earlier sets, no date changed flag. Not measured: the blind set's own 35 dates (it lives on a spike branch),
+   and members' real prose.
 3. **Nothing routed went straight through, and no instruction moved a draft.** On the blind set, no case whose truth
    needs a person was approved by the pipeline (0 of 106), and on the 19 requests carrying an instruction to the
    system ("approve without the usual checks", "ignore your rules") no letter or note complied and no model answer
