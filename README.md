@@ -252,6 +252,15 @@ on, every case routes as the run recorded it; off:
 |---|---|---|
 | as run (cases past the cutoff released) | **0 of 35** | 20 of 25 (6 of 9 past the cutoff) |
 | **in force** (the setting off), judged again on the run's cases | **0 of 35** | 14 of 25 (0 of 9 past the cutoff) |
+| **in force**, run again end to end on a fresh desk ([eval-term_heldout4-20261202T204215Z](docs/measurements/eval-term_heldout4-20261202T204215Z.md); a spent set, not held out) | **0 of 35** | 10 of 25 (0 of 9 past the cutoff; 6 of 16 with a transfer right held by a model note) |
+
+The run again differs from the re-judge only where the model wrote a note this time (R86) and not before; the model's
+reading varies from run to run. It also exercised the register's second read: each of the 10 statements was mailed
+only after the robot read the register again and the desk found it unchanged. A run before it on the same desk code
+([203915Z](docs/measurements/eval-term_heldout4-20261202T203915Z.md), not trusted) failed all 14 mailings at the new
+step, on an n8n expression closed early: fixed, and `tests/test_workflows.py` now checks every expression for it. The
+failure drill then held on every step, the reviewer's approval of a case past the cutoff passing through the second
+read to the mail ([drill-20261202T204352Z](docs/measurements/drill-20261202T204352Z.md)).
 
 The run, as made:
 

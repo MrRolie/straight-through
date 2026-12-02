@@ -1114,7 +1114,7 @@ class Workflows(unittest.TestCase):
         self.assertEqual(into, [again])
         self.assertEqual(sorted(src for src, c in wf["connections"].items() for o in c["main"] for e in o
                                 if e["node"] == again), ["After review", "Next step", "Route", "Save entry"])
-        self.assertIn("register: {status: $json.statusCode, body: $json.body}",
+        self.assertIn("register: {status: $json.statusCode, body: $json.body} }",
                       names["Prepare mail"]["parameters"]["jsonBody"])
 
     def test_recompute_workflow(self):

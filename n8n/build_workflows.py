@@ -278,7 +278,7 @@ proc_nodes = [
     http("Read the register again (screens)", [3450, 120], "GET",
          f"={BOT}/member/{{{{ $json.member?.member_no || 'NONE' }}}}/register", never_error=True, timeout=180000),
     http("Prepare mail", [3560, 300], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/mailing",
-         "={{ JSON.stringify({register: {status: $json.statusCode, body: $json.body}}) }}"),
+         "={{ JSON.stringify({register: {status: $json.statusCode, body: $json.body} }) }}"),   # no "}}" inside
     http("Print statement", [3780, 300], "POST", f"{BOT}/pdf",
          "={{ JSON.stringify({url: $json.statement_url, filename: $json.filename}) }}", file=True, timeout=120000),
     {"parameters": {"fromEmail": "desk@valbrume.example.test", "toEmail": "={{ $('Prepare mail').item.json.to }}",
