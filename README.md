@@ -156,12 +156,14 @@ that stack's own database, offline and with no model call (not a run, so not a m
 route, with each case's other cases as they stood when it was assessed. Counting every other case the reused stack
 later held, 3 of the 16 sent would have gone to a person under R82.
 
-**The final desk, run once in the stack, on a tune set:**
-[eval-term_heldout2-20261202T074003Z](docs/measurements/eval-term_heldout2-20261202T074003Z.md) (`term_heldout2`,
-a spent set, never held out; a fresh desk database): needing a person sent with no reviewer 0 of 46; clean sent 3 of
-3, each read back against the separate calculator on every row and equal on all 35 figures. The run is marked not
-trusted: one request needing a person failed visibly when the simulated old system answered "busy" four times running
-(its configurable share of busy answers), so it was neither sent nor queued.
+**The final desk in the stack, on a tune set** (`term_heldout2`, a spent set, never held out; each run on a fresh
+desk database and old system):
+[eval-term_heldout2-20261202T074708Z](docs/measurements/eval-term_heldout2-20261202T074708Z.md), trusted: needing a
+person sent with no reviewer 0 of 46 (46 of 46 to the reviewer); clean sent 3 of 3, each read back against the
+separate calculator on every row and equal on all 35 figures; every reconciliation passed. It is the second run of that
+desk: the first, [eval-term_heldout2-20261202T074003Z](docs/measurements/eval-term_heldout2-20261202T074003Z.md), is
+marked not trusted (0 of 46 sent wrongly, 3 of 3 clean sent and read back, but one request needing a person failed
+visibly when the simulated old system answered "busy" four times running, its configurable share of busy answers).
 
 **Answers to the termination statement: `elect_heldout`**, 60 answers by email (version 2.2, 2026-12-01): 14 to
 transfer, 4 to transfer with no destination named, 1 whose institution's acceptance will follow, 14 to keep the
