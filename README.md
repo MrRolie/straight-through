@@ -114,8 +114,8 @@ contradicts the record) sit on members with a transfer right and a last day on r
 record, drawn from members with no last day on record and otherwise unscreened (all 3 were past the transfer
 cutoff, so this set never put that fault on a member who would otherwise go through; only the unit tests do).
 The members were not otherwise screened: 12 of the 23 also carried a reason by rule (the s. 8517 limit inside
-the range 9, past the cutoff 3) and 7 more another missing confirmation (5 a "the member asks" flag, 2 a date
-the model misread), so the fault was the only stop on 4 of the 23. Every one of the 23 names the fault's own
+the range 9, past the cutoff 3) and 8 more a reason from the model's reading (6 a "the member asks" flag, 3 a
+date the model misread, 1 both), so the fault was the only stop on 3 of the 23. Every one of the 23 names the fault's own
 check (identity, last day or question) among its missing confirmations. 9 other requests are built past the
 transfer cutoff. The labels say which need a person: the generator's own facts, and for what depends on the value
 (the s. 8517 limit inside the range, a refund right) the separate calculator on the label's member and request,
