@@ -105,6 +105,36 @@ no longer held out: after its first run, the wording of one statement line was c
 | Of the 7 retirements: completed / sent to review, all needing it | 3 / 4 |
 | Model cost | 0.0032 USD for 46 calls (the 46 emails; no form had a comment) |
 
+That run measured the desk before plan 9.12 was amended, when every termination went to the reviewer.
+
+**Terminations under plan 9.12 as amended: `term_heldout3`**, 60 termination requests (48 by email, 12 by the form),
+version 2.4, 2026-12-02, from members no earlier set has used. Each built fault (a last day the record does not
+confirm or does not hold, a question, a wrong sender, date of birth or surname, a spouse that contradicts the record)
+sits on an otherwise clean member with a transfer right, so the fault alone must stop it; 9 are past the transfer
+cutoff. The labels say which need a person: the generator's own facts, and for what depends on the value (the s. 8517
+limit inside the range, a refund right) the separate calculator on the label's member and request, never the desk.
+Generated after the code was frozen (commit 12fcafd) and run once:
+[eval-term_heldout3-20261202T052542Z](docs/measurements/eval-term_heldout3-20261202T052542Z.md).
+
+| Result | Count |
+|---|---|
+| Built to need a person but sent with no reviewer | **0 of 47** |
+| Clean by the labels, sent with no reviewer | 8 of 13 |
+| &nbsp; the other 5: the model read "please send me my statement" as a question (each email) | 5 |
+| Sent with no reviewer, every printed figure equal to the separate calculator on the label's inputs | 8 of 8 |
+| The desk's run-time second calculator ran / agreed | 60 / 40 (the 20 others go to the reviewer anyway) |
+| Model cost | 0.0033 USD for 48 calls (the 48 emails; no form had a comment) |
+
+Why only 13 of 60 are clean by the labels: 22 of the 47 valued terminations have the s. 8517 transfer limit inside
+the value range, a reason the desk gives the reviewer (whether any part is paid in cash depends on the spreads); the
+9 past the cutoff always carry reasons the old system cannot settle (`docs/termination.md` section 11); and the
+built faults. 0 of 47 is consistent with a true rate of up to about 6% (95% confidence). The older termination sets,
+run again on the same desk and scored by the amended rule from their truth fields (not held out for this rule:
+tune), gave 0 of 29, 0 of 38 and 0 of 46 needing a person sent with no reviewer, and 0 of 2, 3 of 5 and 3 of 3 clean
+ones sent ([term_tune](docs/measurements/eval-term_tune-20261202T051253Z.md),
+[term_heldout](docs/measurements/eval-term_heldout-20261202T051414Z.md),
+[term_heldout2](docs/measurements/eval-term_heldout2-20261202T051519Z.md)).
+
 **Answers to the termination statement: `elect_heldout`**, 60 answers by email (version 2.2, 2026-12-01): 14 to
 transfer, 4 to transfer with no destination named, 1 whose institution's acceptance will follow, 14 to keep the
 deferred pension, 2 refunds, 6 with a question, 14 undecided, and 5 that quote no reference; 29 in English, 31 in
