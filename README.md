@@ -239,9 +239,9 @@ labelling rules, not yet ruled on by the author. The set was generated after the
 desk's date check was frozen, with the generator's own words for numbers and months, and run once:
 [eval-hard_dates-20261202T043855Z](docs/measurements/eval-hard_dates-20261202T043855Z.md). **The check changed
 after this run**, twice, from agent reviews of the check rather than from the run's results: a day near a month
-with a year now stops the month counting as the 1st, words beside a slash date do not count as its meaning when
-negated, offered as an alternative or on another line, a retirement request that names more than one possible start
-date goes to a person, and dates are looked for only in lines the member did not quote. The run's recorded readings
+with a year now stops the month counting as the 1st, words beside a slash date count as its meaning only when
+joined to it by a linking word on the same line, a retirement request that names a second possible start date or
+offers an alternative to it goes to a person, and dates are looked for only in lines the member did not quote. The run's recorded readings
 judged again by the final check give the same routes as the table below: no recorded route changes, 8 of the 118
 dates read flagged, 37 of 40 clean completed, 20 of 20 needing a person referred, 0 sent out. 4 of its requests name
 more than one possible start date, all already referred: 3 are the misread glossed dates below, whose gloss names
@@ -459,12 +459,17 @@ its regulation: the termination statement item by item, the retirement statement
   count as the 1st.
 - **The date check finds a date, not whose date it is.** A date written anywhere in the member's unquoted lines
   passes: a signature's date, or a spouse's date when the member writes no other date that could be the start.
-- **A retirement request naming more than one date after its own day goes to a person** (the project's rule, from
-  plan 8.1, not yet ruled on by the author). It counts every such date, quoted lines included, and a day and month
-  with no year of their own: two dates offered as a choice are referred, but so are a member who changed their
-  mind ("Aug 1st, but please make it 1 July instead"), a 62nd birthday or a last day of work written beside the
-  start date, which a reader could settle at a glance. Its cost on real mail is unmeasured: the generated sets
-  rarely write a second later date.
+- **A retirement request with a second possible start goes to a person** (the project's rule, from plan 8.1, not
+  yet ruled on by the author). It fires on any date after the request's day other than the one read, collected more
+  loosely than the date check accepts a date ("1 July 2027 or December 2027"), quoted lines and signatures included;
+  on any day and month with no year; and on "or", "ou", "either", "instead", "plutôt" or "soit ... soit" followed
+  within four words by a month, a year, a figure or a period ("or a month later", "ou en septembre", "or 2028"). It
+  refers on doubt, so it also refers single-date mail a reader would settle at a glance: on 17 such sentences
+  written to probe it, 10 are referred (a last day of work, a 62nd birthday, a trip, a deadline, a spouse's
+  retirement, an out-of-office line, a French date line, a service anniversary, a birthday, a Christmas greeting).
+  On the recorded runs it refers few clean requests, because the generator rarely writes a second date: none of
+  heldout7's 22 or term_heldout2's 3; 3 of hard_dates' 40, all already referred for a misread date; 1 of the blind
+  set's 14 (a member who changed their mind), which no other rule referred. Its cost on real mail is unmeasured.
 - **No actuary.** The value basis rests on the project's readings and on premises with no primary source
   (`docs/legal-checks.md`).
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image

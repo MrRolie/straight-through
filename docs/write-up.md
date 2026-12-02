@@ -140,10 +140,11 @@ and the design does not depend on it being right:
   its day, month and year, in figures, in words or with an abbreviated month, and no number continues that run. A
   slash date counts as written only in its day-first reading unless words beside it name the other ("08/01/2027,
   soit le 1er août"), so a month-first reading of 05/06/2027 alone is not found and the case goes to review. Words
-  beside it that are negated, offered as an alternative, given as a birth or on another line are not its meaning. A
-  month with a year is its 1st only with no other day near it. Dates are looked for in the lines the member did not
-  quote, and a retirement request naming more than one possible start date, quoted lines included, goes to a person
-  (the project's rule from plan 8.1, not yet the author's; its reach is in the README's Limits);
+  beside it are its meaning only when joined to it by a linking word ("(", ",", "i.e.", "soit le", "that is") on the
+  same line. A month with a year is its 1st only with no other day near it. Dates are looked for in the lines the
+  member did not quote, and a retirement request naming a second possible start date or offering an alternative to
+  it ("or a month later"), quoted lines included, goes to a person (the project's rule from plan 8.1, not yet the
+  author's; its reach and its cost are in the README's Limits);
 - a question mark in the member's text sends the case to review, whatever the model read;
 - its reading of the message's language is not used: statements use the language on the member's record.
 

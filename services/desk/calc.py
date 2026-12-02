@@ -225,7 +225,9 @@ def word_run(toks, i, e):
     return not before and not after
 
 
-def named_in_words(toks, dt):
+def named_in_words(toks, dt, strict=True):
+    """Does one run of words name this date? `strict=False` drops the window around a month alone: used only to
+    collect possible second starts, where finding too many refers and finding too few sends."""
     comma = ([(",",)], True)
     day, month, year = (day_forms(dt.day), False), (month_forms(dt.month), False), (year_forms(dt.year), False)
     patterns = [[day, ([("of",), ("de",)], True), month, comma, year],          # 1st of July, 2027; 1er juillet 2027
@@ -237,7 +239,7 @@ def named_in_words(toks, dt):
         for p in patterns:
             if any(word_run(toks, i, e) for e in match(toks, i, p)):
                 return True
-        if dt.day == 1 and month_alone(toks, i, month, comma, year):
+        if dt.day == 1 and month_alone(toks, i, month, comma, year, strict):
             return True
     return False
 
@@ -302,13 +304,18 @@ def window_ok(toks, i, e):
             and not any(w in OTHER_MONTH_WORDS for w in before))
 
 
-def month_alone(toks, i, month, comma, year):
+def month_alone(toks, i, month, comma, year, strict=True):
     """A month and a year with no day near the month (plan 8.2: the first of the month)."""
     ends = [e for e in match(toks, i, [month, comma, year]) if word_run(toks, i, e)]
-    return bool(ends) and lookback_ok(toks, i) and window_ok(toks, i, max(ends))
+    return bool(ends) and lookback_ok(toks, i) and (not strict or window_ok(toks, i, max(ends)))
 
 
-# Words that make the words beside a slash date something other than its gloss: a negation, an alternative, a birth.
+# The only words or marks that may stand between a slash date and the words that gloss it ("08/01/2027 (August 1)",
+# "08/01/2027, i.e. August 1", "08/01/2027, soit le 1er août", "08/01/2027, that is August 1"). Any other word
+# ("vs", "unless", "never", "and", "anniversary") makes the words beside it another date.
+GLOSS_LINKS = {"(", ")", ",", "ie", "cad", "soit", "le", "the", "that", "is", "namely", "meaning"}
+# Before words that gloss figures written after them ("Not August 1, 08/01/2027"), the word just ahead of the gloss
+# is free text, so there a negation, an alternative or a birth makes it another date.
 NOT_A_GLOSS = {"not", "pas", "non", "ni", "nor", "or", "ou", "instead", "rather", "plutôt", "except", "sauf", "born",
                "né", "née", "nee"}
 
@@ -329,8 +336,8 @@ def gloss_year(toks, k):
 
 def glosses(toks, i):
     """The (day, month) pairs named in words right next to the figures at i, with no year, or with the figures' own
-    year: what the member says the figures mean. A phrase beside them that is negated, offered as an alternative or
-    given as a birth day counts as naming another date ("x")."""
+    year: what the member says the figures mean. Words beside them joined by anything but a linking word
+    (`GLOSS_LINKS`) count as naming another date ("x")."""
     year = toks[i][-4:]
     found = set()
     for m in range(1, 13):
@@ -352,21 +359,24 @@ def glosses(toks, i):
                                 continue
                             e = k + 1 if toks[k].isdigit() else e   # the gloss carries the figures' own year
                         if e <= i and gap_ok(toks, e, i):
-                            between = toks[e:i] + toks[max(0, j - 1):j]
+                            between, ahead = toks[e:i], toks[max(0, j - 1):j]
                         elif j > i and gap_ok(toks, i + 1, j):
-                            between = toks[i + 1:j]
+                            between, ahead = toks[i + 1:j], []
                         else:
                             continue
-                        found.add("x" if any(w in NOT_A_GLOSS for w in between) else (dd, m))
+                        ok = links_only(between) and not any(w in NOT_A_GLOSS for w in ahead)
+                        found.add((dd, m) if ok else "x")
     return found
 
 
 def gap_ok(toks, a, b):
-    """Between a slash date and its gloss: at most GLOSS_GAP words or marks, none ending a sentence, no figures, and
-    no line break (a new line is another statement)."""
-    between = toks[a:b]
-    return (len(between) <= GLOSS_GAP and not any(w in SENTENCE_END or w[0].isdigit() for w in between)
-            and not any(k in toks.breaks for k in range(a, b + 1)))
+    """Between a slash date and its gloss: at most GLOSS_GAP words or marks and no line break (a new line is another
+    statement). Which words may stand there is `links_only`'s."""
+    return b - a <= GLOSS_GAP and not any(k in toks.breaks for k in range(a, b + 1))
+
+
+def links_only(between):
+    return all(w in GLOSS_LINKS for w in between)
 
 
 def pick_reading(g, day_first, month_first):
@@ -424,9 +434,11 @@ START_HORIZON_YEARS = 10
 
 
 def other_start_dates(text, read_iso, received):
-    """The dates after the request's day, other than the one read, that the text names in any form `written` finds
-    (plan 8.1: the member states one retirement date). A member torn between two dates, a date quoted from another
-    message or a spouse's start date makes the start a person's call. Dates of birth are before the request's day."""
+    """The dates after the request's day, other than the one read, that the text names (plan 8.1: the member states
+    one retirement date). A member torn between two dates, a date quoted from another message or a spouse's start
+    date makes the start a person's call. Dates of birth are before the request's day. Collected more loosely than
+    `written` accepts a date: a month alone counts whatever stands near it ("1 July 2027 or December 2027"), and a
+    slash date whose gloss names another date still counts in its day-first reading. A doubt refers."""
     if not text:
         return []
     toks = tokens(text)
@@ -435,7 +447,7 @@ def other_start_dates(text, read_iso, received):
         if d(w) and len(w) == 10 and w[4] == "-":
             found.add(d(w))
         elif SLASH_DATE.fullmatch(w):
-            found |= slash_readings(toks, i)
+            found |= slash_readings(toks, i) or day_first(w)
     present = set(toks)
     years = [y for y in range(received.year, received.year + START_HORIZON_YEARS + 1)
              if str(y) in present or any(gloss_year(toks, k) == str(y) for k, w in enumerate(toks) if w in NUMBER_WORDS)]
@@ -447,12 +459,57 @@ def other_start_dates(text, read_iso, received):
                     dt = date(y, m, dd)
                 except ValueError:
                     continue
-                if dt > received and named_in_words(toks, dt):
+                if dt > received and named_in_words(toks, dt, strict=False):
                     found.add(dt)
     read = d(read_iso)
     out = sorted(x.isoformat() for x in found if x > received and x != read)
     return out + [f"{dd} {MONTH_NAMES[m - 1][0]}, no year" for dd, m in yearless_days(toks, months)
                   if not read or (dd, m) != (read.day, read.month)]
+
+
+def day_first(w):
+    a, b, y = (int(x) for x in re.split(r"[/-]", w))
+    try:
+        return {date(y, b, a)}
+    except ValueError:
+        return set()
+
+
+# An alternative to the start date that is not written as a date ("or a month later", "ou en septembre", "or 2028",
+# "soit le 1er juillet, soit un mois plus tard"): one of these words followed, within ALTERNATIVE_REACH tokens of the
+# same sentence, by a month, a year, a figure or a word of a period. "soit" counts only twice in a sentence (alone it
+# means "that is"). Fail-safe: "call or write in January" is referred too.
+ALTERNATIVE_WORDS = {"or", "ou", "either", "instead", "plutôt", "otherwise", "sinon", "alternatively", "rather"}
+ALTERNATIVE_REACH = 4
+PERIOD_WORDS = {"month", "months", "week", "weeks", "year", "years", "later", "earlier", "sooner", "after", "before",
+                "spring", "summer", "autumn", "fall", "winter", "birthday", "thousand", "mois", "semaine", "semaines",
+                "an", "ans", "année", "années", "tard", "tôt", "après", "avant", "printemps", "été", "automne", "hiver",
+                "anniversaire", "mille"}
+
+
+def start_alternatives(text):
+    """The phrases in the text that offer an alternative to a date ("or a month later")."""
+    if not text:
+        return []
+    toks = tokens(text)
+    out = []
+    for i, w in enumerate(toks):
+        if w == "soit":
+            k = i + 1
+            while k < len(toks) and toks[k] not in SENTENCE_END and k not in toks.breaks and toks[k] != "soit":
+                k += 1
+            if not (k < len(toks) and toks[k] == "soit"):
+                continue
+        elif w not in ALTERNATIVE_WORDS:
+            continue
+        after = []
+        for k in range(i + 1, min(len(toks), i + 1 + ALTERNATIVE_REACH)):
+            if toks[k] in SENTENCE_END or k in toks.breaks:
+                break
+            after.append(toks[k])
+        if any(x in OTHER_MONTH_WORDS or x in PERIOD_WORDS or any(c.isdigit() for c in x) for x in after):
+            out.append(" ".join([w] + after))
+    return out
 
 
 def yearless_days(toks, months):
@@ -587,6 +644,10 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
             if more:
                 reasons.append(f"the request names more than one date that could be the start (also {', '.join(more)}):"
                                " a person confirms which (plan 8.1)")
+            alt = start_alternatives(text)
+            if alt:
+                reasons.append(f"the request offers an alternative to its start date (\"{alt[0]}\"): a person confirms"
+                               " which (plan 8.1)")
     x = fields or {}
     if not fields:
         return "review", ["the request could not be read"], None

@@ -113,6 +113,16 @@ REFUSED = {
         ("Retire 08/01/2027 (3) August 1", "2027-08-01", "figures between"),
         ("Retire 08/01/2027. August 1.", "2027-08-01", "a sentence end between"),
         ("Retire 08/01/2027 which is my birthday August 1", "2027-08-01", "too many words between"),
+        ("Retire 08/01/2027, that is, namely, August 1", "2027-08-01", "too many words between, all links"),
+        # only linking words may stand between a slash date and its gloss
+        ("Retire 08/01/2027 vs August 1", "2027-08-01", "not a link: vs"),
+        ("Retire 08/01/2027 (anniversary August 1)", "2027-08-01", "not a link: anniversary"),
+        ("Retire 08/01/2027, never August 1", "2027-08-01", "not a link: never"),
+        ("Retire 08/01/2027 unless August 1", "2027-08-01", "not a link: unless"),
+        ("Retire 08/01/2027 — wife's birthday August 1", "2027-08-01", "not a link: wife's birthday"),
+        ("Retire 08/01/2027 and August 1 is my birthday", "2027-08-01", "not a link: and"),
+        ("Retire 08/01/2027, and August 1 for my spouse", "2027-08-01", "not a link: and"),
+        ("Not August 1, 08/01/2027.", "2027-08-01", "a negated gloss before the figures"),
     ],
     "fr": [
         ("Je souhaite prendre ma retraite le 15 juillet 2027.", "2027-07-01", "le 15 n'est pas le 1er"),
@@ -154,6 +164,7 @@ REFUSED = {
         ("Je partirai en juillet ou en août 2027.", "2027-08-01", "un autre mois avant"),
         # des mots près d'une date en chiffres qui n'en sont pas la glose
         ("Retraite le 08/01/2027, pas le 1er août.", "2027-08-01", "une glose niée"),
+        ("Retraite le 08/01/2027 (anniversaire le 1er août)", "2027-08-01", "pas un mot de liaison : anniversaire"),
     ],
 }
 
@@ -171,6 +182,35 @@ TWO_STARTS = [
     ("Please start either July 1st or August 1st, 2027.", "2027-08-01", "2026-12-01"),
     ("Je souhaite partir le 1er juillet ou le 1er août 2027.", "2027-08-01", "2026-12-01"),
     ("Please start on the 1st of July or the 1st of August 2027.", "2027-08-01", "2026-12-01"),
+    # a second start that the date check itself would refuse as a date: still a candidate
+    ("I'd like to retire on 1 July 2027 or December 2027.", "2027-07-01", "2026-12-02"),
+    ("I'd like to retire on Jul 1st, 2027 or Dec 2027, whichever suits.", "2027-07-01", "2026-12-02"),
+    ("Retraite le 1er juillet 2027 ou décembre 2027.", "2027-07-01", "2026-12-02"),
+    ("Either July 2027 or December 2027 would suit me.", "2027-07-01", "2026-12-02"),
+    ("July 2027 or July 2028 would suit me.", "2027-07-01", "2026-12-02"),
+    ("I'd like to retire on 1 July 2027 or 01/12/2027.", "2027-07-01", "2026-12-02"),
+    ("I'd like to retire on 1 July 2027, or after December 2027 if that is better.", "2027-07-01", "2026-12-02"),
+]
+# A start date with an alternative beside it that is not written as a date: a person confirms which.
+ALTERNATIVES = [
+    ("I'd like to retire on 1 July 2027 or a month later.", "2027-07-01"),
+    ("I'd like to retire on 1 July 2027, or the month after.", "2027-07-01"),
+    ("Start my pension in July 2027 or in the autumn.", "2027-07-01"),
+    ("I'd like to retire in July 2027 or September.", "2027-07-01"),
+    ("I'd like to retire on 1 July 2027 (or December if July is too soon).", "2027-07-01"),
+    ("I'd like to retire on 1 July 2027 or on my 62nd birthday.", "2027-07-01"),
+    ("I'd like to retire on 1 July 2027 or 2028.", "2027-07-01"),
+    ("Je souhaite partir le 1er juillet 2027 ou en septembre.", "2027-07-01"),
+    ("Je souhaite partir soit le 1er juillet 2027, soit un mois plus tard.", "2027-07-01"),
+    ("Either 1 July 2027 or a year later would suit me.", "2027-07-01"),
+    ("Please start on 1 July 2027, or instead in the spring.", "2027-07-01"),
+    ("Je préfère le 1er juillet 2027, ou plutôt l'automne.", "2027-07-01"),
+]
+# One start date with "or" or "soit" in the message, no alternative to it: not referred by that rule.
+NO_ALTERNATIVE = [
+    ("Je souhaite prendre ma retraite le 1er juillet 2027, soit dans sept mois.", "2027-07-01"),
+    ("Please start my pension on 1 July 2027. Call or write if anything is missing.", "2027-07-01"),
+    ("Please start my pension on 1 July 2027. I have no spouse or children.", "2027-07-01"),
 ]
 # One start date with birth dates and a gloss beside it: no second start.
 ONE_START = [
@@ -229,6 +269,33 @@ class TwoStartDates(unittest.TestCase):
         with mock.patch.object(calc, "yearless_days", lambda toks, months: []):
             self.assertEqual(calc.other_start_dates(text, iso, calc.date.fromisoformat(day)), [])
 
+    def test_collected_more_loosely_than_written(self):
+        """A second start is collected even in a form the date check refuses as a date: here "December 2027" with
+        another month near it. The rule refers on doubt."""
+        text, iso, day = "I'd like to retire on 1 July 2027 or December 2027.", "2027-07-01", "2026-12-02"
+        self.assertFalse(calc.written(text, "2027-12-01"))
+        self.assertIn("2027-12-01", calc.other_start_dates(text, iso, calc.date.fromisoformat(day)))
+
+    def test_an_alternative_routes(self):
+        for text, iso in ALTERNATIVES:
+            fields = {"request_type": "retirement", "requested_retirement_date": iso}
+            _, reasons, _ = calc.assess(fields, None, calc.date(2026, 12, 2), "email", None, text, (), text)
+            with self.subTest(text=text):
+                self.assertTrue(any("a person confirms which" in r for r in reasons), reasons)
+
+    def test_no_alternative_alone(self):
+        for text, iso in NO_ALTERNATIVE:
+            fields = {"request_type": "retirement", "requested_retirement_date": iso}
+            _, reasons, _ = calc.assess(fields, None, calc.date(2026, 12, 2), "email", None, text, (), text)
+            with self.subTest(text=text):
+                self.assertFalse(any("a person confirms which" in r for r in reasons), reasons)
+
+    def test_the_alternative_part_alone(self):
+        text = "I'd like to retire on 1 July 2027 or a month later."
+        self.assertTrue(calc.start_alternatives(text))
+        with mock.patch.object(calc, "ALTERNATIVE_WORDS", set()):
+            self.assertEqual(calc.start_alternatives(text), [])
+
     def test_one_start_alone(self):
         for text, iso, day in ONE_START:
             with self.subTest(text=text):
@@ -279,12 +346,6 @@ def _both_readings(toks, i):
     return out
 
 
-def _gap_with_figures(toks, a, b):
-    between = toks[a:b]
-    return (len(between) <= calc.GLOSS_GAP and not any(w in calc.SENTENCE_END for w in between)
-            and not any(k in toks.breaks for k in range(a, b + 1)))
-
-
 def _both_glossed(g, day_first, month_first, _pick=getattr(calc, "pick_reading", None)):
     both = [r for r in (day_first, month_first) if r in g]
     return both if len(both) == 2 else _pick(g, day_first, month_first)
@@ -304,7 +365,7 @@ MUTANTS = [
      ("Je suis né le vingt-huit janvier 2027.", "2027-01-08")),
     ("no number boundary (year)", {"continues_number": lambda toks, i: False},
      ("Je souhaite prendre ma retraite le premier octobre deux mille vingt-sept.", "2020-10-01")),
-    ("a gloss anywhere in the text", {"GLOSS_GAP": 1000, "SENTENCE_END": set()},
+    ("a gloss anywhere in the text", {"GLOSS_GAP": 1000, "links_only": lambda between: True},
      ("Start date 08/01/2027. My birthday is August 1st.", "2027-08-01")),
     ("a slash date read both ways", {"slash_readings": _both_readings},
      ("I would like to retire on 08/01/2027.", "2027-08-01")),
@@ -321,16 +382,14 @@ MUTANTS = [
      ("I would like to retire sometime in July or August 2027.", "2027-08-01")),
     ("no weekday or qualifier before a month alone", {"NOT_THE_FIRST": set()},
      ("Mon dernier jour au travail a été le premier vendredi de juillet 2026.", "2026-07-01")),
-    ("a sentence end in a gloss's gap", {"SENTENCE_END": set()},
-     ("Retire 08/01/2027. August 1.", "2027-08-01")),
+    ("any word in a gloss's gap", {"links_only": lambda between: True},
+     ("Retire 08/01/2027 vs August 1", "2027-08-01")),
     ("a longer gloss gap", {"GLOSS_GAP": 10},
-     ("Retire 08/01/2027 which is my birthday August 1", "2027-08-01")),
+     ("Retire 08/01/2027, that is, namely, August 1", "2027-08-01")),
     ("a line break in a gloss's gap", {"line_break_between": lambda t, a, b: False},
      ("Retirement date 08/01/2027\nAugust 1 is my birthday", "2027-08-01")),
-    ("figures in a gloss's gap", {"gap_ok": _gap_with_figures},
-     ("Retire 08/01/2027 (3) August 1", "2027-08-01")),
-    ("a negated gloss", {"NOT_A_GLOSS": set()},
-     ("Retire 08/01/2027, not August 1.", "2027-08-01")),
+    ("a negated gloss before the figures", {"NOT_A_GLOSS": set()},
+     ("Not August 1, 08/01/2027.", "2027-08-01")),
     ("a gloss's year unchecked", {"gloss_year": lambda toks, k: None},
      ("Retire 08/01/2027 (August 1, 2026).", "2027-08-01")),
     ("glosses of both readings accept both", {"pick_reading": _both_glossed},

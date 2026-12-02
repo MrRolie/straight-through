@@ -3,7 +3,7 @@
  "split": "hard_dates",
  "cases": 60,
  "dates_read": 118,
- "calc_sha256": "af0515ee3f98dd733441042da15d5fd08b7c4219bf7d74e224ec00cd6e8a3eb2",
+ "calc_sha256": "6307e30faa4a0acde326d1b47fa13648f6717091821ae55adc70ff577eb014c3",
  "flagged": {
   "before": 96,
   "now": 8
@@ -41,6 +41,7 @@
    "2027-11-01"
   ]
  },
+ "alternatives": {},
  "rows": [
   {
    "id": "0001",
@@ -50,6 +51,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "retirement date 2027-10-11 is not the first of a month (plan 8.2)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -77,6 +82,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "retirement date 2027-01-12 is not the first of a month (plan 8.2)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -106,6 +115,10 @@
    "other_start_dates": [
     "2027-10-01"
    ],
+   "alternatives": [],
+   "other_reasons": [
+    "retirement date 2027-01-10 is not the first of a month (plan 8.2)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -133,6 +146,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -160,6 +175,11 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "retirement date 2026-01-01 is not after the request date 2026-12-01",
+    "Supplemental Pension Plans Act s. 72 check could not run (Unavailable: no published bond yields for 2025-12 or earlier)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -187,6 +207,11 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "retirement date 2027-01-06 is not the first of a month (plan 8.2)",
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -214,6 +239,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "no valid retirement date stated (plan 8.1)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -241,6 +270,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -268,6 +299,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "date of birth 1971-12-14 does not match the record (plan 8.3)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -295,6 +330,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "retirement date 2027-05-04 is not the first of a month (plan 8.2)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -324,6 +363,8 @@
    "other_start_dates": [
     "2027-01-08"
    ],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -351,6 +392,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -378,6 +421,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "retirement date 2027-01-02 is not the first of a month (plan 8.2)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -405,6 +452,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -432,6 +481,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -459,6 +510,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -486,6 +539,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -515,6 +570,11 @@
    "other_start_dates": [
     "2027-10-01"
    ],
+   "alternatives": [],
+   "other_reasons": [
+    "date of birth 1967-03-19 does not match the record (plan 8.3)",
+    "retirement date 2027-01-10 is not the first of a month (plan 8.2)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -542,6 +602,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -569,6 +631,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "retirement date 2027-01-05 is not the first of a month (plan 8.2)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -596,6 +662,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -623,6 +691,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -650,6 +720,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "date of birth 1971-04-19 does not match the record (plan 8.3)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -677,6 +751,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -704,6 +780,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "retirement date 2027-08-27 is not the first of a month (plan 8.2)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -731,6 +811,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -760,6 +842,10 @@
    "other_start_dates": [
     "2027-11-01"
    ],
+   "alternatives": [],
+   "other_reasons": [
+    "retirement date 2027-01-11 is not the first of a month (plan 8.2)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -787,6 +873,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -814,6 +902,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -841,6 +931,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "date of birth 1964-09-17 does not match the record (plan 8.3)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -868,6 +962,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -895,6 +991,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -922,6 +1020,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -949,6 +1049,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -976,6 +1078,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "date of birth 1968-07-05 does not match the record (plan 8.3)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1003,6 +1109,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1030,6 +1138,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "no valid retirement date stated (plan 8.1)"
+   ],
    "dates": [
     {
      "field": "date_of_birth",
@@ -1049,6 +1161,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "retirement date 2027-08-24 is not the first of a month (plan 8.2)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1076,6 +1192,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1103,6 +1221,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1130,6 +1250,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1157,6 +1279,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1184,6 +1308,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1211,6 +1337,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1238,6 +1366,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "date of birth 1970-09-09 does not match the record (plan 8.3)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1265,6 +1397,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1292,6 +1426,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1319,6 +1455,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1346,6 +1484,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1373,6 +1513,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1400,6 +1542,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "no valid retirement date stated (plan 8.1)"
+   ],
    "dates": [
     {
      "field": "date_of_birth",
@@ -1419,6 +1565,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1446,6 +1594,11 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "date of birth 1968-05-11 does not match the record (plan 8.3)",
+    "retirement date 2027-01-11 is not the first of a month (plan 8.2)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1473,6 +1626,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1500,6 +1655,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1527,6 +1684,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1554,6 +1713,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1581,6 +1742,8 @@
    "before": "clean",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1608,6 +1771,10 @@
    "before": "review",
    "now": "review",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [
+    "retirement date 2027-03-23 is not the first of a month (plan 8.2)"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1635,6 +1802,8 @@
    "before": "review",
    "now": "clean",
    "other_start_dates": [],
+   "alternatives": [],
+   "other_reasons": [],
    "dates": [
     {
      "field": "requested_retirement_date",

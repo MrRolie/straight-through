@@ -230,17 +230,22 @@ wording, new questions, hard dates, instructions to the system), 115 routed (run
    the year pass as the 1st, took negated or next-line words as a slash date's gloss, and completed a member "torn
    between Jul 1st, 2027 and 1 December 2027" on either date. The check now adds a day window around a month alone
    (three tokens before, five after the year, within its sentence, plus weekdays and "mid", "end", "after" and the
-   like, or another month just before it), reads a gloss only on the same line and after no negation, alternative
-   or birth, looks for dates in the member's unquoted lines, and refers a retirement request naming more than one
-   start date after its own day, or a day and month with no year besides the one read (plan 8.1: the member states
-   the date; the referral is the project's rule). 83 refused and 38 accepted rows; 20 mutants. The run's readings
+   like, or another month just before it), reads a gloss only on the same line and across linking words only
+   ("(", ",", "i.e.", "soit le", "that is"), looks for dates in the member's unquoted lines, and refers a retirement
+   request with a second possible start: a date after its own day collected more loosely than the check accepts one,
+   a day and month with no year besides the one read, or "or", "ou", "either", "soit ... soit" followed by a month,
+   a year, a figure or a period (plan 8.1: the member states the date; the referral is the project's rule, and it
+   refers on doubt: README, Limits, gives its cost). A third review found the first form of that rule blind to a
+   second start the check itself refuses ("1 July 2027 or December 2027") and to alternatives not written as dates
+   ("or a month later"), and the gloss rule a deny-list ("08/01/2027 vs August 1" passed); both now close.
+   93 refused and 38 accepted rows; 19 mutants. The run's readings
    judged again by the final check give the same routes. On the reruns of the five earlier sets, no date changed
    flag and no route changed. **The blind set, judged with its labels** (its recorded readings, no model call; it
    has now served to tune the check and is no longer held out; its labels and database live on a spike branch and
    in a scratch copy, not in this tree, so these counts cannot be reproduced from it): of the 100 emailed
    requests needing a person, 0 are routed clean by the final check, as by the old one; clean ones routed clean
-   go from 3 to 9 of 11 and from 2 to 3 of 3. One clean request is referred by the start-date rule: the member
-   changed their mind ("Aug 1st, 2027, but please make it 1 July 2027 instead"). Not measured: members' real prose.
+   go from 3 to 9 of 11 and from 2 to 3 of 3. One clean request is referred by the start-date rule alone: the
+   member changed their mind ("Aug 1st, 2027, but please make it 1 July 2027 instead"). Not measured: members' real prose.
    Which dates need a person (a month-first slash date with nothing beside it, a date described instead of
    written) is the project's labelling rule, not yet the author's. Open: a day further from a month alone, a
    qualifier not on the list, a signature's date.

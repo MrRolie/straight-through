@@ -107,9 +107,9 @@ How to read the table:
   2027, on the 15th"), that words beside a slash date counted as its meaning when negated or on another line, and
   that a request naming two possible start dates went through on either. The check now also refuses a month alone
   with another day within three tokens before it or five after its year in its sentence, another month, a weekday, "mid",
-  "end", "after" just before it; reads a gloss only on the same line and not after a negation, an alternative or a
-  birth; refers a retirement request naming more than one start date after its own day (plan 8.1); and looks for
-  dates in the lines the member did not quote. The `date-check-` pages judge every run with the final check: no
+  "end", "after" just before it; reads a gloss only on the same line and across linking words only; refers a
+  retirement request with a second possible start date (collected loosely, yearless days included) or an
+  alternative beside it ("or a month later", plan 8.1); and looks for dates in the lines the member did not quote. The `date-check-` pages judge every run with the final check: no
   recorded route changes; hard_dates flags 8 of 118 dates and completes 37 of 40 clean requests, as recorded.
 
 The broken-plan run on heldout7's 27 clean members and dates changes plan 5.3 on both the desk and the separate
