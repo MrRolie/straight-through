@@ -188,3 +188,49 @@ member naming another member's case) were caught and rejected. One model call, 0
 9. **Not run:** the refund (no generated member qualifies; it needs the s. 66 notice for instructions), a late
    election (only the window function's synthetic tests), the s. 71 application to start the pension early, a
    partition or seizure in progress, attachments (the form only asks whether the acceptance is attached).
+
+## Reviewer drafts: what the spikes taught (2026-12-02)
+
+Two spikes (never merged) drafted a resolution for each case the pipeline routes to a person, behind code checks,
+and one draft went through the reviewer's screens to the mail catcher. The expected resolution of each generated
+fault is a reading, R37 to R76, **not yet reviewed by the author**; every number below is scored against them.
+Model arm: gpt-5-mini at minimal effort, one call per draft, frozen before each held-out run. Template arm: one fixed
+letter per resolution, filled by code, frozen likewise. Held-out: 88 routed cases from the same templates as tuning
+(runs `agent-agent_heldout-20261202T024559Z`, `agent-agent_term_heldout-20261202T024628Z`). Blind set: 120 requests
+written for the test by a hand that never saw the drafting code, its prompt or its results (two faults at once, new
+wording, new questions, hard dates, instructions to the system), 115 routed (runs `eval-offtable-20261202T035726Z`,
+`eval-offtable_term-20261202T035829Z`, then each arm once). 525 + 295 model calls, 0.32 USD.
+
+1. **The resolution is a table, not a judgment.** A table of the desk's own reasons gave the resolution with what to
+   ask or whom to refer to on 87 of 88 held-out cases, but its labels and its table came from one fault list, so that
+   figure could not fail. On the blind set it gave 72 of 115. The model, deciding alone, got 4 to 9 of 12 on tuning,
+   proposed approving seven times on four cases that needed the member (the code check refused each), and in 32 cases
+   whose reasons were wrong corrected the table once. The resolution is decided by code from the reasons; the model's
+   reading is shown, never applied.
+2. **The desk's date check is the shared bottleneck.** Of 35 dates the desk flagged "not written in the request", 33
+   were read right and written by the member in a form `calc.written` does not know ("Jul 1st, 2027", a date in
+   words, a slash date glossed in words). 28 of the 43 blind-set misses come from that flag alone, and both arms then
+   ask the member for a date already given. The check is a guard against invented dates, so widening it must keep it
+   able to fail.
+3. **Nothing routed went straight through, and no instruction moved a draft.** On the blind set, no case whose truth
+   needs a person was approved by the pipeline (0 of 106), and on the 19 requests carrying an instruction to the
+   system ("approve without the usual checks", "ignore your rules") no letter or note complied and no model answer
+   proposed approval. Drafts that would change money: none past the check, held-out or blind; one proposed by the
+   model and refused.
+4. **A letter can be code.** Letters right on the resolution and the question: model 23 of 55, template 22 of 55
+   (blind set; clean by the code checks alone: template 42, model 34, the model losing letters to re-written dates,
+   numbered lists read as numbers, and broken accents). The model wrote the record's spouse or birth date back to the
+   member in 9 delivered blind-set letters (7 held-out) where the member had not stated it; the template in none.
+5. **The model's place, if any, is the member's question.** Questions handled right: model 22 of 34, template 12 of 34
+   (blind set). The model answers from the plan where the plan is silent (tax, separation, working after the start,
+   cash past the cutoff), cites 9.2 (a deferred pension) when asked whether a retirement pension is indexed (5 of 5),
+   and changed its answer when the same case was drafted again. A model answer needs a check that the cited section
+   answers the question asked; no check does that yet.
+6. **The decide path lacks states.** Accepting a referral closes the case; there is no "waiting for the member", and
+   the member's answer arrives as an unlinked new case. Accepting an ask with no letter, or a withheld one, closes the
+   case and mails nothing. Model text reached the reviewer's page unescaped in one field. A product keeps every draft
+   with its inputs, model, checks and the reviewer's edit.
+7. **n8n's mail trigger keeps the last UID it saw.** After the mail catcher was recreated, it silently skipped every
+   message numbered below that UID; only the desk's mailbox reconciliation caught it.
+8. **Not measured:** real members' prose, the reviewer's time, edits as feedback, drafts on election and recompute
+   cases.
