@@ -381,6 +381,18 @@ class WholeCases(unittest.TestCase):
                 self.assertTrue(all(v["ok"] for v in k["straight_through"]["checks"].values()))
                 self.assertEqual(list(k["straight_through"]["checks"]), list(REQUIRED))
 
+    def test_the_old_system_entry_is_the_statements(self):
+        """N4: what the robot writes to the old system (a type T entry: the last day in the date field, the deferred
+        monthly pension as the amount, the form) is what the statement prints, as the separate calculator gives it."""
+        for no in ("VB100303", "VB100387"):
+            route, _, k = self.assess(record(no))
+            self.assertEqual(route, "clean")
+            fig = k["second_calculator"]["figures"]
+            self.assertEqual(k["entry_type"], "T")
+            self.assertEqual(k["entry_date"], fig["termination_date"])
+            self.assertEqual(second.cents(k["monthly"]), second.cents(fig["deferred_monthly"]))
+            self.assertEqual(k["form"], fig["form"])
+
     def test_the_receipt_dated_by_registration_goes_to_the_reviewer(self):
         """H1 of the 2026-12-02 review: a 55th birthday after the last day and before the receipt, so the day received
         moves the printed earliest start; dated by the desk's registration fallback, the case goes to a person."""
@@ -624,19 +636,27 @@ class DeskGate(unittest.TestCase):
         h.do_POST()
         return h.got["status"], h.got["body"]
 
+    NO_RECORD = object()            # a case whose lookup found no record: its member column is empty
+
     def case(self, state, route, k, member_no="VB100303", extracted_no=None, received_from="form", member=None,
-             extracted=None):
+             extracted=None, subject=None):
         con = self.desk.db()
         n = con.execute("SELECT count(*) FROM cases").fetchone()[0]
         cur = con.execute(
-            "INSERT INTO cases (request_id, ref, source, sender, text, received, received_from, state, route, member, "
-            "extracted, calc, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (f"r-{n}", f"ST-{n:016d}", "form", None, "", "2026-12-02", received_from, state, route,
-             json.dumps(member or {"member_no": member_no}),
+            "INSERT INTO cases (request_id, ref, source, sender, subject, text, received, received_from, state, route, "
+            "member, extracted, calc, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (f"r-{n}", f"ST-{n:016d}", "form", None, subject, "", "2026-12-02", received_from, state, route,
+             None if member is self.NO_RECORD else json.dumps(member or {"member_no": member_no}),
              json.dumps(extracted or {"request_type": "termination", "member_no": extracted_no or member_no}),
              json.dumps(k), "2026-12-02T15:00:00Z", "2026-12-02T15:00:00Z"))
         con.commit()
         return cur.lastrowid
+
+    def fresh(self):
+        """A new, empty desk database: no earlier case on anyone."""
+        self.n_fresh = getattr(self, "n_fresh", 0) + 1
+        self.desk.DB = os.path.join(self.tmp.name, f"fresh-{self.n_fresh}.sqlite")
+        self.desk.init()
 
     GOOD = {"kind": "termination",
             "straight_through": {"clean": True, "missing": [], "checks": {n: {"ok": True} for n in REQUIRED}},
@@ -669,30 +689,79 @@ class DeskGate(unittest.TestCase):
         self.assertNotIn(good, rep["clean_without_gate"])
 
     def test_the_members_earlier_cases_in_any_state(self):
-        closed = self.case("closed", "review", {"kind": "termination"}, extracted_no="vb 100303", member={})
+        # the closed case's lookup found no record: only the number the model read, "vb 100303", ties it to the member
+        closed = self.case("closed", "review", {"kind": "termination"}, extracted_no="vb 100303", member=self.NO_RECORD)
+        spaced = self.case("in_review", "review", {"kind": "termination"}, member={"member_no": " Vb100303"},
+                           extracted_no="VB 100 303")
         sent = self.case("sent", "clean", {"kind": "election"}, member_no="VB100303")
         other = self.case("sent", "clean", {"kind": "termination"}, member_no="VB100999")
         new = self.case("looked_up", None, {}, member_no="VB100303")
         hist = self.desk.history(self.desk.get(new))
-        self.assertEqual(sorted(h["id"] for h in hist), sorted([closed, sent]))
+        self.assertEqual(sorted(h["id"] for h in hist), sorted([closed, spaced, sent]))
         self.assertNotIn(other, [h["id"] for h in hist])
+        # the new case's own number read in lower case with a space finds them too
+        self.desk.update(new, member=None, extracted={"request_type": "termination", "member_no": "vb 100303"}).commit()
+        self.assertEqual(sorted(h["id"] for h in self.desk.history(self.desk.get(new))), sorted([closed, spaced, sent]))
 
     @unittest.skipUnless(WORKBOOK, "the CIA workbook is absent")
-    def test_the_desk_passes_the_receipt_basis(self):
+    def test_the_desk_passes_the_receipt_basis_and_the_subject(self):
         m = record("VB100303")
         x = dict(fields(m), language="en")
         seen = {}
         real = straight.decide
 
         def spy(f):
-            seen.update(receipt=f["receipt"], history=f["history"])
+            seen.update(receipt=f["receipt"], history=f["history"], subject=f["subject"])
             return real(f)
-        for basis, route in (("form", "clean"), ("registration", "review")):
-            cid = self.case("looked_up", None, None, received_from=basis, member=m, extracted=x)
+        for basis, subject, route, missing in (("form", "Termination", "clean", []),
+                                               ("registration", "Termination", "review", ["receipt_dated"]),
+                                               ("form", "My statement?", "review", ["no_question"])):
+            self.fresh()                                   # no earlier case on the member
+            cid = self.case("looked_up", None, None, received_from=basis, member=m, extracted=x, subject=subject)
             with mock.patch.object(straight, "decide", spy):
                 got = self.desk.assess_case(self.desk.get(cid))
-            self.assertEqual(seen["receipt"]["basis"], basis)
-            self.assertEqual(got[0], route, basis)
+            self.assertEqual((seen["receipt"]["basis"], seen["subject"], seen["history"]), (basis, subject, []))
+            self.assertEqual((got[0], got[2]["straight_through"]["missing"]), (route, missing), (basis, subject))
+
+    @unittest.skipUnless(WORKBOOK, "the CIA workbook is absent")
+    def test_a_case_registered_during_the_check_is_seen(self):
+        """N3: the check runs outside the lock; a case on the same member registered while the separate calculator
+        runs must still stop this one (the result is checked again under the lock)."""
+        m = record("VB100303")
+        cid = self.case("looked_up", None, None, member=m, extracted=dict(fields(m), language="en"))
+        calls, real = [], second.run
+
+        def meanwhile(*a, **kw):
+            calls.append(1)
+            if len(calls) == 1:
+                self.case("read", None, {}, member=self.NO_RECORD, extracted_no="VB100303")
+            return real(*a, **kw)
+        with mock.patch.object(second, "run", meanwhile):
+            status, body = self.post(f"/cases/{cid}/assess", {})
+        self.assertEqual(status, 200, body)
+        self.assertEqual(len(calls), 2)                             # checked again under the lock
+        c = self.desk.get(cid)
+        self.assertEqual(c["route"], "review")
+        self.assertIn("no_other_case", c["calc"]["straight_through"]["missing"])   # (and a "possible duplicate" reason)
+
+    @unittest.skipUnless(WORKBOOK, "the CIA workbook is absent")
+    def test_a_case_changed_during_the_check_is_checked_again(self):
+        m = record("VB100303")
+        cid = self.case("looked_up", None, None, member=m, extracted=dict(fields(m), language="en"))
+        calls, real = [], second.run
+
+        def meanwhile(*a, **kw):
+            calls.append(1)
+            if len(calls) == 1:                                     # the case is written while it is checked
+                con = self.desk.db()
+                con.execute("UPDATE cases SET updated='2026-12-02T15:00:09Z' WHERE id=?", (cid,))
+                con.commit()
+            return real(*a, **kw)
+        with mock.patch.object(second, "run", meanwhile):
+            status, body = self.post(f"/cases/{cid}/assess", {})
+        self.assertEqual(status, 200, body)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(self.desk.get(cid)["route"], "clean")
 
     @unittest.skipUnless(WORKBOOK, "the CIA workbook is absent")
     def test_the_separate_calculator_runs_outside_the_lock(self):

@@ -175,7 +175,10 @@ NO_DESK_REASON = True
 # after review: every figure of the case's kind must be present on both sides (none skipped), and the statement as it
 # will be mailed (rendered from the stored calculation by the same code that mails it) is read back line by line, each
 # printed figure checked against the separate calculator's, the form against the record's spouse, and the plan's own
-# dated lines against the plan data (printed.py). Agreement cannot catch an error in what both read: README, Limits.
+# dated lines against the plan data (printed.py). The read-back checks the computed figures and the record's dates
+# only; the statement's prose (the form's wording, "a year"/"a month", the deadlines, the name) is pinned only by
+# the golden statements at test time (tests/golden/termination-statement-*). Agreement cannot catch an error in
+# what both read: README, Limits.
 
 # R85 (UNREVIEWED; added 2026-12-02 after review): the day received is dated by the mailbox (an email's INTERNALDATE)
 # or by the form (n8n's submission time), never by the desk's registration fallback; a test run's set clock counts
@@ -185,6 +188,10 @@ CONFIRM_RECEIPT_DATED = True
 
 # R86 (UNREVIEWED; added 2026-12-02 after review): no note from the model. The model is asked for "anything odd
 # (contradictions, corrections in the text)"; with no reviewer, a note would reach nobody, so any note stops the case.
+# Its cost, measured on the 2026-12-02 runs: the model filled `notes` on 34 of 233 terminations, mostly a paraphrase of
+# the stated date; 3 of the 15 emails the labels call clean carried one (all 3 already held by "the member asks").
+# With that prompt fixed, R86 alone would hold back about 1 clean email in 5. The cheaper course is a prompt that fills
+# `notes` only for contradictions and corrections, tuned on a tune split and measured on a new held-out one.
 NO_MODEL_NOTE = True
 
 

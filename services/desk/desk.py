@@ -463,6 +463,13 @@ def assess_case(c):
                        history=history(c), subject=c.get("subject"))
 
 
+def staleness(c):
+    """What a rule check read, to tell whether a result computed outside the lock still holds: the case as stored, and
+    which other cases the member has (any state counts for R82, so their ids suffice)."""
+    return (c["updated"], c["state"], json.dumps(c["member"], sort_keys=True), json.dumps(c["extracted"], sort_keys=True),
+            tuple(h["id"] for h in history(c)))
+
+
 def history(c):
     """The member's other cases on the desk, in any state, closed included (R82: a termination a reviewer rejected to
     answer by hand is closed), by the member number on the record or as read, matched without regard to case or
@@ -1121,10 +1128,12 @@ class H(BaseHTTPRequestHandler):
         early = None
         if step == "assess":
             # The rule check runs the separate calculator in a process of its own (up to its timeout): outside the
-            # lock, so a slow one holds up no other request. It is kept only if the case has not changed since.
+            # lock, so a slow one holds up no other request. It is kept only if nothing it read has changed since:
+            # the case itself, and the member's other cases (R82: a case registered meanwhile must be seen).
             pre = get(cid)
             if pre and pre["state"] in expected(pre, step) and not pre["failed"]:
-                early = ((pre["updated"], pre["state"], pre["member"], pre["extracted"]), assess_case(pre))
+                key = staleness(pre)
+                early = (key, assess_case(pre))
         with LOCK:
             c = get(cid)
             if not c:
@@ -1163,7 +1172,7 @@ class H(BaseHTTPRequestHandler):
                 con = update(cid, member=member, state="looked_up")
                 event(con, cid, "looked_up", {"status": status})
             elif step == "assess":
-                if early and early[0] == (c["updated"], c["state"], c["member"], c["extracted"]):
+                if early and early[0] == staleness(c):
                     route, reasons, k = early[1]
                 else:                                 # the case moved while it was checked: check it again
                     route, reasons, k = assess_case(c)

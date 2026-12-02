@@ -15,6 +15,10 @@ calculator's rate at the precision printed.
 
 Only the statement with a transfer value (a member before the transfer cutoff) is read back: a case past the cutoff
 always carries reasons the old system cannot settle (docs/termination.md section 11) and goes to a person.
+
+What it does not read: the statement's prose (the form's wording, "a year" and "a month", "unreduced", the 90-day and
+other deadlines, the member's name and sex). A template edit there is caught only by the golden statements at test
+time (tests/golden/termination-statement-*.html, byte for byte), not at run time.
 """
 import html as htmlmod
 import re
