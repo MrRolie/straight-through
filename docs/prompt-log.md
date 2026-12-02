@@ -201,5 +201,7 @@ split; the `heldout` split is never used to change it.
   The old-versus-new comparison on each run's recorded readings is `harness/date_check.py` (pages
   `docs/measurements/date-check-<run id>`). After the hard_dates run, an agent review of the check (not the run's
   results) found a month with a year still counted as the 1st when words stood between a day and the month ("the
-  15th day of July 2027"); the check now looks back over such words, and the pages, made with it, show no recorded
+  15th day of July 2027"); the check now looks back over such words. A second review led to a day window around a
+  month alone, stricter glosses, a rule that a retirement request naming more than one possible start date goes to
+  a person, and dates looked for only in unquoted lines. The pages, made with the final check, show no recorded
   route changed.

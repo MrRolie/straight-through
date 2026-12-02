@@ -51,8 +51,14 @@ short videos, six stills and the two statements as mailed.
    the text is read as words, and a date counts only when one unbroken run names its day, month and year, in
    figures, in words or with an abbreviated month, and no number continues the run. It is shaped this way because
    the first version matched substrings and both missed dates written in words and found a 15 July as a 1 July
-   (`docs/problem.md`, "Reviewer drafts", item 2); `tests/test_written.py` is its table, with the loosened copies
-   it must catch. A question
+   (`docs/problem.md`, "Reviewer drafts", item 2). A month with a year stands for its 1st only when no other day is
+   near it (`month_alone`: a look-back over the words that join a day to its month, and a window of a few tokens on
+   both sides); the look-back alone, the first fix, still read "the 15th in July 2027" as 1 July, so the two are
+   kept as separate parts, each with a mutant. Words beside a slash date count as its meaning only on the same line
+   and after no negation or alternative (`glosses`). `assess` looks for dates in the lines the member did not quote
+   (`member_words`) and refers a retirement request naming more than one possible start date
+   (`other_start_dates`), because the check finds that a date is written, not whose it is.
+   `tests/test_written.py` is its table, with the loosened copies it must catch. A question
    mark in the member's text, or a second open request for the same member, sends the case to a person. The
    Income Tax Regulations s. 8504 limit applies to the unreduced pension, before the early-retirement reduction.
    Plan 5.3 counts complete months to the earlier of the 62nd birthday and the 85-point date (the author's

@@ -237,7 +237,12 @@ birth, a slash date written month first with nothing beside it (08/01/2027 is 1 
 member describes instead of writing ("the first of the month after I turn 62"); the last two are the project's
 labelling rules, not yet ruled on by the author. The set was generated after the
 desk's date check was frozen, with the generator's own words for numbers and months, and run once:
-[eval-hard_dates-20261202T043855Z](docs/measurements/eval-hard_dates-20261202T043855Z.md).
+[eval-hard_dates-20261202T043855Z](docs/measurements/eval-hard_dates-20261202T043855Z.md). **The check changed
+after this run**, twice, from agent reviews of the check rather than from the run's results: a day near a month
+with a year now stops the month counting as the 1st, words beside a slash date do not count as its meaning when
+negated, offered as an alternative or on another line, a retirement request that names more than one possible start
+date goes to a person, and dates are looked for only in lines the member did not quote. The run's recorded readings
+judged again by the final check give the same routes as the table below: no recorded route changes.
 
 | Result | Count |
 |---|---|
@@ -261,8 +266,9 @@ check's refusals rest mainly on its unit tests. The check and this set were writ
 shows the check finds the forms it was built for, in wordings it did not see; members' real prose is untested.
 
 The five sets above were run again on version 2.3 (`docs/measurements/history.md`). Judged again by
-`harness/date_check.py`, the check before and after the change flags the same dates on their recorded readings (0
-of 325 dates read; one `date-check-` page per run), so the tables above stand.
+`harness/date_check.py`, the check before and after the change (the final check) flags the same dates on their
+recorded readings (0 of 325 dates read changed flag; no route changed; one `date-check-` page per run), so the tables
+above stand.
 
 ## Production-shaped: what that means here
 
@@ -444,6 +450,14 @@ its regulation: the termination statement item by item, the retirement statement
   1er août"), so such a misread date sends the case to review. A date the member wrote month first with nothing
   beside it passes that check: a date of birth then fails to match the record, a first of the month becomes another
   day and is referred, but 01/06/2027 meant as 6 January would be read as 1 June.
+- **A month with a year is read as its 1st** (plan 8.2) unless something near it says otherwise: a day within three
+  words or marks before the month or five after the year in its sentence, or a weekday, "mid", "end", "last",
+  "after" or "before" just ahead of it. A day further away, or a qualifier not on that list, still lets the month
+  count as the 1st.
+- **The date check finds a date, not whose date it is.** A date written anywhere in the member's unquoted lines
+  passes: a signature's date, or a spouse's date when the member writes no other date that could be the start. A
+  retirement request naming two possible start dates goes to a person, and so does one where the member changed
+  their mind ("Aug 1st, but please make it 1 July instead"), which a reader could have settled.
 - **No actuary.** The value basis rests on the project's readings and on premises with no primary source
   (`docs/legal-checks.md`).
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image

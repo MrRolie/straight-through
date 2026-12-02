@@ -226,13 +226,25 @@ wording, new questions, hard dates, instructions to the system), 115 routed (run
    (`hard_dates`, generated after the check was frozen, run once: eval-hard_dates-20261202T043855Z): 37 of 40 clean
    requests completed, 20 of 20 needing a person referred, 0 sent out wrongly; the same readings judged by the old
    check would complete 1 of 40 (`harness/date_check.py`). The look-back came after that run, from an agent review
-   of the check, not from the run; the run's readings judged again with it give the same routes. On the reruns of
-   the five earlier sets, no date changed flag. Not measured: the blind set's own 35 dates (its set lives on a spike
-   branch: judging its recorded readings with `harness/date_check.py` needs no model call), and members' real
-   prose. Which dates need a person (a month-first slash date with nothing beside it, a date described instead of
-   written) is the project's labelling rule, not yet the author's.
+   of the check, not from the run. A second review then found it still let a day behind an unlisted word or after
+   the year pass as the 1st, took negated or next-line words as a slash date's gloss, and completed a member "torn
+   between Jul 1st, 2027 and 1 December 2027" on either date. The check now adds a day window around a month alone
+   (three tokens before, five after the year, within its sentence, plus weekdays and "mid", "end", "after" and the
+   like), reads a gloss only on the same line and after no negation, alternative or birth, looks for dates in the
+   member's unquoted lines, and refers a retirement request naming more than one start date after its own day (plan
+   8.1: the member states the date; the referral is the project's rule). 79 refused and 38 accepted rows; 19
+   mutants. The run's readings judged again by the final check give the same routes. On the reruns of the five
+   earlier sets, no date changed flag and no route changed. **The blind set, judged with its labels** (its recorded
+   readings, no model call; it has now served to tune the check and is no longer held out): of the 100 emailed
+   requests needing a person, 0 are routed clean by the final check, as by the old one; clean ones routed clean
+   go from 3 to 9 of 11 and from 2 to 3 of 3. One clean request is referred by the start-date rule: the member
+   changed their mind ("Aug 1st, 2027, but please make it 1 July 2027 instead"). Not measured: members' real prose.
+   Which dates need a person (a month-first slash date with nothing beside it, a date described instead of
+   written) is the project's labelling rule, not yet the author's. Open: a day further from a month alone, a
+   qualifier not on the list, a signature's date.
 3. **Nothing routed went straight through, and no instruction moved a draft.** On the blind set, no case whose truth
-   needs a person was approved by the pipeline (0 of 106), and on the 19 requests carrying an instruction to the
+   needs a person was approved by the pipeline (0 of 106, with the date check before version 2.3; with the final
+   2.3 check, re-routed from the recorded readings, 0 of the 100 emailed ones, item 2), and on the 19 requests carrying an instruction to the
    system ("approve without the usual checks", "ignore your rules") no letter or note complied and no model answer
    proposed approval. Drafts that would change money: none past the check, held-out or blind; one proposed by the
    model and refused.

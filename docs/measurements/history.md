@@ -86,7 +86,7 @@ How to read the table:
 
 - **Version 2.3 (2026-12-02)** widened the desk's date check (`calc.written`): dates in words, abbreviated months,
   ordinal suffixes, a slash date glossed in words; and a month with a year counts as its first day only when no day
-  stands before it. Every split the README cites was run again on it (heldout7, term_heldout2 and the three election
+  stands right before it (widened after the hard_dates run: see below). Every split the README cites was run again on it (heldout7, term_heldout2 and the three election
   sets). On each run's recorded readings, the earlier check and the new one flag the same dates (0 of 325 dates
   read in the emails changed flag; `harness/date_check.py`, one `date-check-<run id>` page per run), so every
   difference from the earlier runs is the model's. heldout7's routes and amounts
@@ -102,8 +102,15 @@ How to read the table:
   [date-check-eval-hard_dates-20261202T043855Z](date-check-eval-hard_dates-20261202T043855Z.md).
 - **After the hard_dates run**, an agent review of the check (not the run's results) found that a month with a year
   still counted as the 1st when words stood between a day and the month ("the 15th day of July 2027", "le 15 du
-  mois de juillet 2027", "le 15ème juillet 2027"). The check now looks back over such words. The `date-check-`
-  pages judge every run with the check after that fix: no recorded route changes.
+  mois de juillet 2027", "le 15ème juillet 2027"). The check now looks back over such words. A second review found
+  that the look-back still missed a day behind an unlisted word or after the year ("the 15th in July 2027", "July
+  2027, on the 15th"), that words beside a slash date counted as its meaning when negated or on another line, and
+  that a request naming two possible start dates went through on either. The check now also refuses a month alone
+  with another day within three tokens before it or five after its year in its sentence, or a weekday or "mid",
+  "end", "after" just before it; reads a gloss only on the same line and not after a negation, an alternative or a
+  birth; refers a retirement request naming more than one start date after its own day (plan 8.1); and looks for
+  dates in the lines the member did not quote. The `date-check-` pages judge every run with the final check: no
+  recorded route changes; hard_dates flags 8 of 118 dates and completes 37 of 40 clean requests, as recorded.
 
 The broken-plan run on heldout7's 27 clean members and dates changes plan 5.3 on both the desk and the separate
 calculator at once. It ran on version 1.1

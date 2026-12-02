@@ -139,7 +139,10 @@ and the design does not depend on it being right:
 - every date it reads must be written in the request (the date grounding check): one unbroken run of words names
   its day, month and year, in figures, in words or with an abbreviated month, and no number continues that run. A
   slash date counts as written only in its day-first reading unless words beside it name the other ("08/01/2027,
-  soit le 1er août"), so a month-first reading of 05/06/2027 alone is not found and the case goes to review;
+  soit le 1er août"), so a month-first reading of 05/06/2027 alone is not found and the case goes to review. Words
+  beside it that are negated, offered as an alternative, given as a birth or on another line are not its meaning. A
+  month with a year is its 1st only with no other day near it. Dates are looked for in the lines the member did not
+  quote, and a retirement request naming more than one possible start date goes to a person (plan 8.1);
 - a question mark in the member's text sends the case to review, whatever the model read;
 - its reading of the message's language is not used: statements use the language on the member's record.
 
@@ -417,7 +420,12 @@ touch and 20 of 20 that need a person went to review; the 37 pensions equal the 
 same readings judged again by the check before version 2.3 would complete 1 of the 40
 ([date-check-eval-hard_dates-20261202T043855Z](measurements/date-check-eval-hard_dates-20261202T043855Z.md)). The
 3 clean ones referred are glossed
-slash dates the model read day first against their gloss. The run's page is marked not trusted because one s. 72
+slash dates the model read day first against their gloss. The check changed after this run, twice, from agent
+reviews of the check, not from the run (a day near a month alone, glosses that are not glosses, two possible start
+dates, quoted lines; README, "Dates written the hard way"); the run's 118 recorded readings judged again by the final
+check give the same routes: 8 dates flagged, 37 of 40 clean completed, 20 of 20 referred, none sent out wrongly. The
+4 requests in it that name more than one possible start date were already referred (3 of them are the misread
+glossed dates, whose gloss names the other). The run's page is marked not trusted because one s. 72
 check could not run, on a request already referred (the model computed a past date from "the first of the month
 after I turn 62"). On the reruns of `heldout7` and `term_heldout2` on version 2.3 the check flags the same dates as
 the earlier one would (`docs/measurements/history.md`).
@@ -445,6 +453,8 @@ the earlier one would (`docs/measurements/history.md`).
 - **A simulated old system.** The robot drives screens this project wrote. A real system's screen changes, access
   rules and rate limits are untested.
 - **Generated requests and members.** No real request, member or system was involved.
+- **The date check finds a date, not whose date it is,** and reads a month with a year as its 1st unless a day or a
+  listed qualifier stands near it (README, "Limits").
 - **One model, one worker.** Only `gpt-5-nano` with minimal reasoning was run, and n8n ran one worker.
 - **No actuary.** The value basis rests on the project's readings, some marked unverified, and on premises listed
   in section 8.
