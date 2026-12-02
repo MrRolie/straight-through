@@ -232,8 +232,17 @@ split; the `heldout` split is never used to change it.
     mon relevé de cessation.") and one fragment the model wrote ("relevé de fin de participation"); 3 of the 6 also
     carry another stop. The four wordings of the earlier splits, read as a question 6 times, cleared 6 of 6. In 0031
     the member's French wording, outside the forms, was read as "Send me my statement" and cleared: the rule judges
-    the model's text, not the member's (README, Limits). No form was widened after. The tune figures above come from
+    the model's text, not the member's (fixed below). No form was widened after. The tune figures above come from
     scripts and readings kept outside this tree.
   - Regressions on the frozen desk, same stack: `eval-heldout7-20261202T083602Z` (same route and question reasons as
     051631Z on 60 of 60) and `eval-elect_heldout-20261202T083710Z` (routes the same as 044256Z; 6 answers differ in a
     question reason, the model's own variation, since neither prompt changed and the rule cleared no reading there).
+  - The stricter rule, after the run (the seat's ruling, from case 0031, not from a count): the reading is cleared
+    only when the model's text is a listed form AND the member's own unquoted words (subject and body, or the comment
+    box) hold a listed form of the request, with no "?" and no other sentence carrying an asking word
+    (`calc.member_asks_only_for_statement`, `calc.ASKING_WORDS`, a deny-list that can only add stops). Its tests were
+    written first and failed on the rule as run (`tests/test_statement_ask.py`, `Grounded`, the 0031 paraphrase both
+    ways). Narrower, so re-judged offline on the recorded readings, not run: on `term_ask`, 7 of the 8 readings
+    cleared as run are still cleared, 0031 is not (held by a note anyway), so clean sent stays 22 of 32, needing a
+    person sent 0 of 28; on `heldout7` 083602Z and `elect_heldout` 083710Z the rule as run cleared no reading, and the
+    stricter one clears none either. No list was widened ("what I am entitled to", "my options" stay questions).

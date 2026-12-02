@@ -199,6 +199,17 @@ clear one, not that the model never misses one. The same session wrote the forms
 `heldout7` and `elect_heldout`, run again on this desk, route as their last runs did
 (`docs/measurements/history.md`); the rule cleared no reading in either.
 
+**The stricter rule (after the run; re-judged, not run).** The table measured the rule as frozen, which looked only at
+the model's text. In one case (0031) the member wrote "Pourriez-vous m'envoyer mon relevé.", a wording outside the
+forms, and the model wrote "Send me my statement", inside them: the rule cleared the model's paraphrase. A paraphrase
+could as well drop "and the transfer forms", so the desk now clears the reading only when the member's own unquoted
+words also hold a listed form of the request and no other sentence of theirs asks for anything (any "?", or a word on
+a fixed list of asking words, keeps the question; `calc.member_asks_only_for_statement`). It can only add stops, so
+the same run's recorded readings were judged again with it, with no model call (the "now" columns of the
+`r81-check-` page): 7 of the 8 readings cleared as run are still cleared, each on the member's own words; 0031 is not,
+and was held back by a model note anyway, so clean sent stays 22 of 32 and needing a person sent stays 0 of 28. On
+`heldout7` and `elect_heldout` the rule as run cleared nothing, so the stricter one changes nothing there.
+
 **Answers to the termination statement: `elect_heldout`**, 60 answers by email (version 2.2, 2026-12-01): 14 to
 transfer, 4 to transfer with no destination named, 1 whose institution's acceptance will follow, 14 to keep the
 deferred pension, 2 refunds, 6 with a question, 14 undecided, and 5 that quote no reference; 29 in English, 31 in
@@ -605,15 +616,13 @@ its regulation: the termination statement item by item, the retirement statement
   written without a "?" and read as neither would go out. Every question built into `term_heldout3` carried a "?",
   so its 0 of 47 says nothing about the model catching one without; the unit tests rewrite those questions without
   one and pin both outcomes. `term_ask` wrote 22 without a "?", and the model read each as a question. Since version
-  2.5 a reading that only asks for the statement is cleared (fixed forms, whole text only): a member who asks for the
-  statement and slips a question in that the model leaves out of its reading would now go out, where before the
-  request itself stopped the case by accident.
-- **The statement rule judges the model's words, not the member's.** It reads `member_questions` as the model wrote
-  it. In `term_ask` 0031 the member wrote, in French, "Pourriez-vous m'envoyer mon relevé." (a wording outside the
-  forms); the model wrote "Send me my statement", which the forms list, and the reading was cleared. That case asked
-  nothing more, so clearing it was right, but the same shortening could drop "and the transfer forms" from a request
-  and the rest would be cleared. A stricter shape, not built: clear only a reading that is also found in the
-  member's own words.
+  2.5 a reading that only asks for the statement is cleared, but only when the member's own words are that request
+  and nothing else of theirs asks: what a member slips in must then be a question written without a "?" and without
+  any word on the asking list ("please", "tell", "would like", "aimerais", "dites" and the like), and be left out of
+  the model's reading, to go out.
+- **The asking-word list is a deny-list.** It can only add stops, and each new wording it lacks is a way past it
+  (above). It was written in the same session as `term_ask`'s wordings, after the run, from the shape of that one
+  case (0031), and has not been measured on a set written after it.
 - **A broad stop on the model's notes (R86).** The model filled its `notes` field on 34 of 233 terminations, mostly
   restating the date. Any note stops a termination; with "send me my statement" no longer a question (version 2.5),
   a note alone held back 1 of `term_ask`'s 32 clean requests ("No contradictions detected."), and a note stood beside

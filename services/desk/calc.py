@@ -718,14 +718,50 @@ def statement_ask(text):
     return STATEMENT_ASK.fullmatch(t) is not None
 
 
-def asks_a_question(fields):
+# The member's own words must carry the request too (the seat's rule, 2026-12-02): the model's text alone is a
+# paraphrase, and on term_ask it turned a wording outside the forms ("Pourriez-vous m'envoyer mon relevé.") into one
+# inside them ("Send me my statement"); the same shortening could drop "and the transfer forms". So the member's
+# unquoted text must hold a sentence that is a listed form of the request, and no other sentence may carry a word that
+# asks for something (the list below: a deny-list, so it can only add stops). A "?" anywhere keeps the question.
+ASKING_WORDS = re.compile(
+    r"\b(?:please|kindly|send|mail|e-?mail|forward|tell|let\s+me\s+know|would\s+like|wish|want|wonder|could|can|"
+    r"ask|request|also|need|advise|confirm|explain|call|contact|"
+    r"veuillez|merci\s+de|envoyer|envoyez|faites|parvenir|dites|indiquez|indiquer|aimerais|voudrais|souhaite|"
+    r"souhaiterais|pourriez|pouvez|puis|demande|aussi|savoir|appeler|confirmer|expliquer|besoin)\b")
+
+
+def member_asks_only_for_statement(said):
+    """True only when what the member wrote (`said`: the subject and the body, or the form's comment box), in its
+    unquoted lines, holds a listed wording of the request for the statement and nothing else that asks."""
+    if not said or not isinstance(said, str) or "?" in said:
+        return False
+    t = unicodedata.normalize("NFC", member_words(said)).replace("’", "'").replace(" ", " ")
+    asks, rest = 0, []
+    for s in re.split(r"[.!;]+|\n\s*\n", t):           # sentences; a wrapped line stays in its sentence
+        if not s.strip():
+            continue
+        if statement_ask(s):
+            asks += 1
+        else:
+            rest.append(" ".join(s.lower().split()))
+    return asks >= 1 and not any(ASKING_WORDS.search(s) for s in rest)
+
+
+def said_by_member(subject, free_text):
+    """What the member wrote, as the question checks read it: the email's subject and body, or the comment box."""
+    return "\n".join(x for x in (subject, free_text) if x) or None
+
+
+def asks_a_question(fields, said=None):
     """The member asks something a person must answer: the model read a question, other than a termination's request
-    for the statement the desk drafts anyway (`statement_ask`, R81 as amended)."""
+    for the statement the desk drafts anyway: the model's whole text a listed form (`statement_ask`) AND the member's
+    own words a listed form with nothing else asked (`member_asks_only_for_statement`; R81 as amended). With no text
+    of the member's to look in, the reading stays a question."""
     q = (fields or {}).get("member_questions")
     if not q:
         return False
     return not (readings.STATEMENT_ASK_IS_NO_QUESTION and (fields or {}).get("request_type") == "termination"
-                and statement_ask(q))
+                and statement_ask(q) and member_asks_only_for_statement(said))
 
 
 def assess(fields, member, received, source, sender, text=None, others=(), free_text=None, election_ctx=None,
@@ -765,7 +801,7 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     kind = x.get("request_type")
     if kind not in ("retirement", "termination", "election", "recompute"):
         reasons.append(f"neither a retirement nor a termination request (read as '{kind}')")
-    if asks_a_question(x):
+    if asks_a_question(x, said=said_by_member(subject, free_text)):
         reasons.append(f"the member asks: {x['member_questions']}")
     elif free_text and "?" in free_text:
         # The model can miss a question (held-out run eval-heldout3-20261125T213307Z): a question mark in

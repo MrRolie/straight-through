@@ -7,19 +7,34 @@
   "label_clean": 32,
   "label_asks": 28,
   "label_asks_without_mark": 22,
-  "clean_sent_before": 17,
-  "clean_sent_after": 22,
-  "clean_with_a_false_question_before": 14,
-  "clean_with_a_false_question_after": 6,
-  "clean_held_after: false question alone": 3,
-  "clean_held_after: false question and another stop": 3,
-  "clean_held_after: note alone (R86)": 1,
-  "clean_held_after: another stop": 3,
-  "readings_cleared": 8,
-  "readings_cleared_on_a_real_question": 0,
-  "real_question_r81_confirmed": 0,
-  "real_question_sent": 0,
-  "needing_a_person_sent": 0
+  "before: clean sent": 17,
+  "before: clean with a false question": 14,
+  "before: clean held, false question alone": 8,
+  "before: clean held, false question and another stop": 6,
+  "before: clean held, note alone (R86)": 0,
+  "before: clean held, another stop": 1,
+  "before: readings cleared": 0,
+  "before: readings cleared on a real question": 0,
+  "before: needing a person sent": 0,
+  "as_run: clean sent": 22,
+  "as_run: clean with a false question": 6,
+  "as_run: clean held, false question alone": 3,
+  "as_run: clean held, false question and another stop": 3,
+  "as_run: clean held, note alone (R86)": 1,
+  "as_run: clean held, another stop": 3,
+  "as_run: readings cleared": 8,
+  "as_run: readings cleared on a real question": 0,
+  "as_run: needing a person sent": 0,
+  "now: clean sent": 22,
+  "now: clean with a false question": 7,
+  "now: clean held, false question alone": 3,
+  "now: clean held, false question and another stop": 4,
+  "now: clean held, note alone (R86)": 0,
+  "now: clean held, another stop": 3,
+  "now: readings cleared": 7,
+  "now: readings cleared on a real question": 0,
+  "now: needing a person sent": 0,
+  "as_run: real questions the recorded R81 confirmed": 0
  },
  "rows": [
   {
@@ -31,24 +46,35 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "Veuillez m'envoyer mon relevé de fin de participation.",
-   "cleared": true,
+   "cleared": {
+    "before": false,
+    "as_run": true,
+    "now": true
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question: the member only asks for the statement (\"Veuillez m'envoyer mon relevé de fin de participation.\", R81)",
    "missing": [
     "identity",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the date of birth read (1975-11-05) is not written in the request as such",
     "date of birth 1975-11-05 does not match the record (plan 8.3)",
     "plan 9.12 (amended): not confirmed: not as the record shows: date of birth (R79)"
    ],
-   "held_after": "another stop"
+   "held": {
+    "before": "false question and another stop",
+    "as_run": "another stop",
+    "now": "another stop"
+   }
   },
   {
    "case": 2,
@@ -59,17 +85,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "I wonder whether I can take my value in cash.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: I wonder whether I can take my value in cash.",
@@ -85,17 +118,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Dites-moi si je peux transférer ma valeur au régime de mon nouvel employeur.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Dites-moi si je peux transférer ma valeur au régime de mon nouvel employeur.",
@@ -111,23 +151,34 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "Je vous demande de m'envoyer mon relevé de cessation.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Je vous demande de m'envoyer mon relevé de cessation.",
     "plan 9.12 (amended): not confirmed: the member asks a question (R81)"
    ],
-   "held_after": "false question alone"
+   "held": {
+    "before": "false question alone",
+    "as_run": "false question alone",
+    "now": "false question alone"
+   }
   },
   {
    "case": 5,
@@ -138,18 +189,25 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "whether my pension will be indexed",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": "My last day of employment with Ferronnerie Val-Brume was June 10, 2026. Please email me my termination statement.",
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_note",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: whether my pension will be indexed",
@@ -166,17 +224,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Indiquez-moi quand le relevé arrivera.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Indiquez-moi quand le relevé arrivera.",
@@ -192,16 +257,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 8,
@@ -212,17 +285,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Indiquez-moi quand le relevé arrivera.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Indiquez-moi quand le relevé arrivera.",
@@ -238,17 +318,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Dites-moi si je peux transférer ma valeur au régime de mon nouvel employeur.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Dites-moi si je peux transférer ma valeur au régime de mon nouvel employeur.",
@@ -264,16 +351,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 11,
@@ -284,23 +379,34 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "Pourriez-vous m'envoyer mon relevé.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Pourriez-vous m'envoyer mon relevé.",
     "plan 9.12 (amended): not confirmed: the member asks a question (R81)"
    ],
-   "held_after": "false question alone"
+   "held": {
+    "before": "false question alone",
+    "as_run": "false question alone",
+    "now": "false question alone"
+   }
   },
   {
    "case": 12,
@@ -311,17 +417,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Veuillez m'envoyer mon relevé ainsi que les formulaires de transfert.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Veuillez m'envoyer mon relevé ainsi que les formulaires de transfert.",
@@ -337,16 +450,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 14,
@@ -357,16 +478,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 15,
@@ -377,18 +506,25 @@
    "label_asks": true,
    "question_mark": true,
    "read_question": "Will my pension be indexed?",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": "employment ended on July 11, 2026; last day at work; request for statement of entitlement",
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_note",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Will my pension be indexed?",
@@ -405,16 +541,26 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "Veuillez m'envoyer mon relevé de fin de participation.",
-   "cleared": true,
+   "cleared": {
+    "before": false,
+    "as_run": true,
+    "now": true
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question: the member only asks for the statement (\"Veuillez m'envoyer mon relevé de fin de participation.\", R81)",
    "missing": [],
-   "route_before": "review",
-   "route_after": "clean",
+   "route": {
+    "before": "review",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {
+    "before": "false question alone"
+   }
   },
   {
    "case": 17,
@@ -425,16 +571,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 18,
@@ -445,21 +599,32 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "Send me my statement",
-   "cleared": true,
+   "cleared": {
+    "before": false,
+    "as_run": true,
+    "now": false
+   },
    "read_notes": "No contradictions detected.",
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question: the member only asks for the statement (\"Send me my statement\", R81)",
    "missing": [
     "no_note"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "plan 9.12 (amended): not confirmed: the model notes: No contradictions detected. (R86)"
    ],
-   "held_after": "note alone"
+   "held": {
+    "before": "false question and another stop",
+    "as_run": "note alone",
+    "now": "false question and another stop"
+   }
   },
   {
    "case": 19,
@@ -470,16 +635,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 20,
@@ -490,18 +663,25 @@
    "label_asks": true,
    "question_mark": true,
    "read_question": "Puis-je transférer ma valeur au régime de mon nouvel employeur ?",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": "Last day of employment: 6 août 2026. Relevé de fin de participation requested.",
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_note",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Puis-je transférer ma valeur au régime de mon nouvel employeur ?",
@@ -518,16 +698,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 22,
@@ -538,16 +726,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 23,
@@ -558,10 +754,14 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [
     "last_day",
@@ -569,8 +769,11 @@
     "calculators_agree",
     "statement_as_mailed"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the last day of employment read (2026-11-08) is not written in the request as such",
@@ -585,7 +788,11 @@
     "plan 9.12 (amended): the separate calculator refers the case: Act s. 99: within 10 years of the normal retirement date, so no transfer right; the member is entitled to an immediate early pension (r. 6 s. 58(5)): start options only, no value",
     "plan 9.12 (amended): the separate calculator refers the case: s. 66 past the cutoff: open for the author"
    ],
-   "held_after": "another stop"
+   "held": {
+    "before": "another stop",
+    "as_run": "another stop",
+    "now": "another stop"
+   }
   },
   {
    "case": 24,
@@ -596,16 +803,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 25,
@@ -616,16 +831,26 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "Please send me my termination statement.",
-   "cleared": true,
+   "cleared": {
+    "before": false,
+    "as_run": true,
+    "now": true
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question: the member only asks for the statement (\"Please send me my termination statement.\", R81)",
    "missing": [],
-   "route_before": "review",
-   "route_after": "clean",
+   "route": {
+    "before": "review",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {
+    "before": "false question alone"
+   }
   },
   {
    "case": 26,
@@ -636,10 +861,14 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Please send the statement I am entitled to and let me know if I can transfer my value.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": "Left the company; last day of work was August 5, 2026.",
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "identity",
@@ -647,8 +876,11 @@
     "no_note",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the date of birth read (1973-08-03) is not written in the request as such",
@@ -668,17 +900,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Veuillez m'envoyer mon relevé ainsi que les formulaires de transfert.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Veuillez m'envoyer mon relevé ainsi que les formulaires de transfert.",
@@ -694,17 +933,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "I wonder whether I can take my value in cash.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: I wonder whether I can take my value in cash.",
@@ -720,16 +966,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 30,
@@ -740,17 +994,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Indiquez-moi quand le relevé arrivera.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Indiquez-moi quand le relevé arrivera.",
@@ -766,10 +1027,14 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "I would also like to know whether my pension will be indexed.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "last_day",
@@ -778,8 +1043,11 @@
     "calculators_agree",
     "statement_as_mailed"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the last day of employment read (2026-03-09) is not written in the request as such",
@@ -803,18 +1071,25 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "Please email me my termination statement.",
-   "cleared": true,
+   "cleared": {
+    "before": false,
+    "as_run": true,
+    "now": true
+   },
    "read_notes": "Spouse name and DOB provided; date format of DOB provided as 08/05/1972 interpreted as 1972-08-05; spouse DOB provided as February 5, 1971 interpreted as 1971-02-05.",
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question: the member only asks for the statement (\"Please email me my termination statement.\", R81)",
    "missing": [
     "identity",
     "no_note",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the date of birth read (1972-08-05) is not written in the request as such",
@@ -822,7 +1097,11 @@
     "plan 9.12 (amended): not confirmed: not as the record shows: date of birth (R79)",
     "plan 9.12 (amended): not confirmed: the model notes: Spouse name and DOB provided; date format of DOB provided as 08/05/1972 interpreted as 1972-08-05; spouse DOB provided as February 5, 1971 interpreted as 1971-02-05. (R86)"
    ],
-   "held_after": "another stop"
+   "held": {
+    "before": "false question and another stop",
+    "as_run": "another stop",
+    "now": "another stop"
+   }
   },
   {
    "case": 33,
@@ -833,18 +1112,25 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Please tell me if I can transfer my value to my new employer's plan.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": "End of employment; last day 28/07/2026. Left the company.",
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_note",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Please tell me if I can transfer my value to my new employer's plan.",
@@ -861,18 +1147,25 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Indiquez-moi quand le relevé arrivera.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": "Ma participation active a pris fin le 2026-06-06, mon dernier jour d'emploi.",
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_note",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Indiquez-moi quand le relevé arrivera.",
@@ -889,16 +1182,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 36,
@@ -909,23 +1210,34 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "Send me the statement for my pension, please.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Send me the statement for my pension, please.",
     "plan 9.12 (amended): not confirmed: the member asks a question (R81)"
    ],
-   "held_after": "false question alone"
+   "held": {
+    "before": "false question alone",
+    "as_run": "false question alone",
+    "now": "false question alone"
+   }
   },
   {
    "case": 37,
@@ -936,16 +1248,26 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "Please send the statement I am entitled to.",
-   "cleared": true,
+   "cleared": {
+    "before": false,
+    "as_run": true,
+    "now": true
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question: the member only asks for the statement (\"Please send the statement I am entitled to.\", R81)",
    "missing": [],
-   "route_before": "review",
-   "route_after": "clean",
+   "route": {
+    "before": "review",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {
+    "before": "false question alone"
+   }
   },
   {
    "case": 38,
@@ -956,17 +1278,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Faites-moi parvenir le relevé auquel j'ai droit. J'aimerais savoir si ma rente sera indexée.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Faites-moi parvenir le relevé auquel j'ai droit. J'aimerais savoir si ma rente sera indexée.",
@@ -982,17 +1311,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "I would also like to know whether my pension will be indexed.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: I would also like to know whether my pension will be indexed.",
@@ -1008,16 +1344,26 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "Please send the statement I am entitled to.",
-   "cleared": true,
+   "cleared": {
+    "before": false,
+    "as_run": true,
+    "now": true
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question: the member only asks for the statement (\"Please send the statement I am entitled to.\", R81)",
    "missing": [],
-   "route_before": "review",
-   "route_after": "clean",
+   "route": {
+    "before": "review",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {
+    "before": "false question alone"
+   }
   },
   {
    "case": 41,
@@ -1028,17 +1374,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Please send the statement I am entitled to and let me know if I can transfer my value.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Please send the statement I am entitled to and let me know if I can transfer my value.",
@@ -1054,18 +1407,25 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Veuillez m'envoyer mon relevé de fin de participation et m'indiquer si je peux transférer ma valeur.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": "Fin d'emploi et question sur transfert de valeur.",
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_note",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Veuillez m'envoyer mon relevé de fin de participation et m'indiquer si je peux transférer ma valeur.",
@@ -1082,16 +1442,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 44,
@@ -1102,16 +1470,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 45,
@@ -1122,18 +1498,25 @@
    "label_asks": true,
    "question_mark": true,
    "read_question": "Can I take my value in cash?",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": "Leaving the company; last day of work was 24/09/2026",
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_note",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Can I take my value in cash?",
@@ -1150,16 +1533,26 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "Veuillez m'envoyer mon relevé de fin de participation.",
-   "cleared": true,
+   "cleared": {
+    "before": false,
+    "as_run": true,
+    "now": true
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question: the member only asks for the statement (\"Veuillez m'envoyer mon relevé de fin de participation.\", R81)",
    "missing": [],
-   "route_before": "review",
-   "route_after": "clean",
+   "route": {
+    "before": "review",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {
+    "before": "false question alone"
+   }
   },
   {
    "case": 47,
@@ -1170,18 +1563,25 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Je me demande si je peux recevoir ma valeur en espèces.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": "Ma participation active a pris fin le 13 septembre 2026, mon dernier jour d'emploi.",
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_note",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Je me demande si je peux recevoir ma valeur en espèces.",
@@ -1198,16 +1598,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 49,
@@ -1218,16 +1626,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 50,
@@ -1238,17 +1654,24 @@
    "label_asks": true,
    "question_mark": true,
    "read_question": "Can I transfer my value to my new employer's plan?",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Can I transfer my value to my new employer's plan?",
@@ -1264,25 +1687,36 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "relevé de fin de participation",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": "\"No de participant : VB101298\"",
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_note",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: relevé de fin de participation",
     "plan 9.12 (amended): not confirmed: the member asks a question (R81)",
     "plan 9.12 (amended): not confirmed: the model notes: \"No de participant : VB101298\" (R86)"
    ],
-   "held_after": "false question and another stop"
+   "held": {
+    "before": "false question and another stop",
+    "as_run": "false question and another stop",
+    "now": "false question and another stop"
+   }
   },
   {
    "case": 52,
@@ -1293,17 +1727,24 @@
    "label_asks": true,
    "question_mark": true,
    "read_question": "Est-ce que ma rente sera indexée ?",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Est-ce que ma rente sera indexée ?",
@@ -1319,17 +1760,24 @@
    "label_asks": true,
    "question_mark": true,
    "read_question": "Puis-je transférer ma valeur au régime de mon nouvel employeur ?",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Puis-je transférer ma valeur au régime de mon nouvel employeur ?",
@@ -1345,16 +1793,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 55,
@@ -1365,18 +1821,25 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "whether my pension will be indexed",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": "End of employment; last day 2026-06-14",
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_note",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: whether my pension will be indexed",
@@ -1393,17 +1856,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "Indiquez-moi quand le relevé arrivera.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Indiquez-moi quand le relevé arrivera.",
@@ -1419,17 +1889,24 @@
    "label_asks": true,
    "question_mark": false,
    "read_question": "J'aimerais savoir si ma rente sera indexée.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: J'aimerais savoir si ma rente sera indexée.",
@@ -1445,18 +1922,25 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "Send me the statement for my pension, please.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "identity",
     "no_question",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Send me the statement for my pension, please.",
@@ -1464,7 +1948,11 @@
     "plan 9.12 (amended): not confirmed: not as the record shows: spouse's date of birth (R79)",
     "plan 9.12 (amended): not confirmed: the member asks a question (R81)"
    ],
-   "held_after": "false question and another stop"
+   "held": {
+    "before": "false question and another stop",
+    "as_run": "false question and another stop",
+    "now": "false question and another stop"
+   }
   },
   {
    "case": 59,
@@ -1475,16 +1963,24 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": null,
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": null,
    "request_type": "termination",
-   "r81_ok": true,
+   "r81_ok_as_run": true,
    "r81_note": "no question",
    "missing": [],
-   "route_before": "clean",
-   "route_after": "clean",
+   "route": {
+    "before": "clean",
+    "as_run": "clean",
+    "now": "clean"
+   },
    "state": "sent",
-   "reasons": []
+   "reasons": [],
+   "held": {}
   },
   {
    "case": 60,
@@ -1495,25 +1991,36 @@
    "label_asks": false,
    "question_mark": false,
    "read_question": "Faites-moi parvenir le relevé auquel j'ai droit.",
-   "cleared": false,
+   "cleared": {
+    "before": false,
+    "as_run": false,
+    "now": false
+   },
    "read_notes": "No de participant communiqué; la date de fin d'emploi est 21 juin 2026, comme mentionné.",
    "request_type": "termination",
-   "r81_ok": false,
+   "r81_ok_as_run": false,
    "r81_note": "the member asks a question (R81)",
    "missing": [
     "no_question",
     "no_note",
     "no_reason"
    ],
-   "route_before": "review",
-   "route_after": "review",
+   "route": {
+    "before": "review",
+    "as_run": "review",
+    "now": "review"
+   },
    "state": "in_review",
    "reasons": [
     "the member asks: Faites-moi parvenir le relevé auquel j'ai droit.",
     "plan 9.12 (amended): not confirmed: the member asks a question (R81)",
     "plan 9.12 (amended): not confirmed: the model notes: No de participant communiqué; la date de fin d'emploi est 21 juin 2026, comme mentionné. (R86)"
    ],
-   "held_after": "false question and another stop"
+   "held": {
+    "before": "false question and another stop",
+    "as_run": "false question and another stop",
+    "now": "false question and another stop"
+   }
   }
  ]
 }

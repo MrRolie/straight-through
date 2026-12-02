@@ -419,8 +419,10 @@ text only asks for the statement, in fixed forms, no longer counts as the member
 UNREVIEWED); the prompt is unchanged. A new held-out set, `term_ask` (60 terminations on members 801 to 1600, each
 clean when confirmed, 28 with a real question, 22 of those without a "?"), generated after the freeze and run once
 ([eval-term_ask-20261202T083338Z](measurements/eval-term_ask-20261202T083338Z.md)): 0 of 28 questions went out; clean
-requests sent went from 17 (the desk before the rule, from the same readings) to 22 of 32. The rule reads the
-model's words, not the member's (README, Limits).
+requests sent went from 17 (the desk before the rule, from the same readings) to 22 of 32. After the run the rule was
+made stricter: the member's own words must also be that request, with nothing else asked, since in one case the model
+had turned a wording outside the forms into one inside them. Re-judged on the run's readings (no model call), the
+counts stand: 22 of 32 clean sent, 0 of 28 questions sent (README, results).
 
 **The broken-plan run** on heldout7's 27 clean members, at f863fc6
 ([mutated-heldout7-20261127T190641Z](measurements/mutated-heldout7-20261127T190641Z.md)): with no reduction,

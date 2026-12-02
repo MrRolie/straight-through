@@ -144,7 +144,8 @@ re-run, which found it by its reference. Both statements were then sent. Five mo
    flag now holds back 5 of the 13 clean requests in `term_heldout3`. Since version 2.5 a reading that only asks for
    the statement, in fixed forms, is not a question: on `term_ask`, clean requests carrying that flag went from 14 to 6
    of 32 and clean requests sent from 17 to 22; the 6 left are wordings the forms do not list; 0 of 28 real questions
-   went out. The rule reads the model's words, not the member's: README, Limits.)
+   went out. Since the stricter rule of the same day, the member's own words must also be that request, with nothing
+   else asked (re-judged on the run's readings: the same 22 sent, 0 needing a person sent).)
 
 **Not built, for the product:** the r. 6 s. 58(5) statement (55 and over); r. 6 s. 58(3); Act ss. 144 to 145.1;
 interest to the payment date and the 9-month recomputation as computed amounts (the statement states the rules
