@@ -3,7 +3,7 @@
  "split": "elect_heldout",
  "cases": 60,
  "dates_read": 52,
- "calc_sha256": "52a83f315d1e16a38996cdd0ca2d5aede9e379c657bde4bfce94b1ab820e0aaf",
+ "calc_sha256": "d7946328792e3413b2326bad9990adbf3beef5e30e9a7f499c2f9141315853eb",
  "flagged": {
   "before": 2,
   "now": 2

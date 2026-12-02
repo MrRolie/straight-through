@@ -472,7 +472,8 @@ its regulation: the termination statement item by item, the retirement statement
   month, a year, a figure or a word of a period ("or a month later", "ou en septembre", "or 2028"). Those words
   fire anywhere in the message, not only beside the start date, so a phone number after "or" ("555-0165 or
   555-0166"), "either 30 or 31 years", "by mail or email within 30 days" or "one or two questions for later" is
-  referred too; the start date itself never counts ("I would rather retire on 1 July 2027" is not referred). An
+  referred too; the start date itself never counts after "rather" or "plutôt" ("I would rather retire on 1 July
+  2027" is not referred), but after "or" it does ("As soon as possible, or 1 July 2027 at the latest" is). An
   alternative in other words, further than four words on, or with "May" is missed ("maybe a month later",
   "failing that, the month after", "or in a couple of months", "or May"): the date sent is then one the member
   offered, not one the member did not write. It refers on doubt, so it also refers single-date mail a reader would

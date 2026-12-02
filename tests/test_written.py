@@ -205,6 +205,19 @@ ALTERNATIVES = [
     ("Either 1 July 2027 or a year later would suit me.", "2027-07-01"),
     ("Please start on 1 July 2027, or instead in the spring.", "2027-07-01"),
     ("Je préfère le 1er juillet 2027, ou plutôt l'automne.", "2027-07-01"),
+    # the other option first, the start date after "or": the start is the second of two options
+    ("As soon as possible, or 1 July 2027 at the latest.", "2027-07-01"),
+    ("I'd like to retire next spring, or on 1 July 2027.", "2027-07-01"),
+    ("Next spring would be ideal, or 1 July 2027.", "2027-07-01"),
+    ("Je souhaite partir à mes 62 ans, ou le 1er juillet 2027.", "2027-07-01"),
+    ("Au printemps, ou sinon le 1er juillet 2027.", "2027-07-01"),
+    ("A month after my birthday, or else 1 July 2027.", "2027-07-01"),
+    ("Please start in 2028, or rather on 1 July 2027.", "2027-07-01"),
+    ("At 62, or alternatively 1 July 2027.", "2027-07-01"),
+    ("In six months or 1 July 2027, whichever comes first.", "2027-07-01"),
+    ("Dans six mois, ou le 1er juillet 2027.", "2027-07-01"),
+    ("Right after my last day, otherwise 1 July 2027.", "2027-07-01"),
+    ("Start me at 62 or 1 July 2027.", "2027-07-01"),
 ]
 # One start date with "or" or "soit" in the message, no alternative to it: not referred by that rule.
 NO_ALTERNATIVE = [
@@ -216,6 +229,9 @@ NO_ALTERNATIVE = [
     ("Je préfère partir plutôt le 1er juillet 2027.", "2027-07-01"),
     # "sept" before a month or a period is the number seven, not September
     ("Je souhaite partir le 1er juillet 2027. Je suis né le sept août 1969.", "2027-07-01"),
+    # "rather ... than": the member chooses the start date
+    ("I would rather retire on 1 July 2027 than in 2028.", "2027-07-01"),
+    ("Rather 1 July 2027 than a year later.", "2027-07-01"),
 ]
 # A month named besides the start date with no day or year of its own: another option, or the date the member
 # now wants. A person confirms which.

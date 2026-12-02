@@ -480,6 +480,7 @@ def day_first(w):
 # same sentence, by a month, a year, a figure or a word of a period. "soit" counts only twice in a sentence (alone it
 # means "that is"). Fail-safe: "call or write in January" is referred too.
 ALTERNATIVE_WORDS = {"or", "ou", "either", "instead", "plutôt", "otherwise", "sinon", "alternatively", "rather"}
+PREFERENCE_WORDS = {"rather", "plutôt"}           # these may name the start date itself as the member's choice
 ALTERNATIVE_REACH = 4
 PERIOD_WORDS = {"month", "months", "week", "weeks", "year", "years", "later", "earlier", "sooner", "after", "before",
                 "spring", "summer", "autumn", "fall", "winter", "birthday", "thousand", "mois", "semaine", "semaines",
@@ -521,8 +522,9 @@ def same_sentence(toks, i):
 
 
 def start_alternatives(text, read_iso=None):
-    """The phrases in the text that offer an alternative to a date ("or a month later"); a phrase whose only cue is
-    the read start date itself is none."""
+    """The phrases in the text that offer an alternative to a date ("or a month later"). After a word of preference
+    ("I would rather retire on 1 July 2027") the start date itself is no cue; after "or", "ou", "otherwise" and the
+    rest it is ("As soon as possible, or 1 July 2027 at the latest": the start is the second of two options)."""
     if not text:
         return []
     toks = tokens(text)
@@ -539,7 +541,8 @@ def start_alternatives(text, read_iso=None):
             if toks[k] in SENTENCE_END or k in toks.breaks:
                 break
             after.append(k)
-        if any(k not in own and (toks[k] in OTHER_MONTH_WORDS or toks[k] in PERIOD_WORDS
+        skip = own if w in PREFERENCE_WORDS else set()
+        if any(k not in skip and (toks[k] in OTHER_MONTH_WORDS or toks[k] in PERIOD_WORDS
                                  or any(c.isdigit() for c in toks[k])) for k in after):
             out.append(" ".join([w] + [toks[k] for k in after]))
     return out

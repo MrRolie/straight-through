@@ -1,6 +1,6 @@
 # Date check before and after version 2.3: eval-elect_ground-20261202T044631Z
 
-The run's recorded readings (split `elect_ground`, 60 email cases), judged again by `harness/date_check.py` with no model call: by the date check as it was before version 2.3 and by `calc.written` as it is now (calc.py sha256 52a83f315d1e). Each case is routed again from its recorded reasons; "now" also applies the rule that a retirement request naming more than one possible start date, offering an alternative to it or naming another month, goes to a person (`calc.other_start_dates`, `calc.start_alternatives`, `calc.bare_months`). A rescore of a recorded run, not a new measurement.
+The run's recorded readings (split `elect_ground`, 60 email cases), judged again by `harness/date_check.py` with no model call: by the date check as it was before version 2.3 and by `calc.written` as it is now (calc.py sha256 d7946328792e). Each case is routed again from its recorded reasons; "now" also applies the rule that a retirement request naming more than one possible start date, offering an alternative to it or naming another month, goes to a person (`calc.other_start_dates`, `calc.start_alternatives`, `calc.bare_months`). A rescore of a recorded run, not a new measurement.
 
 | Measure | Before 2.3 | Now |
 |---|---|---|
