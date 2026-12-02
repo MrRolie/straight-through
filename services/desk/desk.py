@@ -686,16 +686,35 @@ def register_key(records):
         (str(r.get("code")), str(r.get("date")), round(float(r.get("amount") or 0), 2)) for r in records)
 
 
+def same_member(a, b):
+    return bool(a) and str(a).replace(" ", "").upper() == str(b or "").replace(" ", "").upper()
+
+
+def register_now(c, reg):
+    """The register as read again (a list, [] for none), or None: not read, read in part, or not this case's member."""
+    body = (reg or {}).get("body") or {}
+    if not reg or int(reg.get("status") or 0) != 200 or not isinstance(body.get("records"), list):
+        return None
+    if not same_member((c.get("member") or {}).get("member_no"), body.get("member_no")):
+        return None
+    return body["records"]
+
+
 def register_changed(c, reg):
     """A termination's register (F11) read again just before its statement is mailed (`reg`: the robot's status and
-    body, as n8n passes them): None when the read is whole and the same as the one the case was decided on; otherwise
-    the reviewer's reason. A register not read again, or read in part, is a change: "none" is never assumed."""
+    body, as n8n passes them): None when the read is whole, is of the case's own member, and is the same as the one
+    the case was decided on; otherwise the reviewer's reason. A register not read again, read in part, or read for
+    another member is a change: "none" is never assumed."""
     before = (c.get("member") or {}).get("records")
     if not reg or int(reg.get("status") or 0) != 200 or not isinstance((reg.get("body") or {}).get("records"), list):
         why = ((reg or {}).get("body") or {}).get("records_note") or ((reg or {}).get("body") or {}).get("error") \
             or f"status {(reg or {}).get('status')}" if reg else "no second read was made"
         return f"the old system's register (F11) could not be read again in full just before mailing ({why}): the " \
             "statement waits for the reviewer (the author's ruling of 2026-12-02)"
+    want, got = (c.get("member") or {}).get("member_no"), reg["body"].get("member_no")
+    if not same_member(want, got):
+        return f"the old system's register (F11) read again just before mailing is another member's " \
+            f"({got or 'no member number'}), not the case's {want}: the statement waits for the reviewer"
     now = reg["body"]["records"]
     if register_key(now) == register_key(before):
         return None
@@ -703,6 +722,20 @@ def register_changed(c, reg):
     return f"the old system's register (F11), read again just before mailing, differs from the read the case was " \
         f"decided on ({'not read in full' if before is None else len(before)} then, now: {said}): the statement waits " \
         "for the reviewer (the author's ruling of 2026-12-02)"
+
+
+def judged_again(c, reg):
+    """A termination sent back at mailing (register_changed), judged again as at assessment on the register as read
+    now (null when not read whole or not the case's member): its reasons, gate, separate calculator, draft statement and
+    read-back all come from that read, so the reviewer never sees, nor approves, the draft decided before the change.
+    (member, route, reasons, calc); the route is always the reviewer's."""
+    now = register_now(c, reg)
+    body = (reg or {}).get("body") or {}
+    member = dict(c.get("member") or {}, records=now,
+                  records_note=None if now is not None else
+                  (body.get("records_note") or "not read again in full, or not for this member, before mailing"))
+    _, reasons, k = assess_case(dict(c, member=member))
+    return member, "review", reasons, k
 
 
 def reconcile_straight_through():
@@ -1151,6 +1184,12 @@ class H(BaseHTTPRequestHandler):
             c = get(cid)
             return self.redrive(c, force=bool(b.get("resend"))) if c else self.out(404, {"error": "no such case"})
         early = None
+        if step == "mailing":
+            # a termination whose register changed before mailing is judged again: outside the lock, as "assess"
+            pre = get(cid)
+            if pre and pre["state"] in expected(pre, step) and not pre["failed"] and \
+                    (pre.get("calc") or {}).get("kind") == "termination" and register_changed(pre, b.get("register")):
+                early = (staleness(pre), judged_again(pre, b.get("register")))
         if step == "assess":
             # The rule check runs the separate calculator in a process of its own (up to its timeout): outside the
             # lock, so a slow one holds up no other request. It is kept only if nothing it read has changed since:
@@ -1227,17 +1266,15 @@ class H(BaseHTTPRequestHandler):
                 if (c.get("calc") or {}).get("kind") == "termination":
                     why = register_changed(c, b.get("register"))
                     if why:
-                        # nothing is mailed: back to the reviewer with the register as read now; the entry already
-                        # made stands (entered_as), and the error path hands the case to the reviewer's queue
-                        body = (b.get("register") or {}).get("body") or {}
-                        now_read = body.get("records") if isinstance(body.get("records"), list) else None
-                        member = dict(c.get("member") or {}, records=now_read,
-                                      records_note=None if now_read is not None else
-                                      (body.get("records_note") or "not read again in full before mailing"))
-                        k = dict(c["calc"], entered_as=c.get("legacy_no") or c["calc"].get("entered_as"),
+                        # nothing is mailed: back to the reviewer, judged again on the register as read now (new
+                        # reasons, gate, draft and read-back); the entry already made stands (entered_as), and the
+                        # error path hands the case to the reviewer's queue
+                        member, route, reasons, k = early[1] if early and early[0] == staleness(c) else \
+                            judged_again(c, b.get("register"))
+                        k = dict(k, entered_as=c.get("legacy_no") or c["calc"].get("entered_as"),
                                  sent_back_by=c.get("execution_id"))
-                        con = update(cid, state="assessed", route="review", calc=k, member=member, lease_exec=None,
-                                     reasons=(c.get("reasons") or []) + [why])
+                        con = update(cid, state="assessed", route=route, calc=k, member=member, lease_exec=None,
+                                     reasons=reasons + [why])
                         event(con, cid, "register_changed_before_mailing", {"reason": why})
                         con.commit()
                         return self.out(409, {"error": "register", "detail": why})

@@ -230,7 +230,8 @@ ruled). Whether such a case may then go out with no reviewer is not ruled: it wo
 (section 13, the project's wording) and rests on Readings R88 (the value the s. 66 answer rests on) and R89 (the 58(2)
 line printed), both UNREVIEWED. So the setting `PAST_CUTOFF_STRAIGHT_THROUGH_R88` is off until the author approves
 them: every case past the cutoff goes to the reviewer, its value and s. 66 answer computed, compared with the separate
-calculator and shown, with the reason "R88 and R89 not yet approved". With the setting on, such a case goes straight
+calculator and shown, with the reason "R88 and R89 not yet approved", and the gate holds it by a check of its own
+(`no_unapproved_reading`, section 13), so even with every desk reason off (R83) it does not go out. With the setting on, such a case goes straight
 through when nothing below refers it, as `term_heldout4` was run (README). That the value cannot be transferred (Act
 s. 99) is a line of the statement, not a reason: the project's count of 2026-12-02 (R83, UNREVIEWED), not a ruling;
 before, R83 counted it as one.
@@ -304,10 +305,18 @@ pass the count on its first page: pagination needs its own reading before a real
 the record; for a case that waits for the reviewer, that read can be days old when the statement is mailed. So the
 robot reads F11 again (`GET /member/<no>/register`) in the step right before the desk prepares the mail, on every
 route to the mail (n8n "Read the register again (screens)"), and the desk compares it with the read the case was
-decided on (`desk.register_changed`). The same whole read mails the statement; a new or removed line, a read not
-whole, or no second read sends the termination back to the reviewer, its old-system entry kept (never entered twice),
-with the register as read now; the desk's own stop is not counted a failure: a new pass queues it for the reviewer.
-Another kind of case is mailed as before.
+decided on (`desk.register_changed`). The same whole read, of the case's own member (the robot's answer names it),
+mails the statement; a new or removed line, a read not whole, a read of another member, or no second read sends the
+termination back to the reviewer, its old-system entry kept (never entered twice). It goes back **judged again** on the
+register as read now (`desk.judged_again`, as at assessment): its reasons, the gate's checks, the draft statement and
+its read-back all come from that read, so the page the reviewer approves names what the register now holds, never the
+"none" drafted before. The desk's own stop is not counted a failure: a new pass queues it for the reviewer. Another
+kind of case is mailed as before.
+
+**What the second read costs** (fails safe, by design). A case decided on a register not read in full, and approved by
+the reviewer so, goes back once more when the second read is whole (the read changed), and needs a second approval. A
+register the old system cannot show at all (ERR 060) sends every termination back at mailing, approved or not: none is
+mailed until the register can be read, even with a person's approval.
 
 ## 12. The member's election: the reply to the statement
 
@@ -594,7 +603,8 @@ without the separate calculator's record.
   items are settled by the register and the s. 66 test. The project's, not the author's: that the value past the
   cutoff cannot be transferred (Act s. 99) is a line of the statement, not a reason (the project's count,
   2026-12-02); and while `PAST_CUTOFF_STRAIGHT_THROUGH_R88` is off, every case past the cutoff carries the reason
-  "R88 and R89 not yet approved" (section 11).
+  "R88 and R89 not yet approved" (section 11), and the gate's own check `no_unapproved_reading` fails for it, apart
+  from this one (the register is held twice the same way).
 - **R84. Both calculators agree to the cent** (the rule itself, not a setting): every money figure the statement
   prints equal to the cent; dates, months and the rates exactly; the s. 8517 age and factor at the four places
   printed; the refund answer; and the separate calculator gives no reason of its own. A figure only one side has, an

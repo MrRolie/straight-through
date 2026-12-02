@@ -197,11 +197,14 @@ short videos, six stills and the two statements as mailed.
         split byte for byte; a label rule changed without keeping the old one fails it.
       - **`readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88`**, off: the release of a case past the cutoff rests on R88 and
         R89, unreviewed, so until the author approves them every such case goes to the reviewer (`termination.immediate`
-        adds the reason). **`harness/r88_hold.py`** judges a run's recorded cases again with it on and off, no model
+        adds the reason, and the gate's own check `straight.no_unapproved_reading` holds it even with every desk reason
+        off). **`harness/r88_hold.py`** judges a run's recorded cases again with it on and off, no model
         call; on must reproduce the run.
       - **The register read again before mailing**: `bot.py` `read_register_screen` (also `GET /member/<no>/register`),
         the n8n node "Read the register again (screens)" on every route into "Prepare mail", and `desk.register_changed`
-        at the mailing step: a changed or partial read sends the case back to the reviewer, its entry kept; the desk's
+        at the mailing step (the read must be the case's own member, `same_member`): a changed or partial read sends
+        the case back to the reviewer judged again on the new read (`desk.judged_again`: new reasons, gate, draft and
+        read-back, so the stale draft cannot be approved), its entry kept; the desk's
         `error` handler then starts the pass to the reviewer instead of marking a failure. Shaped so because a case
         that waits days for the reviewer was decided on a register read days before its mail.
     - **`services/desk/termination.py`**:

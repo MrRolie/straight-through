@@ -96,7 +96,7 @@ def stub_mailed():
 
 
 REQUIRED = ("last_day", "identity", "receipt_dated", "final_earnings", "no_benefit_record", "no_question", "no_note",
-            "no_other_case", "no_reason", "calculators_agree", "statement_as_mailed")
+            "no_other_case", "no_reason", "no_unapproved_reading", "calculators_agree", "statement_as_mailed")
 
 
 class EachReading(unittest.TestCase):
@@ -583,7 +583,11 @@ class WholeCases(unittest.TestCase):
             self.assertIn("Reading R88", reasons[0])
             self.assertEqual(k["refund"], "no")
             self.assertTrue(k["second_calculator"]["agree"], no)
-            self.assertEqual(k["straight_through"]["missing"], ["no_reason"], no)
+            self.assertEqual(k["straight_through"]["missing"], ["no_reason", "no_unapproved_reading"], no)
+            # with every desk reason switched off (R83), the gate's own check still holds it
+            with mock.patch.object(readings, "NO_DESK_REASON", False):
+                route, reasons, k = self.assess(record(no))
+            self.assertEqual((route, k["straight_through"]["missing"]), ("review", ["no_unapproved_reading"]), no)
 
     @mock.patch.object(readings, "PAST_CUTOFF_STRAIGHT_THROUGH_R88", True)
     def test_past_the_cutoff_goes_out(self):
@@ -825,12 +829,62 @@ class DeskGate(unittest.TestCase):
         self.assertEqual(status, 200, body)
 
     def mailable(self, records, legacy_no="T-000001", ex=None, state="entered", kind="termination"):
-        cid = self.case(state, "clean", dict(self.GOOD, kind=kind),
-                        member={"member_no": "VB100303", "records": records, "records_note": None})
+        """A case ready to mail: VB100303 as the robot reads it (its register `records`), so that a send-back can
+        judge it again."""
+        m = dict(record("VB100303"), records=records, records_note=None)
+        cid = self.case(state, "clean", dict(self.GOOD, kind=kind), member=m, extracted=fields(m))
         ex = ex or f"e-{cid}"                      # n8n's execution: one per pass, so one per case here
         self.desk.update(cid, legacy_no=legacy_no, execution_id=ex, lease_exec=ex).commit()
         return cid
 
+    @unittest.skipUnless(WORKBOOK, "the CIA workbook is absent")
+    def test_a_send_back_is_judged_again_and_mails_what_the_register_now_holds(self):
+        """N1 (fix round 2): VB100306, past the cutoff, register empty, assessed (to the reviewer, R88 not approved),
+        approved and entered. Just before mailing the register shows a seizure of 2026-04-03. The case goes back to the
+        reviewer judged again on the register as read now: its reasons name the seizure, its statement's 58(5)(b) row
+        names it, the gate's register check fails. Approved again, read again (the same), it is mailed with that row:
+        never the "none" drafted before the seizure."""
+        m = record("VB100306")
+        self.assertEqual(m["records"], [])
+        sa = [{"code": "SA", "label": "SAISIE DE DROITS", "date": "2026-04-03", "amount": 2500.0}]
+        con = self.desk.db()
+        cur = con.execute(
+            "INSERT INTO cases (request_id, ref, source, sender, subject, text, received, received_from, state, route, "
+            "member, extracted, calc, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            ("r-sb", "ST-00000000000000SB", "form", None, None, "", "2026-12-02", "form", "looked_up", None,
+             json.dumps(m), json.dumps(fields(m)), None, "2026-12-02T15:00:00Z", "2026-12-02T15:00:00Z"))
+        con.commit()
+        cid = cur.lastrowid
+        reg = lambda records: {"register": {"status": 200, "body": {"member_no": "VB100306", "records": records,  # noqa
+                                                                     "records_note": None}}}
+        with mock.patch.object(self.desk.H, "mail", lambda h, c: {"case_id": c["id"]}, create=True):
+            self.assertEqual(self.post(f"/cases/{cid}/assess")[0], 200)
+            c = self.desk.get(cid)
+            self.assertEqual((c["route"], c["calc"]["records"]), ("review", []))
+            self.assertIn("none: no early benefit, seizure", self.desk.statement(c))
+            self.desk.update(cid, state="approved", decision={"decision": "approve"}, execution_id="e-sb").commit()
+            self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "T-000031"})[0], 200)
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", reg(sa))[0], 409)
+            c = self.desk.get(cid)
+            self.assertEqual((c["state"], c["route"], c["calc"]["entered_as"]), ("assessed", "review", "T-000031"))
+            self.assertEqual([r["code"] for r in c["calc"]["records"]], ["SA"])
+            self.assertTrue(any("58(5)(b)" in r and "2026-04-03" in r for r in c["reasons"]), c["reasons"])
+            self.assertIn("no_benefit_record", c["calc"]["straight_through"]["missing"])
+            page = self.desk.statement(c)
+            self.assertNotIn("none: no early benefit, seizure", page)
+            self.assertIn("2026-04-03", page)
+            with mock.patch.object(self.desk, "hook"):
+                self.post("/errors", {"execution_id": "e-sb", "node": "Prepare mail", "message": "409"})
+            self.assertEqual(self.desk.get(cid)["next_step"], "queue")
+            # the reviewer approves the page as it now stands; read again, the same: mailed, with the seizure
+            self.desk.update(cid, state="approved", decision={"decision": "approve"}).commit()
+            self.assertEqual(self.desk.get(cid)["next_step"], "send")
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", reg(sa))[0], 200)
+            mailed = self.desk.statement(self.desk.get(cid))
+            self.assertIn("2026-04-03", mailed)
+            self.assertNotIn("none: no early benefit, seizure", mailed)
+
+    @unittest.skipUnless(WORKBOOK, "the CIA workbook is absent")
     def test_the_register_is_read_again_before_mailing(self):
         """L4 (fix round 1): just before a termination's statement is mailed, the old system's register (F11) is read
         again; the same whole read mails it; a new entry, a read not whole, or no second read at all mails nothing and
@@ -843,13 +897,16 @@ class DeskGate(unittest.TestCase):
                 "member_no": "VB100303", "records": [], "records_note": None}}})[0], 200)
             self.assertEqual(self.desk.get(cid)["state"], "mailing")
             for what, reg, said in (
-                    ("a new entry", {"status": 200, "body": {"records": sa, "records_note": None}}, "differs"),
-                    ("a read not whole", {"status": 200, "body": {"records": None,
+                    ("a new entry", {"status": 200, "body": {"member_no": "VB100303", "records": sa,
+                                                              "records_note": None}}, "differs"),
+                    ("a read not whole", {"status": 200, "body": {"member_no": "VB100303", "records": None,
                                                                    "records_note": "the register screen shows no total line"}},
                      "could not be read again in full"),
                     ("the robot failed", {"status": 502, "body": {"error": "old system busy after 4 tries"}},
                      "could not be read again in full"),
-                    ("no second read", None, "could not be read again in full")):
+                    ("no second read", None, "could not be read again in full"),
+                    ("another member's read", {"status": 200, "body": {"member_no": "VB100304", "records": [],
+                                                                        "records_note": None}}, "another member")):
                 cid = self.mailable([])
                 status, body = self.post(f"/cases/{cid}/mailing", {} if reg is None else {"register": reg})
                 self.assertEqual(status, 409, what)
@@ -858,6 +915,9 @@ class DeskGate(unittest.TestCase):
                                  ("assessed", "review", "queue", "T-000001"), what)
                 self.assertIn(said, c["reasons"][-1], what)
                 self.assertEqual(c["member"]["records"], sa if what == "a new entry" else None, what)
+                # judged again on the register as read now: its reasons and the gate say so (N1, fix round 2)
+                self.assertIn("no_benefit_record", c["calc"]["straight_through"]["missing"], what)
+                self.assertEqual(c["calc"]["records"], c["member"]["records"], what)
                 # n8n's "Prepare mail" fails on the 409 and its error path reports it: not a failure, a new pass
                 with mock.patch.object(self.desk, "hook") as hook:
                     status, body = self.post("/errors", {"execution_id": f"e-{cid}", "node": "Prepare mail",
@@ -868,12 +928,12 @@ class DeskGate(unittest.TestCase):
             self.desk.update(cid, state="approved", decision={"decision": "approve"}).commit()
             self.assertEqual(self.desk.get(cid)["next_step"], "send")
             self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "T-000099"})[0], 409)
-            status, _ = self.post(f"/cases/{cid}/mailing", {"register": {"status": 200, "body": {"records": [],
-                                                                                                  "records_note": None}}})
+            status, _ = self.post(f"/cases/{cid}/mailing", {"register": {"status": 200, "body": {
+                "member_no": "VB100303", "records": [], "records_note": None}}})
             self.assertEqual(status, 409)                 # it was not read in full before; now it is: a change
             self.desk.update(cid, state="approved").commit()
             self.assertEqual(self.post(f"/cases/{cid}/mailing", {"register": {"status": 200, "body": {
-                "records": [], "records_note": None}}})[0], 200)
+                "member_no": "VB100303", "records": [], "records_note": None}}})[0], 200)
             # n8n not reached: marked failed, a person re-drives it
             cid = self.mailable([])
             self.post(f"/cases/{cid}/mailing", {"register": {"status": 200, "body": {"records": sa}}})

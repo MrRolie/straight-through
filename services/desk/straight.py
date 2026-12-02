@@ -14,7 +14,7 @@ import termination
 import termination_statement
 
 REQUIRED = ("last_day", "identity", "receipt_dated", "final_earnings", "no_benefit_record", "no_question", "no_note",
-            "no_other_case", "no_reason", "calculators_agree", "statement_as_mailed")
+            "no_other_case", "no_reason", "no_unapproved_reading", "calculators_agree", "statement_as_mailed")
 
 
 def last_day(f):
@@ -164,6 +164,17 @@ def no_reason(f):
     return True, "no desk reason"
 
 
+def no_unapproved_reading(f):
+    """The past-cutoff hold as the gate's own check, apart from the desk's reason (as the register is checked twice):
+    a case past the transfer cutoff rests on Readings R88 and R89, which the author has not approved; while
+    PAST_CUTOFF_STRAIGHT_THROUGH_R88 is off it never goes out with no reviewer, even with every desk reason off (R83)."""
+    k = f["calc"] or {}
+    if k.get("transfer_right") is False and not readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88:
+        return False, "past the transfer cutoff: rests on Readings R88 and R89, not yet approved by the author " \
+            "(PAST_CUTOFF_STRAIGHT_THROUGH_R88 off)"
+    return True, "no reading the author has not approved decides it"
+
+
 def calculators_agree(f):
     """R84: the separate calculator ran, gave no reason of its own, and every printed figure is equal."""
     rec = (f["calc"] or {}).get("second_calculator") or {}
@@ -204,7 +215,7 @@ def statement_as_mailed(f):
 
 
 CHECKS = (last_day, identity, receipt_dated, final_earnings, no_benefit_record, no_question, no_note, no_other_case,
-          no_reason, calculators_agree, statement_as_mailed)
+          no_reason, no_unapproved_reading, calculators_agree, statement_as_mailed)
 
 
 def decide(facts):
@@ -229,5 +240,7 @@ def reason_lines(rec):
     if not rec.get("in_force"):
         return ["termination: every termination case goes to the reviewer (plan 9.12 as read before 2026-12-02; R77 "
                 "off)"]
+    # the past-cutoff hold is also a desk reason (termination.immediate): listed once, unless R83's check is off
+    quiet = ("no_reason", "calculators_agree") + (("no_unapproved_reading",) if "no_reason" in rec["missing"] else ())
     return [f"plan 9.12 (amended): not confirmed: {rec['checks'].get(n, {}).get('note') or n + ' (no check ran)'}"
-            for n in rec["missing"] if n not in ("no_reason", "calculators_agree")]
+            for n in rec["missing"] if n not in quiet]

@@ -723,6 +723,9 @@ its regulation: the termination statement item by item, the retirement statement
   register the old system holds incompletely, and a real register spread over pages would need its own reading
   before a real system is connected (`docs/termination.md` section 11.1). The register is read again just before
   mailing; between that read and the mail itself, nothing is re-checked.
+- **The second read fails safe, at a cost.** A changed read sends the case back to the reviewer judged again on the new
+  read. A case approved with the register not read in full goes back once more when the read is whole, and needs a
+  second approval; while the old system cannot show its register at all, no termination is mailed, even approved.
 - **A question with no question mark rests on the model.** A termination with a question goes to a person when the
   model reads a question or notes anything odd, or when a "?" appears in the subject or the message. A question
   written without a "?" and read as neither would go out. Every question built into `term_heldout3` carried a "?",
