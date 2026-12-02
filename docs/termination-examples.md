@@ -207,6 +207,12 @@ FICTIONAL plan and members. Not actuarial advice. Every figure below is the sepa
 
 Command: `python3 tools/termination_examples.py --members <generated members> --cpm <CIA workbook> --immediate VB100480:2026-08-13:2026-11-26 --immediate VB100139:2026-11-02:2026-11-25 --immediate VB100477:2026-11-16:2026-11-20 --immediate VB100074:2026-11-13:2026-11-20 --out docs/termination-examples.md --section11`
 
+**Superseded in two rows (2026-12-02).** The author's rulings of 2026-12-02 changed two rows these examples show
+as read before them: the 58(2) refund row (the value is now computed and the Act s. 66 test run past the cutoff;
+the statement prints the threshold and the answer: `docs/termination.md` section 11, R14 as ruled, R89) and the
+58(5)(b) and (g) rows (now read from the old system's register, section 11.1). The other figures are unchanged. The
+examples were not regenerated: `tools/termination_examples.py` still lays out the rows as before.
+
 ### VB100480 (Patrick Lavoie, FICTIONAL), last day 2026-08-13, request received 2026-11-26
 
 Record: sex M, born 1969-02-09, joined 2024-12-01, spouse born 1972-01-19.

@@ -24,6 +24,38 @@ class ExportMatchesBuild(unittest.TestCase):
                     self.assertEqual(a.read(), b.read(), f"{fn}: the export differs from the build; run n8n/build_workflows.py")
 
 
+class Expressions(unittest.TestCase):
+    """n8n closes an expression at the first "}}": an object literal ending "...}}" inside "{{ ... }}" cuts the
+    expression short, and the node fails at run time with "invalid syntax" (fix round 1 of version 2.6: the register's
+    second read, "{register: {status: ..., body: $json.body}})", failed every mailing on the stack; no unit test saw it).
+    Every expression in every exported workflow opens and closes its templates in pairs, none nested."""
+
+    def test_no_template_closes_early(self):
+        import json
+        import re
+        wfdir = os.path.join(ROOT, "n8n", "workflows")
+        bad = []
+
+        def walk(where, v):
+            if isinstance(v, dict):
+                for k, x in v.items():
+                    walk(f"{where}.{k}", x)
+            elif isinstance(v, list):
+                for i, x in enumerate(v):
+                    walk(f"{where}[{i}]", x)
+            elif isinstance(v, str) and v.startswith("=") and "{{" in v:
+                parts = re.findall(r"\{\{|\}\}", v)
+                if parts != ["{{", "}}"] * (len(parts) // 2) or len(parts) % 2:
+                    bad.append(f"{where}: {v[:120]}")
+        for fn in sorted(os.listdir(wfdir)):
+            if fn.endswith(".json"):
+                with open(os.path.join(wfdir, fn), encoding="utf-8") as f:
+                    wf = json.load(f)
+                for n in wf["nodes"]:
+                    walk(f"{fn}:{n['name']}", n.get("parameters"))
+        self.assertEqual(bad, [])
+
+
 class SubmissionTime(unittest.TestCase):
     """A form's arrival is n8n's own `submittedAt` (docs/termination.md 12.3). n8n sets it on the server; a live probe
     on 2026-12-01 posted a false date as an extra multipart part, as `field-submittedAt`, as `field-13` and in the

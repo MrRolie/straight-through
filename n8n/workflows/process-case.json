@@ -637,15 +637,40 @@
   },
   {
    "parameters": {
+    "method": "GET",
+    "url": "=http://bot:8080/member/{{ $json.member?.member_no || 'NONE' }}/register",
+    "options": {
+     "timeout": 180000,
+     "response": {
+      "response": {
+       "neverError": true,
+       "fullResponse": true
+      }
+     }
+    }
+   },
+   "name": "Read the register again (screens)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3450,
+    120
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
     "method": "POST",
-    "url": "=http://desk:8080/cases/{{ $json.id }}/mailing",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/mailing",
     "options": {
      "timeout": 60000
     },
     "sendBody": true,
     "contentType": "json",
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({}) }}"
+    "jsonBody": "={{ JSON.stringify({register: {status: $json.statusCode, body: $json.body} }) }}"
    },
    "name": "Prepare mail",
    "type": "n8n-nodes-base.httpRequest",
@@ -802,7 +827,7 @@
     ],
     [
      {
-      "node": "Prepare mail",
+      "node": "Read the register again (screens)",
       "type": "main",
       "index": 0
      }
@@ -911,7 +936,7 @@
     ],
     [
      {
-      "node": "Prepare mail",
+      "node": "Read the register again (screens)",
       "type": "main",
       "index": 0
      }
@@ -962,7 +987,7 @@
     ],
     [
      {
-      "node": "Prepare mail",
+      "node": "Read the register again (screens)",
       "type": "main",
       "index": 0
      }
@@ -981,6 +1006,17 @@
    ]
   },
   "Save entry": {
+   "main": [
+    [
+     {
+      "node": "Read the register again (screens)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read the register again (screens)": {
    "main": [
     [
      {

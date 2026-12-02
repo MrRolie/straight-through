@@ -18,14 +18,24 @@ request received on or after `NRD` referred); the separate calculator's readings
 section 1, the two kinds of case; in section 6, the paragraph on the SOP 3530.06 branch and its two guards; R3's last
 sentence; and in Rounding, the exact arithmetic. Approved by the author on 2026-12-01 (the author's card): section 12
 (the member's election) with its readings R19 to R28, accepted as drafted; plan 9.13 adopted (R21); and every
-election goes to the reviewer. **Waiting for the author:** plan 9.12 as amended on 2026-12-02 by the author's card
-(the project's wording) and its readings R77 to R86 (section 13), drafted by the project and not yet reviewed; every
-other item on this page is approved as above.
+election goes to the reviewer. Approved by the author on 2026-12-02 (the author's card, three rulings, named here by
+the card's own words; what each settles is the project's statement of it): "Add records to old system" (the old
+system's register of the records r. 6 s. 58(5)(b) and (g) need; "none" read by the robot counts as confirmed, any
+record goes to the reviewer: section 11, R15's not-built items settled); "s. 66: compute value, run test" (past the
+transfer cutoff the value is computed and the Act s. 66 test run: sections 9 and 11, R14 as ruled); "s. 8517 inside
+range may go out" (section 8: no longer a reason). **Not on the card, the project's, unreviewed:** that the s. 99 line
+is a statement line and not a reason (R83's count); that a case past the cutoff may go out with no reviewer once the
+register and the s. 66 test clear it, which rests on R88 and R89 and is held behind the setting
+`PAST_CUTOFF_STRAIGHT_THROUGH_R88`, **off**: until the author approves R88 and R89, every case past the cutoff goes to
+the reviewer (section 11). **Waiting for the author:** plan 9.12 as amended on 2026-12-02 by the author's card (the
+project's wording) and its readings R77 to R86 (section 13), and R87 to R89, the project's drafting of what the three
+rulings left open; all drafted by the project and not yet reviewed; every other item on this page is approved as
+above.
 
 This page specifies how the desk handles a member who leaves employment before retirement (plan section 9,
 approved by the author on 2026-11-26). The author's rulings are marked as such. The readings are the project's:
 the author approved R1 to R15 on 2026-11-26 and R16 on 2026-11-25, ruled R17 and R18 on 2026-11-26 and accepted
-their drafting on 2026-11-27; see Status. The desk
+their drafting on 2026-11-27, and ruled R14 anew on 2026-12-02; R87 to R89 are drafted and unreviewed; see Status. The desk
 (`services/desk/termination.py`) and the separate calculator (`verify/termination.py`) each implement this page
 without importing the other; `tools/termination_examples.py` produced the worked examples.
 
@@ -43,7 +53,13 @@ reproduced; the Income Tax Regulations, C.R.C., c. 945, s. 8517 (Justice Laws, r
   pension).
 - **Two kinds of case.** A member under the s. 99 age limit at the termination date (section 4 below) has a
   transfer right: sections 2 to 10. A member past it has none and is entitled to an immediate early pension: the
-  desk computes the pension's start options and drafts the r. 6 s. 58(5) statement (section 11).
+  desk computes the pension's start options, values the deferred pension for the Act s. 66 test (approved by the
+  author 2026-12-02) and drafts the r. 6 s. 58(5) statement (section 11).
+- **The old system's register** (screen F11; approved by the author 2026-12-02, "Add records to old system"): the
+  early benefits, seizures, transfers and partitions of benefits, transfers in and purchases of past service on
+  record. The robot reads the whole register; "none" read that way counts as confirmed, any record sends the case
+  to the reviewer, and a register not read, or read in part, is not "none" (section 11; R87 for a member with a
+  transfer right).
 - **Straight through or to the reviewer** (plan 9.12 as amended 2026-12-02, section 13). The desk drafts the
   statement, and the separate calculator computes it again. The case is entered and the statement sent with no
   reviewer only when every fact is confirmed on the old system, the desk gives no reason, and the two calculators
@@ -169,16 +185,24 @@ Computed at each spread corner `(s1, s2)`; the statement shows the range (sectio
   and says the limit is recomputed at the transfer (it rises with age until 64). The table is in
   `rules/itr-8517.json`.
 - The part of the transfer above `A × B` cannot go to a locked-in plan tax-free; the statement shows it at both ends
-  as an amount paid in cash, subject to tax (Reading R7). When the limit lies strictly inside the value range, the
-  desk gives the reviewer a reason: whether any part is paid in cash depends on the spreads applied. (The desk has
-  done so since version 1; written here on 2026-12-02, since under plan 9.12 as amended the reason decides the route.)
+  as an amount paid in cash, subject to tax (Reading R7). **The limit inside the range is no reason** (the author's
+  ruling of 2026-12-02, "s. 8517 inside range may go out", approved by the author 2026-12-02): whether any part is
+  paid in cash depends on the spreads applied, and the statement prints the cash part at both ends and says the
+  limit is recomputed at the transfer. From version 1 to 2.5 the desk gave the reviewer a reason for it (the
+  setting `S8517_INSIDE_RANGE_IS_REASON` restores it).
 
 ## 9. The small-benefit refund (Act s. 66)
 
 - A refund right exists if the value is under 20% of the Maximum Pensionable Earnings of the termination year
   (QPP). The figure used is the YMPE from `rules/figures.json` (Reading R8: the QPP MPE equals the CPP YMPE).
 - Tested at both ends: below at the high end → the right exists; at or above at the low end → it does not; between →
-  "to be determined with the published spreads", a review item.
+  "to be determined with the published spreads", a review item. "Under" is strict: a value at exactly 20% gives no
+  right.
+- **Past the transfer cutoff too** (the author's ruling of 2026-12-02, "s. 66: compute value, run test", approved by
+  the author 2026-12-02): s. 66, first paragraph, gives the right to "a member who ceases to be an active member"
+  whose value is under the threshold, exercised "before a pension commences"; its words set no age limit. The value
+  tested is computed as every value here is (sections 5 and 6; Reading R88), and the statement prints the answer
+  (section 11; R89).
 - Windows: within 90 days of receiving the statement, then every 5 years (s. 66). The committee must first ask the
   member's instructions (s. 66, second paragraph).
 
@@ -200,11 +224,26 @@ annual statements).
 
 A member whose termination date is after `NRD` minus 10 years (section 4) has no transfer right (Act s. 99) and is
 entitled to an early pension that may start at once (plan 5.1, 9.3; Act s. 71). Until the member chooses, the s. 113
-statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11); every such case goes to the reviewer,
-since each carries the reasons below that the old system cannot settle (58(5)(b) and (g), and R14; plan 9.12 as
-amended, section 13).
+statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11). The author's rulings of 2026-12-02
+(approved by the author 2026-12-02) settle 58(5)(b) and (g) by the register and have the s. 66 test run (R14 as
+ruled). Whether such a case may then go out with no reviewer is not ruled: it would go under plan 9.12 as amended
+(section 13, the project's wording) and rests on Readings R88 (the value the s. 66 answer rests on) and R89 (the 58(2)
+line printed), both UNREVIEWED. So the setting `PAST_CUTOFF_STRAIGHT_THROUGH_R88` is off until the author approves
+them: every case past the cutoff goes to the reviewer, its value and s. 66 answer computed, compared with the separate
+calculator and shown, with the reason "R88 and R89 not yet approved", and the gate holds it by a check of its own
+(`no_unapproved_reading`, section 13), so even with every desk reason off (R83) it does not go out. With the setting on, such a case goes straight
+through when nothing below refers it, as `term_heldout4` was run (README). That the value cannot be transferred (Act
+s. 99) is a line of the statement, not a reason: the project's count of 2026-12-02 (R83, UNREVIEWED), not a ruling;
+before, R83 counted it as one.
 
-- **The deferred pension** `P`: section 2, unchanged. No value is computed, so sections 5 to 9 do not apply.
+- **The deferred pension** `P`: section 2, unchanged.
+- **The value, for the s. 66 test only** (R14 as ruled; Reading R88): sections 5 and 6 at the termination date, on
+  R11's candidates, at both ends of the band, with SOP 3530.06 (which applies to "deferred pensions for a plan
+  member who may also be entitled to an immediate pension"). A member already entitled to an unreduced pension at
+  the termination date (62 or 85 points) gets R13's reason, as before the cutoff. The value is not printed (R15);
+  sections 7 (payment conditions) and 8 (s. 8517) do not apply, since there is no transfer. A value that cannot be
+  computed (rates not published), or ends that do not bound it, leaves the refund line as before ("the committee
+  will tell you") with that reason.
 - **Start options:** every first of a month strictly after both the termination date (R11) and the day the request
   was received (plan 9.3, R17), from the first of a month on or after the 55th birthday, up to and including `NRD`;
   no arrears. For each, the reduction months of section 3 (points from
@@ -216,25 +255,68 @@ amended, section 13).
 - **The statement:**
   - 58(1): the termination date.
   - 58(5)(a): `E`. 58(5)(b): the pension at `E`, yearly and monthly, with its early-payment reduction (months ×
-    0.25%). The other adjustments 58(5)(b) names (an early benefit, a seizure, a transfer or partition of benefits,
-    integration, postponement) are shown as none: the plan's formula has no integration adjustment (4.1), and
-    **not built:** the old system holds no record of an early benefit, seizure or partition, so the reviewer
-    confirms none applies (a review reason on every such case).
+    0.25%). The other adjustments 58(5)(b) names: integration and postponement are none (the plan's formula has no
+    integration adjustment, 4.1); an early benefit, a seizure, a transfer or partition of benefits come from the old
+    system's register (the author's ruling of 2026-12-02): "none" when the register, read in full, holds none of
+    them; a record is named for the committee to state its effect, and the case goes to the reviewer; a register not
+    read in full is said to be so, and the case goes to the reviewer.
   - 58(5)(c): the choices and their effect: a start on the first of any month from `E` to `NRD`, the reduction of
     0.25% for each complete month before `U` and none from `U`; the form is set by plan 6, and with a spouse the
     statement adds that the spouse may waive the survivor pension (Act s. 88.1), the committee then saying the form
     paid (Reading R12); a start after `NRD` is referred to a reviewer (plan 7.1).
   - 58(5)(d), (f): none. The plan has no member contributions (3.1), so no excess and no additional voluntary
-    contributions. 58(5)(g): **not built:** the old system holds no record of a transfer in or a purchase of past
-    service; the statement says the committee confirms any, and the reviewer gets a reason on every such case.
-  - 58(2), the refund: the s. 66 test is not computed (Reading R14); the statement says the committee will tell the
-    member whether the value is under 20% of the MPE.
+    contributions. 58(5)(g): from the old system's register (the author's ruling of 2026-12-02): no pension
+    constituted by a transfer of benefits or assets or a purchase of past service when it holds none; otherwise as
+    for 58(5)(b).
+  - 58(2), the refund (R14 as ruled; Reading R89): the threshold, 20% of the MPE of the termination year, and the
+    test's answer: not entitled; entitled (on application within 90 days of receiving the statement, then every 5
+    years, before the pension starts; the committee gives the amount, set with the published spreads; a review
+    reason, as in section 9); or to be determined with the published spreads (a review reason). Never the value
+    (R15).
   - 58(10): the personal information used (date of birth, sex, date of joining, the spouse's date of birth or none),
     with the mention that the member may have errors corrected. 58(11): from the plan data, as in section 10 (this
     plan has none).
   - A note that the value cannot be transferred (Act s. 99) and how to ask for the pension to start.
 - **Due** within 60 days after the committee learns of the termination (Act s. 113), as in section 10.
-- **Not built:** 58(3), as in section 10.
+- **Not built:** 58(3), as in section 10; the effect of a record on the pension (the committee states it: such a
+  case always goes to the reviewer).
+
+### 11.1 The register (screen F11)
+
+The old system (FICTIONAL) keeps a register of the records 58(5)(b) and (g) need, one line per record: a code, its
+label, a date and an amount. Codes: `PA` an early benefit, `SA` a seizure, `CE` a transfer of benefits between
+spouses, `PT` a partition of benefits (58(5)(b)); `TR` a transfer of benefits or assets received by the plan, `RS` a
+purchase of past service (58(5)(g)). Every line is followed by a total line; an empty register shows a total of 0 and
+"AUCUNE INSCRIPTION"; a register not loaded shows an error. The robot reads the screen after the employment screen
+and returns `records`: the list read, `[]` for none, or null with `records_note` when the screen is not loaded, the
+table or its total line is missing, the total does not count the lines read, an empty total lacks its "AUCUNE
+INSCRIPTION" line, or a line cannot be read (an unknown code, a date or an amount it cannot parse). Only `[]` counts
+as none: the gate's check `no_benefit_record` (section 13) and the desk's reasons each refuse anything else, and the
+statement as mailed is read back against the register read (a "none" printed over a record is a problem). The screen
+names the member it shows (`NO PARTICIPANT`), and a screen of any other member, or of none, is not read.
+
+**What "read in full" means, and does not.** In full as far as the old system's own total says: the total is the old
+system's count of its own lines, so the check catches the robot's misreading of the screen (a line dropped, a line it
+cannot parse), not a register the old system itself holds incompletely; a record the old system never received (a
+seizure order sent to the employer only) is not seen. A real register that pages and prints a total per page would
+pass the count on its first page: pagination needs its own reading before a real system is connected.
+
+**Read again just before mailing** (fix of 2026-12-02, the project's). A case is decided on the register as read with
+the record; for a case that waits for the reviewer, that read can be days old when the statement is mailed. So the
+robot reads F11 again (`GET /member/<no>/register`) in the step right before the desk prepares the mail, on every
+route to the mail (n8n "Read the register again (screens)"), and the desk compares it with the read the case was
+decided on (`desk.register_changed`). The same whole read, of the case's own member (the robot's answer names it),
+mails the statement; a new or removed line, a read not whole, a read of another member, or no second read sends the
+termination back to the reviewer, its old-system entry kept (never entered twice). It goes back **judged again** on the
+register as read now (`desk.judged_again`, as at assessment): its reasons, the gate's checks, the draft statement and
+its read-back all come from that read, so the page the reviewer approves names what the register now holds, never the
+"none" drafted before. The desk's own stop is not counted a failure: a new pass queues it for the reviewer. Another
+kind of case is mailed as before.
+
+**What the second read costs** (fails safe, by design). A case decided on a register not read in full, and approved by
+the reviewer so, goes back once more when the second read is whole (the read changed), and needs a second approval. A
+register the old system cannot show at all (ERR 060) sends every termination back at mailing, approved or not: none is
+mailed until the register can be read, even with a person's approval.
 
 ## 12. The member's election: the reply to the statement
 
@@ -509,10 +591,20 @@ without the separate calculator's record.
   request again, in **any** state, closed included: a termination a reviewer rejected to answer by hand is closed, and
   the member's next request must not go out over that hand answer. The number is matched without regard to case or
   spaces. (Widened on 2026-12-02 after review; it read "in any state but closed".)
+- **The register read in full and empty** (`CONFIRM_NO_BENEFIT_RECORD`, the check `no_benefit_record`; the author's
+  ruling of 2026-12-02, approved by the author 2026-12-02): the old system's register (section 11.1) read by the
+  robot in full, with no record. A record, a register not read, or one read in part leaves it unconfirmed. On every
+  termination (R87).
 - **R83. No desk reason of any kind** (`NO_DESK_REASON`): every reason of sections 1 to 11 still sends the case to
-  the reviewer (the R3 window, R13, a value not computable or not bounded, the s. 8517 limit inside the range, a
-  refund right or one to be determined, the s. 8504 cap, past the cutoff with its 58(5)(b) and (g) and R14 items, a
-  postponed pension, a date not written in the request, a spouse that contradicts the record).
+  the reviewer (the R3 window, R13, a value not computable or not bounded, a refund right or one to be determined,
+  the s. 8504 cap, a record in the register or a register not read in full, a postponed pension, a date not written
+  in the request, a spouse that contradicts the record). Since the author's rulings of 2026-12-02 (approved by the
+  author 2026-12-02) the s. 8517 limit inside the range is no reason, and past the cutoff the 58(5)(b), (g) and R14
+  items are settled by the register and the s. 66 test. The project's, not the author's: that the value past the
+  cutoff cannot be transferred (Act s. 99) is a line of the statement, not a reason (the project's count,
+  2026-12-02); and while `PAST_CUTOFF_STRAIGHT_THROUGH_R88` is off, every case past the cutoff carries the reason
+  "R88 and R89 not yet approved" (section 11), and the gate's own check `no_unapproved_reading` fails for it, apart
+  from this one (the register is held twice the same way).
 - **R84. Both calculators agree to the cent** (the rule itself, not a setting): every money figure the statement
   prints equal to the cent; dates, months and the rates exactly; the s. 8517 age and factor at the four places
   printed; the refund answer; and the separate calculator gives no reason of its own. A figure only one side has, an
@@ -525,8 +617,11 @@ without the separate calculator's record.
   stored calculation by the code that mails it, each row is found by the section its label cites and each figure it
   prints (money, dates, the rates month, the four-place numbers, the percentages, the months, the FAE years) must be
   exactly the separate calculator's, in order; the member's dates against the record, the degree's date and the
-  annuity line against the plan data. A statement past the transfer cutoff is not read back (such a case always goes
-  to a person).
+  annuity line against the plan data. Since 2026-12-02 the statement past the transfer cutoff is read back too (the
+  author's rulings let such a case go out): its rows by the paragraphs of r. 6 s. 58(5) they cite, the pension, the
+  amount at `E` and its reduction, the dates offered, the form, the s. 66 threshold and answer, and the two register
+  rows against the register read. Past the cutoff the comparison also covers the value at both ends, the rates
+  month and rates, the form and the s. 66 threshold and answer (the value is compared, not printed).
 - **R85. The day received dated by the mailbox or the form** (`CONFIRM_RECEIPT_DATED`; added 2026-12-02 after
   review). The day received sets the start options the statement prints, and both calculators take it from the desk,
   so their agreement cannot confirm it. It must come from the mailbox's receipt time (an email) or n8n's submission
@@ -584,14 +679,18 @@ R16 by the approval of 2026-11-25, and ruled R17 and R18 on 2026-11-26.
 - **R13.** SOP 3530.06, last sentence: a member already entitled to an unreduced pension at the valuation date is
   valued with the valuation date as the retirement date, with any retroactive payments. The desk does not do this:
   it values from the first start date after the termination date and gives the reviewer a reason to confirm the
-  value. Reachable only between the 55th birthday and the transfer cutoff, for a member with 85 points at 55.
-- **R14.** Past the transfer cutoff no value is computed, so the s. 66 refund test (section 9) is not run. Whether
-  the right exists, and with what value, is open for the author; the reviewer checks it on each such case.
+  value. Before 2026-12-02 reachable only between the 55th birthday and the transfer cutoff, for a member with 85
+  points at 55; since the value is computed past the cutoff (R14 as ruled), also for any member past the cutoff who
+  is 62 or has 85 points at the termination date.
+- **R14.** As ruled by the author on 2026-12-02 ("s. 66: compute value, run test"; approved by the author
+  2026-12-02): past the transfer cutoff the value is computed (R88) and the s. 66 test run on it (section 9). The
+  setting `PAST_CUTOFF_REFUND_TEST`; with it off, the reading before: no value, and the reviewer checks s. 66.
 - **R15.** A member past the cutoff who has not chosen a start date is "entitled to payment of a retirement pension
   but did not exercise the choices provided for under the plan" (r. 6 s. 58(5)), so 58(5) applies rather than
   58(8), and the statement shows no value. The options run up to and including `NRD`, as for the deferred pension
   (section 3): a last day in the month before `NRD` leaves `NRD` as the one option, the unreduced pension, and the
-  desk drafts the statement.
+  desk drafts the statement. Its not-built items (58(5)(b) and (g)) are settled by the author's ruling of 2026-12-02
+  (approved by the author 2026-12-02): the old system's register (section 11.1).
 - **R16.** Settled, not pending: the author accepted the separate calculator's readings on 2026-11-25
   (`verify/README.md`, reading 1, as drafted). A 29 February birthday falls on 28 February in a common year, and a
   month whose start day does not exist in the end month is complete on that month's last day. The desk follows it
@@ -619,6 +718,27 @@ R16 by the approval of 2026-11-25, and ruled R17 and R18 on 2026-11-26.
   0011, 0032, 0039, 0043, 0057, 0059; clean retirements term_heldout 0048 and 0057 and term_heldout2 0002; and the
   section 11 example VB100480. Not moved: the four approved termination examples and the approved retirement examples
   (their members joined before the FAE years).
+
+The readings below are the project's drafting of what the author's rulings of 2026-12-02 left open. **UNREVIEWED:**
+not yet seen by the author. R87 and R89 only add a route to the reviewer or fix what a statement prints. R88 does more:
+its basis decides the s. 66 answer past the cutoff, and a "not entitled" on it lets such a case go out, so a wrong
+basis could send a case that the rulings would hold back.
+
+- **R87. The register counts on every termination** (`RECORDS_ON_EVERY_TERMINATION = True`). The ruling names the
+  records r. 6 s. 58(5)(b) and (g) need, which only the statement past the cutoff prints. A seizure, a partition or a
+  transfer in bears on a transfer value as much, so a member with a transfer right also needs the register read in
+  full and empty to go straight through, and any record sends the case to the reviewer. False: only a case past the
+  cutoff needs it.
+- **R88. The value tested past the cutoff** is the s. 61 value on the basis every value here has (Act s. 61; r. 6
+  s. 67.4; SOP 3520 to 3540, plan 9.7): sections 5 and 6 at the termination date, on R11's candidates, both ends of
+  the band, with SOP 3530.06, whose first sentence names "deferred pensions for a plan member who may also be
+  entitled to an immediate pension"; R13's reason where the member is already unreduced at that date. The texts read
+  set no other basis for the s. 66 "value of the benefits accrued"; another one (say, the value at the first start
+  offered) is the author's to choose. The separate calculator computes it the same way, on its own (`verify/`, T16).
+- **R89. The 58(2) line past the cutoff** prints the threshold and the answer, never the value (R15: the 58(5)
+  statement shows none). "Entitled" adds the windows of s. 66 and that the committee gives the amount, set with the
+  published spreads (58(2): "the amount of the refund or the method used to determine it"); such a case goes to the
+  reviewer (section 9).
 
 ## Rounding (decided 2026-11-26; the exact arithmetic approved by the author on 2026-11-27)
 

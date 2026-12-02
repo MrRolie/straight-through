@@ -228,7 +228,10 @@ opinion.
   (s. 66), applied to the rounded value under the specification's rounding rule.
 - **The statements.** A member with a transfer right gets a statement modelled on s. 113 of the Act and r. 6 s. 58.
   A member past the cutoff gets one modelled on r. 6 s. 58(5): every start date from the first month allowed to the
-  normal retirement date, each with its reduction and amount.
+  normal retirement date, each with its reduction and amount; since the author's rulings of 2026-12-02 also the
+  58(5)(b) and (g) lines from the old system's register of early benefits, seizures, transfers, partitions, transfers
+  in and purchases of service, and the s. 66 refund answer on a value computed for it (`docs/termination.md`,
+  sections 9 and 11).
 - **The last day of employment.** The old system holds an employment record, read by the robot. A stated last day
   the record does not confirm is flagged for the reviewer (R10).
 
@@ -510,8 +513,6 @@ the earlier one would (`docs/measurements/history.md`).
   alerts, a dashboard of the queue and the rates, log retention, backups of the desk's and n8n's databases, and a
   runbook for re-driving failed cases.
 - **The rest of termination.**
-  - the s. 66 refund test past the cutoff (R14);
-  - a record of early benefits, seizures and partitions for r. 6 s. 58(5)(b);
   - the s. 58(5) lines for a member in the month between the 55th birthday and the cutoff (R3);
   - r. 6 s. 58(3), and Act ss. 144 to 145.1;
   - interest to the payment date and the nine-month recomputation as computed amounts;

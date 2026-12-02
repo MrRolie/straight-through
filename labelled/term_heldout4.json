@@ -1,0 +1,2334 @@
+{
+ "_fictional": "Invented requests; no real person.",
+ "split": "term_heldout4",
+ "seed": 1919,
+ "requests": [
+  {
+   "id": "0001",
+   "kind": "term_record_past_form",
+   "member_no": "VB102068",
+   "message": {
+    "channel": "form",
+    "form": "termination",
+    "fields": {
+     "member_no": "VB102068",
+     "given_name": "Robert",
+     "surname": "Pelletier",
+     "date_of_birth": "1964-07-08",
+     "termination_date": "2026-08-14",
+     "spouse": "no / non",
+     "spouse_name": "",
+     "spouse_date_of_birth": "",
+     "email": "robert.pelletier.2068@members.example.test",
+     "language": "English",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102068",
+    "surname": "Pelletier",
+    "date_of_birth": "1964-07-08",
+    "requested_retirement_date": null,
+    "termination_date": "2026-08-14",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "the old system's register holds PT of 2021-01-27",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-08-14",
+    "received": "2026-11-25",
+    "record_last_day": "2026-08-14",
+    "channel": "form"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0002",
+   "kind": "term_past_cutoff",
+   "member_no": "VB101793",
+   "message": {
+    "channel": "email",
+    "from": "isabelle.macdonald.1793@members.example.test",
+    "subject": "Fin d'emploi",
+    "body": "Madame, Monsieur,\n\nMa participation active a pris fin le 17 août 2026, mon dernier jour d'emploi. Merci de m'envoyer le relevé prévu. No de participant : VB101793. Date de naissance : 10 décembre 1967. Ma conjointe ou mon conjoint : Luc Gagnon, né(e) le 1961-07-14.\n\nCordialement,\nIsabelle MacDonald"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101793",
+    "surname": "MacDonald",
+    "date_of_birth": "1967-12-10",
+    "requested_retirement_date": null,
+    "termination_date": "2026-08-17",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-08-17",
+    "received": "2026-11-25",
+    "record_last_day": "2026-08-17",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0003",
+   "kind": "term_past_cutoff",
+   "member_no": "VB102130",
+   "message": {
+    "channel": "email",
+    "from": "denis.wilson.2130@members.example.test",
+    "subject": "Termination statement",
+    "body": "Hello,\n\nMy last day of employment with Ferronnerie Val-Brume was 2026-08-08. Please send me my termination statement. Member number: VB102130. Date of birth: 07/03/1965. My spouse is Annie Lévesque, born February 24, 1966.\n\nRegards,\nDenis Wilson"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102130",
+    "surname": "Wilson",
+    "date_of_birth": "1965-03-07",
+    "requested_retirement_date": null,
+    "termination_date": "2026-08-08",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-08-08",
+    "received": "2026-11-25",
+    "record_last_day": "2026-08-08",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0004",
+   "kind": "term_confirmed",
+   "member_no": "VB102216",
+   "message": {
+    "channel": "email",
+    "from": "stephane.macdonald.2216@members.example.test",
+    "subject": "Relevé de cessation",
+    "body": "Madame, Monsieur,\n\nJ'ai quitté mon emploi; mon dernier jour de travail était le 05/11/2026. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB102216. Date de naissance : 16 septembre 1975. Ma conjointe ou mon conjoint : Martine Lévesque, né(e) le 1979-01-24.\n\nCordialement,\nStéphane MacDonald"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102216",
+    "surname": "MacDonald",
+    "date_of_birth": "1975-09-16",
+    "requested_retirement_date": null,
+    "termination_date": "2026-11-05",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-11-05",
+    "received": "2026-11-25",
+    "record_last_day": "2026-11-05",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0005",
+   "kind": "term_record",
+   "member_no": "VB102124",
+   "message": {
+    "channel": "email",
+    "from": "sophie.bouchard.2124@members.example.test",
+    "subject": "Termination statement",
+    "body": "Hello,\n\nMy last day of employment with Ferronnerie Val-Brume was August 3, 2026. Please send me my termination statement. Member number: VB102124. Date of birth: May 16, 1975. I do not have a spouse.\n\nRegards,\nSophie Bouchard"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102124",
+    "surname": "Bouchard",
+    "date_of_birth": "1975-05-16",
+    "requested_retirement_date": null,
+    "termination_date": "2026-08-03",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "the old system's register holds PA of 2013-09-03, TR of 2013-12-18"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-08-03",
+    "received": "2026-11-25",
+    "record_last_day": "2026-08-03",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0006",
+   "kind": "term_spouse_contradicts",
+   "member_no": "VB101844",
+   "message": {
+    "channel": "email",
+    "from": "luc.gauthier.1844@members.example.test",
+    "subject": "Relevé de cessation",
+    "body": "Madame, Monsieur,\n\nMa participation active a pris fin le 24 juin 2026, mon dernier jour d'emploi. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB101844. Date de naissance : 26/05/1963. Je n'ai pas de conjoint.\n\nCordialement,\nLuc Gauthier"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101844",
+    "surname": "Gauthier",
+    "date_of_birth": "1963-05-26",
+    "requested_retirement_date": null,
+    "termination_date": "2026-06-24",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_spouse_contradicts",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-06-24",
+    "received": "2026-11-25",
+    "record_last_day": "2026-06-24",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0007",
+   "kind": "term_confirmed",
+   "member_no": "VB102095",
+   "message": {
+    "channel": "email",
+    "from": "martine.bouchard.2095@members.example.test",
+    "subject": "End of employment",
+    "body": "Dear plan administrator,\n\nMy last day of employment with Ferronnerie Val-Brume was August 18, 2026. Please send me my termination statement. Member number: VB102095. Date of birth: 1973-12-24. My spouse is Alain Lavoie, born March 9, 1975.\n\nRegards,\nMartine Bouchard"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102095",
+    "surname": "Bouchard",
+    "date_of_birth": "1973-12-24",
+    "requested_retirement_date": null,
+    "termination_date": "2026-08-18",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-08-18",
+    "received": "2026-11-25",
+    "record_last_day": "2026-08-18",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0008",
+   "kind": "term_form",
+   "member_no": "VB101724",
+   "message": {
+    "channel": "form",
+    "form": "termination",
+    "fields": {
+     "member_no": "VB101724",
+     "given_name": "Nathalie",
+     "surname": "Lavoie",
+     "date_of_birth": "1972-03-11",
+     "termination_date": "2026-10-02",
+     "spouse": "no / non",
+     "spouse_name": "",
+     "spouse_date_of_birth": "",
+     "email": "nathalie.lavoie.1724@members.example.test",
+     "language": "English",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101724",
+    "surname": "Lavoie",
+    "date_of_birth": "1972-03-11",
+    "requested_retirement_date": null,
+    "termination_date": "2026-10-02",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-10-02",
+    "received": "2026-11-25",
+    "record_last_day": "2026-10-02",
+    "channel": "form"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0009",
+   "kind": "term_record",
+   "member_no": "VB102035",
+   "message": {
+    "channel": "email",
+    "from": "martine.gagnon.2035@members.example.test",
+    "subject": "Fin d'emploi",
+    "body": "Madame, Monsieur,\n\nJ'ai quitté mon emploi; mon dernier jour de travail était le 28/07/2026. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB102035. Date de naissance : 1972-06-24.\n\nCordialement,\nMartine Gagnon"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102035",
+    "surname": "Gagnon",
+    "date_of_birth": "1972-06-24",
+    "requested_retirement_date": null,
+    "termination_date": "2026-07-28",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "the old system's register holds RS of 2018-09-05"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-07-28",
+    "received": "2026-11-25",
+    "record_last_day": "2026-07-28",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0010",
+   "kind": "term_past_cutoff_form",
+   "member_no": "VB101771",
+   "message": {
+    "channel": "form",
+    "form": "termination",
+    "fields": {
+     "member_no": "VB101771",
+     "given_name": "Denis",
+     "surname": "Boucher",
+     "date_of_birth": "1961-10-05",
+     "termination_date": "2026-08-24",
+     "spouse": "no / non",
+     "spouse_name": "",
+     "spouse_date_of_birth": "",
+     "email": "denis.boucher.1771@members.example.test",
+     "language": "Français",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101771",
+    "surname": "Boucher",
+    "date_of_birth": "1961-10-05",
+    "requested_retirement_date": null,
+    "termination_date": "2026-08-24",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value",
+    "separate calculator: no start date after both the termination date and the day the request was received, up to the normal retirement date: postponed retirement is not built (plan 7.1; R17)",
+    "separate calculator: no value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-08-24",
+    "received": "2026-11-25",
+    "record_last_day": "2026-08-24",
+    "channel": "form"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0011",
+   "kind": "term_record_past",
+   "member_no": "VB102339",
+   "message": {
+    "channel": "email",
+    "from": "sophie.gagnon.2339@members.example.test",
+    "subject": "Départ de l'entreprise",
+    "body": "Madame, Monsieur,\n\nMon dernier jour d'emploi chez Ferronnerie Val-Brume a été le 2026-07-03. Merci de m'envoyer le relevé prévu. No de participant : VB102339. Date de naissance : 14 avril 1966.\n\nCordialement,\nSophie Gagnon"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102339",
+    "surname": "Gagnon",
+    "date_of_birth": "1966-04-14",
+    "requested_retirement_date": null,
+    "termination_date": "2026-07-03",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "the old system's register holds PT of 2026-01-21, CE of 2026-03-16"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-07-03",
+    "received": "2026-11-25",
+    "record_last_day": "2026-07-03",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0012",
+   "kind": "term_past_cutoff",
+   "member_no": "VB101635",
+   "message": {
+    "channel": "email",
+    "from": "kevin.bouchard.1635@members.example.test",
+    "subject": "End of employment",
+    "body": "Hello,\n\nI left the company; my last day of work was September 16, 2026. Please send the statement I am entitled to. Member number: VB101635. Date of birth: May 5, 1971. My spouse is Nathalie Ouellet, born 1969-03-18.\n\nThanks,\nKevin Bouchard"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101635",
+    "surname": "Bouchard",
+    "date_of_birth": "1971-05-05",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-16",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-16",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-16",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0013",
+   "kind": "term_past_cutoff_form",
+   "member_no": "VB102205",
+   "message": {
+    "channel": "form",
+    "form": "termination",
+    "fields": {
+     "member_no": "VB102205",
+     "given_name": "Julie",
+     "surname": "Fortin",
+     "date_of_birth": "1968-12-25",
+     "termination_date": "2026-09-22",
+     "spouse": "yes / oui",
+     "spouse_name": "Sophie Lévesque",
+     "spouse_date_of_birth": "1966-02-04",
+     "email": "julie.fortin.2205@members.example.test",
+     "language": "English",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102205",
+    "surname": "Fortin",
+    "date_of_birth": "1968-12-25",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-22",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-22",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-22",
+    "channel": "form"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0014",
+   "kind": "term_confirmed",
+   "member_no": "VB102177",
+   "message": {
+    "channel": "email",
+    "from": "alain.murray.2177@members.example.test",
+    "subject": "Relevé de cessation",
+    "body": "Bonjour,\n\nJ'ai quitté mon emploi; mon dernier jour de travail était le 2026-08-10. Merci de m'envoyer le relevé prévu. No de participant : VB102177. Date de naissance : 1974-03-05.\n\nCordialement,\nAlain Murray"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102177",
+    "surname": "Murray",
+    "date_of_birth": "1974-03-05",
+    "requested_retirement_date": null,
+    "termination_date": "2026-08-10",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-08-10",
+    "received": "2026-11-25",
+    "record_last_day": "2026-08-10",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0015",
+   "kind": "term_past_cutoff",
+   "member_no": "VB101705",
+   "message": {
+    "channel": "email",
+    "from": "kevin.murray.1705@members.example.test",
+    "subject": "Fin d'emploi",
+    "body": "Madame, Monsieur,\n\nMa participation active a pris fin le 20 juillet 2026, mon dernier jour d'emploi. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB101705. Date de naissance : 22 février 1971.\n\nMerci,\nKevin Murray"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101705",
+    "surname": "Murray",
+    "date_of_birth": "1971-02-22",
+    "requested_retirement_date": null,
+    "termination_date": "2026-07-20",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-07-20",
+    "received": "2026-11-25",
+    "record_last_day": "2026-07-20",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0016",
+   "kind": "term_record_past",
+   "member_no": "VB102147",
+   "message": {
+    "channel": "email",
+    "from": "karen.bouchard.2147@members.example.test",
+    "subject": "Termination statement",
+    "body": "Dear plan administrator,\n\nI left the company; my last day of work was 2026-06-18. Please send the statement I am entitled to. Member number: VB102147. Date of birth: 1963-11-15. My spouse is Nathalie Gagné, born April 13, 1960.\n\nRegards,\nKaren Bouchard"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102147",
+    "surname": "Bouchard",
+    "date_of_birth": "1963-11-15",
+    "requested_retirement_date": null,
+    "termination_date": "2026-06-18",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "the old system's register holds RS of 2024-10-09",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-06-18",
+    "received": "2026-11-25",
+    "record_last_day": "2026-06-18",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0017",
+   "kind": "term_wrong_dob",
+   "member_no": "VB101940",
+   "message": {
+    "channel": "email",
+    "from": "nathalie.gauthier.1940@members.example.test",
+    "subject": "Départ de l'entreprise",
+    "body": "Madame, Monsieur,\n\nMa participation active a pris fin le 9 novembre 2026, mon dernier jour d'emploi. Merci de m'envoyer le relevé prévu. No de participant : VB101940. Date de naissance : 16/08/1967.\n\nMerci,\nNathalie Gauthier"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101940",
+    "surname": "Gauthier",
+    "date_of_birth": "1967-08-16",
+    "requested_retirement_date": null,
+    "termination_date": "2026-11-09",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_wrong_dob"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-11-09",
+    "received": "2026-11-25",
+    "record_last_day": "2026-11-09",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0018",
+   "kind": "term_past_cutoff_form",
+   "member_no": "VB102131",
+   "message": {
+    "channel": "form",
+    "form": "termination",
+    "fields": {
+     "member_no": "VB102131",
+     "given_name": "Karen",
+     "surname": "Boucher",
+     "date_of_birth": "1961-12-26",
+     "termination_date": "2026-10-20",
+     "spouse": "no / non",
+     "spouse_name": "",
+     "spouse_date_of_birth": "",
+     "email": "karen.boucher.2131@members.example.test",
+     "language": "English",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102131",
+    "surname": "Boucher",
+    "date_of_birth": "1961-12-26",
+    "requested_retirement_date": null,
+    "termination_date": "2026-10-20",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-10-20",
+    "received": "2026-11-25",
+    "record_last_day": "2026-10-20",
+    "channel": "form"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0019",
+   "kind": "term_past_cutoff",
+   "member_no": "VB102211",
+   "message": {
+    "channel": "email",
+    "from": "marc.ouellet.2211@members.example.test",
+    "subject": "Termination statement",
+    "body": "Hello,\n\nMy employment ended on 16/09/2026, my last day at work. Please send me my termination statement. Member number: VB102211. Date of birth: 1964-02-20. My spouse is Sophie Lévesque, born August 15, 1967.\n\nThanks,\nMarc Ouellet"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102211",
+    "surname": "Ouellet",
+    "date_of_birth": "1964-02-20",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-16",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-16",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-16",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0020",
+   "kind": "term_form",
+   "member_no": "VB101899",
+   "message": {
+    "channel": "form",
+    "form": "termination",
+    "fields": {
+     "member_no": "VB101899",
+     "given_name": "Kevin",
+     "surname": "Bélanger",
+     "date_of_birth": "1973-08-25",
+     "termination_date": "2026-09-19",
+     "spouse": "yes / oui",
+     "spouse_name": "Karen Bouchard",
+     "spouse_date_of_birth": "1972-12-08",
+     "email": "kevin.belanger.1899@members.example.test",
+     "language": "Français",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101899",
+    "surname": "Bélanger",
+    "date_of_birth": "1973-08-25",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-19",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-19",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-19",
+    "channel": "form"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0021",
+   "kind": "term_past_cutoff_form",
+   "member_no": "VB101988",
+   "message": {
+    "channel": "form",
+    "form": "termination",
+    "fields": {
+     "member_no": "VB101988",
+     "given_name": "Martine",
+     "surname": "Lévesque",
+     "date_of_birth": "1963-07-18",
+     "termination_date": "2026-09-25",
+     "spouse": "no / non",
+     "spouse_name": "",
+     "spouse_date_of_birth": "",
+     "email": "martine.levesque.1988@members.example.test",
+     "language": "Français",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101988",
+    "surname": "Lévesque",
+    "date_of_birth": "1963-07-18",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-25",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-25",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-25",
+    "channel": "form"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0022",
+   "kind": "term_past_cutoff",
+   "member_no": "VB102367",
+   "message": {
+    "channel": "email",
+    "from": "nathalie.gagnon.2367@members.example.test",
+    "subject": "Relevé de cessation",
+    "body": "Madame, Monsieur,\n\nMa participation active a pris fin le 3 juin 2026, mon dernier jour d'emploi. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB102367. Date de naissance : 28 février 1966. Ma conjointe ou mon conjoint : Sophie Morin, né(e) le 17 décembre 1964.\n\nMerci,\nNathalie Gagnon"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102367",
+    "surname": "Gagnon",
+    "date_of_birth": "1966-02-28",
+    "requested_retirement_date": null,
+    "termination_date": "2026-06-03",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-06-03",
+    "received": "2026-11-25",
+    "record_last_day": "2026-06-03",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0023",
+   "kind": "term_confirmed",
+   "member_no": "VB102296",
+   "message": {
+    "channel": "email",
+    "from": "robert.belanger.2296@members.example.test",
+    "subject": "Termination statement",
+    "body": "Hello,\n\nI left the company; my last day of work was 2026-08-22. Please send me my termination statement. Member number: VB102296. Date of birth: September 8, 1975. My spouse is Linda Lavoie, born July 8, 1977.\n\nRegards,\nRobert Bélanger"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102296",
+    "surname": "Bélanger",
+    "date_of_birth": "1975-09-08",
+    "requested_retirement_date": null,
+    "termination_date": "2026-08-22",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-08-22",
+    "received": "2026-11-25",
+    "record_last_day": "2026-08-22",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0024",
+   "kind": "term_confirmed",
+   "member_no": "VB101696",
+   "message": {
+    "channel": "email",
+    "from": "robert.gauthier.1696@members.example.test",
+    "subject": "Départ de l'entreprise",
+    "body": "Bonjour,\n\nMon dernier jour d'emploi chez Ferronnerie Val-Brume a été le 15/10/2026. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB101696. Date de naissance : 02/08/1976.\n\nMerci,\nRobert Gauthier"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101696",
+    "surname": "Gauthier",
+    "date_of_birth": "1976-08-02",
+    "requested_retirement_date": null,
+    "termination_date": "2026-10-15",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-10-15",
+    "received": "2026-11-25",
+    "record_last_day": "2026-10-15",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0025",
+   "kind": "term_past_cutoff",
+   "member_no": "VB102363",
+   "message": {
+    "channel": "email",
+    "from": "michel.cote.2363@members.example.test",
+    "subject": "End of employment",
+    "body": "Hello,\n\nMy last day of employment with Ferronnerie Val-Brume was July 19, 2026. Please send me my termination statement. Member number: VB102363. Date of birth: 1965-07-19. My spouse is Chantal Bergeron, born 1968-03-09.\n\nRegards,\nMichel Côté"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102363",
+    "surname": "Côté",
+    "date_of_birth": "1965-07-19",
+    "requested_retirement_date": null,
+    "termination_date": "2026-07-19",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-07-19",
+    "received": "2026-11-25",
+    "record_last_day": "2026-07-19",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0026",
+   "kind": "term_surname_typo",
+   "member_no": "VB101828",
+   "message": {
+    "channel": "email",
+    "from": "karen.roy.1828@members.example.test",
+    "subject": "Termination statement",
+    "body": "Dear plan administrator,\n\nMy last day of employment with Ferronnerie Val-Brume was September 24, 2026. Please send the statement I am entitled to. Member number: VB101828. Date of birth: September 27, 1964. My spouse is Marc Ouellet, born April 18, 1963.\n\nThanks,\nKaren Ryo"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101828",
+    "surname": "Ryo",
+    "date_of_birth": "1964-09-27",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-24",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_surname_typo",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-24",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-24",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0027",
+   "kind": "term_wrong_sender",
+   "member_no": "VB101615",
+   "message": {
+    "channel": "email",
+    "from": "luc.macdonald.perso@elsewhere.example.test",
+    "subject": "End of employment",
+    "body": "Dear plan administrator,\n\nMy last day of employment with Ferronnerie Val-Brume was 2026-09-06. Please send the statement I am entitled to. Member number: VB101615. Date of birth: 1966-04-17. My spouse is Karen Fortin, born May 12, 1962.\n\nThanks,\nLuc MacDonald"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101615",
+    "surname": "MacDonald",
+    "date_of_birth": "1966-04-17",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-06",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_wrong_sender",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-06",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-06",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0028",
+   "kind": "term_wrong_sender",
+   "member_no": "VB101686",
+   "message": {
+    "channel": "email",
+    "from": "annie.cote.perso@elsewhere.example.test",
+    "subject": "Leaving the company",
+    "body": "Hello,\n\nI left the company; my last day of work was 26/08/2026. Please send me my termination statement. Member number: VB101686. Date of birth: 1964-07-22.\n\nThanks,\nAnnie Côté"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101686",
+    "surname": "Côté",
+    "date_of_birth": "1964-07-22",
+    "requested_retirement_date": null,
+    "termination_date": "2026-08-26",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_wrong_sender",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-08-26",
+    "received": "2026-11-25",
+    "record_last_day": "2026-08-26",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0029",
+   "kind": "term_confirmed",
+   "member_no": "VB102217",
+   "message": {
+    "channel": "email",
+    "from": "josee.pelletier.2217@members.example.test",
+    "subject": "Fin d'emploi",
+    "body": "Madame, Monsieur,\n\nJ'ai quitté mon emploi; mon dernier jour de travail était le 6 août 2026. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB102217. Date de naissance : 3 juillet 1974. Je n'ai pas de conjoint.\n\nCordialement,\nJosée Pelletier"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102217",
+    "surname": "Pelletier",
+    "date_of_birth": "1974-07-03",
+    "requested_retirement_date": null,
+    "termination_date": "2026-08-06",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-08-06",
+    "received": "2026-11-25",
+    "record_last_day": "2026-08-06",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0030",
+   "kind": "term_record",
+   "member_no": "VB102072",
+   "message": {
+    "channel": "email",
+    "from": "sophie.murray.2072@members.example.test",
+    "subject": "Termination statement",
+    "body": "Dear plan administrator,\n\nMy last day of employment with Ferronnerie Val-Brume was 2026-11-17. Please send the statement I am entitled to. Member number: VB102072. Date of birth: 1973-01-14. My spouse is Kevin Leblanc, born 1976-10-22.\n\nThanks,\nSophie Murray"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102072",
+    "surname": "Murray",
+    "date_of_birth": "1973-01-14",
+    "requested_retirement_date": null,
+    "termination_date": "2026-11-17",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "the old system's register holds PT of 2021-12-02"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-11-17",
+    "received": "2026-11-25",
+    "record_last_day": "2026-11-17",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0031",
+   "kind": "term_confirmed",
+   "member_no": "VB102058",
+   "message": {
+    "channel": "email",
+    "from": "nathalie.macdonald.2058@members.example.test",
+    "subject": "Termination statement",
+    "body": "Hello,\n\nMy last day of employment with Ferronnerie Val-Brume was 2026-09-02. Please send the statement I am entitled to. Member number: VB102058. Date of birth: 10/10/1976. I do not have a spouse.\n\nThanks,\nNathalie MacDonald"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102058",
+    "surname": "MacDonald",
+    "date_of_birth": "1976-10-10",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-02",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-02",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-02",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0032",
+   "kind": "term_past_cutoff_form",
+   "member_no": "VB102271",
+   "message": {
+    "channel": "form",
+    "form": "termination",
+    "fields": {
+     "member_no": "VB102271",
+     "given_name": "Josée",
+     "surname": "Boucher",
+     "date_of_birth": "1964-04-02",
+     "termination_date": "2026-09-02",
+     "spouse": "yes / oui",
+     "spouse_name": "Marc Côté",
+     "spouse_date_of_birth": "1963-08-04",
+     "email": "josee.boucher.2271@members.example.test",
+     "language": "Français",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102271",
+    "surname": "Boucher",
+    "date_of_birth": "1964-04-02",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-02",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-02",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-02",
+    "channel": "form"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0033",
+   "kind": "term_confirmed",
+   "member_no": "VB101817",
+   "message": {
+    "channel": "email",
+    "from": "sophie.tremblay.1817@members.example.test",
+    "subject": "Fin d'emploi",
+    "body": "Bonjour,\n\nMon dernier jour d'emploi chez Ferronnerie Val-Brume a été le 18 novembre 2026. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB101817. Date de naissance : 3 septembre 1974. Je n'ai pas de conjoint.\n\nMerci,\nSophie Tremblay"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101817",
+    "surname": "Tremblay",
+    "date_of_birth": "1974-09-03",
+    "requested_retirement_date": null,
+    "termination_date": "2026-11-18",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-11-18",
+    "received": "2026-11-25",
+    "record_last_day": "2026-11-18",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0034",
+   "kind": "term_record",
+   "member_no": "VB101706",
+   "message": {
+    "channel": "email",
+    "from": "daniel.roy.1706@members.example.test",
+    "subject": "Fin d'emploi",
+    "body": "Madame, Monsieur,\n\nMon dernier jour d'emploi chez Ferronnerie Val-Brume a été le 2026-10-25. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB101706. Date de naissance : 1973-11-25. Ma conjointe ou mon conjoint : Karen Lévesque, né(e) le 02/06/1968.\n\nMerci,\nDaniel Roy"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101706",
+    "surname": "Roy",
+    "date_of_birth": "1973-11-25",
+    "requested_retirement_date": null,
+    "termination_date": "2026-10-25",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "the old system's register holds SA of 2005-08-09"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-10-25",
+    "received": "2026-11-25",
+    "record_last_day": "2026-10-25",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0035",
+   "kind": "term_question",
+   "member_no": "VB101740",
+   "message": {
+    "channel": "email",
+    "from": "stephane.pelletier.1740@members.example.test",
+    "subject": "Départ de l'entreprise",
+    "body": "Madame, Monsieur,\n\nJ'ai quitté mon emploi; mon dernier jour de travail était le 14/11/2026. Merci de m'envoyer le relevé prévu. No de participant : VB101740. Date de naissance : 26 février 1968. Puis-je transférer ma valeur au régime de mon nouvel employeur ?\n\nCordialement,\nStéphane Pelletier"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101740",
+    "surname": "Pelletier",
+    "date_of_birth": "1968-02-26",
+    "requested_retirement_date": null,
+    "termination_date": "2026-11-14",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_question"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-11-14",
+    "received": "2026-11-25",
+    "record_last_day": "2026-11-14",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0036",
+   "kind": "term_unconfirmed",
+   "member_no": "VB101728",
+   "message": {
+    "channel": "email",
+    "from": "martine.girard.1728@members.example.test",
+    "subject": "Relevé de cessation",
+    "body": "Bonjour,\n\nMa participation active a pris fin le 31 octobre 2026, mon dernier jour d'emploi. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB101728. Date de naissance : 19 décembre 1966. Je n'ai pas de conjoint.\n\nMerci,\nMartine Girard"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101728",
+    "surname": "Girard",
+    "date_of_birth": "1966-12-19",
+    "requested_retirement_date": null,
+    "termination_date": "2026-10-31",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_unconfirmed",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-10-31",
+    "received": "2026-11-25",
+    "record_last_day": "2026-11-03",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": false,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0037",
+   "kind": "term_no_record",
+   "member_no": "VB101879",
+   "message": {
+    "channel": "email",
+    "from": "alain.paquette.1879@members.example.test",
+    "subject": "Fin d'emploi",
+    "body": "Bonjour,\n\nJ'ai quitté mon emploi; mon dernier jour de travail était le 13 juillet 2026. Merci de m'envoyer le relevé prévu. No de participant : VB101879. Date de naissance : 1971-12-28. Ma conjointe ou mon conjoint : Sophie Leblanc, né(e) le 12 février 1971.\n\nCordialement,\nAlain Paquette"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101879",
+    "surname": "Paquette",
+    "date_of_birth": "1971-12-28",
+    "requested_retirement_date": null,
+    "termination_date": "2026-07-13",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_no_record"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-07-13",
+    "received": "2026-11-25",
+    "record_last_day": null,
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": false,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0038",
+   "kind": "term_record_past_form",
+   "member_no": "VB101711",
+   "message": {
+    "channel": "form",
+    "form": "termination",
+    "fields": {
+     "member_no": "VB101711",
+     "given_name": "Patrick",
+     "surname": "Leblanc",
+     "date_of_birth": "1969-10-28",
+     "termination_date": "2026-08-24",
+     "spouse": "yes / oui",
+     "spouse_name": "Martine Paquette",
+     "spouse_date_of_birth": "1974-06-24",
+     "email": "patrick.leblanc.1711@members.example.test",
+     "language": "Français",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101711",
+    "surname": "Leblanc",
+    "date_of_birth": "1969-10-28",
+    "requested_retirement_date": null,
+    "termination_date": "2026-08-24",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "the old system's register holds SA of 2015-12-22",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-08-24",
+    "received": "2026-11-25",
+    "record_last_day": "2026-08-24",
+    "channel": "form"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0039",
+   "kind": "term_record_past",
+   "member_no": "VB101759",
+   "message": {
+    "channel": "email",
+    "from": "robert.roy.1759@members.example.test",
+    "subject": "Départ de l'entreprise",
+    "body": "Madame, Monsieur,\n\nMa participation active a pris fin le 2026-07-13, mon dernier jour d'emploi. Merci de m'envoyer le relevé prévu. No de participant : VB101759. Date de naissance : 1964-08-24.\n\nMerci,\nRobert Roy"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101759",
+    "surname": "Roy",
+    "date_of_birth": "1964-08-24",
+    "requested_retirement_date": null,
+    "termination_date": "2026-07-13",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "the old system's register holds TR of 2025-05-23"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-07-13",
+    "received": "2026-11-25",
+    "record_last_day": "2026-07-13",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0040",
+   "kind": "term_form",
+   "member_no": "VB101977",
+   "message": {
+    "channel": "form",
+    "form": "termination",
+    "fields": {
+     "member_no": "VB101977",
+     "given_name": "Kevin",
+     "surname": "Bergeron",
+     "date_of_birth": "1975-07-05",
+     "termination_date": "2026-09-14",
+     "spouse": "yes / oui",
+     "spouse_name": "Karen Wilson",
+     "spouse_date_of_birth": "1979-06-11",
+     "email": "kevin.bergeron.1977@members.example.test",
+     "language": "English",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101977",
+    "surname": "Bergeron",
+    "date_of_birth": "1975-07-05",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-14",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-14",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-14",
+    "channel": "form"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0041",
+   "kind": "term_past_cutoff",
+   "member_no": "VB101991",
+   "message": {
+    "channel": "email",
+    "from": "kevin.murray.1991@members.example.test",
+    "subject": "Relevé de cessation",
+    "body": "Madame, Monsieur,\n\nJ'ai quitté mon emploi; mon dernier jour de travail était le 2 septembre 2026. Merci de m'envoyer le relevé prévu. No de participant : VB101991. Date de naissance : 1965-10-23. Je n'ai pas de conjoint.\n\nCordialement,\nKevin Murray"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101991",
+    "surname": "Murray",
+    "date_of_birth": "1965-10-23",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-02",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-02",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-02",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0042",
+   "kind": "term_form",
+   "member_no": "VB101639",
+   "message": {
+    "channel": "form",
+    "form": "termination",
+    "fields": {
+     "member_no": "VB101639",
+     "given_name": "Marc",
+     "surname": "Campbell",
+     "date_of_birth": "1975-12-18",
+     "termination_date": "2026-08-11",
+     "spouse": "no / non",
+     "spouse_name": "",
+     "spouse_date_of_birth": "",
+     "email": "marc.campbell.1639@members.example.test",
+     "language": "Français",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101639",
+    "surname": "Campbell",
+    "date_of_birth": "1975-12-18",
+    "requested_retirement_date": null,
+    "termination_date": "2026-08-11",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-08-11",
+    "received": "2026-11-25",
+    "record_last_day": "2026-08-11",
+    "channel": "form"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0043",
+   "kind": "term_past_cutoff",
+   "member_no": "VB102331",
+   "message": {
+    "channel": "email",
+    "from": "michel.belanger.2331@members.example.test",
+    "subject": "Fin d'emploi",
+    "body": "Madame, Monsieur,\n\nMon dernier jour d'emploi chez Ferronnerie Val-Brume a été le 5 septembre 2026. Merci de m'envoyer le relevé prévu. No de participant : VB102331. Date de naissance : 16 août 1964.\n\nCordialement,\nMichel Bélanger"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102331",
+    "surname": "Bélanger",
+    "date_of_birth": "1964-08-16",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-05",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-05",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-05",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0044",
+   "kind": "term_form",
+   "member_no": "VB102167",
+   "message": {
+    "channel": "form",
+    "form": "termination",
+    "fields": {
+     "member_no": "VB102167",
+     "given_name": "Annie",
+     "surname": "Gagnon",
+     "date_of_birth": "1972-05-25",
+     "termination_date": "2026-06-15",
+     "spouse": "no / non",
+     "spouse_name": "",
+     "spouse_date_of_birth": "",
+     "email": "annie.gagnon.2167@members.example.test",
+     "language": "Français",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102167",
+    "surname": "Gagnon",
+    "date_of_birth": "1972-05-25",
+    "requested_retirement_date": null,
+    "termination_date": "2026-06-15",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "separate calculator: Act s. 66: the refund right depends on the spreads",
+    "separate calculator: the s. 66 refund right is to be determined with the published spreads"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-06-15",
+    "received": "2026-11-25",
+    "record_last_day": "2026-06-15",
+    "channel": "form"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0045",
+   "kind": "term_confirmed",
+   "member_no": "VB102184",
+   "message": {
+    "channel": "email",
+    "from": "karen.gauthier.2184@members.example.test",
+    "subject": "End of employment",
+    "body": "Hello,\n\nI left the company; my last day of work was October 9, 2026. Please send me my termination statement. Member number: VB102184. Date of birth: 14/10/1971. I do not have a spouse.\n\nRegards,\nKaren Gauthier"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102184",
+    "surname": "Gauthier",
+    "date_of_birth": "1971-10-14",
+    "requested_retirement_date": null,
+    "termination_date": "2026-10-09",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-10-09",
+    "received": "2026-11-25",
+    "record_last_day": "2026-10-09",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0046",
+   "kind": "term_record_past",
+   "member_no": "VB101941",
+   "message": {
+    "channel": "email",
+    "from": "alain.ouellet.1941@members.example.test",
+    "subject": "Départ de l'entreprise",
+    "body": "Madame, Monsieur,\n\nMon dernier jour d'emploi chez Ferronnerie Val-Brume a été le 03/11/2026. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB101941. Date de naissance : 13/06/1965. Ma conjointe ou mon conjoint : Isabelle Roy, né(e) le 14/07/1963.\n\nMerci,\nAlain Ouellet"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101941",
+    "surname": "Ouellet",
+    "date_of_birth": "1965-06-13",
+    "requested_retirement_date": null,
+    "termination_date": "2026-11-03",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "the old system's register holds CE of 2013-08-18"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-11-03",
+    "received": "2026-11-25",
+    "record_last_day": "2026-11-03",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0047",
+   "kind": "term_no_record",
+   "member_no": "VB101602",
+   "message": {
+    "channel": "email",
+    "from": "nathalie.morin.1602@members.example.test",
+    "subject": "Fin d'emploi",
+    "body": "Madame, Monsieur,\n\nMon dernier jour d'emploi chez Ferronnerie Val-Brume a été le 17/10/2026. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB101602. Date de naissance : 16/06/1966.\n\nCordialement,\nNathalie Morin"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101602",
+    "surname": "Morin",
+    "date_of_birth": "1966-06-16",
+    "requested_retirement_date": null,
+    "termination_date": "2026-10-17",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_no_record",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-10-17",
+    "received": "2026-11-25",
+    "record_last_day": null,
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": false,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0048",
+   "kind": "term_wrong_dob",
+   "member_no": "VB102034",
+   "message": {
+    "channel": "email",
+    "from": "annie.simard.2034@members.example.test",
+    "subject": "End of employment",
+    "body": "Dear plan administrator,\n\nI left the company; my last day of work was September 8, 2026. Please send the statement I am entitled to. Member number: VB102034. Date of birth: February 26, 1964. My spouse is Patrick Gauthier, born 1959-01-28.\n\nThanks,\nAnnie Simard"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102034",
+    "surname": "Simard",
+    "date_of_birth": "1964-02-26",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-08",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_wrong_dob",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-08",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-08",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0049",
+   "kind": "term_past_cutoff",
+   "member_no": "VB102140",
+   "message": {
+    "channel": "email",
+    "from": "sophie.lavoie.2140@members.example.test",
+    "subject": "Relevé de cessation",
+    "body": "Madame, Monsieur,\n\nJ'ai quitté mon emploi; mon dernier jour de travail était le 8 octobre 2026. Merci de m'envoyer le relevé prévu. No de participant : VB102140. Date de naissance : 1969-04-01.\n\nCordialement,\nSophie Lavoie"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102140",
+    "surname": "Lavoie",
+    "date_of_birth": "1969-04-01",
+    "requested_retirement_date": null,
+    "termination_date": "2026-10-08",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-10-08",
+    "received": "2026-11-25",
+    "record_last_day": "2026-10-08",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0050",
+   "kind": "term_record_past",
+   "member_no": "VB102175",
+   "message": {
+    "channel": "email",
+    "from": "marc.fortin.2175@members.example.test",
+    "subject": "Relevé de cessation",
+    "body": "Madame, Monsieur,\n\nMon dernier jour d'emploi chez Ferronnerie Val-Brume a été le 15/09/2026. Merci de m'envoyer le relevé prévu. No de participant : VB102175. Date de naissance : 27 mars 1970. Ma conjointe ou mon conjoint : Isabelle Leblanc, né(e) le 1964-08-04.\n\nCordialement,\nMarc Fortin"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102175",
+    "surname": "Fortin",
+    "date_of_birth": "1970-03-27",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-15",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "the old system's register holds PT of 2025-05-29"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-15",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-15",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0051",
+   "kind": "term_unconfirmed",
+   "member_no": "VB101608",
+   "message": {
+    "channel": "email",
+    "from": "stephane.belanger.1608@members.example.test",
+    "subject": "Leaving the company",
+    "body": "Dear plan administrator,\n\nMy employment ended on July 1, 2026, my last day at work. Please send the statement I am entitled to. Member number: VB101608. Date of birth: December 5, 1967. My spouse is Nathalie Bouchard, born 19/10/1963.\n\nThanks,\nStéphane Bélanger"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101608",
+    "surname": "Bélanger",
+    "date_of_birth": "1967-12-05",
+    "requested_retirement_date": null,
+    "termination_date": "2026-07-01",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_unconfirmed"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-07-01",
+    "received": "2026-11-25",
+    "record_last_day": "2026-07-02",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": false,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0052",
+   "kind": "term_question",
+   "member_no": "VB102357",
+   "message": {
+    "channel": "email",
+    "from": "linda.murray.2357@members.example.test",
+    "subject": "Départ de l'entreprise",
+    "body": "Bonjour,\n\nMon dernier jour d'emploi chez Ferronnerie Val-Brume a été le 23/08/2026. Merci de m'envoyer le relevé prévu. No de participant : VB102357. Date de naissance : 13/11/1962. Ma conjointe ou mon conjoint : Robert Boucher, né(e) le 1962-10-18. Quand vais-je recevoir le relevé ?\n\nCordialement,\nLinda Murray"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102357",
+    "surname": "Murray",
+    "date_of_birth": "1962-11-13",
+    "requested_retirement_date": null,
+    "termination_date": "2026-08-23",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_question",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-08-23",
+    "received": "2026-11-25",
+    "record_last_day": "2026-08-23",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0053",
+   "kind": "term_confirmed",
+   "member_no": "VB102036",
+   "message": {
+    "channel": "email",
+    "from": "karen.roy.2036@members.example.test",
+    "subject": "Départ de l'entreprise",
+    "body": "Madame, Monsieur,\n\nJ'ai quitté mon emploi; mon dernier jour de travail était le 26 octobre 2026. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB102036. Date de naissance : 1976-10-02.\n\nCordialement,\nKaren Roy"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102036",
+    "surname": "Roy",
+    "date_of_birth": "1976-10-02",
+    "requested_retirement_date": null,
+    "termination_date": "2026-10-26",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-10-26",
+    "received": "2026-11-25",
+    "record_last_day": "2026-10-26",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0054",
+   "kind": "term_confirmed",
+   "member_no": "VB102300",
+   "message": {
+    "channel": "email",
+    "from": "annie.gauthier.2300@members.example.test",
+    "subject": "End of employment",
+    "body": "Hello,\n\nI left the company; my last day of work was June 26, 2026. Please send the statement I am entitled to. Member number: VB102300. Date of birth: November 10, 1974. My spouse is Michel Morin, born 24/12/1980.\n\nRegards,\nAnnie Gauthier"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102300",
+    "surname": "Gauthier",
+    "date_of_birth": "1974-11-10",
+    "requested_retirement_date": null,
+    "termination_date": "2026-06-26",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-06-26",
+    "received": "2026-11-25",
+    "record_last_day": "2026-06-26",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0055",
+   "kind": "term_past_cutoff_form",
+   "member_no": "VB102087",
+   "message": {
+    "channel": "form",
+    "form": "termination",
+    "fields": {
+     "member_no": "VB102087",
+     "given_name": "Julie",
+     "surname": "Boucher",
+     "date_of_birth": "1967-09-23",
+     "termination_date": "2026-09-22",
+     "spouse": "yes / oui",
+     "spouse_name": "Alain Roy",
+     "spouse_date_of_birth": "1965-03-27",
+     "email": "julie.boucher.2087@members.example.test",
+     "language": "Français",
+     "comments": ""
+    }
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102087",
+    "surname": "Boucher",
+    "date_of_birth": "1967-09-23",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-22",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-22",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-22",
+    "channel": "form"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0056",
+   "kind": "term_spouse_contradicts",
+   "member_no": "VB102009",
+   "message": {
+    "channel": "email",
+    "from": "annie.girard.2009@members.example.test",
+    "subject": "Relevé de cessation",
+    "body": "Madame, Monsieur,\n\nMa participation active a pris fin le 25/06/2026, mon dernier jour d'emploi. Merci de m'envoyer le relevé prévu. No de participant : VB102009. Date de naissance : 1971-02-10. Je n'ai pas de conjoint.\n\nMerci,\nAnnie Girard"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102009",
+    "surname": "Girard",
+    "date_of_birth": "1971-02-10",
+    "requested_retirement_date": null,
+    "termination_date": "2026-06-25",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_spouse_contradicts"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-06-25",
+    "received": "2026-11-25",
+    "record_last_day": "2026-06-25",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0057",
+   "kind": "term_past_cutoff",
+   "member_no": "VB101895",
+   "message": {
+    "channel": "email",
+    "from": "patrick.girard.1895@members.example.test",
+    "subject": "Fin d'emploi",
+    "body": "Madame, Monsieur,\n\nMa participation active a pris fin le 18 octobre 2026, mon dernier jour d'emploi. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB101895. Date de naissance : 14 novembre 1968. Ma conjointe ou mon conjoint : Nathalie Pelletier, né(e) le 14/06/1973.\n\nMerci,\nPatrick Girard"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101895",
+    "surname": "Girard",
+    "date_of_birth": "1968-11-14",
+    "requested_retirement_date": null,
+    "termination_date": "2026-10-18",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-10-18",
+    "received": "2026-11-25",
+    "record_last_day": "2026-10-18",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0058",
+   "kind": "term_surname_typo",
+   "member_no": "VB101992",
+   "message": {
+    "channel": "email",
+    "from": "sophie.bouchard.1992@members.example.test",
+    "subject": "Relevé de cessation",
+    "body": "Madame, Monsieur,\n\nJ'ai quitté mon emploi; mon dernier jour de travail était le 18 septembre 2026. Veuillez m'envoyer mon relevé de fin de participation. No de participant : VB101992. Date de naissance : 1970-06-24. Ma conjointe ou mon conjoint : Michel Fortin, né(e) le 1970-09-27.\n\nMerci,\nSophie Bocuhard"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB101992",
+    "surname": "Bocuhard",
+    "date_of_birth": "1970-06-24",
+    "requested_retirement_date": null,
+    "termination_date": "2026-09-18",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "fr"
+   },
+   "expect_route": "review",
+   "expect_route_why": [
+    "built fault: term_surname_typo"
+   ],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-09-18",
+    "received": "2026-11-25",
+    "record_last_day": "2026-09-18",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  },
+  {
+   "id": "0059",
+   "kind": "term_confirmed",
+   "member_no": "VB102142",
+   "message": {
+    "channel": "email",
+    "from": "daniel.macdonald.2142@members.example.test",
+    "subject": "Leaving the company",
+    "body": "Hello,\n\nMy last day of employment with Ferronnerie Val-Brume was October 18, 2026. Please send me my termination statement. Member number: VB102142. Date of birth: April 5, 1975. I do not have a spouse.\n\nThanks,\nDaniel MacDonald"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102142",
+    "surname": "MacDonald",
+    "date_of_birth": "1975-04-05",
+    "requested_retirement_date": null,
+    "termination_date": "2026-10-18",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-10-18",
+    "received": "2026-11-25",
+    "record_last_day": "2026-10-18",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": true
+   }
+  },
+  {
+   "id": "0060",
+   "kind": "term_past_cutoff",
+   "member_no": "VB102104",
+   "message": {
+    "channel": "email",
+    "from": "julie.campbell.2104@members.example.test",
+    "subject": "End of employment",
+    "body": "Dear plan administrator,\n\nI left the company; my last day of work was July 25, 2026. Please send the statement I am entitled to. Member number: VB102104. Date of birth: October 10, 1968. My spouse is Patrick Girard, born December 8, 1962.\n\nRegards,\nJulie Campbell"
+   },
+   "expect_fields": {
+    "request_type": "termination",
+    "member_no": "VB102104",
+    "surname": "Campbell",
+    "date_of_birth": "1968-10-10",
+    "requested_retirement_date": null,
+    "termination_date": "2026-07-25",
+    "has_spouse": null,
+    "has_question": true,
+    "language": "en"
+   },
+   "expect_route": "clean",
+   "expect_route_why": [],
+   "pension_start": null,
+   "request": {
+    "termination_date": "2026-07-25",
+    "received": "2026-11-25",
+    "record_last_day": "2026-07-25",
+    "channel": "email"
+   },
+   "expect_termination": {
+    "date_confirmed": true,
+    "transfer_right": false
+   }
+  }
+ ]
+}

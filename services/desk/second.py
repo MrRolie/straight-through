@@ -73,7 +73,6 @@ REFUND = {"to be determined with the published spreads": "to be determined"}
 def pairs(k, o):
     """(figure, the desk's, the separate calculator's) for every figure the statement prints and every date that drives
     them, each side brought to the precision the statement prints (money to the cent). docs/termination.md 10 and 11."""
-    v = o.get("value") or {}
     s8517, s66, s143 = o.get("s8517") or {}, o.get("s66") or {}, o.get("s143") or {}
     out = [("termination_date", k.get("termination_date"), o.get("termination_date"), same),
            ("valuation_date", k.get("valuation_date"), o.get("valuation_date"), same),
@@ -103,22 +102,19 @@ def pairs(k, o):
         first = opts_o[0] if opts_o else {}
         out += [("earliest_reduction_months", k.get("earliest_reduction_months"), first.get("reduction_months"), same),
                 ("earliest_annual", k.get("earliest_annual"), first.get("annual_cents"), cents),
-                ("earliest_monthly", k.get("earliest_monthly"), first.get("monthly_cents"), cents),
-                ("refund", k.get("refund"), s66.get("right"), same)]
+                ("earliest_monthly", k.get("earliest_monthly"), first.get("monthly_cents"), cents)]
+        if not opts_k and not opts_o:
+            # no start date to offer on either side (a request received on or after the NRD: a postponed pension,
+            # plan 7.1): no statement is drafted, so there is no value, form or s. 66 answer to compare
+            return out
+        # The value and the s. 66 test past the cutoff (the author's ruling of 2026-12-02): the statement prints the
+        # threshold and the answer, not the value (R89), but the answer rests on the value, so both ends are compared.
+        out += valued(k, o) + [("refund_threshold", k.get("refund_threshold"), s66.get("threshold"), cents),
+                               ("refund", k.get("refund"), REFUND.get(s66.get("right"), s66.get("right")), same)]
         return out
-    ends_k = k.get("ends") or [{}, {}]
-    corners = o.get("corners") or [{}, {}]
     fp, bal, cash = k.get("first_payment") or [None, None], k.get("balance") or [None, None], \
         k.get("cash_above_limit") or [None, None]
-    valued = o.get("forms_valued") or []
-    out += [("form", k.get("form"), ("JS60" if "JS60" in valued else "G060") if valued else None, same),  # plan 6
-            ("rates_month", k.get("rates_month"), o.get("rates_month"), same),
-            ("rate_10y at 0%", ends_k[0].get("rate_10y"), corners[0].get("r1"), exact),
-            ("rate_after at 0%", ends_k[0].get("rate_after"), corners[0].get("r2"), exact),
-            ("rate_10y at 1.5%", ends_k[-1].get("rate_10y"), corners[1].get("r1"), exact),
-            ("rate_after at 1.5%", ends_k[-1].get("rate_after"), corners[1].get("r2"), exact),
-            ("low", k.get("low"), v.get("low"), cents),
-            ("high", k.get("high"), v.get("high"), cents),
+    out += valued(k, o) + [
             ("degree_of_solvency", k.get("degree_of_solvency"), s143.get("degree"), exact),
             ("first_payment low", fp[0], s143.get("first_payment_low"), cents),
             ("first_payment high", fp[1], s143.get("first_payment_high"), cents),
@@ -132,6 +128,22 @@ def pairs(k, o):
             ("refund_threshold", k.get("refund_threshold"), s66.get("threshold"), cents),
             ("refund", k.get("refund"), REFUND.get(s66.get("right"), s66.get("right")), same)]
     return out
+
+
+def valued(k, o):
+    """The form valued (plan 6), the rates month, the four rates and the value at the two ends of the band."""
+    ends_k = k.get("ends") or [{}, {}]
+    corners = o.get("corners") or [{}, {}]
+    v = o.get("value") or {}
+    forms = o.get("forms_valued") or []
+    return [("form", k.get("form"), ("JS60" if "JS60" in forms else "G060") if forms else None, same),  # plan 6
+            ("rates_month", k.get("rates_month"), o.get("rates_month"), same),
+            ("rate_10y at 0%", ends_k[0].get("rate_10y"), corners[0].get("r1"), exact),
+            ("rate_after at 0%", ends_k[0].get("rate_after"), corners[0].get("r2"), exact),
+            ("rate_10y at 1.5%", ends_k[-1].get("rate_10y"), corners[1].get("r1"), exact),
+            ("rate_after at 1.5%", ends_k[-1].get("rate_after"), corners[1].get("r2"), exact),
+            ("low", k.get("low"), v.get("low"), cents),
+            ("high", k.get("high"), v.get("high"), cents)]
 
 
 def jsonable(y):

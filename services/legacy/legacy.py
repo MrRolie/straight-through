@@ -48,6 +48,9 @@ def init():
     CREATE TABLE IF NOT EXISTS cloture (no TEXT, annee INTEGER, base REAL, prime REAL, dpaie TEXT, dcloture TEXT,
         PRIMARY KEY (no, annee));
     CREATE TABLE IF NOT EXISTS annee_close (annee INTEGER PRIMARY KEY, dcloture TEXT, n INTEGER);
+    CREATE TABLE IF NOT EXISTS inscription (no TEXT, seq INTEGER, code TEXT, dinscr TEXT, montant REAL,
+        PRIMARY KEY (no, seq));
+    CREATE TABLE IF NOT EXISTS registre_charge (dcharge TEXT, n INTEGER);
     """)
     if con.execute("SELECT COUNT(*) FROM mbr").fetchone()[0] == 0 and os.path.exists(SEED):
         for m in json.load(open(SEED, encoding="utf-8"))["members"]:
@@ -77,8 +80,28 @@ def init():
         if first_open:
             con.execute("INSERT OR IGNORE INTO cloture SELECT no, annee, montant, 0, NULL, NULL FROM gains "
                         "WHERE annee < ?", (first_open,))
+    # The register of benefit records (screen F11, FICTIONAL): early benefits, seizures, transfers and partitions of
+    # benefits, transfers in, purchases of past service (r. 6 s. 58(5)(b), (g)). Loaded once, from the seed's
+    # `benefit_records`; until it is loaded (an older seed without it), F11 says so and shows no "none".
+    if not con.execute("SELECT 1 FROM registre_charge").fetchone() and os.path.exists(SEED):
+        with open(SEED, encoding="utf-8") as fh:
+            reg = json.load(fh).get("benefit_records")
+        if isinstance(reg, dict) and isinstance(reg.get("members"), dict):
+            n = 0
+            for no, recs in reg["members"].items():
+                for i, r in enumerate(recs, 1):
+                    con.execute("INSERT INTO inscription VALUES (?,?,?,?,?)",
+                                (no, i, r["code"], ddmmyyyy(r["date"]), r.get("amount") or 0.0))
+                    n += 1
+            con.execute("INSERT INTO registre_charge VALUES (?,?)", (time.strftime("%d%m%Y"), n))
     con.commit()
     con.close()
+
+
+# The register's codes (screen F11), as the old system names them.
+INSCRIPTIONS = {"PA": "PRESTATION ANTICIPEE", "SA": "SAISIE DE DROITS", "CE": "CESSION DE DROITS ENTRE CONJOINTS",
+                "PT": "PARTAGE DE DROITS ENTRE CONJOINTS", "TR": "TRANSFERT RECU AU REGIME",
+                "RS": "RACHAT DE SERVICE PASSE"}
 
 
 def ddmmyyyy(iso):
@@ -214,9 +237,31 @@ class H(BaseHTTPRequestHandler):
                 f'<tr><td class="lbl">{html.escape(k)}</td><td>{html.escape(v)}</td></tr>' for k, v in rows)
             body += (f'</table><p><a href="/mbr/gains?MBRNO={r["no"]}">F8=GAINS ADMISSIBLES</a> &nbsp; '
                      f'<a href="/mbr/emploi?MBRNO={r["no"]}">F9=EMPLOI</a> &nbsp; '
-                     f'<a href="/mbr/cloture?MBRNO={r["no"]}">F10=GAINS DEFINITIFS</a></p>')
+                     f'<a href="/mbr/cloture?MBRNO={r["no"]}">F10=GAINS DEFINITIFS</a> &nbsp; '
+                     f'<a href="/mbr/inscr?MBRNO={r["no"]}">F11=INSCRIPTIONS</a></p>')
             return self.send("CONSULTATION PARTICIPANT", body,
-                             keys="F3=MENU &nbsp; F8=GAINS &nbsp; F9=EMPLOI &nbsp; F10=DEFINITIFS")
+                             keys="F3=MENU &nbsp; F8=GAINS &nbsp; F9=EMPLOI &nbsp; F10=DEFINITIFS &nbsp; F11=INSCRIPTIONS")
+        if u.path == "/mbr/inscr":
+            # F11: the register of benefit records (r. 6 s. 58(5)(b), (g)), every entry then a total line. An empty
+            # register shows the total 0 and AUCUNE INSCRIPTION; a register never loaded shows ERR 060 and no total.
+            if self.busy():
+                return
+            no = q.get("MBRNO", "").upper()
+            con = db()
+            if not con.execute("SELECT 1 FROM mbr WHERE no=?", (no,)).fetchone():
+                return self.send("INSCRIPTIONS", '<p class="err">ERR 004 PARTICIPANT INEXISTANT</p>')
+            if not con.execute("SELECT 1 FROM registre_charge").fetchone():
+                return self.send("INSCRIPTIONS", '<p class="err">ERR 060 REGISTRE DES INSCRIPTIONS NON CHARGE</p>')
+            rows = con.execute("SELECT code, dinscr, montant FROM inscription WHERE no=? ORDER BY seq", (no,)).fetchall()
+            body = (f'<p id="inscrmbr">NO PARTICIPANT {html.escape(no)}</p>'
+                    '<table class="scr" id="inscr"><tr><td class="lbl">CODE</td><td class="lbl">LIBELLE</td>'
+                    '<td class="lbl">DATE (JJMMAAAA)</td><td class="lbl">MONTANT ($)</td></tr>')
+            body += "".join(f"<tr><td>{r['code']}</td><td>{INSCRIPTIONS.get(r['code'], '?')}</td><td>{r['dinscr']}</td>"
+                            f"<td>{money(r['montant'])}</td></tr>" for r in rows)
+            body += f'<tr><td>TOTAL</td><td>{len(rows)}</td><td></td><td></td></tr></table>'
+            if not rows:
+                body += "<p>AUCUNE INSCRIPTION</p>"
+            return self.send("INSCRIPTIONS", body, keys="F3=MENU &nbsp; F7=RETOUR")
         if u.path == "/mbr/emploi":
             if self.busy():
                 return

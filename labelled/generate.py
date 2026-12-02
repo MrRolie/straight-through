@@ -34,6 +34,12 @@ carry other reasons too. It was generated after the code that runs it was frozen
 wordings, for nothing, or a real question with or without a "?" (`build_ask`). Generated after the rule was frozen
 (commit b9be2fb), and run once.
 
+`term_heldout4` (seed 1919, version 2.6) measures the author's rulings of 2026-12-02 (the old system's register of
+benefit records, the value and the s. 66 test past the transfer cutoff, the s. 8517 limit inside the range no reason):
+60 terminations on members 1601-2400, unseen by every earlier split, labelled by `term_route` as revised for those
+rulings, with members past the cutoff and members carrying a record among them (`TERM4_COUNTS`, `term4_fits`).
+Generated after the code that runs it was frozen, and run once.
+
 Retirement dates are in 2027: the published figures cover a 2027 start only.
 """
 import argparse
@@ -45,7 +51,7 @@ from decimal import Decimal
 
 SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808,
          "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111, "elect_tune": 1212, "elect_heldout": 1313, "elect_transfer": 1414,
-         "elect_ground": 1515, "hard_dates": 1616, "term_heldout3": 1717, "term_ask": 1818}
+         "elect_ground": 1515, "hard_dates": 1616, "term_heldout3": 1717, "term_ask": 1818, "term_heldout4": 1919}
 # Which members a split may draw from, by member number: every split before heldout7 used the first 200.
 # The termination splits draw from the termination pools (members 301-400 and 401-500, see members/generate.py),
 # in disjoint parts: no earlier split has seen any of them, and the held-out parts are never used to tune.
@@ -53,7 +59,7 @@ SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout
 POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 400), "term_heldout2": (401, 500),
          "elect_tune": (301, 380), "elect_heldout": (381, 500), "elect_transfer": (381, 500),
          "elect_ground": (381, 500), "term_heldout3": (501, 800),
-         "term_ask": (801, 1600)}
+         "term_ask": (801, 1600), "term_heldout4": (1601, 2400)}
 TERM_SPLITS = ("term_tune", "term_heldout", "term_heldout2")
 # The election splits (version 2.2): answers to a termination statement, from the members with a last day on record.
 # elect_tune and elect_heldout draw from disjoint members; only elect_tune may be used to adjust the election prompt.
@@ -337,7 +343,8 @@ def build_term(m, kind, rng, n):
 # from the separate calculator (verify/termination.py) on the label's member and request, never from the desk.
 FAULT_KINDS = ("term_unconfirmed", "term_no_record", "term_question", "term_wrong_sender", "term_wrong_dob",
                "term_surname_typo", "term_spouse_contradicts")
-CONFIRMED_KINDS = ("term_confirmed", "term_form", "term_past_cutoff", "term_past_cutoff_form")
+CONFIRMED_KINDS = ("term_confirmed", "term_form", "term_past_cutoff", "term_past_cutoff_form", "term_record",
+                   "term_record_past", "term_record_past_form")
 _VERIFY = []
 
 
@@ -355,8 +362,46 @@ def separate_calculator():
     return _VERIFY[0]
 
 
-def term_route(kind, m, request):
-    """(route, why) for a termination request under plan 9.12 as amended. `why` lists every referral found."""
+def term_route_v26(kind, m, request):
+    """Rule "2.6": (route, why) for a termination request under plan 9.12 as amended, with the author's rulings of
+    2026-12-02 (version 2.6): the old system's register (`m["records"]`, the generator's own: members/generate.py) refers any case
+    that carries a record; past the cutoff the value is computed and the s. 66 test run, so a case past the cutoff is
+    clean when nothing refers it; the s. 8517 limit inside the range refers nothing. `why` lists every referral found.
+    A member without its register is refused: no label without the generator's record."""
+    if kind not in FAULT_KINDS + CONFIRMED_KINDS:
+        raise ValueError(f"not a termination kind: {kind}")
+    if not isinstance(m.get("records"), list):
+        raise ValueError(f"member {m.get('member_no')} carries no register: attach the generator's benefit_records")
+    why = [f"built fault: {kind}"] if kind in FAULT_KINDS else []
+    dob, stated = date.fromisoformat(m["dob"]), date.fromisoformat(request["termination_date"])
+    joined = date.fromisoformat(m["joined"])
+    cutoff = nrd(dob).replace(year=nrd(dob).year - 10)
+    if m["records"]:        # the author's ruling of 2026-12-02 (R87: with a transfer right too)
+        why.append("the old system's register holds " + ", ".join(f"{r['code']} of {r['date']}" for r in m["records"]))
+    age = age_months(dob, stated)
+    service = age_months(joined, stated)              # complete months from joining (plan 2.2)
+    if stated <= cutoff and age >= 660:
+        why.append("55 or over before the cutoff (R3): the 58(5)(a), (b) lines are added by a person")
+    if age >= 660 and (age >= 744 or age + service >= 1020):
+        why.append("already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value")
+    o = separate_calculator().expected_termination(
+        {k: m[k] for k in ("dob", "joined", "earnings", "spouse", "sex")}, request["termination_date"], request)
+    v, s66 = o.get("value") or {}, o.get("s66") or {}
+    why += [f"separate calculator: {x}" for x in o.get("review_reasons") or []
+            if not x.startswith("R10")]                                  # R10 is the fault itself, named above
+    if not v:
+        why.append("separate calculator: no value")
+    elif s66.get("right") != "no":
+        why.append(f"separate calculator: the s. 66 refund right is {s66.get('right')}")
+    if o.get("s8504_binds"):
+        why.append("separate calculator: the s. 8504 limit binds")
+    return ("review" if why else "clean"), why
+
+
+def term_route_v25(kind, m, request):
+    """Rule "2.5": (route, why) under plan 9.12 as amended, before the author's rulings of 2026-12-02, exactly as
+    versions 2.4 and 2.5 labelled term_heldout3 and term_ask with it (and chose term_ask's members by it, `ask_fits`):
+    kept so that those committed splits regenerate byte for byte. `why` lists every referral found."""
     if kind not in FAULT_KINDS + CONFIRMED_KINDS:
         raise ValueError(f"not a termination kind: {kind}")
     why = [f"built fault: {kind}"] if kind in FAULT_KINDS else []
@@ -383,6 +428,29 @@ def term_route(kind, m, request):
         if o.get("s8504_binds"):
             why.append("separate calculator: the s. 8504 limit binds")
     return ("review" if why else "clean"), why
+
+
+# Which rule labelled each committed split that term_route labels (or draws members by): a split keeps the rule it was
+# generated with, so it regenerates byte for byte after the rule changes (tests/test_splits.py). A new split takes
+# the current rule. The harness's --truth-now scores a spent split by the current rule instead, explicitly.
+RULES = {"2.5": term_route_v25, "2.6": term_route_v26}
+CURRENT_RULE = "2.6"
+SPLIT_RULE = {"term_heldout3": "2.5", "term_ask": "2.5", "term_heldout4": "2.6"}
+_RULE = [CURRENT_RULE]                       # the rule of the split being generated (main sets it)
+
+
+def term_route(kind, m, request, rule=None):
+    """(route, why) under the named rule ("2.5" or "2.6"); by default the rule of the split being generated."""
+    return RULES[rule or _RULE[0]](kind, m, request)
+
+
+def attach_records(data):
+    """The members of a members.json, each with its register entries (`records`, [] for none) attached from the
+    file's `benefit_records`: the generator's own facts, which the labels are decided from."""
+    reg = (data.get("benefit_records") or {}).get("members")
+    if not isinstance(reg, dict):
+        raise SystemExit("the members file has no benefit_records: regenerate it (members/generate.py)")
+    return [dict(m, records=list(reg.get(m["member_no"], []))) for m in data["members"]]
 
 
 TERM3_COUNTS = {"term_confirmed": 20, "term_form": 8, "term_unconfirmed": 4, "term_no_record": 3, "term_question": 4,
@@ -425,7 +493,7 @@ def build_term3(m, kind, rng, n):
             return None
     lang = m["lang"] if rng.random() < 0.85 else ("en" if m["lang"] == "fr" else "fr")
     fr = lang == "fr"
-    form = kind in ("term_form", "term_past_cutoff_form")
+    form = kind.endswith("_form")              # term_form, term_past_cutoff_form, term_record_past_form
     sp = m["spouse"]
     spouse_said = ("yes" if sp else "no") if (form or rng.random() < 0.6) else "unknown"
     if kind == "term_spouse_contradicts":
@@ -487,6 +555,52 @@ def build_term3(m, kind, rng, n):
             "expect_fields": expect, "expect_route": route, "expect_route_why": why, "pension_start": None,
             "request": request,
             "expect_termination": {"date_confirmed": record == stated, "transfer_right": stated <= cutoff}}
+
+
+TERM4_COUNTS = {"term_confirmed": 12, "term_form": 5, "term_past_cutoff": 12, "term_past_cutoff_form": 6,
+                "term_record": 4, "term_record_past": 5, "term_record_past_form": 2, "term_unconfirmed": 2,
+                "term_no_record": 2, "term_question": 2, "term_wrong_sender": 2, "term_wrong_dob": 2,
+                "term_surname_typo": 2, "term_spouse_contradicts": 2}
+
+
+def term4_fits(m, kind):
+    """term_heldout4's members: "no record" on any member with no last day and no register entry; a record kind on a
+    member carrying one, with a transfer right (term_record) or past the cutoff (term_record_past*); the confirmed
+    kinds with a transfer right (term_confirmed, term_form) or past the cutoff, carrying no record; every other built
+    fault on a member past the cutoff carrying no record (the path the rulings opened). Not otherwise screened."""
+    record, has = m.get("employment_last_day"), bool(m["records"])
+    if kind == "term_no_record":
+        return not record and not has
+    if not record:
+        return False
+    last, dob = date.fromisoformat(record), date.fromisoformat(m["dob"])
+    if not (TERM_WINDOW[0] <= last <= TERM_WINDOW[1]) or date.fromisoformat(m["joined"]) >= last or last >= nrd(dob):
+        return False
+    past = last > nrd(dob).replace(year=nrd(dob).year - 10)
+    if kind.startswith("term_record"):
+        return has and past == ("past" in kind)
+    if kind in ("term_confirmed", "term_form"):
+        return not has and not past
+    return not has and past
+
+
+def build_term4_split(members, rng):
+    """term_heldout4: the kinds in TERM4_COUNTS, shuffled, each on its own member from those term4_fits admits."""
+    kinds = [k for k, n in TERM4_COUNTS.items() for _ in range(n)]
+    rng.shuffle(kinds)
+    used, out = set(), []
+    for kind in kinds:
+        pool = [m for m in members if m["member_no"] not in used and term4_fits(m, kind)]
+        rng.shuffle(pool)
+        for m in pool:
+            r = build_term3(m, kind, rng, len(out) + 1)
+            if r:
+                used.add(m["member_no"])
+                out.append(r)
+                break
+        else:
+            raise SystemExit(f"no member left for {kind}: widen the pool")
+    return out
 
 
 def build_term3_split(members, rng):
@@ -1143,13 +1257,17 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     rng = random.Random(SEEDS[a.split])
+    _RULE[0] = SPLIT_RULE.get(a.split, CURRENT_RULE)
     lo, hi = POOLS.get(a.split, (1, 200))
-    members = [m for m in json.load(open(a.members, encoding="utf-8"))["members"] if lo <= int(m["member_no"][2:]) - 100000 <= hi]
+    with open(a.members, encoding="utf-8") as f:
+        data = json.load(f)
+    members = [m for m in attach_records(data) if lo <= int(m["member_no"][2:]) - 100000 <= hi]
     if len(members) != hi - lo + 1:
         raise SystemExit(f"the members file holds {len(members)} of members {lo}-{hi}: regenerate it (members/generate.py)")
     used, out, tries = set(), [], 0
-    if a.split in ("term_heldout3", "term_ask"):   # plan 9.12 as amended: kinds by count, truth by term_route
-        out = (build_term3_split if a.split == "term_heldout3" else build_ask_split)(members, rng)
+    if a.split in ("term_heldout3", "term_ask", "term_heldout4"):   # plan 9.12 as amended: kinds by count, truth by term_route
+        out = {"term_heldout3": build_term3_split, "term_ask": build_ask_split,
+               "term_heldout4": build_term4_split}[a.split](members, rng)
         with open(a.out, "w", encoding="utf-8") as f:
             json.dump({"_fictional": "Invented requests; no real person.", "split": a.split, "seed": SEEDS[a.split],
                        "requests": out}, f, ensure_ascii=False, indent=1)

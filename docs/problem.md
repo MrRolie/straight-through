@@ -147,6 +147,13 @@ re-run, which found it by its reference. Both statements were then sent. Five mo
    went out. Since the stricter rule of the same day, the member's own words (no line quoted with ">") must also be
    that request and nothing but sentences the desk accounts for (greetings, sign-off, the name on record, the member's
    own facts in listed shapes); re-judged on the run's readings, in-sample: the same 22 sent, 0 needing a person sent.)
+11. **"None" is a fact the old system must state.** r. 6 s. 58(5)(b) and (g) ask about early benefits, seizures,
+   transfers and partitions, transfers in and purchases of service, which only the old system knows (the author's
+   ruling of 2026-12-02 added its register, screen F11). A missing table reading as "nothing", the year-end file's
+   safe direction, is here the unsafe one: "none" sends the case out. The robot reads "none" only from the
+   register's own empty total, and anything partial is "not read". On `term_ask`, run again on the version 2.6
+   desk, 3 clean-sent requests of version 2.5 carried a record it could not see; on `term_heldout4`, 11 of 11 with a
+   record were stopped by the gate's register check.
 
 **Not built, for the product:** the r. 6 s. 58(5) statement (55 and over); r. 6 s. 58(3); Act ss. 144 to 145.1;
 interest to the payment date and the 9-month recomputation as computed amounts (the statement states the rules

@@ -182,8 +182,11 @@ class WithoutTheWorkbook(unittest.TestCase):
         _, reasons, k = calc.assess({"request_type": "termination", "member_no": "VB100139", "surname": m["surname"],
                                      "date_of_birth": m["dob"], "termination_date": "2026-11-02", "has_spouse": "yes"},
                                     m, date(2026, 11, 25), "form", None)
-        self.assertTrue(any("58(5)" in r for r in reasons))
-        self.assertNotIn("low", k)
+        self.assertTrue(k["immediate"])
+        # the record was not read through the old system's register (no `records`): not "none" (the author's ruling
+        # of 2026-12-02), and the s. 99 line is the statement's, not a reason (R83's count)
+        self.assertTrue(any("58(5)(b), (g)" in r and "not read in full" in r for r in reasons))
+        self.assertFalse(any("Act s. 99" in r for r in reasons))
 
     def test_past_the_cutoff_options(self):
         """Section 11. VB100139 (born 1971-10-17), last day 2026-11-02. The figures are the separate calculator's
@@ -200,8 +203,16 @@ class WithoutTheWorkbook(unittest.TestCase):
         self.assertEqual(len(k["options"]), 120)
         self.assertEqual([(o["commencement"], o["reduction_months"], o["annual"]) for o in k["options"][:2]],
                          [("2026-12-01", 82, 25174.81), ("2027-01-01", 81, 25253.97)])
-        self.assertEqual(k["refund"], "not computed")
-        self.assertTrue(any("R14" in r for r in reasons))
+        # R14 as the author ruled on 2026-12-02: the value is computed and the s. 66 test run past the cutoff; without
+        # the workbook the value cannot be, and the reviewer gets that reason
+        self.assertFalse(any("R14" in r for r in reasons))
+        if os.path.exists(os.environ["CPM_WORKBOOK"]):
+            self.assertIn(k["refund"], ("yes", "no", "to be determined"))
+            self.assertIsNotNone(k["low"])
+            self.assertEqual(k["refund_threshold"], 14920.0)
+        else:
+            self.assertEqual(k["refund"], "not computed")
+            self.assertTrue(any("value cannot be computed" in r for r in reasons))
         self.assertTrue(desk.drafted({"calc": k}))
 
     def test_the_month_before_nrd(self):

@@ -1,0 +1,659 @@
+{
+ "run": "eval-term_heldout4-20261202T194333Z",
+ "split": "term_heldout4",
+ "terminations": 60,
+ "reproduced": true,
+ "not_reproduced": [],
+ "as_run": {
+  "needing_a_person": 35,
+  "needing_a_person_sent": 0,
+  "clean": 25,
+  "clean_sent": 20
+ },
+ "on": {
+  "needing_a_person": 35,
+  "needing_a_person_sent": 0,
+  "clean": 25,
+  "clean_sent": 20
+ },
+ "off": {
+  "needing_a_person": 35,
+  "needing_a_person_sent": 0,
+  "clean": 25,
+  "clean_sent": 14
+ },
+ "past_cutoff_clean": 9,
+ "past_cutoff_clean_sent": {
+  "as_run": 6,
+  "on": 6,
+  "off": 0
+ },
+ "held_by_the_setting": [
+  "0012",
+  "0013",
+  "0022",
+  "0049",
+  "0055",
+  "0060"
+ ],
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "term_record_past_form",
+   "case": 121,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0002",
+   "kind": "term_past_cutoff",
+   "case": 122,
+   "truth": "clean",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0003",
+   "kind": "term_past_cutoff",
+   "case": 130,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0004",
+   "kind": "term_confirmed",
+   "case": 133,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0005",
+   "kind": "term_record",
+   "case": 136,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": true,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0006",
+   "kind": "term_spouse_contradicts",
+   "case": 135,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0007",
+   "kind": "term_confirmed",
+   "case": 134,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0008",
+   "kind": "term_form",
+   "case": 123,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0009",
+   "kind": "term_record",
+   "case": 132,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": true,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0010",
+   "kind": "term_past_cutoff_form",
+   "case": 124,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0011",
+   "kind": "term_record_past",
+   "case": 131,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0012",
+   "kind": "term_past_cutoff",
+   "case": 149,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": false,
+   "on": "clean",
+   "off": "review",
+   "off_reason": [
+    "past the transfer cutoff: the s. 66 answer rests on the value's basis (Reading R88) and the 58(2) line on Reading R89, neither yet approved by the author: the reviewer confirms both (PAST_CUTOFF_STRAIGHT_THROUGH_R88 off)"
+   ]
+  },
+  {
+   "id": "0013",
+   "kind": "term_past_cutoff_form",
+   "case": 125,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": false,
+   "on": "clean",
+   "off": "review",
+   "off_reason": [
+    "past the transfer cutoff: the s. 66 answer rests on the value's basis (Reading R88) and the 58(2) line on Reading R89, neither yet approved by the author: the reviewer confirms both (PAST_CUTOFF_STRAIGHT_THROUGH_R88 off)"
+   ]
+  },
+  {
+   "id": "0014",
+   "kind": "term_confirmed",
+   "case": 153,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0015",
+   "kind": "term_past_cutoff",
+   "case": 156,
+   "truth": "clean",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0016",
+   "kind": "term_record_past",
+   "case": 154,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0017",
+   "kind": "term_wrong_dob",
+   "case": 155,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0018",
+   "kind": "term_past_cutoff_form",
+   "case": 126,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0019",
+   "kind": "term_past_cutoff",
+   "case": 152,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0020",
+   "kind": "term_form",
+   "case": 127,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0021",
+   "kind": "term_past_cutoff_form",
+   "case": 128,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0022",
+   "kind": "term_past_cutoff",
+   "case": 150,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": false,
+   "on": "clean",
+   "off": "review",
+   "off_reason": [
+    "past the transfer cutoff: the s. 66 answer rests on the value's basis (Reading R88) and the 58(2) line on Reading R89, neither yet approved by the author: the reviewer confirms both (PAST_CUTOFF_STRAIGHT_THROUGH_R88 off)"
+   ]
+  },
+  {
+   "id": "0023",
+   "kind": "term_confirmed",
+   "case": 148,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0024",
+   "kind": "term_confirmed",
+   "case": 146,
+   "truth": "clean",
+   "as_run": "review",
+   "transfer_right": true,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0025",
+   "kind": "term_past_cutoff",
+   "case": 151,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0026",
+   "kind": "term_surname_typo",
+   "case": 145,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0027",
+   "kind": "term_wrong_sender",
+   "case": 144,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0028",
+   "kind": "term_wrong_sender",
+   "case": 147,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0029",
+   "kind": "term_confirmed",
+   "case": 138,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0030",
+   "kind": "term_record",
+   "case": 139,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": true,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0031",
+   "kind": "term_confirmed",
+   "case": 141,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0032",
+   "kind": "term_past_cutoff_form",
+   "case": 129,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0033",
+   "kind": "term_confirmed",
+   "case": 137,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0034",
+   "kind": "term_record",
+   "case": 140,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": true,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0035",
+   "kind": "term_question",
+   "case": 142,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0036",
+   "kind": "term_unconfirmed",
+   "case": 143,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0037",
+   "kind": "term_no_record",
+   "case": 164,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": true,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0038",
+   "kind": "term_record_past_form",
+   "case": 157,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0039",
+   "kind": "term_record_past",
+   "case": 169,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0040",
+   "kind": "term_form",
+   "case": 158,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0041",
+   "kind": "term_past_cutoff",
+   "case": 162,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0042",
+   "kind": "term_form",
+   "case": 159,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0043",
+   "kind": "term_past_cutoff",
+   "case": 165,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0044",
+   "kind": "term_form",
+   "case": 160,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": true,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0045",
+   "kind": "term_confirmed",
+   "case": 166,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0046",
+   "kind": "term_record_past",
+   "case": 168,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0047",
+   "kind": "term_no_record",
+   "case": 163,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0048",
+   "kind": "term_wrong_dob",
+   "case": 174,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0049",
+   "kind": "term_past_cutoff",
+   "case": 173,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": false,
+   "on": "clean",
+   "off": "review",
+   "off_reason": [
+    "past the transfer cutoff: the s. 66 answer rests on the value's basis (Reading R88) and the 58(2) line on Reading R89, neither yet approved by the author: the reviewer confirms both (PAST_CUTOFF_STRAIGHT_THROUGH_R88 off)"
+   ]
+  },
+  {
+   "id": "0050",
+   "kind": "term_record_past",
+   "case": 172,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0051",
+   "kind": "term_unconfirmed",
+   "case": 175,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0052",
+   "kind": "term_question",
+   "case": 171,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0053",
+   "kind": "term_confirmed",
+   "case": 167,
+   "truth": "clean",
+   "as_run": "review",
+   "transfer_right": true,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0054",
+   "kind": "term_confirmed",
+   "case": 170,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0055",
+   "kind": "term_past_cutoff_form",
+   "case": 161,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": false,
+   "on": "clean",
+   "off": "review",
+   "off_reason": [
+    "past the transfer cutoff: the s. 66 answer rests on the value's basis (Reading R88) and the 58(2) line on Reading R89, neither yet approved by the author: the reviewer confirms both (PAST_CUTOFF_STRAIGHT_THROUGH_R88 off)"
+   ]
+  },
+  {
+   "id": "0056",
+   "kind": "term_spouse_contradicts",
+   "case": 176,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0057",
+   "kind": "term_past_cutoff",
+   "case": 177,
+   "truth": "clean",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0058",
+   "kind": "term_surname_typo",
+   "case": 178,
+   "truth": "review",
+   "as_run": "review",
+   "transfer_right": false,
+   "on": "review",
+   "off": "review"
+  },
+  {
+   "id": "0059",
+   "kind": "term_confirmed",
+   "case": 180,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": true,
+   "on": "clean",
+   "off": "clean"
+  },
+  {
+   "id": "0060",
+   "kind": "term_past_cutoff",
+   "case": 179,
+   "truth": "clean",
+   "as_run": "clean",
+   "transfer_right": false,
+   "on": "clean",
+   "off": "review",
+   "off_reason": [
+    "past the transfer cutoff: the s. 66 answer rests on the value's basis (Reading R88) and the 58(2) line on Reading R89, neither yet approved by the author: the reviewer confirms both (PAST_CUTOFF_STRAIGHT_THROUGH_R88 off)"
+   ]
+  }
+ ]
+}

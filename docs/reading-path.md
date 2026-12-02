@@ -169,6 +169,44 @@ short videos, six stills and the two statements as mailed.
       mails it and checks each row's printed figures against the separate calculator's. It knows a row only by the
       section its label cites and a figure only by its printed shape, so it does not share the renderer's mistakes;
       `tests/golden/termination-statement-*.html` pins the rendering itself.
+    - **Version 2.6: the author's rulings of 2026-12-02** (`docs/termination.md` sections 8, 9, 11 and 11.1; the
+      settings in `readings.py`; R87 to R89 drafted, UNREVIEWED). Read in this order:
+      - **`services/legacy/legacy.py`** F11 (`/mbr/inscr`) and **`services/bot/bot.py`** `read_register`: the old
+        system's register of early benefits, seizures, transfers and partitions, transfers in and purchases of
+        service, seeded from `members/generate.py` `benefit_records` (a stream of its own per member, so every member
+        is as before). The robot returns `[]` only when the register's own total of 0 and its AUCUNE INSCRIPTION line
+        say so; anything it cannot read whole is null with a note. Shaped so because the year-end screen's fail-safe
+        (a missing table reads as "nothing final") would here read as "none, confirmed": the one direction the ruling
+        forbids. `tests/test_records.py` alters the screen in each way and checks a record is never read as none.
+      - **`termination.py`** `record_reasons`, `band_value`, `refund_test` and `immediate`: the register's reasons on
+        every termination (R87); the value computed once, the same way, before and past the cutoff (R88), and the
+        s. 66 test run on it past the cutoff too; the s. 8517 reason now behind a setting, off. **`straight.py`**
+        `no_benefit_record`, the gate's own check of the register, apart from the desk's reasons (R83 overlaps it on
+        purpose).
+      - **`termination_statement.py`** `adjustments`, `transfers_in`, `refund_past_cutoff`: the 58(5)(b), (g) and
+        58(2) lines past the cutoff, from the register and the test, never the value (R15, R89). **`printed.py`**
+        `LABELS_PAST`, `expected_past`: the 58(5) statement read back, the register rows against the register read;
+        `tests/golden/termination-past-cutoff-*.html` pins its prose.
+      - **`second.py`** `valued`: past the cutoff the value at both ends, the rates and the form are compared too,
+        though not printed, because the s. 66 answer rests on them. **`verify/termination.py`**: the same value past
+        the cutoff (T16), no blanket reason there any more.
+      - **`labelled/generate.py`** `term_route` (the register and the value past the cutoff decide the label;
+        `attach_records`) and `term_heldout4`; **`harness/run.py`** `--truth-now` scores a spent split by today's rule.
+        The rule is versioned (`RULES`, `SPLIT_RULE`): `term_heldout3` and `term_ask` keep rule "2.5", the one they were
+        labelled (and `term_ask`'s members chosen) with, so **`tests/test_splits.py`** can regenerate every committed
+        split byte for byte; a label rule changed without keeping the old one fails it.
+      - **`readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88`**, off: the release of a case past the cutoff rests on R88 and
+        R89, unreviewed, so until the author approves them every such case goes to the reviewer (`termination.immediate`
+        adds the reason, and the gate's own check `straight.no_unapproved_reading` holds it even with every desk reason
+        off). **`harness/r88_hold.py`** judges a run's recorded cases again with it on and off, no model
+        call; on must reproduce the run.
+      - **The register read again before mailing**: `bot.py` `read_register_screen` (also `GET /member/<no>/register`),
+        the n8n node "Read the register again (screens)" on every route into "Prepare mail", and `desk.register_changed`
+        at the mailing step (the read must be the case's own member, `same_member`): a changed or partial read sends
+        the case back to the reviewer judged again on the new read (`desk.judged_again`: new reasons, gate, draft and
+        read-back, so the stale draft cannot be approved), its entry kept; the desk's
+        `error` handler then starts the pass to the reviewer instead of marking a failure. Shaped so because a case
+        that waits days for the reviewer was decided on a register read days before its mail.
     - **`services/desk/termination.py`**:
       - the transfer cutoff, the reduction with points frozen at termination, and the start dates;
       - the value at each date. Before the pension starts there is no mortality discount, because the Act's s. 86

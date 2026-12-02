@@ -272,8 +272,13 @@ proc_nodes = [
          "form: $json.calc.form, monthly: $json.calc.monthly, ref: $json.ref}) }}", timeout=180000),
     http("Save entry", [3340, 300], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/entered",
          "={{ JSON.stringify({legacy_no: $json.legacy_no, created: $json.created}) }}"),
-    # send
-    http("Prepare mail", [3560, 300], "POST", f"={DESK}/cases/{{{{ $json.id }}}}/mailing", "={{ JSON.stringify({}) }}"),
+    # send: the old system's register (F11) read again just before mailing (the author's ruling of 2026-12-02); the
+    # desk compares it with the read the case was decided on, and a termination whose register changed, or could not
+    # be read again in full, is not mailed but goes back to the reviewer
+    http("Read the register again (screens)", [3450, 120], "GET",
+         f"={BOT}/member/{{{{ $json.member?.member_no || 'NONE' }}}}/register", never_error=True, timeout=180000),
+    http("Prepare mail", [3560, 300], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/mailing",
+         "={{ JSON.stringify({register: {status: $json.statusCode, body: $json.body} }) }}"),   # no "}}" inside
     http("Print statement", [3780, 300], "POST", f"{BOT}/pdf",
          "={{ JSON.stringify({url: $json.statement_url, filename: $json.filename}) }}", file=True, timeout=120000),
     {"parameters": {"fromEmail": "desk@valbrume.example.test", "toEmail": "={{ $('Prepare mail').item.json.to }}",
@@ -288,17 +293,19 @@ proc_nodes = [
 proc_edges = [("Case to process", "Start", 0), ("Start", "Next step", 0)]
 proc_edges += [("Next step", t, i) for i, t in enumerate(
     ["Free text to read?", "Read the record (screens)", "Check and calculate", "Queue for the reviewer",
-     "Enter in the old system (screens)", "Prepare mail"])]
+     "Enter in the old system (screens)", "Read the register again (screens)"])]
 proc_edges += [("Free text to read?", "Read with the model", 0), ("Free text to read?", "Save form fields", 1),
                ("Read with the model", "Save reading", 0), ("Save reading", "Read the record (screens)", 0),
                ("Save form fields", "Read the record (screens)", 0), ("Read the record (screens)", "Save the record", 0),
                ("Save the record", "Check and calculate", 0), ("Check and calculate", "Route", 0),
                ("Route", "Enter in the old system (screens)", 0), ("Route", "Queue for the reviewer", 1),
-               ("Route", "Prepare mail", 2),
+               ("Route", "Read the register again (screens)", 2),
                ("Queue for the reviewer", "Wait for the reviewer", 0), ("Wait for the reviewer", "Reload case", 0),
                ("Reload case", "After review", 0), ("After review", "Enter in the old system (screens)", 0),
-               ("After review", "Prepare mail", 1),
-               ("Enter in the old system (screens)", "Save entry", 0), ("Save entry", "Prepare mail", 0),
+               ("After review", "Read the register again (screens)", 1),
+               ("Enter in the old system (screens)", "Save entry", 0),
+               ("Save entry", "Read the register again (screens)", 0),
+               ("Read the register again (screens)", "Prepare mail", 0),
                ("Prepare mail", "Print statement", 0), ("Print statement", "Mail statement", 0),
                ("Mail statement", "Save sent", 0)]
 process = workflow(PROCESS, "Desk: process case", proc_nodes, proc_edges)

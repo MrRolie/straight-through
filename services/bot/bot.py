@@ -1,7 +1,9 @@
 """The screen robot: operates ENCLUME (the old system) through its screens.
 
 - GET  /member/<no>   log in, read the member screen, the year-end screen (the years whose earnings are final,
-                      read first), the earnings screen and the employment screen
+                      read first), the earnings screen, the employment screen and the register of benefit
+                      records (F11: early benefits, seizures, transfers and partitions, transfers in, purchases of
+                      service; `records` is null unless the whole register was read)
 - POST /case          enter a benefit case; first searches by external reference,
                       so a rerun returns the existing case instead of entering twice
 - POST /pdf           print a statement page to PDF
@@ -95,10 +97,62 @@ def read_member(no):
     if e.get("STATUT") not in ("ACTIF", "TERMINE") or (e["STATUT"] == "TERMINE") != bool(e.get("DERNIER JOUR EMPLOI (JJMMAAAA)")):
         raise RuntimeError(f"the employment screen shows an unexpected record: {e}")
     last_day = iso(e["DERNIER JOUR EMPLOI (JJMMAAAA)"]) if e["STATUT"] == "TERMINE" else None
+    records, note = read_register_screen(no)
     return {"member_no": f["NO PARTICIPANT"], "given": f["PRENOM"].title(), "surname": f["NOM"].title(),
             "sex": f["SEXE"], "dob": iso(f["DATE NAISS (JJMMAAAA)"]), "joined": iso(f["DATE ADHESION (JJMMAAAA)"]),
             "lang": f["LANGUE"].lower(), "email": f["COURRIEL"], "spouse": spouse, "earnings": earnings,
-            "employment_last_day": last_day, "year_end": year_end}
+            "employment_last_day": last_day, "year_end": year_end, "records": records, "records_note": note}
+
+
+# F11's codes and their labels, as the old system shows them (r. 6 s. 58(5)(b), (g); FICTIONAL).
+REGISTER = {"PA": "PRESTATION ANTICIPEE", "SA": "SAISIE DE DROITS", "CE": "CESSION DE DROITS ENTRE CONJOINTS",
+            "PT": "PARTAGE DE DROITS ENTRE CONJOINTS", "TR": "TRANSFERT RECU AU REGIME", "RS": "RACHAT DE SERVICE PASSE"}
+REGISTER_HEAD = ["CODE", "LIBELLE", "DATE (JJMMAAAA)", "MONTANT ($)"]
+
+
+def read_register_screen(no):
+    """F11 for member `no`, read now: (records, None) or (None, why). Read with the record (read_member) and again
+    just before a termination's statement is mailed (GET /member/<no>/register)."""
+    goto(f"{LEGACY}/mbr/inscr?MBRNO={no}")
+    if "ERR 004" in page.content():
+        return None, f"the old system knows no member {no} (ERR 004)"
+    return read_register(screen_table("#inscr"), page.content(), no)
+
+
+def read_register(rows, content, no):
+    """F11, the register of benefit records (the author's ruling of 2026-12-02): (records, None) when the whole
+    register was read, [] meaning none; (None, why) otherwise. "None" is only ever the register's own total of 0 with
+    its AUCUNE INSCRIPTION line, on the screen of the member asked for: a screen not loaded, another member's screen,
+    a table missing, a total that does not count the rows read, or a row the robot cannot read is not "none".
+    "In full" means as far as the old system's own total says: the count catches the robot's misreading of the screen,
+    not a register the old system itself holds incompletely, and a register spread over pages would need its own
+    reading before a real system is connected (docs/termination.md section 11.1)."""
+    if "ERR 060" in content:
+        return None, "the register is not loaded on the old system (ERR 060)"
+    shown = re.search(r'id="inscrmbr">NO PARTICIPANT ([A-Z0-9]+)<', content)
+    if not shown or shown.group(1) != no:
+        return None, f"the register screen does not show member {no} ({shown.group(1) if shown else 'no member number'})"
+    if not rows or rows[0] != REGISTER_HEAD:
+        return None, "the register screen shows no register table"
+    total = rows[-1] if len(rows) >= 2 else None
+    if not total or len(total) != 4 or total[0] != "TOTAL" or not total[1].isdigit():
+        return None, "the register screen shows no total line"
+    body = rows[1:-1]
+    if int(total[1]) != len(body):
+        return None, f"the register's total says {total[1]}, the robot read {len(body)} entries"
+    if not body and "AUCUNE INSCRIPTION" not in content:
+        return None, "the register shows a total of 0 without its AUCUNE INSCRIPTION line"
+    out = []
+    for r in body:
+        if len(r) != 4 or REGISTER.get(r[0]) != r[1] or len(r[2]) != 8 or not r[2].isdigit():
+            return None, f"a register entry the robot cannot read: {r}"
+        try:
+            date(int(r[2][4:]), int(r[2][2:4]), int(r[2][:2]))
+            amount = money(r[3])
+        except ValueError:
+            return None, f"a register entry the robot cannot read: {r}"
+        out.append({"code": r[0], "label": r[1], "date": iso(r[2]), "amount": amount})
+    return out, None
 
 
 def find_case(ref):
@@ -163,6 +217,14 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
             return self.out(200, {"ok": True})
+        reg = re.fullmatch(r"/member/([A-Za-z0-9]+)/register", self.path)
+        if reg:                         # F11 read again, just before a termination's statement is mailed
+            no = reg.group(1).upper()
+            try:
+                records, note = retrying(read_register_screen, no)
+            except Exception as e:
+                return self.out(502, {"error": str(e)})
+            return self.out(200, {"member_no": no, "records": records, "records_note": note})
         m = re.fullmatch(r"/member/([A-Za-z0-9]+)", self.path)
         if not m:
             return self.out(404, {"error": "not found"})

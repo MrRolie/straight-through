@@ -3,6 +3,8 @@ reviewer or, under plan 9.12 as amended, sent with no reviewer. Contents: docs/t
 the member's language on record."""
 import html
 
+import termination
+
 
 def money(x):
     """Money as the desk prints it in English ("1,234.56 $"); french() turns it into the French form. The desk's own
@@ -149,6 +151,75 @@ def render(c, page, money):
     return page("Statement", body)
 
 
+def recorded(k, para, t):
+    """The old system's register entries bearing on r. 6 s. 58(5)(`para`), as the statement names them."""
+    out = []
+    for r in k.get("records") or []:
+        p, en, fr = termination.RECORD_KINDS.get(r.get("code"), ("b, g", f"a record coded {r.get('code')}",
+                                                                 f"une inscription de code {r.get('code')}"))
+        if para in p:
+            out.append(t(f"{fr} le {r.get('date')}", f"{en} on {r.get('date')}"))
+    return out
+
+
+def adjustments(k, t):
+    """58(5)(b)'s other adjustments, from the old system's register (the author's ruling of 2026-12-02): none when
+    the register was read in full and is empty; what it holds, for the committee to state; or that it was not read."""
+    tail = t(" ; aucun ajustement d'intégration (4.1) ou d'ajournement", "; no integration (4.1) or postponement "
+             "adjustment")
+    if k.get("records") is None:
+        return t("le registre du régime n'a pas pu être lu en entier : le comité vous confirmera si une prestation "
+                 "anticipée, une saisie, une cession ou un partage de droits s'applique",
+                 "the plan's register could not be read in full: the committee will confirm whether an early benefit, "
+                 "seizure, transfer or partition of benefits applies") + tail
+    got = recorded(k, "b", t)
+    if got:
+        return t("le registre du régime inscrit " + " ; ".join(got) + " : le comité vous indiquera l'ajustement qui en "
+                 "résulte", "the plan's register shows " + "; ".join(got) + ": the committee will tell you the "
+                 "resulting adjustment") + tail
+    return t("aucun : ni prestation anticipée, ni saisie, ni cession ou partage de droits, ni ajustement d'intégration "
+             "(4.1) ou d'ajournement", "none: no early benefit, seizure, transfer or partition of benefits, and no "
+             "integration (4.1) or postponement adjustment")
+
+
+def transfers_in(k, t):
+    """58(5)(g), from the old system's register (the author's ruling of 2026-12-02)."""
+    if k.get("records") is None:
+        return t("un transfert reçu ou un rachat de service, s'il y en a, sera confirmé par le comité (le registre du "
+                 "régime n'a pas pu être lu en entier)", "a transfer in or a purchase of service, if any, will be "
+                 "confirmed by the committee (the plan's register could not be read in full)")
+    got = recorded(k, "g", t)
+    if got:
+        return t("le registre du régime inscrit " + " ; ".join(got) + " : le comité vous indiquera la rente qui en "
+                 "résulte", "the plan's register shows " + "; ".join(got) + ": the committee will tell you the "
+                 "pension it provides")
+    return t("aucune rente constituée par un transfert de droits ou d'actifs ni par un rachat de service passé",
+             "no pension constituted by a transfer of benefits or assets or by a purchase of past service")
+
+
+def refund_past_cutoff(k, t, money):
+    """58(2) past the cutoff (R14 as the author ruled on 2026-12-02; R89): the threshold and the Act s. 66 test's
+    answer, never the value (R15)."""
+    if k.get("refund") not in ("yes", "no", "to be determined") or k.get("refund_threshold") is None:
+        return t("le comité vous indiquera si la valeur de votre rente est inférieure à 20 % du MGA de l'année de votre "
+                 "fin de participation, ce qui donne droit à un remboursement",
+                 "the committee will tell you whether the value of your pension is under 20% of the MPE of the year "
+                 "your membership ended, which gives a right to a refund")
+    head = t(f"seuil 20 % du MGA de l'année de votre fin de participation = {money(k['refund_threshold'])} : ",
+             f"threshold 20% of the MPE of the year your membership ended = {money(k['refund_threshold'])}: ")
+    return head + {
+        "yes": t("la valeur de votre rente est inférieure au seuil : droit au remboursement de la valeur, sur demande "
+                 "dans les 90 jours de la réception du présent relevé, puis tous les 5 ans, avant le début de votre "
+                 "rente ; le comité vous en indiquera le montant, établi avec les écarts publiés",
+                 "the value of your pension is under the threshold: entitled to a refund of the value, on application "
+                 "within 90 days of receiving this statement, then every 5 years, before your pension starts; the "
+                 "committee will tell you its amount, set with the published spreads"),
+        "no": t("aucun droit : la valeur de votre rente n'est pas inférieure au seuil",
+                "not entitled: the value of your pension is not under the threshold"),
+        "to be determined": t("à déterminer avec les écarts publiés ; le comité vous l'indiquera",
+                              "to be determined with the published spreads; the committee will tell you")}[k["refund"]]
+
+
 def render_immediate(c, page, money):
     """A member past the transfer cutoff: r. 6 s. 58(5), with 58(1), (2), (10), (11). docs/termination.md section 11."""
     m, k = c["member"], c["calc"]
@@ -180,10 +251,7 @@ def render_immediate(c, page, money):
            f"<b>{money(k['earliest_annual'])} a year ({money(k['earliest_monthly'])} a month)</b>, "
            + (f"after a reduction for early start of {red} months × 0.25% = {red * 0.25:.2f}% (5.3, 9.3)" if red
               else "unreduced (5.2, 9.3)"))),
-        (t("Autres ajustements (r. 6, art. 58(5)b))", "Other adjustments (r. 6 s. 58(5)(b))"),
-         t("aucun : ni prestation anticipée, ni saisie, ni cession ou partage de droits, ni ajustement d'intégration "
-           "(4.1) ou d'ajournement", "none: no early benefit, seizure, transfer or partition of benefits, and no "
-           "integration (4.1) or postponement adjustment")),
+        (t("Autres ajustements (r. 6, art. 58(5)b))", "Other adjustments (r. 6 s. 58(5)(b))"), adjustments(k, t)),
         (t("Choix et leurs effets (r. 6, art. 58(5)c))", "Choices and their effect (r. 6 s. 58(5)(c))"),
          t(f"début le premier jour de tout mois du {k['earliest_start']} au {k['normal_retirement_date']} ; "
            + (f"réduction de 0,25 % par mois complet avant le {k['unreduced_offered']}, aucune à compter de cette date"
@@ -200,13 +268,10 @@ def render_immediate(c, page, money):
            + f"; a start after {k['normal_retirement_date']} is referred to a reviewer (7.1)")),
         (t("Cotisations excédentaires, cotisations volontaires, transferts (r. 6, art. 58(5)d), f), g))",
            "Excess contributions, voluntary contributions, transfers in (r. 6 s. 58(5)(d), (f), (g))"),
-         t("aucune cotisation excédentaire ni volontaire : le régime n'a pas de cotisations salariales (3.1) ; un transfert "
-           "reçu ou un rachat de service, s'il y en a, sera confirmé par le comité (le système de dossiers n'en tient pas)",
-           "no excess or voluntary contributions: the plan has no member contributions (3.1); a transfer in or a purchase "
-           "of service, if any, will be confirmed by the committee (the records system does not hold them)")),
+         t("aucune cotisation excédentaire ni volontaire : le régime n'a pas de cotisations salariales (3.1) ; ",
+           "no excess or voluntary contributions: the plan has no member contributions (3.1); ") + transfers_in(k, t)),
         (t("Remboursement (Loi, art. 66 ; r. 6, art. 58(2))", "Refund (Act s. 66; r. 6 s. 58(2))"),
-         t("le comité vous indiquera si la valeur de votre rente est inférieure à 20 % du MGA de l'année de votre fin de participation, ce qui donne droit à un remboursement",
-           "the committee will tell you whether the value of your pension is under 20% of the MPE of the year your membership ended, which gives a right to a refund")),
+         refund_past_cutoff(k, t, money)),
         *member_rows(m, t, k.get("annuity_purchasing_policy")),
     ]
     body = (f"<h1>{t('Relevé de fin de participation active (Loi, art. 113)', 'Statement on the end of active membership (Act s. 113)')}</h1>"

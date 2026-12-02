@@ -30,11 +30,12 @@ import readings  # noqa: E402
 import second  # noqa: E402
 import straight  # noqa: E402
 import termination  # noqa: E402
+import termination_statement  # noqa: E402
 
 WORKBOOK = os.path.exists(os.environ["CPM_WORKBOOK"])
 RECEIVED = date(2026, 12, 2)
 FORM = {"basis": "form", "clock_settable": False}           # the day received, dated by the form's submission time
-_MEMBERS = {}
+_MEMBERS, _REGISTER = {}, {}
 
 
 def members():
@@ -43,15 +44,20 @@ def members():
             out = os.path.join(d, "m.json")
             subprocess.run([sys.executable, "-I", os.path.join(ROOT, "members", "generate.py"), "--out", out], check=True)
             with open(out, encoding="utf-8") as f:
-                _MEMBERS.update({m["member_no"]: m for m in json.load(f)["members"]})
+                raw = json.load(f)
+        _MEMBERS.update({m["member_no"]: m for m in raw["members"]})
+        _REGISTER.update(raw["benefit_records"]["members"])
     return _MEMBERS
 
 
 def record(no):
-    """A record as the robot reads it: the years before 2026 marked final on F10 at the earnings screen's figure."""
+    """A record as the robot reads it: the years before 2026 marked final on F10 at the earnings screen's figure, and
+    the old system's register (F11) read in full: the generated entries, [] for none."""
     m = copy.deepcopy(members()[no])
     m["year_end"] = {y: {"base_paid": a, "bonus": 0.0, "last_pay": None, "final": True}
                      for y, a in m["earnings"].items() if int(y) < 2026}
+    m["records"] = copy.deepcopy(_REGISTER.get(no, []))
+    m["records_note"] = None
     return m
 
 
@@ -68,7 +74,7 @@ def facts(**kw):
     m = {"member_no": "VB1", "surname": "Roy", "dob": "1975-03-10", "email": "a@b.test", "spouse": None,
          "employment_last_day": "2026-08-14", "earnings": {"2023": 60000.0, "2024": 61000.0, "2025": 62000.0},
          "year_end": {y: {"base_paid": a, "final": True} for y, a in
-                      {"2023": 60000.0, "2024": 61000.0, "2025": 62000.0}.items()}}
+                      {"2023": 60000.0, "2024": 61000.0, "2025": 62000.0}.items()}, "records": []}
     f = {"member": m, "fields": {"member_no": "VB1", "surname": "Roy", "date_of_birth": "1975-03-10", "has_spouse": "no"},
          "stated": date(2026, 8, 14), "received": RECEIVED, "source": "email", "sender": "a@b.test", "free_text": "Hello.",
          "subject": "Termination", "receipt": {"basis": "mailbox", "clock_settable": False},
@@ -89,8 +95,8 @@ def stub_mailed():
                                                       for c in straight.CHECKS))
 
 
-REQUIRED = ("last_day", "identity", "receipt_dated", "final_earnings", "no_question", "no_note", "no_other_case",
-            "no_reason", "calculators_agree", "statement_as_mailed")
+REQUIRED = ("last_day", "identity", "receipt_dated", "final_earnings", "no_benefit_record", "no_question", "no_note",
+            "no_other_case", "no_reason", "no_unapproved_reading", "calculators_agree", "statement_as_mailed")
 
 
 class EachReading(unittest.TestCase):
@@ -196,6 +202,25 @@ class EachReading(unittest.TestCase):
         self.assertIn("#4", note)
         self.check(straight.no_other_case, False, history=[{"id": 5, "state": "sent"}])
         self.check(straight.no_other_case, False, history=None)          # not looked up: not confirmed
+
+    def test_no_benefit_record(self):
+        """The author's ruling of 2026-12-02: the register read in full and empty confirms; a record, or a register not
+        read or read in part (absent, null, not a list), does not; R87: with a transfer right too."""
+        f = facts()
+        self.check(straight.no_benefit_record, True)
+        sa = [{"code": "SA", "date": "2019-05-12", "amount": 12000.0}]
+        self.assertIn("SA of 2019-05-12", self.check(straight.no_benefit_record, False, member=dict(f["member"], records=sa)))
+        self.check(straight.no_benefit_record, False, member=dict(f["member"], records=None))
+        self.check(straight.no_benefit_record, False, member={k: v for k, v in f["member"].items() if k != "records"})
+        self.check(straight.no_benefit_record, False, member=dict(f["member"], records="none"))
+        for transfer in (True, False):                             # R87: either kind of case
+            self.check(straight.no_benefit_record, False, member=dict(f["member"], records=sa),
+                       calc=dict(f["calc"], transfer_right=transfer))
+        with mock.patch.object(readings, "RECORDS_ON_EVERY_TERMINATION", False):
+            self.check(straight.no_benefit_record, True, member=dict(f["member"], records=sa),
+                       calc=dict(f["calc"], transfer_right=True))
+            self.check(straight.no_benefit_record, False, member=dict(f["member"], records=sa),
+                       calc=dict(f["calc"], transfer_right=False))
 
     def test_r83_no_reason(self):
         self.check(straight.no_reason, True)
@@ -516,24 +541,151 @@ class WholeCases(unittest.TestCase):
         self.assertEqual(route, "review")
         self.assertTrue(any("#9" in r for r in reasons))
 
-    def test_a_reason_of_the_termination_path(self):
-        route, reasons, k = self.assess(record("VB100313"))           # s. 8517 limit inside the range
+    def test_the_8517_limit_inside_the_range_goes_out(self):
+        """The author's ruling of 2026-12-02 ("s. 8517 inside range may go out"): VB100315's limit lies inside its
+        value range and nothing else refers it; the statement prints the cash part at both ends and that the limit is
+        recomputed at the transfer. With the old reading back on, the same case goes to the reviewer."""
+        m = record("VB100315")
+        route, reasons, k = self.assess(m)
+        self.assertLess(k["low"], k["limit_8517"])
+        self.assertLess(k["limit_8517"], k["high"])
+        self.assertEqual((route, reasons), ("clean", []))
+        import desk
+        page = desk.statement({"member": m, "calc": k, "ref": "ST-1", "legacy_no": "T-1", "id": 1})
+        fr = termination_statement.french(desk.money)
+        self.assertIn(f"recalculé au transfert) ; excédent versé en espèces, imposable : {fr(k['cash_above_limit'][0])} – "
+                      f"{fr(k['cash_above_limit'][1])}", page)
+        with mock.patch.object(readings, "S8517_INSIDE_RANGE_IS_REASON", True):
+            route, reasons, k = self.assess(m)
         self.assertEqual(route, "review")
         self.assertTrue(any("8517" in r for r in reasons))
         self.assertTrue(k["second_calculator"]["agree"])            # the calculators agree; the reason alone stops it
 
-    def test_past_the_cutoff(self):
-        def past(x):
-            nrd = termination.normal_retirement_date(date.fromisoformat(x["dob"]))
-            last = date.fromisoformat(x["employment_last_day"])
-            return termination.transfer_cutoff(nrd) < last and termination.shift(last, 12) < nrd
-        m = next(record(n) for n, x in sorted(members().items())
-                 if x.get("employment_last_day") and int(n[2:]) > 100300 and past(x))
+    def test_a_record_goes_to_the_reviewer(self):
+        """VB100313 carries register entries (a transfer in and a partition): to the reviewer, by the gate's own check
+        and by the desk's reasons, with a transfer right (R87)."""
+        m = record("VB100313")
+        self.assertTrue(m["records"])
         route, reasons, k = self.assess(m)
         self.assertEqual(route, "review")
-        self.assertTrue(k.get("immediate"))
-        self.assertEqual(k["second_calculator"]["differences"], [])  # every option equal; the reasons stop it
-        self.assertTrue(any("58(5)(g)" in r for r in reasons))
+        self.assertIn("no_benefit_record", k["straight_through"]["missing"])
+        self.assertTrue(any("58(5)(g): the old system records" in r for r in reasons))
+        self.assertTrue(k["second_calculator"]["agree"])
+
+    def test_past_the_cutoff_goes_to_the_reviewer_until_r88_is_approved(self):
+        """In force (PAST_CUTOFF_STRAIGHT_THROUGH_R88 off): the same four members go to the reviewer with one reason,
+        R88 and R89 not yet approved, their value and s. 66 answer computed and both calculators agreeing."""
+        self.assertFalse(readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88)
+        for no in ("VB100306", "VB100310", "VB100312", "VB100323"):
+            route, reasons, k = self.assess(record(no))
+            self.assertEqual(route, "review", no)
+            self.assertEqual(len(reasons), 1, (no, reasons))
+            self.assertIn("Reading R88", reasons[0])
+            self.assertEqual(k["refund"], "no")
+            self.assertTrue(k["second_calculator"]["agree"], no)
+            self.assertEqual(k["straight_through"]["missing"], ["no_reason", "no_unapproved_reading"], no)
+            # with every desk reason switched off (R83), the gate's own check still holds it
+            with mock.patch.object(readings, "NO_DESK_REASON", False):
+                route, reasons, k = self.assess(record(no))
+            self.assertEqual((route, k["straight_through"]["missing"]), ("review", ["no_unapproved_reading"]), no)
+
+    @mock.patch.object(readings, "PAST_CUTOFF_STRAIGHT_THROUGH_R88", True)
+    def test_past_the_cutoff_goes_out(self):
+        """Once the author approves R88 and R89 (the setting on; as term_heldout4 was run): a member past the transfer
+        cutoff, with the register read and empty and the value not under 20% of the MPE, goes straight through, the
+        58(5) statement read back. VB100306 (a spouse, English) and VB100310 (none), VB100312 and VB100323 (French)."""
+        for no in ("VB100306", "VB100310", "VB100312", "VB100323"):
+            m = record(no)
+            route, reasons, k = self.assess(m)
+            self.assertEqual((route, reasons), ("clean", []), no)
+            self.assertTrue(k["immediate"])
+            self.assertFalse(k["transfer_right"])
+            self.assertEqual(k["refund"], "no")
+            self.assertTrue(k["second_calculator"]["agree"], k["second_calculator"]["differences"])
+            self.assertEqual(k["second_calculator"]["compared"], k["second_calculator"]["expected"])
+            self.assertTrue(k["straight_through"]["checks"]["statement_as_mailed"]["ok"], no)
+            for name in ("low", "high", "refund_threshold", "refund", "rates_month", "form"):
+                self.assertIn(name, k["second_calculator"]["figures"], (no, name))
+
+    @mock.patch.object(readings, "PAST_CUTOFF_STRAIGHT_THROUGH_R88", True)
+    def test_the_two_calculators_agree_past_the_cutoff_on_a_spread(self):
+        """Every generated member 301-400 past the transfer cutoff, with a last day in the computable window and a start
+        still offered: the desk and the separate calculator (its own process) give every compared figure equal, the
+        value at both ends and the s. 66 answer included, whatever the route."""
+        n, routes = 0, {"clean": 0, "review": 0}
+        for no, x in sorted(members().items()):
+            if not (100301 <= int(no[2:]) <= 100400) or not x.get("employment_last_day"):
+                continue
+            dob, last = date.fromisoformat(x["dob"]), date.fromisoformat(x["employment_last_day"])
+            nrd = termination.normal_retirement_date(dob)
+            if not (date(2026, 6, 1) <= last <= date(2026, 11, 20)) or last <= termination.transfer_cutoff(nrd) \
+                    or termination.shift(RECEIVED, 1) > nrd:
+                continue
+            route, reasons, k = self.assess(record(no))
+            rec = k["second_calculator"]
+            self.assertTrue(rec["ran"], no)
+            self.assertEqual(rec["differences"], [], no)
+            self.assertEqual(rec["compared"], rec["expected"], no)
+            self.assertIn(rec["figures"]["refund"], ("yes", "no", "to be determined"), no)
+            self.assertIsNotNone(rec["figures"]["low"], no)
+            n += 1
+            routes[route] += 1
+        self.assertGreaterEqual(n, 25)
+        self.assertTrue(routes["clean"] and routes["review"], routes)
+
+    def test_received_on_or_after_the_normal_retirement_date(self):
+        """A request received on or after the NRD leaves no start date to offer (plan 9.3, R17): a postponed pension
+        (plan 7.1), to the reviewer, with true reasons only: no check that "could not run", no difference between the
+        two calculators over a statement neither drafts, and the statement check saying why there is nothing to read."""
+        n = 0
+        for no, x in sorted(members().items()):
+            if not x.get("employment_last_day") or n >= 2:
+                continue
+            dob, last = date.fromisoformat(x["dob"]), date.fromisoformat(x["employment_last_day"])
+            nrd = termination.normal_retirement_date(dob)
+            if not (date(2026, 6, 1) <= last < nrd <= RECEIVED):
+                continue
+            route, reasons, k = self.assess(record(no))
+            gate, rec = k["straight_through"], k["second_calculator"]
+            self.assertEqual(route, "review", no)
+            self.assertTrue(any("on or after the normal retirement date" in r for r in reasons), (no, reasons))
+            self.assertTrue(rec["ran"], no)
+            self.assertEqual(rec["differences"], [], no)               # it refers the case for its own reason
+            self.assertTrue(any("postponed" in r for r in rec["reasons"]), (no, rec["reasons"]))
+            notes = {c: v["note"] for c, v in gate["checks"].items()}
+            self.assertFalse([c for c, v in notes.items() if "could not run" in v], (no, notes))
+            self.assertFalse(any("differ" in r for r in reasons), (no, reasons))
+            self.assertIn("no statement is drafted", notes["statement_as_mailed"])
+            self.assertFalse(gate["checks"]["statement_as_mailed"]["ok"])
+            n += 1
+        self.assertEqual(n, 2)
+
+    def test_past_the_cutoff_referred(self):
+        """Past the cutoff, to the reviewer: a register entry (VB100327, an early benefit); the register not read; a
+        member already unreduced at the last day (VB100301, R13); a value under 20% of the MPE (VB100310 with a
+        joining date moved to 2025-01-01 and a salary of 30,000: the refund right, Act s. 66, past the cutoff too)."""
+        m = record("VB100327")
+        route, reasons, k = self.assess(m)
+        self.assertEqual(route, "review")
+        self.assertIn("no_benefit_record", k["straight_through"]["missing"])
+        self.assertTrue(any("58(5)(b): the old system records an early benefit" in r for r in reasons))
+        m = dict(record("VB100306"), records=None, records_note="the register's total says 2, the robot read 1 entries")
+        route, reasons, k = self.assess(m)
+        self.assertEqual(route, "review")
+        self.assertIn("no_benefit_record", k["straight_through"]["missing"])
+        self.assertTrue(any("not read in full (the register's total says 2" in r for r in reasons))
+        route, reasons, k = self.assess(record("VB100301"))
+        self.assertEqual(route, "review")
+        self.assertTrue(any("R13" in r for r in reasons))
+        pay = {str(y): 30000.0 for y in range(2018, 2027)}
+        m = dict(record("VB100310"), joined="2025-01-01", earnings=pay,
+                 year_end={y: {"base_paid": a, "bonus": 0.0, "last_pay": None, "final": True}
+                           for y, a in pay.items() if int(y) < 2026})
+        route, reasons, k = self.assess(m)
+        self.assertLess(k["high"], k["refund_threshold"])
+        self.assertEqual((route, k["refund"]), ("review", "yes"))
+        self.assertTrue(any("Act s. 66" in r for r in reasons))
+        self.assertTrue(k["second_calculator"]["agree"])
 
 
 @unittest.skipUnless(WORKBOOK, "the CIA workbook is absent: mutants not run")
@@ -676,6 +828,126 @@ class DeskGate(unittest.TestCase):
         status, body = self.post(f"/cases/{cid}/entered", {"legacy_no": "T-000002"})
         self.assertEqual(status, 200, body)
 
+    def mailable(self, records, legacy_no="T-000001", ex=None, state="entered", kind="termination"):
+        """A case ready to mail: VB100303 as the robot reads it (its register `records`), so that a send-back can
+        judge it again."""
+        m = dict(record("VB100303"), records=records, records_note=None)
+        cid = self.case(state, "clean", dict(self.GOOD, kind=kind), member=m, extracted=fields(m))
+        ex = ex or f"e-{cid}"                      # n8n's execution: one per pass, so one per case here
+        self.desk.update(cid, legacy_no=legacy_no, execution_id=ex, lease_exec=ex).commit()
+        return cid
+
+    @unittest.skipUnless(WORKBOOK, "the CIA workbook is absent")
+    def test_a_send_back_is_judged_again_and_mails_what_the_register_now_holds(self):
+        """N1 (fix round 2): VB100306, past the cutoff, register empty, assessed (to the reviewer, R88 not approved),
+        approved and entered. Just before mailing the register shows a seizure of 2026-04-03. The case goes back to the
+        reviewer judged again on the register as read now: its reasons name the seizure, its statement's 58(5)(b) row
+        names it, the gate's register check fails. Approved again, read again (the same), it is mailed with that row:
+        never the "none" drafted before the seizure."""
+        m = record("VB100306")
+        self.assertEqual(m["records"], [])
+        sa = [{"code": "SA", "label": "SAISIE DE DROITS", "date": "2026-04-03", "amount": 2500.0}]
+        con = self.desk.db()
+        cur = con.execute(
+            "INSERT INTO cases (request_id, ref, source, sender, subject, text, received, received_from, state, route, "
+            "member, extracted, calc, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            ("r-sb", "ST-00000000000000SB", "form", None, None, "", "2026-12-02", "form", "looked_up", None,
+             json.dumps(m), json.dumps(fields(m)), None, "2026-12-02T15:00:00Z", "2026-12-02T15:00:00Z"))
+        con.commit()
+        cid = cur.lastrowid
+        reg = lambda records: {"register": {"status": 200, "body": {"member_no": "VB100306", "records": records,  # noqa
+                                                                     "records_note": None}}}
+        with mock.patch.object(self.desk.H, "mail", lambda h, c: {"case_id": c["id"]}, create=True):
+            self.assertEqual(self.post(f"/cases/{cid}/assess")[0], 200)
+            c = self.desk.get(cid)
+            self.assertEqual((c["route"], c["calc"]["records"]), ("review", []))
+            self.assertIn("none: no early benefit, seizure", self.desk.statement(c))
+            self.desk.update(cid, state="approved", decision={"decision": "approve"}, execution_id="e-sb").commit()
+            self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "T-000031"})[0], 200)
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", reg(sa))[0], 409)
+            c = self.desk.get(cid)
+            self.assertEqual((c["state"], c["route"], c["calc"]["entered_as"]), ("assessed", "review", "T-000031"))
+            self.assertEqual([r["code"] for r in c["calc"]["records"]], ["SA"])
+            self.assertTrue(any("58(5)(b)" in r and "2026-04-03" in r for r in c["reasons"]), c["reasons"])
+            self.assertIn("no_benefit_record", c["calc"]["straight_through"]["missing"])
+            page = self.desk.statement(c)
+            self.assertNotIn("none: no early benefit, seizure", page)
+            self.assertIn("2026-04-03", page)
+            with mock.patch.object(self.desk, "hook"):
+                self.post("/errors", {"execution_id": "e-sb", "node": "Prepare mail", "message": "409"})
+            self.assertEqual(self.desk.get(cid)["next_step"], "queue")
+            # the reviewer approves the page as it now stands; read again, the same: mailed, with the seizure
+            self.desk.update(cid, state="approved", decision={"decision": "approve"}).commit()
+            self.assertEqual(self.desk.get(cid)["next_step"], "send")
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", reg(sa))[0], 200)
+            mailed = self.desk.statement(self.desk.get(cid))
+            self.assertIn("2026-04-03", mailed)
+            self.assertNotIn("none: no early benefit, seizure", mailed)
+
+    @unittest.skipUnless(WORKBOOK, "the CIA workbook is absent")
+    def test_the_register_is_read_again_before_mailing(self):
+        """L4 (fix round 1): just before a termination's statement is mailed, the old system's register (F11) is read
+        again; the same whole read mails it; a new entry, a read not whole, or no second read at all mails nothing and
+        sends the case back to the reviewer, its entry kept; the desk's own stop is not a failure: a new pass queues
+        it. A case of another kind is mailed without it."""
+        sa = [{"code": "SA", "label": "SAISIE DE DROITS", "date": "2026-04-03", "amount": 2500.0}]
+        with mock.patch.object(self.desk.H, "mail", lambda h, c: {"case_id": c["id"]}, create=True):
+            cid = self.mailable([])
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", {"register": {"status": 200, "body": {
+                "member_no": "VB100303", "records": [], "records_note": None}}})[0], 200)
+            self.assertEqual(self.desk.get(cid)["state"], "mailing")
+            for what, reg, said in (
+                    ("a new entry", {"status": 200, "body": {"member_no": "VB100303", "records": sa,
+                                                              "records_note": None}}, "differs"),
+                    ("a read not whole", {"status": 200, "body": {"member_no": "VB100303", "records": None,
+                                                                   "records_note": "the register screen shows no total line"}},
+                     "could not be read again in full"),
+                    ("the robot failed", {"status": 502, "body": {"error": "old system busy after 4 tries"}},
+                     "could not be read again in full"),
+                    ("no second read", None, "could not be read again in full"),
+                    ("another member's read", {"status": 200, "body": {"member_no": "VB100304", "records": [],
+                                                                        "records_note": None}}, "another member")):
+                cid = self.mailable([])
+                status, body = self.post(f"/cases/{cid}/mailing", {} if reg is None else {"register": reg})
+                self.assertEqual(status, 409, what)
+                c = self.desk.get(cid)
+                self.assertEqual((c["state"], c["route"], c["next_step"], c["calc"]["entered_as"]),
+                                 ("assessed", "review", "queue", "T-000001"), what)
+                self.assertIn(said, c["reasons"][-1], what)
+                self.assertEqual(c["member"]["records"], sa if what == "a new entry" else None, what)
+                # judged again on the register as read now: its reasons and the gate say so (N1, fix round 2)
+                self.assertIn("no_benefit_record", c["calc"]["straight_through"]["missing"], what)
+                self.assertEqual(c["calc"]["records"], c["member"]["records"], what)
+                # n8n's "Prepare mail" fails on the 409 and its error path reports it: not a failure, a new pass
+                with mock.patch.object(self.desk, "hook") as hook:
+                    status, body = self.post("/errors", {"execution_id": f"e-{cid}", "node": "Prepare mail",
+                                                         "message": "409"})
+                hook.assert_called_once_with(cid)
+                self.assertEqual((body["marked_failed"], self.desk.get(cid)["failed"]), (False, 0), what)
+            # approved by the reviewer, then mailed: never entered twice; the register as read at the send-back stands
+            self.desk.update(cid, state="approved", decision={"decision": "approve"}).commit()
+            self.assertEqual(self.desk.get(cid)["next_step"], "send")
+            self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "T-000099"})[0], 409)
+            status, _ = self.post(f"/cases/{cid}/mailing", {"register": {"status": 200, "body": {
+                "member_no": "VB100303", "records": [], "records_note": None}}})
+            self.assertEqual(status, 409)                 # it was not read in full before; now it is: a change
+            self.desk.update(cid, state="approved").commit()
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", {"register": {"status": 200, "body": {
+                "member_no": "VB100303", "records": [], "records_note": None}}})[0], 200)
+            # n8n not reached: marked failed, a person re-drives it
+            cid = self.mailable([])
+            self.post(f"/cases/{cid}/mailing", {"register": {"status": 200, "body": {"records": sa}}})
+            with mock.patch.object(self.desk, "hook", side_effect=OSError("refused")):
+                status, body = self.post("/errors", {"execution_id": f"e-{cid}", "node": "Prepare mail", "message": "409"})
+            self.assertEqual((body["marked_failed"], self.desk.get(cid)["failed"]), (True, 1))
+            # any other failure is marked failed as before
+            cid = self.mailable([], ex="e7")
+            self.assertTrue(self.post("/errors", {"execution_id": "e7", "node": "Print statement", "message": "x"})[1]
+                            ["marked_failed"])
+            # a retirement is mailed with no register read
+            cid = self.mailable(None, kind=None, ex="e8")
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", {})[0], 200)
+
     def test_reconciliation_lists_a_termination_without_its_gate(self):
         good = self.case("sent", "clean", self.GOOD)
         ok, rep = self.desk.reconcile_straight_through()
@@ -807,6 +1079,203 @@ class GoldenTerminationStatement(unittest.TestCase):
             self.assertNotEqual(moved, want)
             self.assertTrue(printed.check(moved, c["calc"]["second_calculator"]["figures"], c["member"],
                                           termination.plan_data()), lang)
+
+
+
+def bump(k, name):
+    """The desk's figure `name` (as second.pairs names it) moved by a cent, a day, a month or one unit."""
+    k = copy.deepcopy(k)
+    if name.startswith("options["):
+        i, field = int(name[8:name.index("]")]), name[name.index(".") + 1:]
+        o = k["options"][i]
+        o[field] = (o[field] + 1 if field == "reduction_months" else round(o[field] + 0.01, 2)
+                    if isinstance(o[field], float) else (date.fromisoformat(o[field]).replace(day=2).isoformat()))
+        return k
+    if name == "options":
+        k["options"] = k["options"][1:]
+        return k
+    key, _, end = name.partition(" ")
+    idx = {"at 0%": 0, "at 1.5%": -1}.get(end)
+    if key.startswith("rate_"):
+        k["ends"][idx][key] += 0.001
+    elif key == "refund":
+        k[key] = "yes" if k[key] != "yes" else "no"
+    elif key == "form":
+        k[key] = "JS60" if k[key] == "G060" else "G060"
+    elif key == "rates_month":
+        k[key] = "2026-01"
+    elif isinstance(k[key], bool):
+        k[key] = not k[key]
+    elif isinstance(k[key], float):
+        k[key] = round(k[key] + 0.01, 2)
+    elif isinstance(k[key], int):
+        k[key] += 1
+    elif isinstance(k[key], list):
+        k[key] = k[key][1:]
+    else:
+        d = date.fromisoformat(k[key])
+        k[key] = d.replace(day=d.day % 28 + 1).isoformat()
+    return k
+
+
+@unittest.skipUnless(WORKBOOK, "the CIA workbook is absent: the past-cutoff agreement and mutants not run")
+class PastCutoffAgreementAndMutants(unittest.TestCase):
+    """Past the transfer cutoff (the author's rulings of 2026-12-02): every figure the 58(5) statement prints, the value
+    at both ends and the s. 66 answer compared; a cent on either side, the s. 66 boundary, a record, and the statement
+    as mailed each send the case to the reviewer. VB100306 goes straight through before each mutant."""
+
+    def setUp(self):
+        # the release of a case past the cutoff, as it would run once the author approves R88 and R89 (off in force)
+        on = mock.patch.object(readings, "PAST_CUTOFF_STRAIGHT_THROUGH_R88", True)
+        on.start()
+        self.addCleanup(on.stop)
+        self.m = record("VB100306")
+        route, _, self.k = self.assess()
+        self.assertEqual(route, "clean")
+
+    def assess(self, m=None):
+        m = m or self.m
+        return calc.assess(fields(m), m, RECEIVED, "form", None, None, (), None, receipt=FORM, history=[])
+
+    def test_every_figure_compared_and_able_to_differ(self):
+        o, err = second.run(self.m, date.fromisoformat(self.m["employment_last_day"]), RECEIVED, "form")
+        self.assertIsNone(err)
+        k = {x: v for x, v in self.k.items() if x not in ("second_calculator", "straight_through")}
+        names = [p[0] for p in second.pairs(k, o)]
+        for figure in ("low", "high", "refund_threshold", "refund", "rates_month", "form", "rate_10y at 0%",
+                       "rate_after at 1.5%", "earliest_annual", "earliest_monthly", "deferred_annual", "options[0].annual"):
+            self.assertIn(figure, names)
+        self.assertTrue(second.compare(k, o)["agree"])
+        for name in names:
+            got = second.compare(bump(k, name), o)
+            self.assertFalse(got["agree"], name)
+            self.assertIn(name, [d["figure"] for d in got["differences"]], name)
+
+    def test_one_cent_in_the_desk(self):
+        real = termination.assess
+        for figure in ("low", "high", "refund_threshold", "earliest_annual", "earliest_monthly"):
+            def cent_more(*a, **kw):
+                k, r = real(*a, **kw)
+                k[figure] = round(k[figure] + 0.01, 2)
+                return k, r
+            with mock.patch.object(termination, "assess", cent_more):
+                route, reasons, k = self.assess()
+            self.assertEqual(route, "review", figure)
+            self.assertIn(figure, [d["figure"] for d in k["second_calculator"]["differences"]])
+
+    def test_one_cent_in_the_separate_calculator(self):
+        for figure, path in (("low", ("value", "low")), ("high", ("value", "high")),
+                             ("refund_threshold", ("s66", "threshold"))):
+            with tempfile.TemporaryDirectory() as d:
+                vd = os.path.join(d, "verify")
+                shutil.copytree(os.path.join(ROOT, "verify"), vd, ignore=shutil.ignore_patterns("__pycache__", "test_*"))
+                for sub in ("rules", "plan"):
+                    shutil.copytree(os.path.join(ROOT, sub), os.path.join(d, sub))
+                with open(os.path.join(vd, "termination.py"), "a", encoding="utf-8") as f:
+                    f.write("\n\n_real = expected_termination\n\n\ndef expected_termination(*a, **kw):\n"
+                            "    out = _real(*a, **kw)\n    d = out\n"
+                            f"    for p in {list(path[:-1])!r}:\n        d = d[p]\n"
+                            f"    d[{path[-1]!r}] = str(Decimal(d[{path[-1]!r}]) + Decimal('0.01'))\n    return out\n")
+                with mock.patch.object(second, "VERIFY_DIR", vd):
+                    route, reasons, k = self.assess()
+            self.assertEqual(route, "review", figure)
+            self.assertEqual([x["figure"] for x in k["second_calculator"]["differences"]], [figure])
+
+    def test_the_s66_boundary_at_exactly_20_percent(self):
+        """Act s. 66: "less than 20%". A value at exactly the threshold gives no right, in the desk and in the separate
+        calculator alike; a cent under it at both ends gives the right; the threshold between the ends is open."""
+        from decimal import Decimal as Dec
+        sys.path.append(os.path.join(ROOT, "verify"))
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("verify_termination_b", os.path.join(ROOT, "verify", "termination.py"))
+        vt = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(vt)
+        t = Dec("14920.00")
+        for low, high, want in ((t, t, "no"), (t, t + Dec("0.01"), "no"), (t - Dec("0.01"), t, "to be determined"),
+                                (t - Dec("0.02"), t - Dec("0.01"), "yes"), (t - Dec("0.01"), t + Dec("5"), "to be determined")):
+            self.assertEqual(termination.refund_right(low, high, t), want, (low, high))
+            got = vt.s66_right(high, low, t)
+            self.assertEqual(got.replace(" with the published spreads", ""), want, (low, high))
+
+    def test_a_record_stops_it_by_either_check(self):
+        """A register entry stops the case by the gate's own check with the desk's reasons off (R83), and by the desk's
+        reason with the gate's check dropped."""
+        m = dict(self.m, records=[{"code": "PT", "date": "2015-03-03", "amount": 40000.0}])
+        with mock.patch.object(readings, "NO_DESK_REASON", False):
+            route, _, k = self.assess(m)
+        self.assertEqual((route, k["straight_through"]["missing"]), ("review", ["no_benefit_record"]))
+        with mock.patch.object(straight, "CHECKS", tuple(c for c in straight.CHECKS if c is not straight.no_benefit_record)):
+            route, reasons, k = self.assess(m)
+        self.assertEqual(route, "review")
+        self.assertTrue(any("partition of benefits" in r for r in reasons))
+
+    def test_the_statement_as_mailed_is_read_back(self):
+        """The 58(5) statement rendered wrong in each of these ways stops at the read-back alone."""
+        real = termination_statement.render
+
+        def swapped(c, page, money):
+            k = dict(c["calc"], earliest_annual=c["calc"]["deferred_annual"], deferred_annual=c["calc"]["earliest_annual"])
+            return real(dict(c, calc=k), page, money)
+
+        def other_answer(c, page, money):
+            return real(dict(c, calc=dict(c["calc"], refund="yes")), page, money)
+
+        def register_hidden(c, page, money):
+            return real(dict(c, calc=dict(c["calc"], records=[])), page, money)
+
+        def threshold_moved(c, page, money):
+            return real(dict(c, calc=dict(c["calc"], refund_threshold=c["calc"]["refund_threshold"] + 0.01)), page, money)
+
+        def both_answers(c, page, money):        # the right answer, and another one beside it in the same row
+            out = real(c, page, money)
+            for no, yes in (("not entitled: the value of your pension is not under the threshold",
+                             "; entitled to a refund"),
+                            ("aucun droit : la valeur de votre rente n'est pas inférieure au seuil",
+                             " ; droit au remboursement")):
+                out = out.replace(no, no + yes)
+            assert out != real(c, page, money)
+            return out
+        for what, fn, m in (("pension and early amount swapped", swapped, self.m),
+                            ("another refund answer", other_answer, self.m),
+                            ("the right refund answer and another beside it", both_answers, self.m),
+                            ("the threshold a cent off", threshold_moved, self.m),
+                            ("a register entry printed as none", register_hidden,
+                             dict(self.m, records=[{"code": "SA", "date": "2019-05-12", "amount": 1.0}])),
+                            ("a register not read printed as none", register_hidden,
+                             dict(self.m, records=None, records_note="the register screen shows no total line"))):
+            with mock.patch.object(termination_statement, "render", fn), \
+                    mock.patch.object(readings, "NO_DESK_REASON", False), \
+                    mock.patch.object(readings, "CONFIRM_NO_BENEFIT_RECORD", False):
+                route, reasons, k = self.assess(m)
+            self.assertEqual(route, "review", what)
+            self.assertEqual(k["straight_through"]["missing"], ["statement_as_mailed"], what)
+
+
+@unittest.skipUnless(WORKBOOK, "the CIA workbook is absent: the golden statements not checked")
+class GoldenPastCutoffStatement(unittest.TestCase):
+    """The r. 6 s. 58(5) statement as mailed, byte for byte (tests/golden/termination-past-cutoff-*.html, written by
+    this branch's desk code on 2026-12-02 for VB100306, received 2026-12-02), and read back against the separate
+    calculator's figures stored beside it."""
+
+    def test_golden(self):
+        import desk
+        import printed
+        for lang in ("fr", "en"):
+            with open(os.path.join(ROOT, "tests", "golden", f"termination-past-cutoff-{lang}.json"), encoding="utf-8") as f:
+                c = json.load(f)
+            with open(os.path.join(ROOT, "tests", "golden", f"termination-past-cutoff-{lang}.html"), encoding="utf-8") as f:
+                want = f.read()
+            self.assertEqual(desk.statement(copy.deepcopy(c)), want, lang)
+            figures = c["calc"]["second_calculator"]["figures"]
+            self.assertEqual(printed.check(want, figures, c["member"], termination.plan_data()), [], lang)
+            fmt = termination_statement.french(desk.money) if lang == "fr" else desk.money
+            for figure in ("earliest_annual", "refund_threshold", "deferred_annual"):
+                x = float(figures[figure])
+                moved = want.replace(fmt(x), fmt(round(x + 0.01, 2)), 1)
+                self.assertNotEqual(moved, want, figure)
+                self.assertTrue(printed.check(moved, figures, c["member"], termination.plan_data()), (lang, figure))
+            withrec = dict(c["member"], records=[{"code": "RS", "date": "2020-01-01", "amount": 1.0}])
+            self.assertTrue(printed.check(want, figures, withrec, termination.plan_data()), lang)
 
 
 if __name__ == "__main__":

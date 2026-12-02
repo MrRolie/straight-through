@@ -263,10 +263,9 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
     in_scope = t <= cutoff
     out["in_scope"] = in_scope
     out["transfer_right"] = in_scope
-    if not in_scope:
-        reasons.append("Act s. 99: within 10 years of the normal retirement date, so no transfer right; the "
-                       "member is entitled to an immediate early pension (r. 6 s. 58(5)): start options only, "
-                       "no value")
+    # Past the cutoff (T15 as revised 2026-12-02): no transfer right, an immediate early pension (r. 6 s. 58(5)); the
+    # value is computed all the same, for the Act s. 66 test (the author's ruling of 2026-12-02, "s. 66: compute
+    # value, run test"; T16). That the value cannot be transferred is the statement's to say, not a reason here.
 
     # Deferred pension (spec 2).
     s_months = complete_months(joined, t)
@@ -318,11 +317,11 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
     if not stmt:
         reasons.append("no start date after both the termination date and the day the request was received, up "
                        "to the normal retirement date: postponed retirement is not built (plan 7.1; R17)")
+        if not in_scope:
+            out.update({"value": None, "s8517": None, "s143": None, "s66": {"threshold": None, "right": "not computed"}})
+            return out
     if not in_scope:
-        # Past the cutoff: options only, no value (T15).
-        reasons.append("s. 66 past the cutoff: open for the author")
-        out.update({"value": None, "s8517": None, "s143": None, "s66": {"threshold": None, "right": "not computed"}})
-        return out
+        out.update({"s8517": None, "s143": None})
     spouse = member.get("spouse")
     out["forms_valued"] = ["G060", "JS60"] if spouse is not None else ["G060"]
 
@@ -386,21 +385,23 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
                 "corners": corners,
                 "value": {"high": _cents(high), "low": _cents(low), "inner_corners_inside": inner_ok}})
 
-    # s. 8517 (spec 8): A = P, B by the age at the valuation date.
-    age = legal.age_exact(dob, t)
-    factor = s8517_factor(age, _load(ITR8517_PATH))
-    presc = p * factor
     hv, lv = round_cents(high), round_cents(low)
-    out["s8517"] = {"age": _s(age), "factor": _s(factor), "a": _s(p), "limit": _cents(presc),
-                    "cash_excess_high": _cents(max(hv - round_cents(presc), Fraction(0))),
-                    "cash_excess_low": _cents(max(lv - round_cents(presc), Fraction(0)))}
-
-    # s. 66 (spec 9).
+    # s. 66 (spec 9; past the cutoff too, T16).
     threshold = REFUND_SHARE * _d(ympe[str(t.year)])
     refund = s66_right(hv, lv, threshold)
     if refund == TBD:
         reasons.append("Act s. 66: the refund right depends on the spreads")
     out["s66"] = {"threshold": _cents(threshold), "right": refund}
+    if not in_scope:            # no transfer: no s. 8517 limit, no s. 143 split, no transfer disclosure
+        return out
+
+    # s. 8517 (spec 8): A = P, B by the age at the valuation date.
+    age = legal.age_exact(dob, t)
+    factor = s8517_factor(age, _load(ITR8517_PATH))
+    presc = p * factor
+    out["s8517"] = {"age": _s(age), "factor": _s(factor), "a": _s(p), "limit": _cents(presc),
+                    "cash_excess_high": _cents(max(hv - round_cents(presc), Fraction(0))),
+                    "cash_excess_low": _cents(max(lv - round_cents(presc), Fraction(0)))}
 
     # s. 143 (spec 7).
     degree = _d(_load(PLAN_DATA_PATH)["degree_of_solvency"]["value"])

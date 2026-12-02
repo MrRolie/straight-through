@@ -39,7 +39,7 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 DESK, N8N = "http://desk:8080", "http://n8n:5678"
 LEDGER = os.environ.get("LEDGER", "/ledger/ledger.jsonl")
 SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5", "heldout6", "heldout7",
-          "term_tune", "term_heldout", "term_heldout2", "hard_dates", "term_heldout3", "term_ask"]
+          "term_tune", "term_heldout", "term_heldout2", "hard_dates", "term_heldout3", "term_ask", "term_heldout4"]
 FIELDS = ["request_type", "member_no", "surname", "date_of_birth", "requested_retirement_date", "termination_date",
           "has_spouse", "has_question", "language"]
 TFORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "termination_date", "spouse", "spouse_name",
@@ -159,8 +159,11 @@ TERM_FIELDS = COMMON_FIELDS + [
     ("factor_8517", "s8517_factor", "places4"), ("cash_above_limit_low", "s8517_cash_excess_low", "cents"),
     ("cash_above_limit_high", "s8517_cash_excess_high", "cents"), ("refund_threshold", "s66_threshold", "cents"),
     ("refund", "s66_right", "refund")]
-# Past the cutoff (README T15): no value; the deferred pension, U, the NRD and every start option.
-PAST_FIELDS = COMMON_FIELDS + [("refund", "s66_right", "refund")]
+# Past the cutoff (README T15, T16): the deferred pension, U, the NRD and every start option; since the author's
+# ruling of 2026-12-02 also the value at both ends, its rates month and the s. 66 threshold and answer.
+PAST_FIELDS = COMMON_FIELDS + [("rates_month", "rates_month", "exact"), ("low", "low", "cents"),
+                               ("high", "high", "cents"), ("refund_threshold", "s66_threshold", "cents"),
+                               ("refund", "s66_right", "refund")]
 
 
 def flat_desk(k):
@@ -207,7 +210,7 @@ def compare_termination(k, r, members, due=True):
     if not due:                     # a rescore without the send dates: the s. 113 due date and the dates offered
         fields = [f for f in fields if f[0] not in ("statement_due", "earliest_start", "unreduced_offered")]
     if past and not (k or {}).get("options"):          # a postponed pension: the desk drafts no statement, so no
-        fields = [f for f in fields if f[0] != "refund"]   # refund line (the oracle says "not computed")
+        fields = [f for f in fields if f[0] not in ("refund", "rates_month", "low", "high", "refund_threshold")]
     bad = [f for f, g, kind in fields if differ(kind, flat_desk(k), f, flat, g)]
     if past and options_differ((k or {}).get("options"), o.get("options")):
         bad.append("options")
@@ -335,7 +338,7 @@ def collect(run, reqs, skipped):
     return out
 
 
-def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=None, out=None):
+def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=None, out=None, truth_now=False):
     field_err, field_n, field_examples = Counter(), Counter(), defaultdict(list)
     rows = []
     for r in reqs:
@@ -386,12 +389,24 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
             # a rescore takes each request's send day from the run's own earlier report; without it, the s. 113 due
             # date is not compared (the desk's receipt day would compare the desk with itself)
             row["termination"] = termination_row(r, c, members, due=bool(sent))
-            if "expect_route_why" in r:              # a split labelled under plan 9.12 as amended (term_heldout3)
+            row["records"] = members[r["member_no"]].get("records")
+            if "expect_route_why" in r and not truth_now:   # a split labelled under plan 9.12 as amended
                 row["truth_why"] = r["expect_route_why"]
+            elif "expect_route_why" in r:              # a spent split scored by today's rule (--truth-now): the
+                import generate as labels             # committed label was decided under an earlier rule
+                row["label_route"] = r["expect_route"]
+                kind = r["kind"]
+                if kind in labels.ASK_COUNTS:            # term_ask's kinds, labelled as build_ask labels them
+                    kind = "term_question" if kind in labels.ASK_QUESTION_KINDS else \
+                        ("term_form" if kind.endswith("_form") else "term_confirmed")
+                row["truth_route"], row["truth_why"] = labels.term_route(kind, members[r["member_no"]], r["request"],
+                                                                         rule=labels.CURRENT_RULE)
+                row["truth_from"] = ("plan 9.12 as amended with the author's rulings of 2026-12-02, at scoring, from "
+                                     "the label's truth fields (--truth-now)")
             else:                                    # an older split, labelled "review" by plan 9.12 before 2026-12-02:
                 import generate as labels           # scored by the amended rule from its truth fields (tune)
                 row["truth_route"], row["truth_why"] = labels.term_route(r["kind"], members[r["member_no"]],
-                                                                         r["request"])
+                                                                         r["request"], rule=labels.CURRENT_RULE)
                 row["truth_from"] = "plan 9.12 as amended, at scoring, from the label's truth fields (tune)"
         if c.get("calc") and c["calc"].get("kind") != "termination":   # the desk's own legal checks, as recorded
             k = c["calc"]
@@ -433,8 +448,12 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
               "valued": sum(1 for x in terms if x["termination"]["desk"]["low"] is not None),
               "refund_yes": sum(1 for x in terms if x["termination"]["desk"]["refund"] == "yes"),
               "limit_inside_range": sum(1 for x in terms if x["termination"]["desk"]["low"] is not None
+                                        and x["termination"]["desk"]["limit_8517"] is not None
                                         and x["termination"]["desk"]["low"] < x["termination"]["desk"]["limit_8517"]
                                         < x["termination"]["desk"]["high"]),
+              "valued_past_cutoff": sum(1 for x in terms if x["termination"]["desk"]["low"] is not None
+                                        and x["termination"]["desk"]["immediate"]),
+              "with_register_record": sum(1 for x in terms if x.get("records")),
               "worked_example_calculator": dict(Counter(str(x["termination"].get("worked_example_calculator", {}).get("agrees"))
                                                         for x in terms if "worked_example_calculator" in x["termination"])),
               "oracle": dict(Counter(x["termination"]["oracle"]["verdict"].split(":")[0] for x in terms)),
@@ -578,9 +597,13 @@ def main():
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--rescore", help="score an existing run id from the desk's records; send nothing")
     ap.add_argument("--note", default="")
+    ap.add_argument("--truth-now", action="store_true",
+                    help="score a spent termination split by today's term_route, not its committed label")
     a = ap.parse_args()
     reqs = json.load(open(f"labelled/{a.split}.json", encoding="utf-8"))["requests"][:a.n]
-    members = {m["member_no"]: m for m in json.load(open("data/runtime/seed/members.json", encoding="utf-8"))["members"]}
+    import generate as labels
+    with open("data/runtime/seed/members.json", encoding="utf-8") as f:
+        members = {m["member_no"]: m for m in labels.attach_records(json.load(f))}
     if a.rescore:
         run = a.rescore
         cases = call("GET", f"{DESK}/report/cases")[1]
@@ -595,7 +618,8 @@ def main():
                 got = ((x.get("termination") or {}).get("request") or {}).get("received")
                 if got and (x.get("termination") or {}).get("due_compared"):   # older reports: not compared
                     sent_days[x["id"]] = got
-        return 0 if score(run, a.split, reqs, found, skipped, members, None, a.note, sent_days, f"{run}-rescored") else 1
+        return 0 if score(run, a.split, reqs, found, skipped, members, None, a.note, sent_days,
+                          f"{run}-rescored" + ("-truth-now" if a.truth_now else ""), a.truth_now) else 1
 
     seen = {form_key(c["form_fields"] or {}, c["text"]) for c in call("GET", f"{DESK}/report/cases")[1]
             if c["source"] == "form" and c["form_fields"]}
@@ -621,7 +645,8 @@ def main():
             time.sleep(5)
     finally:
         call("POST", f"{DESK}/runs/current", {"run_id": None})
-    return 0 if score(run, a.split, reqs, found, skipped, members, round(time.time() - t0), a.note) else 1
+    return 0 if score(run, a.split, reqs, found, skipped, members, round(time.time() - t0), a.note,
+                      truth_now=a.truth_now) else 1
 
 
 if __name__ == "__main__":

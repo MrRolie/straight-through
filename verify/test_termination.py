@@ -67,7 +67,9 @@ class Deferred(unittest.TestCase):
         r = tm.expected_termination(m, "2026-07-02", req("2026-07-02"), cpm_path="/absent.xlsx")
         self.assertFalse(r["in_scope"])
         self.assertFalse(r["transfer_right"])
-        self.assertTrue(any("s. 99" in x for x in r["review_reasons"]))
+        # T15 as revised 2026-12-02: past the cutoff is no reason by itself (the absent workbook is the only one here)
+        self.assertFalse(any("s. 99" in x for x in r["review_reasons"]))
+        self.assertTrue(r["review_reasons"] and all("workbook" in x for x in r["review_reasons"]))
 
     def test_no_blanket_referral(self):
         """Plan 9.12 as amended 2026-12-02: no reason refers every case; here only the absent workbook does."""
@@ -118,7 +120,7 @@ class Request(unittest.TestCase):
 
 
 class PastCutoff(unittest.TestCase):
-    def test_options_without_value(self):
+    def test_options(self):
         # dob 1966-03-15: NRD 2031-04-01, cutoff 2021-04-01; last day 2026-07-31 is past it.
         # S: 2016-01-01 -> 2026-07-31 = 126 months = 10.5 y. P = 10.5 x 1,158.40 = 12,163.20.
         # Starts 2026-08-01 .. 2031-04-01: 57. At 2026-08-01 age 724 months, points 850: reduced to the 62nd
@@ -140,10 +142,34 @@ class PastCutoff(unittest.TestCase):
         before_u = r["options"][[o["commencement"] for o in r["options"]].index("2028-03-01") - 1]
         self.assertEqual(before_u["reduction_months"], 1)
         self.assertEqual(r["options"][-1]["commencement"], "2031-04-01")
-        self.assertIsNone(r["value"])
-        self.assertEqual(r["s66"]["right"], "not computed")
-        self.assertIn("s. 66 past the cutoff: open for the author", r["review_reasons"])
-        self.assertTrue(any("s. 99" in x for x in r["review_reasons"]))
+        # T16 (the author's ruling of 2026-12-02): no blanket referral past the cutoff; the s. 99 line is the
+        # statement's, the s. 66 test is run on the value (below, with the workbook)
+        self.assertFalse(any("s. 99" in x or "open for the author" in x for x in r["review_reasons"]))
+        self.assertIsNone(r["s8517"])
+        self.assertIsNone(r["s143"])
+
+    @NEEDS_CPM
+    def test_value_and_s66_past_the_cutoff(self):
+        """T16: past the cutoff the value is computed on the basis of spec 5 and 6 (at the termination date, on the
+        candidates strictly after it, SOP 3530.06, both ends) and the s. 66 test run on it; no s. 8517, no s. 143."""
+        r = tm.expected_termination(member("1966-03-15", "2016-01-01"), "2026-07-31", req("2026-07-31"))
+        self.assertEqual(r["review_reasons"], [])
+        lo, hi = D(r["value"]["low"]), D(r["value"]["high"])
+        self.assertLess(lo, hi)
+        self.assertEqual(r["rates_month"], "2026-06")
+        self.assertEqual(r["forms_valued"], ["G060"])
+        self.assertEqual(r["s66"], {"threshold": "14920.00", "right": tm.s66_right(hi, lo, D("14920"))})
+        self.assertIsNone(r["s8517"])
+        self.assertIsNone(r["s143"])
+        # the same member valued in scope (last day a year earlier, with a transfer right) uses the same machinery
+        self.assertTrue(all(c["sop_3530_06_applies"] for c in r["corners"]))
+        # a short membership past the cutoff: a value under 20% of the MPE, the refund right (no age limit in s. 66)
+        low_pay = {"2023": 30000, "2024": 30000, "2025": 30000, "2026": 30000}
+        r = tm.expected_termination(member("1966-03-15", "2025-01-01", earnings=low_pay), "2026-07-31",
+                                    req("2026-07-31"))
+        self.assertLess(D(r["value"]["high"]), D("14920"))
+        self.assertEqual(r["s66"]["right"], "yes")
+        self.assertEqual(r["review_reasons"], [])
 
     def test_day_after_cutoff_frozen_85_points(self):
         # dob 1971-06-01, joined 2001-01-01, last day 2026-07-02 (cutoff 2026-07-01). S = 306.
@@ -358,6 +384,13 @@ class Rules(unittest.TestCase):
         self.assertEqual(tm.s66_right(D("14919.99"), D("10000"), th), "yes")
         self.assertEqual(tm.s66_right(D("20000"), D("14920"), th), "no")
         self.assertEqual(tm.s66_right(D("16000"), D("14000"), th), tm.TBD)
+
+    def test_s66_at_exactly_20_percent(self):
+        """"less than 20%": a value equal to the threshold gives no right at either end."""
+        th = D("14920")
+        self.assertEqual(tm.s66_right(th, th, th), "no")
+        self.assertEqual(tm.s66_right(th, D("14919.99"), th), tm.TBD)
+        self.assertEqual(tm.s66_right(D("14919.99"), D("14919.98"), th), "yes")
 
     def test_s143(self):
         # 100,000.01 x 0.94 = 94,000.0094 -> 94,000.01; balance 6,000.00.
