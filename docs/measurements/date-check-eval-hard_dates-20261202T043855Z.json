@@ -3,7 +3,7 @@
  "split": "hard_dates",
  "cases": 60,
  "dates_read": 118,
- "calc_sha256": "6307e30faa4a0acde326d1b47fa13648f6717091821ae55adc70ff577eb014c3",
+ "calc_sha256": "52a83f315d1e16a38996cdd0ca2d5aede9e379c657bde4bfce94b1ab820e0aaf",
  "flagged": {
   "before": 96,
   "now": 8
@@ -42,6 +42,7 @@
   ]
  },
  "alternatives": {},
+ "bare_months": {},
  "rows": [
   {
    "id": "0001",
@@ -52,6 +53,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "retirement date 2027-10-11 is not the first of a month (plan 8.2)"
    ],
@@ -83,6 +85,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "retirement date 2027-01-12 is not the first of a month (plan 8.2)"
    ],
@@ -116,6 +119,7 @@
     "2027-10-01"
    ],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "retirement date 2027-01-10 is not the first of a month (plan 8.2)"
    ],
@@ -147,6 +151,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -176,6 +181,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "retirement date 2026-01-01 is not after the request date 2026-12-01",
     "Supplemental Pension Plans Act s. 72 check could not run (Unavailable: no published bond yields for 2025-12 or earlier)"
@@ -208,6 +214,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "retirement date 2027-01-06 is not the first of a month (plan 8.2)",
     "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
@@ -240,6 +247,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no valid retirement date stated (plan 8.1)"
    ],
@@ -271,6 +279,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -300,6 +309,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "date of birth 1971-12-14 does not match the record (plan 8.3)"
    ],
@@ -331,6 +341,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "retirement date 2027-05-04 is not the first of a month (plan 8.2)"
    ],
@@ -364,6 +375,7 @@
     "2027-01-08"
    ],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -393,6 +405,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -422,6 +435,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "retirement date 2027-01-02 is not the first of a month (plan 8.2)"
    ],
@@ -453,6 +467,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -482,6 +497,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -511,6 +527,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -540,6 +557,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -571,6 +589,7 @@
     "2027-10-01"
    ],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "date of birth 1967-03-19 does not match the record (plan 8.3)",
     "retirement date 2027-01-10 is not the first of a month (plan 8.2)"
@@ -603,6 +622,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -632,6 +652,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "retirement date 2027-01-05 is not the first of a month (plan 8.2)"
    ],
@@ -663,6 +684,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -692,6 +714,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -721,6 +744,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "date of birth 1971-04-19 does not match the record (plan 8.3)"
    ],
@@ -752,6 +776,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -781,6 +806,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "retirement date 2027-08-27 is not the first of a month (plan 8.2)"
    ],
@@ -812,6 +838,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -843,6 +870,7 @@
     "2027-11-01"
    ],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "retirement date 2027-01-11 is not the first of a month (plan 8.2)"
    ],
@@ -874,6 +902,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -903,6 +932,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -932,6 +962,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "date of birth 1964-09-17 does not match the record (plan 8.3)"
    ],
@@ -963,6 +994,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -992,6 +1024,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1021,6 +1054,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1050,6 +1084,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1079,6 +1114,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "date of birth 1968-07-05 does not match the record (plan 8.3)"
    ],
@@ -1110,6 +1146,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1139,6 +1176,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no valid retirement date stated (plan 8.1)"
    ],
@@ -1162,6 +1200,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "retirement date 2027-08-24 is not the first of a month (plan 8.2)"
    ],
@@ -1193,6 +1232,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1222,6 +1262,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1251,6 +1292,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1280,6 +1322,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1309,6 +1352,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1338,6 +1382,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1367,6 +1412,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "date of birth 1970-09-09 does not match the record (plan 8.3)"
    ],
@@ -1398,6 +1444,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1427,6 +1474,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1456,6 +1504,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1485,6 +1534,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1514,6 +1564,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1543,6 +1594,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no valid retirement date stated (plan 8.1)"
    ],
@@ -1566,6 +1618,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1595,6 +1648,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "date of birth 1968-05-11 does not match the record (plan 8.3)",
     "retirement date 2027-01-11 is not the first of a month (plan 8.2)"
@@ -1627,6 +1681,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1656,6 +1711,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1685,6 +1741,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1714,6 +1771,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1743,6 +1801,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1772,6 +1831,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "retirement date 2027-03-23 is not the first of a month (plan 8.2)"
    ],
@@ -1803,6 +1863,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {

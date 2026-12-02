@@ -57,8 +57,10 @@ short videos, six stills and the two statements as mailed.
    kept as separate parts, each with a mutant. Words beside a slash date count as its meaning only on the same line
    and across linking words (`glosses`, `GLOSS_LINKS`): an allow-list, because a list of words to refuse ("not",
    "or") kept missing the next one ("vs", "unless"). `assess` looks for dates in the lines the member did not quote
-   (`member_words`) and refers a retirement request with a second possible start date (`other_start_dates`) or an
-   alternative beside it (`start_alternatives`), because the check finds that a date is written, not whose it is.
+   (`member_words`) and refers a retirement request with a second possible start date (`other_start_dates`), an
+   alternative beside it (`start_alternatives`) or another month named alone (`bare_months`), because the check
+   finds that a date is written, not whose it is. These are word lists, and `docs/problem.md` (item 2) says where
+   they stop.
    `other_start_dates` collects more loosely than `written` accepts (`named_in_words(..., strict=False)`): a rule
    that refers must not inherit the refusals of a rule that accepts.
    `tests/test_written.py` is its table, with the loosened copies it must catch. A question

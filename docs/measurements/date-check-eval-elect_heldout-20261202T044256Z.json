@@ -3,7 +3,7 @@
  "split": "elect_heldout",
  "cases": 60,
  "dates_read": 52,
- "calc_sha256": "6307e30faa4a0acde326d1b47fa13648f6717091821ae55adc70ff577eb014c3",
+ "calc_sha256": "52a83f315d1e16a38996cdd0ca2d5aede9e379c657bde4bfce94b1ab820e0aaf",
  "flagged": {
   "before": 2,
   "now": 2
@@ -29,6 +29,7 @@
  "now_differs_from_recorded": [],
  "other_start_dates": {},
  "alternatives": {},
+ "bare_months": {},
  "rows": [
   {
    "id": "0001",
@@ -39,6 +40,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #1 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -57,6 +59,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
@@ -85,6 +88,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #4 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -112,6 +116,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)"
    ],
@@ -135,6 +140,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)"
@@ -150,6 +156,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
@@ -176,6 +183,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the statement did not say the member is entitled to a refund (it said 'no'; Act s. 66)"
@@ -200,6 +208,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member's message contains a question (a question mark), not read as one by the model",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -227,6 +236,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
@@ -253,6 +263,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
@@ -278,6 +289,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #17 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -304,6 +316,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)"
    ],
@@ -327,6 +340,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #16 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -354,6 +368,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #18 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -381,6 +396,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
@@ -407,6 +423,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)"
    ],
@@ -430,6 +447,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
@@ -456,6 +474,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -474,6 +493,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -492,6 +512,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #13 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -519,6 +540,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
@@ -546,6 +568,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)"
    ],
@@ -569,6 +592,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
@@ -594,6 +618,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)"
    ],
@@ -617,6 +642,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
@@ -644,6 +670,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Est-ce que ma rente différée sera indexée ?",
     "election: every election goes to the reviewer (open question 4, the author's)"
@@ -668,6 +695,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member's message contains a question (a question mark), not read as one by the model",
     "election: every election goes to the reviewer (open question 4, the author's)"
@@ -692,6 +720,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
@@ -718,6 +747,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)"
    ],
@@ -741,6 +771,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no statement reference read (read 'ST-35171F956C73A9'): the answer cannot be tied to a statement (section 12.1)"
    ],
@@ -764,6 +795,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Will my deferred pension be indexed?",
     "election: every election goes to the reviewer (open question 4, the author's)"
@@ -788,6 +820,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #23 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -815,6 +848,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)"
    ],
@@ -838,6 +872,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #29 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -865,6 +900,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #36 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -892,6 +928,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)"
    ],
@@ -915,6 +952,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)"
@@ -930,6 +968,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Can I still ask for a transfer later?",
     "election: every election goes to the reviewer (open question 4, the author's)"
@@ -954,6 +993,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #39 (sent) for the same member",
     "the plan's record shows employment ended on 2026-06-26: a deferred member's pension start is for a person (plan 9.3)",
@@ -979,6 +1019,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "surname 'None' does not match the record (plan 8.3)",
     "date of birth 1962-12-03 does not match the record (plan 8.3)",
@@ -1006,6 +1047,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #43 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -1033,6 +1075,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #57 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -1060,6 +1103,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #41 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -1087,6 +1131,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 30(3) to (5)) (R24)",
@@ -1113,6 +1158,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #42 (sent) for the same member",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -1138,6 +1184,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #59 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -1165,6 +1212,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
@@ -1191,6 +1239,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the statement did not say the member is entitled to a refund (it said 'not computed'; Act s. 66)"
@@ -1215,6 +1264,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)"
    ],
@@ -1238,6 +1288,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #51 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -1265,6 +1316,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -1283,6 +1335,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -1302,6 +1355,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)"
    ],
@@ -1325,6 +1379,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
@@ -1350,6 +1405,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)"
    ],
@@ -1373,6 +1429,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member's message contains a question (a question mark), not read as one by the model",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -1400,6 +1457,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #45 (sent) for the same member",
     "neither a retirement nor a termination request (read as 'other')",
@@ -1419,6 +1477,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
@@ -1444,6 +1503,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "possible duplicate of case #48 (sent) for the same member",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -1469,6 +1529,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "date of birth 1969-09-02 does not match the record (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)"

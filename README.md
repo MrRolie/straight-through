@@ -459,15 +459,26 @@ its regulation: the termination statement item by item, the retirement statement
   count as the 1st.
 - **The date check finds a date, not whose date it is.** A date written anywhere in the member's unquoted lines
   passes: a signature's date, or a spouse's date when the member writes no other date that could be the start.
+  **A start date the member withdrew still counts as written**: "Forget 1 July 2027. Make it the month after." If
+  the model reads 1 July from it, the desk can send a statement for a date the member cancelled. A month named
+  besides it ("cancel 1 July 2027; I now want September") is referred; a withdrawal with no month or date in it is
+  not. The earlier versions have the same gap.
 - **A retirement request with a second possible start goes to a person** (the project's rule, from plan 8.1, not
   yet ruled on by the author). It fires on any date after the request's day other than the one read, collected more
   loosely than the date check accepts a date ("1 July 2027 or December 2027"), quoted lines and signatures included;
-  on any day and month with no year; and on "or", "ou", "either", "instead", "plutôt" or "soit ... soit" followed
-  within four words by a month, a year, a figure or a period ("or a month later", "ou en septembre", "or 2028"). It
-  refers on doubt, so it also refers single-date mail a reader would settle at a glance: a later date beside the
-  start (a last day of work, a 62nd birthday, a trip, a deadline, a spouse's retirement, an out-of-office line), or
-  a day and month with no year (a service anniversary, a birthday, a Christmas greeting, a French date line "mar.
-  2 déc."). On the recorded runs (the `date-check-` pages) it refers few clean requests, because the generator
+  on any day and month with no year; on a month named in the member's own lines with no day or year, other than
+  the start's month ("1 July 2027, possibly September"); and on "or", "ou", "either", "instead", "rather", "plutôt",
+  "otherwise", "sinon", "alternatively" or "soit ... soit" followed within four words of the same sentence by a
+  month, a year, a figure or a word of a period ("or a month later", "ou en septembre", "or 2028"). Those words
+  fire anywhere in the message, not only beside the start date, so a phone number after "or" ("555-0165 or
+  555-0166"), "either 30 or 31 years", "by mail or email within 30 days" or "one or two questions for later" is
+  referred too; the start date itself never counts ("I would rather retire on 1 July 2027" is not referred). An
+  alternative in other words, further than four words on, or with "May" is missed ("maybe a month later",
+  "failing that, the month after", "or in a couple of months", "or May"): the date sent is then one the member
+  offered, not one the member did not write. It refers on doubt, so it also refers single-date mail a reader would
+  settle at a glance: a later date beside the start (a last day of work, a 62nd birthday, a trip, a deadline, a
+  spouse's retirement, an out-of-office line), or a day and month with no year (a service anniversary, a birthday, a
+  Christmas greeting, a French date line "mar. 2 déc."). On the recorded runs (the `date-check-` pages) it refers few clean requests, because the generator
   rarely writes a second date: none of heldout7's 22 or term_heldout2's 3; 3 of hard_dates' 40, all already
   referred for a misread date; and, counted outside this tree, 1 of the blind set's 14 (a member who changed their
   mind), which no other rule referred. Its cost on real mail is unmeasured.

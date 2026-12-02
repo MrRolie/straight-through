@@ -487,18 +487,50 @@ PERIOD_WORDS = {"month", "months", "week", "weeks", "year", "years", "later", "e
                 "anniversaire", "mille"}
 
 
-def start_alternatives(text):
-    """The phrases in the text that offer an alternative to a date ("or a month later")."""
+def read_date_tokens(toks, read_iso):
+    """The indices of the tokens that name the read date (in figures, or one run of words), so that the start date
+    itself is never its own alternative ("I would rather retire on 1 July 2027")."""
+    dt = d(read_iso) if read_iso else None
+    if not dt:
+        return set()
+    comma = ([(",",)], True)
+    day, month, year = (day_forms(dt.day), False), (month_forms(dt.month), False), (year_forms(dt.year), False)
+    patterns = [[day, ([("of",), ("de",)], True), month, comma, year], [month, ([("the",)], True), day, comma, year]]
+    if dt.day == 1:
+        patterns.append([month, comma, year])
+    covered = set()
+    for i, w in enumerate(toks):
+        if w == dt.isoformat() or SLASH_DATE.fullmatch(w) and dt in slash_readings(toks, i):
+            covered.add(i)
+        for pat in patterns:
+            for e in match(toks, i, pat):
+                if e > i and word_run(toks, i, e):
+                    covered |= set(range(i, e))
+    return covered
+
+
+def same_sentence(toks, i):
+    """The indices of the tokens in the sentence (and line) of the token at i."""
+    a = i
+    while a > 0 and toks[a - 1] not in SENTENCE_END and a not in toks.breaks:
+        a -= 1
+    b = i
+    while b + 1 < len(toks) and toks[b + 1] not in SENTENCE_END and b + 1 not in toks.breaks:
+        b += 1
+    return range(a, b + 1)
+
+
+def start_alternatives(text, read_iso=None):
+    """The phrases in the text that offer an alternative to a date ("or a month later"); a phrase whose only cue is
+    the read start date itself is none."""
     if not text:
         return []
     toks = tokens(text)
+    own = read_date_tokens(toks, read_iso)
     out = []
     for i, w in enumerate(toks):
         if w == "soit":
-            k = i + 1
-            while k < len(toks) and toks[k] not in SENTENCE_END and k not in toks.breaks and toks[k] != "soit":
-                k += 1
-            if not (k < len(toks) and toks[k] == "soit"):
+            if not any(toks[k] == "soit" for k in same_sentence(toks, i) if k != i):
                 continue
         elif w not in ALTERNATIVE_WORDS:
             continue
@@ -506,9 +538,39 @@ def start_alternatives(text):
         for k in range(i + 1, min(len(toks), i + 1 + ALTERNATIVE_REACH)):
             if toks[k] in SENTENCE_END or k in toks.breaks:
                 break
-            after.append(toks[k])
-        if any(x in OTHER_MONTH_WORDS or x in PERIOD_WORDS or any(c.isdigit() for c in x) for x in after):
-            out.append(" ".join([w] + after))
+            after.append(k)
+        if any(k not in own and (toks[k] in OTHER_MONTH_WORDS or toks[k] in PERIOD_WORDS
+                                 or any(c.isdigit() for c in toks[k])) for k in after):
+            out.append(" ".join([w] + [toks[k] for k in after]))
+    return out
+
+
+# "sept" is also the French seven: before a month ("sept août 1969") or a period ("dans sept mois"), or after a
+# number word ("vingt-sept"), it is the number.
+SEVEN_BEFORE = {"mois", "ans", "années", "jours", "semaines", "heures", "fois"}
+
+
+def bare_months(text, read_iso):
+    """The months the member's own lines name with no day and no year of their own, other than the read start's
+    month ("1 July 2027, possibly September", "cancel 1 July 2027; I now want September"): another option, or the
+    date the member now wants. A month named with a day or a year is left to `other_start_dates`."""
+    toks = tokens(member_words(text or ""))
+    read = d(read_iso) if read_iso else None
+    out = []
+    for i, w in enumerate(toks):
+        if w not in OTHER_MONTH_WORDS:
+            continue
+        m = next(k for k, names in enumerate(MONTH_NAMES, 1) if w in names)
+        if read and m == read.month:
+            continue
+        nxt = [t for t in toks[i + 1:i + 3] if t != ","]
+        prev = toks[i - 1] if i else ""
+        if w == "sept" and (nxt and (nxt[0] in MONTH_WORDS or nxt[0] in SEVEN_BEFORE) or prev in NUMBER_WORDS):
+            continue
+        dated = (nxt and (re.fullmatch(r"\d{1,4}(?:st|nd|rd|th|er|e)?", nxt[0]) or nxt[0] in NUMBER_WORDS)
+                 or is_day_like(prev) or i > 1 and prev in BETWEEN_DAY_AND_MONTH and is_day_like(toks[i - 2]))
+        if not dated:
+            out.append(w)
     return out
 
 
@@ -644,10 +706,14 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
             if more:
                 reasons.append(f"the request names more than one date that could be the start (also {', '.join(more)}):"
                                " a person confirms which (plan 8.1)")
-            alt = start_alternatives(text)
+            alt = start_alternatives(text, fields["requested_retirement_date"])
             if alt:
                 reasons.append(f"the request offers an alternative to its start date (\"{alt[0]}\"): a person confirms"
                                " which (plan 8.1)")
+            bare = bare_months(text, fields["requested_retirement_date"])
+            if bare:
+                reasons.append(f"the request names a month besides its start date ({', '.join(bare)}): a person "
+                               "confirms which (plan 8.1)")
     x = fields or {}
     if not fields:
         return "review", ["the request could not be read"], None

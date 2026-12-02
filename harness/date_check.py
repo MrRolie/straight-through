@@ -29,6 +29,7 @@ FIELDS = ("requested_retirement_date", "termination_date", "date_of_birth")
 DATE_REASON = "is not written in the request as such"
 START_REASON = "more than one date that could be the start"           # version 2.3 (calc.assess)
 ALT_REASON = "offers an alternative to its start date"                # version 2.3 (calc.assess)
+MONTH_REASON = "names a month besides its start date"                 # version 2.3 (calc.assess)
 MONTHS_BEFORE_2_3 = {"fr": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
                             "octobre", "novembre", "décembre"],
                      "en": ["january", "february", "march", "april", "may", "june", "july", "august", "september",
@@ -67,15 +68,18 @@ def judge(con, reqs, run):
             if x.get(k):
                 dates.append({"field": k, "read": x[k], "truth": truth.get(k), "right": str(x[k]) == str(truth.get(k)),
                               "before": written_before_2_3(text, x[k]), "now": calc.written(calc.member_words(text), x[k])})
-        base = [y for y in json.loads(c["reasons"] or "[]") if DATE_REASON not in y and START_REASON not in y and ALT_REASON not in y]
+        base = [y for y in json.loads(c["reasons"] or "[]") if DATE_REASON not in y and START_REASON not in y and ALT_REASON not in y
+                and MONTH_REASON not in y]
         received = calc.d((c["received"] or "")[:10])
         starts = (calc.other_start_dates(text, x["requested_retirement_date"], received)
                   if x.get("requested_retirement_date") and received else [])
-        alts = calc.start_alternatives(text) if x.get("requested_retirement_date") and received else []
+        rd = x.get("requested_retirement_date") if received else None
+        alts = calc.start_alternatives(text, rd) if rd else []
+        bare = calc.bare_months(text, rd) if rd else []
         rows.append({"id": rid, "kind": r.get("kind"), "label": r.get("expect_route"), "recorded": c["route"],
                      "before": "review" if base or any(not d["before"] for d in dates) else "clean",
-                     "now": "review" if base or starts or alts or any(not d["now"] for d in dates) else "clean",
-                     "other_start_dates": starts, "alternatives": alts, "other_reasons": base, "dates": dates})
+                     "now": "review" if base or starts or alts or bare or any(not d["now"] for d in dates) else "clean",
+                     "other_start_dates": starts, "alternatives": alts, "bare_months": bare, "other_reasons": base, "dates": dates})
     return rows
 
 
@@ -113,6 +117,7 @@ def main():
            "now_differs_from_recorded": [x["id"] for x in rows if x["now"] != x["recorded"]],
            "other_start_dates": {x["id"]: x["other_start_dates"] for x in rows if x["other_start_dates"]},
            "alternatives": {x["id"]: x["alternatives"] for x in rows if x["alternatives"]},
+           "bare_months": {x["id"]: x["bare_months"] for x in rows if x["bare_months"]},
            "rows": rows}
     out_dir = a.out_dir or os.path.join(HERE, "..", "docs", "measurements")
     os.makedirs(out_dir, exist_ok=True)
@@ -124,8 +129,8 @@ def main():
              "`harness/date_check.py` with no model call: by the date check as it was before version 2.3 and by "
              f"`calc.written` as it is now (calc.py sha256 {out['calc_sha256'][:12]}). Each case is routed again from "
              "its recorded reasons; \"now\" also applies the rule that a retirement request naming more than one "
-             "possible start date, or offering an alternative to it, goes to a person (`calc.other_start_dates`, "
-             "`calc.start_alternatives`). A rescore of a recorded run, not a new "
+             "possible start date, offering an alternative to it or naming another month, goes to a person "
+             "(`calc.other_start_dates`, `calc.start_alternatives`, `calc.bare_months`). A rescore of a recorded run, not a new "
              "measurement.", "",
              "| Measure | Before 2.3 | Now |", "|---|---|---|",
              f"| Dates read by the model, flagged as not written | {out['flagged']['before']} of {len(dates)} | "
@@ -141,7 +146,8 @@ def main():
              "", f"Dates whose flag differs between the two checks: {out['changed_flag']}. Cases routed now otherwise "
              f"than the run recorded: {', '.join(out['now_differs_from_recorded']) or 'none'}. Cases naming more "
              f"than one possible start date: {', '.join(out['other_start_dates']) or 'none'}. Offering an "
-             f"alternative to it: {', '.join(out['alternatives']) or 'none'}. Needing review by "
+             f"alternative to it: {', '.join(out['alternatives']) or 'none'}. Naming another month: "
+             f"{', '.join(out['bare_months']) or 'none'}. Needing review by "
              f"the label but routed clean now: {', '.join(out['label_review_routed_clean']['now']) or 'none'}.", "",
              "## Dates read wrong but accepted, or read right but flagged", ""]
     for x in rows:

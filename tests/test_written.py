@@ -211,6 +211,31 @@ NO_ALTERNATIVE = [
     ("Je souhaite prendre ma retraite le 1er juillet 2027, soit dans sept mois.", "2027-07-01"),
     ("Please start my pension on 1 July 2027. Call or write if anything is missing.", "2027-07-01"),
     ("Please start my pension on 1 July 2027. I have no spouse or children.", "2027-07-01"),
+    # "rather" or "plutôt" on the start date itself is no alternative to it
+    ("I would rather retire on 1 July 2027.", "2027-07-01"),
+    ("Je préfère partir plutôt le 1er juillet 2027.", "2027-07-01"),
+    # "sept" before a month or a period is the number seven, not September
+    ("Je souhaite partir le 1er juillet 2027. Je suis né le sept août 1969.", "2027-07-01"),
+]
+# A month named besides the start date with no day or year of its own: another option, or the date the member
+# now wants. A person confirms which.
+BARE_MONTH = [
+    ("I'd like to retire on 1 July 2027 or, if that is too soon, September.", "2027-07-01"),
+    ("Je souhaite partir le 1er juillet 2027 ou, si c'est trop tôt, en septembre.", "2027-07-01"),
+    ("I'd like to retire on 1 July 2027, possibly September.", "2027-07-01"),
+    ("I'd like to retire on 1 July 2027 if possible, if not then September.", "2027-07-01"),
+    ("I'd like to retire on 1 July 2027, though August would also work.", "2027-07-01"),
+    ("I'd like to retire on 1 July 2027. August is also fine.", "2027-07-01"),
+    ("I'd like to retire on 1 July 2027.\nAlternatively: September.", "2027-07-01"),
+    ("Je souhaite partir le 1er juillet 2027, voire en septembre.", "2027-07-01"),
+    ("Je souhaite partir le 1er juillet 2027, éventuellement en septembre.", "2027-07-01"),
+    ("Je souhaite partir le 1er juillet 2027, à défaut en août.", "2027-07-01"),
+    ("I'd like to retire on 1 July 2027 / September.", "2027-07-01"),
+    ("I'd like to retire on 1 July 2027 - September works too.", "2027-07-01"),
+    # a start date the member withdrew for another month
+    ("1 July 2027 is possible, but if you can, I'd prefer September.", "2027-07-01"),
+    ("Please cancel 1 July 2027; I now want September.", "2027-07-01"),
+    ("Not 1 July 2027 as I said before: make it September.", "2027-07-01"),
 ]
 # One start date with birth dates and a gloss beside it: no second start.
 ONE_START = [
@@ -289,6 +314,18 @@ class TwoStartDates(unittest.TestCase):
             _, reasons, _ = calc.assess(fields, None, calc.date(2026, 12, 2), "email", None, text, (), text)
             with self.subTest(text=text):
                 self.assertFalse(any("a person confirms which" in r for r in reasons), reasons)
+
+    def test_a_bare_month_routes(self):
+        for text, iso in BARE_MONTH:
+            fields = {"request_type": "retirement", "requested_retirement_date": iso}
+            _, reasons, _ = calc.assess(fields, None, calc.date(2026, 12, 2), "email", None, text, (), text)
+            with self.subTest(text=text):
+                self.assertTrue(any("a person confirms which" in r for r in reasons), reasons)
+
+    def test_the_bare_month_part_alone(self):
+        text = "I'd like to retire on 1 July 2027, possibly September."
+        self.assertEqual(calc.bare_months(text, "2027-07-01"), ["september"])
+        self.assertEqual(calc.bare_months("Retire in July 2027. Born 7 August 1965.", "2027-07-01"), [])
 
     def test_the_alternative_part_alone(self):
         text = "I'd like to retire on 1 July 2027 or a month later."

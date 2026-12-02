@@ -3,7 +3,7 @@
  "split": "term_heldout2",
  "cases": 46,
  "dates_read": 88,
- "calc_sha256": "6307e30faa4a0acde326d1b47fa13648f6717091821ae55adc70ff577eb014c3",
+ "calc_sha256": "52a83f315d1e16a38996cdd0ca2d5aede9e379c657bde4bfce94b1ab820e0aaf",
  "flagged": {
   "before": 2,
   "now": 2
@@ -29,6 +29,7 @@
  "now_differs_from_recorded": [],
  "other_start_dates": {},
  "alternatives": {},
+ "bare_months": {},
  "rows": [
   {
    "id": "0001",
@@ -39,6 +40,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -75,6 +77,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the plan's record shows employment ended on 2026-10-08: a deferred member's pension start is for a person (plan 9.3)"
    ],
@@ -106,6 +109,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -142,6 +146,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -171,6 +176,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Please send the statement I am entitled to.",
     "date of birth 1966-04-03 does not match the record (plan 8.3)",
@@ -209,6 +215,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Please send the statement I am entitled to.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -245,6 +252,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "termination: every termination case goes to the reviewer (plan 9.12)",
     "the plan's record shows no end of employment; the stated last day 2026-11-08 is not confirmed",
@@ -281,6 +289,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -317,6 +326,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "termination: every termination case goes to the reviewer (plan 9.12)",
     "the last day 2026-08-25 is after the transfer cutoff 2025-07-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
@@ -352,6 +362,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "termination: every termination case goes to the reviewer (plan 9.12)",
     "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied"
@@ -384,6 +395,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "neither a retirement nor a termination request (read as 'other')",
     "no valid retirement date stated (plan 8.1)"
@@ -408,6 +420,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Can I transfer my value to my new employer's plan?",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -444,6 +457,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the plan's record shows employment ended on 2026-10-22: a deferred member's pension start is for a person (plan 9.3)"
    ],
@@ -475,6 +489,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "termination: every termination case goes to the reviewer (plan 9.12)"
    ],
@@ -506,6 +521,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "termination: every termination case goes to the reviewer (plan 9.12)",
     "the last day 2026-07-13 is after the transfer cutoff 2023-10-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
@@ -541,6 +557,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Please send the statement I am entitled to.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -577,6 +594,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -613,6 +631,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -649,6 +668,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Can I transfer my value to my new employer's plan?",
     "termination: every termination case goes to the reviewer (plan 9.12)"
@@ -681,6 +701,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Please send me my termination statement.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -717,6 +738,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "neither a retirement nor a termination request (read as 'other')",
     "the plan's record shows employment ended on 2026-07-03: a deferred member's pension start is for a person (plan 9.3)",
@@ -742,6 +764,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Please send the statement I am entitled to.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -778,6 +801,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -814,6 +838,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
     "date of birth 1969-05-10 does not match the record (plan 8.3)",
@@ -851,6 +876,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Merci de m'envoyer le relevé prévu.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -884,6 +910,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Puis-je transférer ma valeur au régime de mon nouvel employeur ?",
     "termination: every termination case goes to the reviewer (plan 9.12)"
@@ -916,6 +943,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -952,6 +980,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the plan's record shows employment ended on 2026-08-17: a deferred member's pension start is for a person (plan 9.3)",
     "no valid retirement date stated (plan 8.1)"
@@ -984,6 +1013,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the plan's record shows employment ended on 2026-09-04: a deferred member's pension start is for a person (plan 9.3)"
    ],
@@ -1015,6 +1045,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Merci de m'envoyer le relevé prévu.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -1052,6 +1083,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Please send me my termination statement.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -1088,6 +1120,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "termination: every termination case goes to the reviewer (plan 9.12)",
     "the last day 2026-09-13 is after the transfer cutoff 2019-03-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
@@ -1123,6 +1156,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "termination: every termination case goes to the reviewer (plan 9.12)",
     "the last day 2026-07-12 is after the transfer cutoff 2023-01-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
@@ -1158,6 +1192,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the plan's record shows employment ended on 2026-11-18: a deferred member's pension start is for a person (plan 9.3)"
    ],
@@ -1189,6 +1224,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {
@@ -1218,6 +1254,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -1255,6 +1292,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "neither a retirement nor a termination request (read as 'other')",
     "the plan's record shows employment ended on 2026-11-17: a deferred member's pension start is for a person (plan 9.3)",
@@ -1280,6 +1318,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "termination: every termination case goes to the reviewer (plan 9.12)",
     "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied"
@@ -1312,6 +1351,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "termination: every termination case goes to the reviewer (plan 9.12)",
     "the last day 2026-07-08 is after the transfer cutoff 2017-01-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
@@ -1347,6 +1387,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "termination: every termination case goes to the reviewer (plan 9.12)",
     "the stated last day 2026-08-16 differs from the plan's record (2026-08-08)",
@@ -1380,6 +1421,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Can I transfer my value to my new employer's plan?",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -1416,6 +1458,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Please send the statement I am entitled to.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -1452,6 +1495,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Please send the statement I am entitled to.",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -1488,6 +1532,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "the member asks: Puis-je transférer ma valeur au régime de mon nouvel employeur ?",
     "termination: every termination case goes to the reviewer (plan 9.12)",
@@ -1524,6 +1569,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "neither a retirement nor a termination request (read as 'other')",
     "no valid retirement date stated (plan 8.1)"
@@ -1548,6 +1594,7 @@
    "now": "clean",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [],
    "dates": [
     {

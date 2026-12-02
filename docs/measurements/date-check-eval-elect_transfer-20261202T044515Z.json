@@ -3,7 +3,7 @@
  "split": "elect_transfer",
  "cases": 60,
  "dates_read": 43,
- "calc_sha256": "6307e30faa4a0acde326d1b47fa13648f6717091821ae55adc70ff577eb014c3",
+ "calc_sha256": "52a83f315d1e16a38996cdd0ca2d5aede9e379c657bde4bfce94b1ab820e0aaf",
  "flagged": {
   "before": 1,
   "now": 1
@@ -29,6 +29,7 @@
  "now_differs_from_recorded": [],
  "other_start_dates": {},
  "alternatives": {},
+ "bare_months": {},
  "rows": [
   {
    "id": "0001",
@@ -39,6 +40,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -57,6 +59,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -76,6 +79,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -94,6 +98,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-460BE54D7ADDD874 is open: #97 (deferred, in_review)",
@@ -121,6 +126,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
@@ -148,6 +154,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-764ED39F5A278102 is open: #112 (transfer, in_review)",
@@ -174,6 +181,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -192,6 +200,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-FFB931985A097455 is open: #72 (deferred, in_review)",
@@ -218,6 +227,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-2216F69446268E2E is open: #67 (refund, in_review)",
@@ -244,6 +254,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "date of birth 1976-09-09 does not match the record (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -270,6 +281,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
@@ -296,6 +308,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-B6E6CF4FFBEBD0E7 is open: #91 (deferred, in_review)",
@@ -322,6 +335,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
@@ -347,6 +361,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -365,6 +380,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -382,6 +398,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -401,6 +418,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-017C570F3F19EF2B is open: #113 (deferred, in_review)",
@@ -428,6 +446,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-A185005447A2812D is open: #114 (transfer, in_review)",
@@ -454,6 +473,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
@@ -480,6 +500,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 14,745.45",
@@ -505,6 +526,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
@@ -532,6 +554,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -550,6 +573,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 892.57 to 16,620.53",
@@ -575,6 +599,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -594,6 +619,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -612,6 +638,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-73B826FB4ECAEED1 is open: #86 (deferred, in_review)",
@@ -639,6 +666,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
@@ -665,6 +693,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 7,863.86",
@@ -690,6 +719,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-FFB931985A097455 is open: #72 (deferred, in_review)",
@@ -717,6 +747,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-5B0FC54382C8D1BB is open: #136 (transfer, in_review)",
@@ -744,6 +775,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-E810059CD9603960 is open: #138 (transfer, in_review)",
@@ -771,6 +803,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "surname 'None' does not match the record (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -799,6 +832,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-764ED39F5A278102 is open: #112 (transfer, in_review)",
@@ -826,6 +860,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-AF9373FDC49B5FB9 is open: #134 (transfer, in_review)",
@@ -853,6 +888,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-3EDBEC49B066CC2D is open: #77 (transfer, in_review)",
@@ -881,6 +917,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -901,6 +938,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-3A09FF6714EDCAD3 is open: #141 (transfer, in_review)",
@@ -927,6 +965,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-FB545C72F532FE57 is open: #84 (deferred, in_review)",
@@ -955,6 +994,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-73B826FB4ECAEED1 is open: #86 (deferred, in_review)",
@@ -983,6 +1023,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -1002,6 +1043,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-4A04F13C3FEEB486 is open: #83 (transfer, in_review)",
@@ -1029,6 +1071,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -1048,6 +1091,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -1066,6 +1110,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -1084,6 +1129,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-64BD53F2113667EC is open: #158 (transfer, in_review)",
@@ -1111,6 +1157,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-AF9373FDC49B5FB9 is open: #134 (transfer, in_review)",
@@ -1139,6 +1186,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-3EDBEC49B066CC2D is open: #77 (transfer, in_review)",
@@ -1168,6 +1216,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-00E2FFE2E471A540 is open: #152 (transfer, in_review)",
@@ -1195,6 +1244,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-C926949385AE6954 is open: #151 (transfer, in_review)",
@@ -1222,6 +1272,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-16ED169A87356FD3 is open: #153 (transfer, in_review)",
@@ -1249,6 +1300,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-460BE54D7ADDD874 is open: #97 (deferred, in_review)",
@@ -1278,6 +1330,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-03869E04D985D53D is open: #150 (transfer, in_review)",
@@ -1305,6 +1358,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-A21A137F6432582A is open: #132 (transfer, in_review)",
@@ -1333,6 +1387,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-BBF7AE3200ED5674 is open: #154 (transfer, in_review)",
@@ -1360,6 +1415,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -1380,6 +1436,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "no date of birth stated (plan 8.3)",
     "election: every election goes to the reviewer (open question 4, the author's)",
@@ -1399,6 +1456,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-017C570F3F19EF2B is open: #113 (deferred, in_review)",
@@ -1427,6 +1485,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-2216F69446268E2E is open: #67 (refund, in_review)",
@@ -1454,6 +1513,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-A185005447A2812D is open: #114 (transfer, in_review)",
@@ -1481,6 +1541,7 @@
    "now": "review",
    "other_start_dates": [],
    "alternatives": [],
+   "bare_months": [],
    "other_reasons": [
     "election: every election goes to the reviewer (open question 4, the author's)",
     "another election on the statement ST-753642A893268D35 is open: #146 (transfer, in_review)",

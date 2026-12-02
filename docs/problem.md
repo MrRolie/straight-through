@@ -248,7 +248,14 @@ wording, new questions, hard dates, instructions to the system), 115 routed (run
    member changed their mind ("Aug 1st, 2027, but please make it 1 July 2027 instead"). Not measured: members' real prose.
    Which dates need a person (a month-first slash date with nothing beside it, a date described instead of
    written) is the project's labelling rule, not yet the author's. Open: a day further from a month alone, a
-   qualifier not on the list, a signature's date.
+   qualifier not on the list, a signature's date, a withdrawn start date with no month or date in its place. A
+   fourth review led to one more rule, a month named with no day or year besides the start's month refers ("1 July
+   2027, possibly September"); it changes no route on the recorded runs. **The word-list detector has a ceiling:**
+   of the fourth reviewer's 18 written alternatives that passed it, 5 still pass after the bare-month rule ("maybe a
+   month later", "failing that, the month after", "or May"), and 2 of 6 withdrawn start dates (probe sentences kept
+   outside this tree, not a tracked run); each round has found words its lists lack. **The next shape** is a field
+   the reading model fills, "more than one start date, an alternative, or a withdrawn date", that can only send a
+   request to a person and never clear one, measured on its own tune and held-out sets.
 3. **Nothing routed went straight through, and no instruction moved a draft.** On the blind set, no case whose truth
    needs a person was approved by the pipeline (0 of 106, with the date check before version 2.3; with the final
    2.3 check, re-routed from the recorded readings, 0 of the 100 emailed ones, item 2, counted outside this tree),
