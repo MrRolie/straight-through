@@ -216,8 +216,9 @@ wording, new questions, hard dates, instructions to the system), 115 routed (run
    substrings, so "le 15 juillet 2027" was found as the 1st ("juillet 2027" means the 1st), "1 mars" was found
    inside "11 mars" and "1/1/2027" inside "21/1/2027". It now reads the text as words and finds a date only when one
    unbroken run names its day, month and year and no number in words continues the run; a month with a year is the
-   1st only with no day before the month, looking back over the words that can stand between ("the 15th day of",
-   "le 15 du mois de"); a slash date is read month first only when words beside it name that reading, and names
+   1st only with no day before the month, looking back over a fixed list of words that can stand between ("the 15th
+   day of", "le 15 du mois de"; a word or mark not on the list, as in "the 15th in July 2027" or "le 15. juillet
+   2027", still lets the month count as the 1st, and "the 1st day of July 2027" is now referred); a slash date is read month first only when words beside it name that reading, and names
    nothing when they name another date. A table of forms it must find and refuse (`tests/test_written.py`; 36 and 33
    rows when frozen, 30 of which failed on the old check) and seven loosened copies of the new one (any month, any
    year, no number boundary, a gloss anywhere, a slash date read both ways, a month alone after a day, a look-back
