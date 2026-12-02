@@ -1,11 +1,13 @@
 # straight-through
 
 On 60 held-out synthetic requests to a pension desk, most of them to retire, all 27 clean ones were completed with no
-human touch, all 33 faulty ones went to a reviewer, and nothing wrong went out.
+human touch, all 33 built to need a person went to a reviewer, and nothing wrong went out.
 
 This is a production-shaped prototype of a pension plan's administration desk, orchestrated by n8n and built with an
-AI coding agent (Claude Code) under the author's direction. The old administration system it drives through screens
-is a simulation written for it, and the plan, its sponsor, its members and their requests are all invented.
+AI coding agent (Claude Code) under the author's direction. It works on top of an existing administration system that
+it does not own: it reads and writes the member's record only through that system's screens, as a clerk would. Here
+that old system (ENCLUME) is a stand-in written for the demo, and the plan, its sponsor, its members and their
+requests are all invented.
 
 See it without installing: stills of [the form](docs/demo/1-retirement-form.png),
 [the desk's list](docs/demo/2-desk-retirement-sent.png), [a statement](docs/demo/3-retirement-statement.png),
