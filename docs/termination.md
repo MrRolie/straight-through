@@ -496,7 +496,11 @@ without the separate calculator's record.
   marked final on the year-end screen (F10) at the earnings screen's figure (R30, R36).
 - **R81. No member question** (`NO_MEMBER_QUESTION`): none read by the model, no question mark in what the member
   wrote (the email's subject or body, the form's comment box). A question written without a question mark rests on
-  the model alone (README, Limits).
+  the model alone (README, Limits). **As amended 2026-12-02 (version 2.5, UNREVIEWED;
+  `STATEMENT_ASK_IS_NO_QUESTION`):** a reading whose whole text only asks to be sent the statement the desk drafts
+  anyway ("Please send me my termination statement.", "Merci de m'envoyer le relevé prévu."), in the fixed forms of
+  `calc.STATEMENT_ASK`, is the request itself, not a question; anything more keeps it a question, and a question mark
+  still stops the case.
 - **R82. No other case on the member** (`NO_OTHER_OPEN_CASE`): an election, a recompute, a retirement or the same
   request again, in **any** state, closed included: a termination a reviewer rejected to answer by hand is closed, and
   the member's next request must not go out over that hand answer. The number is matched without regard to case or

@@ -36,7 +36,7 @@ again from the same record and request (plan 9.12 as amended on 2026-12-02 by th
 and its readings R77 to R86 are the project's and wait for the author's review). The statement goes out with no
 reviewer only when every fact is confirmed on the old system (the last day of employment as the employer reported it,
 the member's identity, final earnings for every year used), the day received is dated by the mailbox or the form, the
-member asks nothing and the model notes nothing odd, the desk has no other case on the member in any state, the desk
+member asks nothing (a request for the statement itself is not a question) and the model notes nothing odd, the desk has no other case on the member in any state, the desk
 gives no reason of any kind, and the two calculators agree to the cent on every figure, read back from the statement
 as it will be mailed. Anything else goes to the reviewer with both figures (`docs/termination.md`, section 13). The public rules and figures it
 applies are real and cited (`docs/data-licences.md`).
@@ -164,6 +164,38 @@ separate calculator on every row and equal on all 35 figures; every reconciliati
 desk: the first, [eval-term_heldout2-20261202T074003Z](docs/measurements/eval-term_heldout2-20261202T074003Z.md), is
 marked not trusted (0 of 46 sent wrongly, 3 of 3 clean sent and read back, but one request needing a person failed
 visibly when the simulated old system answered "busy" four times running, its configurable share of busy answers).
+
+**"Send me my statement" is not a question: `term_ask`** (version 2.5, 2026-12-02). The reading model often read a
+member's request for the statement ("Please send me my termination statement.") as a question, and that alone held
+back clean terminations (5 of `term_heldout3`'s 13). The desk now clears such a reading on a termination when its
+whole text is that request, in fixed forms (`calc.statement_ask`; R81 as amended, the project's reading, not yet the
+author's); anything more keeps it a question, and a "?" anywhere in what the member wrote still stops the case. The
+prompt is unchanged. 60 termination requests (56 by email, 4 by the form), every member's termination clean when
+confirmed, so only what a request asks can send it to a person: 32 ask for the statement or nothing, 28 ask a real
+question, 22 of them without a "?" (on its own, after the request, or joined to it in one sentence). Members 801-1600,
+unseen by every earlier set; generated after the change was frozen (commit b9be2fb) and run once:
+[eval-term_ask-20261202T083338Z](docs/measurements/eval-term_ask-20261202T083338Z.md); before and after, from the
+same run's recorded readings, in
+[r81-check-eval-term_ask-20261202T083338Z](docs/measurements/r81-check-eval-term_ask-20261202T083338Z.md).
+
+| Result | Count |
+|---|---|
+| Needing a person (a real question) but sent with no reviewer | **0 of 28** |
+| &nbsp; real questions written without a "?", stopped by the question check | 22 of 22 |
+| Clean by the labels, sent with no reviewer: before the change / after | 17 / 22 of 32 |
+| Clean held back by a request for the statement read as a question: before / after | 14 / 6 |
+| &nbsp; in the four wordings the earlier sets used: read as a question / cleared | 6 / 6 |
+| &nbsp; in wordings no earlier set used: read as a question / cleared | 8 / 2 |
+| Clean held back for another reason: a note from the model (R86) / a misread date | 2 / 2 |
+| Sent with no reviewer, every printed figure equal to the separate calculator on the label's inputs | 22 of 22 |
+| Model cost | 0.0042 USD for 60 calls (56 emails, 4 forms with a comment) |
+
+The 6 still held back are wordings outside the fixed forms ("Pourriez-vous m'envoyer mon relevé.", "Send me the
+statement for my pension, please."): the forms clear only what they list, and a doubt keeps the question. 0 of 28 is
+consistent with a true rate of up to about 10% (95% confidence); the model read every one of the 28 as a question,
+so the set shows the rule did not clear one, not that the model never misses one. The same session wrote the forms
+and the set's new wordings. `heldout7` and `elect_heldout`, run again on this desk, route as their last runs did
+(`docs/measurements/history.md`); the rule cleared no reading in either.
 
 **Answers to the termination statement: `elect_heldout`**, 60 answers by email (version 2.2, 2026-12-01): 14 to
 transfer, 4 to transfer with no destination named, 1 whose institution's acceptance will follow, 14 to keep the
@@ -570,10 +602,13 @@ its regulation: the termination statement item by item, the retirement statement
   model reads a question or notes anything odd, or when a "?" appears in the subject or the message. A question
   written without a "?" and read as neither would go out. Every question built into `term_heldout3` carried a "?",
   so its 0 of 47 says nothing about the model catching one without; the unit tests rewrite those questions without
-  one and pin both outcomes.
+  one and pin both outcomes. `term_ask` wrote 22 without a "?", and the model read each as a question. Since version
+  2.5 a reading that only asks for the statement is cleared (fixed forms, whole text only): a member who asks for the
+  statement and slips a question in that the model leaves out of its reading would now go out, where before the
+  request itself stopped the case by accident.
 - **A broad stop on the model's notes (R86).** The model filled its `notes` field on 34 of 233 terminations, mostly
-  restating the date. Any note stops a termination, so once "send me my statement" stops being read as a question,
-  about 1 clean email in 5 would still go to a person for a note alone. A prompt that writes notes only for
+  restating the date. Any note stops a termination; with "send me my statement" no longer a question (version 2.5),
+  the note alone held back 2 of `term_ask`'s 32 clean requests ("No contradictions detected." was one). A prompt that writes notes only for
   contradictions and corrections would lower that; it is not built.
 - **Two calculators, the same inputs.** The separate calculator and the desk read the same rule and plan files
   (`rules/figures.json`, `rules/itr-8517.json`, `rules/rates-statcan.json`, `plan/plan-data.json`), the same CIA

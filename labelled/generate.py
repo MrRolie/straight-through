@@ -29,6 +29,11 @@ members 501-800, unseen by every earlier split, with each built fault on a membe
 day on record, but for "no record" (any member with no last day on record); not otherwise screened, so a fault may
 carry other reasons too. It was generated after the code that runs it was frozen, and run once.
 
+`term_ask` (seed 1818, version 2.5) measures R81 as amended (a request for the statement alone is not a question):
+60 terminations on members 801-1600, each clean when confirmed (`ask_fits`), asking for the statement in old and new
+wordings, for nothing, or a real question with or without a "?" (`build_ask`). Generated after the rule was frozen
+(commit b9be2fb), and run once.
+
 Retirement dates are in 2027: the published figures cover a 2027 start only.
 """
 import argparse

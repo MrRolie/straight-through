@@ -98,11 +98,18 @@ short videos, six stills and the two statements as mailed.
     - **`harness/date_check.py`**: a run's recorded readings judged by the date check before version 2.3 (a verbatim
       copy, kept only for this) and as it is now, each case routed again from its recorded reasons, with no model
       call. It shows what the check changed apart from what the model did differently between runs.
+    - **`harness/statement_ask.py`** (version 2.5): the same shape for R81 as amended. The rule can only clear a
+      question, so the desk before it is computed exactly from a run's records (any reading in `member_questions`
+      sends the case to a person), and the page counts clean requests held back by a false question before and
+      after, and every real question the gate let through. `build_ask` writes its split, `term_ask`, on members
+      clean when confirmed, so a missed question goes out rather than hiding behind another reason.
     - **`harness/mutated.py`**: the same members and dates on a deliberately broken plan (no reduction; 1% a
       month), where both sides must fail the targeted check and agree, because on the real plan every case passes
       and agreement on a pass says nothing about a failure.
-    - **`members/generate.py`**: 500 invented members. Retirement splits up to `heldout6` drew from members 1 to
-      200, `heldout7` from 201 to 300; the termination splits draw from 301 to 400 and 401 to 500.
+    - **`members/generate.py`**: 1,600 invented members. Retirement splits up to `heldout6` drew from members 1 to
+      200, `heldout7` from 201 to 300; the termination splits draw from 301 to 400 and 401 to 500, `term_heldout3`
+      from 501 to 800 and `term_ask` from 801 to 1600. Each pool was added after the ones before, which stay
+      byte for byte as they were (`tests/test_recompute.py` pins 1-500 and 1-800).
     - **`docs/prompt-log.md`**: each change to the reading prompt or the desk prompted by a measurement, and which
       split it spent. **`docs/measurements/history.md`**: every run in order, and how to read the changes of method
       between them.
@@ -142,6 +149,14 @@ short videos, six stills and the two statements as mailed.
       to the reviewer instead of letting them through (`tests/test_straight.py` drops each in turn). The desk's
       `entered` step refuses a clean termination without that record, and `POST /reconcile/straight-through`
       lists any.
+      Its question check (R81) and `calc.assess` decide "does the member ask something" by one function,
+      `calc.asks_a_question` (version 2.5): on a termination, a reading whose whole text only asks for the statement
+      the desk drafts anyway (`calc.statement_ask`, fixed forms) is not a question. It is a code rule on the model's
+      text, not a prompt change, because it measured better on the tune splits (a prompt line left 14 of 78 such
+      readings, the rule 0) and leaves every other reading as it was; it is whole-text and fixed-form so that it can
+      only clear the request itself and a doubt keeps the question (`tests/test_statement_ask.py`: the table, the
+      loosened copies it must catch, the whole case). It must be applied in both places: clearing it in one alone
+      frees nothing, since the other's reason or stop remains.
     - **`services/desk/printed.py`** (added after the review of 2026-12-02): the statement as mailed, read back. The
       comparison in `second.py` works on the stored calculation, before rendering; this renders it with the code that
       mails it and checks each row's printed figures against the separate calculator's. It knows a row only by the

@@ -205,3 +205,31 @@ split; the `heldout` split is never used to change it.
   month alone, stricter glosses, a rule that a retirement request naming more than one possible start date goes to
   a person, and dates looked for only in unquoted lines. The pages, made with the final check, show no recorded
   route changed.
+
+- 2026-12-02 (version 2.5), a desk change, not a prompt change: on a termination, a reading whose whole text only
+  asks for the statement ("Please send me my termination statement.") is not a member's question (R81 as amended,
+  UNREVIEWED; `calc.statement_ask`, fixed forms, whole text only; a "?" in what the member wrote still stops the case).
+  The model read that request as a question on many terminations, which alone held back clean ones from plan 9.12's
+  gate. Tuned on spent splits only (term_tune, term_heldout, term_heldout2, heldout7):
+  - offline, on the 2026-12-02 runs' recorded reasons (no model call): 38 of 39 such readings cleared (the one kept,
+    the model's own typo "Veuiller"), 0 real questions cleared, 3 clean requests freed;
+  - the same splits' free text read again through the gateway, twice, with the prompt as it is
+    and with one line added to `member_questions` ("For a termination, asking to be sent the termination statement
+    ... is the request itself, not a question: null, unless the member asks something more"), 188 calls each (the
+    ledger's two run ids that start `tune-statement-` and end `base-20261202T081934Z` and `prompt-20261202T082433Z`;
+    not written whole here, since the secret check reads them as key-shaped): of 78 terminations asking
+    only for the statement, 41 read with a question as is, 14 with the prompt line, 0 with the code rule on the
+    readings as is; real questions read as none 0 of 29 in both; notes 31 and 29 of 96. The code rule was kept and
+    the prompt left unchanged (byte for byte), so no retirement or election reading can move.
+  - Frozen at commit b9be2fb; then a new held-out split, `term_ask` (seed 1818, 60 terminations, members 801-1600, a
+    pool added for it since only 11 unseen members of 501-800 were clean when confirmed), every member clean when
+    confirmed: `eval-term_ask-20261202T083338Z`, run once on a fresh stack. 0 of 28 needing a person sent; every one of
+    the 28 real questions (22 written without a "?") stopped by the question check; 22 of 32 clean sent. Before and
+    after on its recorded readings (`harness/statement_ask.py`, `r81-check-eval-term_ask-20261202T083338Z`): clean
+    held back by a false question 14 before, 6 after; the 6 are new wordings outside the forms ("Pourriez-vous
+    m'envoyer mon relevé.", "Faites-moi parvenir le relevé auquel j'ai droit.", "Send me the statement for my
+    pension, please.", "Je vous demande de m'envoyer mon relevé de cessation.", "relevé de fin de participation");
+    the four wordings of the earlier splits, read as a question 6 times, cleared 6 of 6. No form was widened after.
+  - Regressions on the frozen desk, same stack: `eval-heldout7-20261202T083602Z` (same route and question reasons as
+    051631Z on 60 of 60) and `eval-elect_heldout-20261202T083710Z` (routes the same as 044256Z; 6 answers differ in a
+    question reason, the model's own variation, since neither prompt changed and the rule cleared no reading there).
