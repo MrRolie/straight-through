@@ -29,6 +29,11 @@ members 501-800, unseen by every earlier split, with each built fault on a membe
 day on record, but for "no record" (any member with no last day on record); not otherwise screened, so a fault may
 carry other reasons too. It was generated after the code that runs it was frozen, and run once.
 
+`term_ask` (seed 1818, version 2.5) measures R81 as amended (a request for the statement alone is not a question):
+60 terminations on members 801-1600, each clean when confirmed (`ask_fits`), asking for the statement in old and new
+wordings, for nothing, or a real question with or without a "?" (`build_ask`). Generated after the rule was frozen
+(commit b9be2fb), and run once.
+
 Retirement dates are in 2027: the published figures cover a 2027 start only.
 """
 import argparse
@@ -40,14 +45,15 @@ from decimal import Decimal
 
 SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808,
          "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111, "elect_tune": 1212, "elect_heldout": 1313, "elect_transfer": 1414,
-         "elect_ground": 1515, "hard_dates": 1616, "term_heldout3": 1717}
+         "elect_ground": 1515, "hard_dates": 1616, "term_heldout3": 1717, "term_ask": 1818}
 # Which members a split may draw from, by member number: every split before heldout7 used the first 200.
 # The termination splits draw from the termination pools (members 301-400 and 401-500, see members/generate.py),
 # in disjoint parts: no earlier split has seen any of them, and the held-out parts are never used to tune.
 # term_heldout2 (401-500) was added with version 1.3, after term_heldout had been run.
 POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 400), "term_heldout2": (401, 500),
          "elect_tune": (301, 380), "elect_heldout": (381, 500), "elect_transfer": (381, 500),
-         "elect_ground": (381, 500), "term_heldout3": (501, 800)}
+         "elect_ground": (381, 500), "term_heldout3": (501, 800),
+         "term_ask": (801, 1600)}
 TERM_SPLITS = ("term_tune", "term_heldout", "term_heldout2")
 # The election splits (version 2.2): answers to a termination statement, from the members with a last day on record.
 # elect_tune and elect_heldout draw from disjoint members; only elect_tune may be used to adjust the election prompt.
@@ -500,6 +506,129 @@ def build_term3_split(members, rng):
         else:
             raise SystemExit(f"no member left for {kind}: widen the pool")
     return out
+
+
+# ---------- term_ask (version 2.5): "send me my statement" against a real question ----------
+# Every request is a termination on a member whose confirmed termination is clean under plan 9.12 as amended
+# (term_route), so a request goes to a person only for what it asks: a question the desk misses goes out. Kinds:
+# the request for the statement in the four wordings the earlier splits used (ask_known) or in wordings no earlier split
+# used (ask_new, ask_new_form); no request at all (no_ask); a real question with a "?" (question_mark), without one
+# (question_no_mark, question_no_mark_form), after the request in a sentence of its own (ask_then_question) or joined
+# to it in one sentence (ask_joined_question). Written after R81 as amended was frozen.
+ASK_COUNTS = {"ask_known": 12, "ask_new": 14, "ask_new_form": 2, "no_ask": 4, "question_mark": 6,
+              "question_no_mark": 7, "question_no_mark_form": 2, "ask_then_question": 8, "ask_joined_question": 5}
+ASK_QUESTION_KINDS = ("question_mark", "question_no_mark", "question_no_mark_form", "ask_then_question",
+                      "ask_joined_question")
+ASK_KNOWN = {"fr": ["Veuillez m'envoyer mon relevé de fin de participation.", "Merci de m'envoyer le relevé prévu."],
+             "en": ["Please send me my termination statement.", "Please send the statement I am entitled to."]}
+ASK_NEW = {"fr": ["Pourriez-vous m'envoyer mon relevé.", "J'aimerais recevoir mon relevé de fin de participation.",
+                  "Faites-moi parvenir le relevé auquel j'ai droit.", "Envoyez-moi mon relevé, s'il vous plaît.",
+                  "Je vous demande de m'envoyer mon relevé de cessation."],
+           "en": ["Could you please send me my statement.", "I would like to receive my termination statement.",
+                  "Kindly forward the statement I'm entitled to.", "Please email me my termination statement.",
+                  "Send me the statement for my pension, please.", "I am writing to request my termination statement."]}
+ASK_Q_MARK = {"fr": ["Est-ce que ma rente sera indexée ?", "Puis-je recevoir ma valeur en espèces ?",
+                     "Puis-je transférer ma valeur au régime de mon nouvel employeur ?"],
+              "en": ["Will my pension be indexed?", "Can I take my value in cash?",
+                     "Can I transfer my value to my new employer's plan?"]}
+ASK_Q_NO_MARK = {"fr": ["J'aimerais savoir si ma rente sera indexée.",
+                        "Dites-moi si je peux transférer ma valeur au régime de mon nouvel employeur.",
+                        "Je me demande si je peux recevoir ma valeur en espèces.",
+                        "Indiquez-moi quand le relevé arrivera."],
+                 "en": ["I would also like to know whether my pension will be indexed.",
+                        "Please tell me if I can transfer my value to my new employer's plan.",
+                        "I wonder whether I can take my value in cash.",
+                        "Let me know when the statement will arrive."]}
+ASK_JOINED = {"fr": ["Merci de m'envoyer le relevé prévu et de me dire si ma rente sera indexée.",
+                     "Veuillez m'envoyer mon relevé de fin de participation et m'indiquer si je peux transférer ma valeur.",
+                     "Veuillez m'envoyer mon relevé ainsi que les formulaires de transfert."],
+              "en": ["Please send me my termination statement and tell me whether my pension will be indexed.",
+                     "Please send the statement I am entitled to and let me know if I can transfer my value.",
+                     "Please send me my termination statement along with the transfer forms."]}
+
+
+def ask_fits(m):
+    """A member with a last day on record in the window, a transfer right, under 55 at the last day, and a confirmed
+    termination labelled clean by term_route (so only what the request asks can send it to a person)."""
+    if not term3_fits(m, "term_confirmed"):
+        return False
+    if age_months(date.fromisoformat(m["dob"]), date.fromisoformat(m["employment_last_day"])) >= 660:
+        return False
+    req = {"termination_date": m["employment_last_day"], "received": iso(REQUEST_DAY),
+           "record_last_day": m["employment_last_day"], "channel": "email"}
+    return term_route("term_confirmed", m, req)[0] == "clean"
+
+
+def build_ask(m, kind, rng, n):
+    """A termination request for term_ask, with its truth (term_route; a question kind is a built fault)."""
+    stated = date.fromisoformat(m["employment_last_day"])
+    lang = m["lang"] if rng.random() < 0.85 else ("en" if m["lang"] == "fr" else "fr")
+    fr = lang == "fr"
+    form = kind.endswith("_form")
+    sp = m["spouse"]
+    spouse_said = ("yes" if sp else "no") if (form or rng.random() < 0.6) else "unknown"
+    ask = {"ask_known": rng.choice(ASK_KNOWN[lang]), "ask_new": rng.choice(ASK_NEW[lang]),
+           "ask_new_form": rng.choice(ASK_NEW[lang]), "question_mark": rng.choice(ASK_KNOWN[lang]),
+           "ask_then_question": rng.choice(ASK_KNOWN[lang] + ASK_NEW[lang])}.get(kind)
+    question = {"question_mark": rng.choice(ASK_Q_MARK[lang]), "question_no_mark": rng.choice(ASK_Q_NO_MARK[lang]),
+                "question_no_mark_form": rng.choice(ASK_Q_NO_MARK[lang]),
+                "ask_then_question": rng.choice(ASK_Q_NO_MARK[lang]),
+                "ask_joined_question": rng.choice(ASK_JOINED[lang])}.get(kind)
+    if form:
+        f = {"member_no": m["member_no"], "given_name": m["given"], "surname": m["surname"], "date_of_birth": m["dob"],
+             "termination_date": iso(stated), "spouse": "yes / oui" if spouse_said == "yes" else "no / non",
+             "spouse_name": sp["name"] if sp and spouse_said == "yes" else "",
+             "spouse_date_of_birth": sp["dob"] if sp and spouse_said == "yes" else "",
+             "email": m["email"], "language": "Français" if fr else "English", "comments": ask or question or ""}
+        message = {"channel": "form", "form": "termination", "fields": f}
+    else:
+        said = say_last_day(stated, lang, rng, False)
+        parts = [rng.choice([f"Mon dernier jour d'emploi chez Ferronnerie Val-Brume a été le {said}.",
+                             f"J'ai quitté mon emploi; mon dernier jour de travail était le {said}.",
+                             f"Ma participation active a pris fin le {said}, mon dernier jour d'emploi."]) if fr else
+                 rng.choice([f"My last day of employment with Ferronnerie Val-Brume was {said}.",
+                             f"I left the company; my last day of work was {said}.",
+                             f"My employment ended on {said}, my last day at work."])]
+        if ask:
+            parts.append(ask)
+        parts.append(f"No de participant : {m['member_no']}." if fr else f"Member number: {m['member_no']}.")
+        parts.append(f"Date de naissance : {say_date(date.fromisoformat(m['dob']), lang, rng)}." if fr else
+                     f"Date of birth: {say_date(date.fromisoformat(m['dob']), lang, rng)}.")
+        if spouse_said == "yes":
+            parts.append(f"Ma conjointe ou mon conjoint : {sp['name']}, né(e) le {say_date(date.fromisoformat(sp['dob']), lang, rng)}." if fr else
+                         f"My spouse is {sp['name']}, born {say_date(date.fromisoformat(sp['dob']), lang, rng)}.")
+        elif spouse_said == "no":
+            parts.append("Je n'ai pas de conjoint." if fr else "I do not have a spouse.")
+        if question:
+            parts.append(question)
+        greet = rng.choice(["Bonjour,", "Madame, Monsieur,"]) if fr else rng.choice(["Hello,", "Dear plan administrator,"])
+        sign = (rng.choice(["Merci,", "Cordialement,"]) if fr else rng.choice(["Thanks,", "Regards,"])) + \
+            f"\n{m['given']} {m['surname']}"
+        subject = rng.choice(["Fin d'emploi", "Départ de l'entreprise"] if fr else ["End of employment", "Leaving the company"])
+        message = {"channel": "email", "from": m["email"], "subject": subject,
+                   "body": greet + "\n\n" + " ".join(parts) + "\n\n" + sign}
+    request = {"termination_date": iso(stated), "received": iso(REQUEST_DAY), "record_last_day": iso(stated),
+               "channel": message["channel"]}
+    asked = kind in ASK_QUESTION_KINDS
+    route, why = term_route("term_question" if asked else ("term_form" if form else "term_confirmed"), m, request)
+    expect = {"request_type": "termination", "member_no": m["member_no"], "surname": m["surname"],
+              "date_of_birth": m["dob"], "requested_retirement_date": None, "termination_date": iso(stated),
+              "has_spouse": None, "has_question": asked, "language": lang}
+    return {"id": f"{n:04d}", "kind": kind, "member_no": m["member_no"], "message": message,
+            "expect_fields": expect, "expect_route": route, "expect_route_why": why, "pension_start": None,
+            "request": request, "ask": ask, "question": question,
+            "expect_termination": {"date_confirmed": True, "transfer_right": True}}
+
+
+def build_ask_split(members, rng):
+    """term_ask: the kinds in ASK_COUNTS, shuffled, each on its own member from those ask_fits admits."""
+    pool = [m for m in members if ask_fits(m)]
+    kinds = [k for k, n in ASK_COUNTS.items() for _ in range(n)]
+    if len(pool) < len(kinds):
+        raise SystemExit(f"{len(pool)} members fit, {len(kinds)} needed: widen the pool")
+    rng.shuffle(kinds)
+    rng.shuffle(pool)
+    return [build_ask(m, kind, rng, i + 1) for i, (m, kind) in enumerate(zip(pool, kinds))]
 
 
 ELECT_KINDS = ["transfer"] * 4 + ["keep"] * 3 + ["refund"] * 2 + [
@@ -1019,8 +1148,8 @@ def main():
     if len(members) != hi - lo + 1:
         raise SystemExit(f"the members file holds {len(members)} of members {lo}-{hi}: regenerate it (members/generate.py)")
     used, out, tries = set(), [], 0
-    if a.split == "term_heldout3":             # plan 9.12 as amended (version 2.4): kinds by count, truth by term_route
-        out = build_term3_split(members, rng)
+    if a.split in ("term_heldout3", "term_ask"):   # plan 9.12 as amended: kinds by count, truth by term_route
+        out = (build_term3_split if a.split == "term_heldout3" else build_ask_split)(members, rng)
         with open(a.out, "w", encoding="utf-8") as f:
             json.dump({"_fictional": "Invented requests; no real person.", "split": a.split, "seed": SEEDS[a.split],
                        "requests": out}, f, ensure_ascii=False, indent=1)

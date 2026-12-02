@@ -46,6 +46,7 @@ _spec.loader.exec_module(verify)
 
 # sha256 of members/generate.py's output at 86e79c9 (before the year-end file), seed 20261125, 500 members
 MEMBERS_SHA256 = "e4a99c6135588ad4684861f40e7031a52f70f3ec1e9ef550462de20fe2a6bcd0"
+MEMBERS_800_SHA256 = "3834ab918419215c6d7d4237709e336e35cbdf9b586798226269c450af6aac09"   # members 1-800, version 2.4
 _GEN = {}
 
 
@@ -75,6 +76,10 @@ class Generator(unittest.TestCase):
         g["members"] = g["members"][:500]            # 501-800 were added in version 2.4 (term_heldout3's pool)
         blob = json.dumps(g, ensure_ascii=False, indent=1).encode()
         self.assertEqual(hashlib.sha256(blob).hexdigest(), MEMBERS_SHA256)
+        # 801-1600 were added in version 2.5 (term_ask's pool): 1-800 are what version 2.4 generated
+        g["members"] = generated()["members"][:800]
+        blob = json.dumps(g, ensure_ascii=False, indent=1).encode()
+        self.assertEqual(hashlib.sha256(blob).hexdigest(), MEMBERS_800_SHA256)
 
     def test_year_end_file(self):
         """Every kind is there: paid the rate, more (a raise paid back), less (unpaid leave), a bonus beside an

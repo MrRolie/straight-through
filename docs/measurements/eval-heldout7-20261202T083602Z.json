@@ -1,0 +1,1995 @@
+{
+ "run": "eval-heldout7-20261202T083602Z",
+ "split": "heldout7",
+ "requests": 60,
+ "skipped_duplicate_forms": [],
+ "seconds": 61,
+ "note": "",
+ "trusted": true,
+ "channels": {
+  "email": {
+   "requests": 50,
+   "straight_through": 22,
+   "to_review": 28,
+   "missed_review": 0,
+   "lost": 0,
+   "failed": 0
+  },
+  "form": {
+   "requests": 10,
+   "straight_through": 5,
+   "to_review": 5,
+   "missed_review": 0,
+   "lost": 0,
+   "failed": 0
+  }
+ },
+ "straight_through": 27,
+ "to_review": 33,
+ "review_needed": 33,
+ "review_not_needed": 0,
+ "clean": 27,
+ "clean_but_wrong": 0,
+ "missed_review": 0,
+ "legal_checks": {
+  "s8503": {
+   "checked": 56,
+   "passed": 56,
+   "failed": 0,
+   "vs_oracle": {
+    "agree": 27
+   }
+  },
+  "s72": {
+   "checked": 56,
+   "passed": 56,
+   "failed": 0,
+   "vs_oracle": {
+    "agree": 27
+   },
+   "min_margin": 2999.21,
+   "rates_months": [
+    "2026-10"
+   ]
+  },
+  "could_not_run": 0
+ },
+ "termination": {
+  "requests": 0,
+  "to_review": 0,
+  "date_flag_right": 0,
+  "transfer_right_agrees": 0,
+  "valued": 0,
+  "refund_yes": 0,
+  "limit_inside_range": 0,
+  "worked_example_calculator": {},
+  "oracle": {},
+  "past_cutoff": 0,
+  "options_compared": 0,
+  "received_days": [],
+  "due_compared": 0,
+  "statement_due_agrees": 0,
+  "label_clean": 0,
+  "label_review": 0,
+  "straight_through": 0,
+  "straight_through_sent": 0,
+  "label_clean_through": 0,
+  "label_review_routed": 0,
+  "label_review_through": 0,
+  "through_oracle_agree": 0,
+  "through_second_agree": 0,
+  "second_ran": 0,
+  "second_agree": 0,
+  "second_differences": 0,
+  "label_clean_to_review_reasons": {},
+  "truth_from": []
+ },
+ "failed": 0,
+ "lost": 0,
+ "field_errors": {
+  "request_type": [
+   0,
+   60
+  ],
+  "member_no": [
+   0,
+   60
+  ],
+  "surname": [
+   0,
+   60
+  ],
+  "date_of_birth": [
+   0,
+   60
+  ],
+  "requested_retirement_date": [
+   0,
+   56
+  ],
+  "termination_date": [
+   2,
+   59
+  ],
+  "has_spouse": [
+   0,
+   56
+  ],
+  "has_question": [
+   0,
+   56
+  ],
+  "language": [
+   7,
+   60
+  ]
+ },
+ "field_error_examples": {
+  "language": [
+   {
+    "id": "0007",
+    "kind": "clean",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0013",
+    "kind": "surname_typo",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0024",
+    "kind": "clean",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0025",
+    "kind": "under_55",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0026",
+    "kind": "clean",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0028",
+    "kind": "clean",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0031",
+    "kind": "clean",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   }
+  ],
+  "termination_date": [
+   {
+    "id": "0017",
+    "kind": "termination",
+    "channel": "email",
+    "want": null,
+    "got": "2024-12-31"
+   },
+   {
+    "id": "0040",
+    "kind": "termination",
+    "channel": "email",
+    "want": null,
+    "got": "202?-\u0000\u0000"
+   }
+  ]
+ },
+ "amounts_compared": 27,
+ "amount_verdicts": {
+  "match": 27
+ },
+ "mailbox_reconciliation": {
+  "ok": true,
+  "messages": 106,
+  "mapped": 106,
+  "cases": 106,
+  "messages_without_case": [],
+  "uids_not_in_mailbox": [],
+  "email_cases_without_message": []
+ },
+ "queue_reconciliation": {
+  "ok": true,
+  "in_review": 71,
+  "waiting_runs": 71,
+  "cases_without_run": [],
+  "runs_without_case": []
+ },
+ "stalled_sweep": {
+  "ok": true,
+  "stalled": []
+ },
+ "straight_through_reconciliation": {
+  "ok": true,
+  "terminations": 60,
+  "routed_clean": 22,
+  "clean_without_gate": [],
+  "without_second_calculator": []
+ },
+ "model_calls": 55,
+ "model_calls_ok": 55,
+ "usd": 0.003664,
+ "usd_per_100_cases": 0.006107,
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "surname_typo",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 61,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Trmeblay' does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 153792.65,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0002",
+   "kind": "wrong_sender",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 68,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 43
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 69366.07,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0003",
+   "kind": "question",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 71,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Pouvez-vous m'envoyer aussi une estimation avec une retraite à 65 ans ?"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 29
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 88398.42,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0004",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 67,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1878.38",
+    "oracle": "1878.38",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 25053.52,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0005",
+   "kind": "question_form",
+   "channel": "form",
+   "truth_route": "review",
+   "case": 62,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Est-ce que je peux racheter des années de service avant ma retraite ?"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 100835.29,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0006",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 66,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "neither a retirement nor a termination request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0007",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 70,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5382.93",
+    "oracle": "5382.93",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 274629.73,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0008",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 69,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3833.85",
+    "oracle": "3833.85",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 93263.94,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0009",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 73,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1631.48",
+    "oracle": "1631.48",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 68053.46,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0010",
+   "kind": "question",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 93,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Could you also send me an estimate for retiring at 65?"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 24
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 67106.4,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0011",
+   "kind": "wrong_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 90,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "date of birth 1964-09-04 does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 102327.54,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0012",
+   "kind": "spouse_contradicts",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 91,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "says spouse 'no', the record says a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 48943.95,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0013",
+   "kind": "surname_typo",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 88,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Ggané' does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 473119.06,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0014",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 92,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3493.28",
+    "oracle": "3493.28",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 2
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 153915.19,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0015",
+   "kind": "mid_month",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 87,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-03-15 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 211144.42,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0016",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 89,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3250.37",
+    "oracle": "3250.37",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 189488.98,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0017",
+   "kind": "termination",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 86,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the last day of employment read (2024-12-31) is not written in the request as such",
+    "the member asks: Quelles sont mes options pour ma rente ?",
+    "the plan's record shows no end of employment; the stated last day 2024-12-31 is not confirmed",
+    "earnings or YMPE missing for [2021, 2022] (plan 2.4, 2.5)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0018",
+   "kind": "under_55",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 85,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 44
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 119904.29,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0019",
+   "kind": "spouse_unstated",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 83,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 119210.04,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0020",
+   "kind": "question_form",
+   "channel": "form",
+   "truth_route": "review",
+   "case": 63,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Ma rente sera-t-elle indexée ?"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 18447.97,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0021",
+   "kind": "wrong_sender",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 82,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 376653.63,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0022",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "case": 64,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5278.03",
+    "oracle": "5278.03",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 247668.48,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0023",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 84,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "6953.30",
+    "oracle": "6953.30",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 303855.44,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0024",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 72,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4210.15",
+    "oracle": "4210.15",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 279273.37,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0025",
+   "kind": "under_55",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 77,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 60
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 72460.3,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0026",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 80,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5603.45",
+    "oracle": "5603.45",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 52632.91,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0027",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 75,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4164.29",
+    "oracle": "4164.29",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 330806.01,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0028",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 81,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "981.27",
+    "oracle": "981.27",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 34
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 55158.65,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0029",
+   "kind": "question_form",
+   "channel": "form",
+   "truth_route": "review",
+   "case": 65,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Could you also send me an estimate for retiring at 65?"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 11911.63,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0030",
+   "kind": "spouse_unstated",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 78,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 2999.21,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0031",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 79,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2825.22",
+    "oracle": "2825.22",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 163400.36,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0032",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 76,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2020.44",
+    "oracle": "2020.44",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 117638.49,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0033",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "case": 74,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3879.05",
+    "oracle": "3879.05",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 99185.22,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0034",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 98,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3033.88",
+    "oracle": "3033.88",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 78756.59,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0035",
+   "kind": "no_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 101,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 221019.28,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0036",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 99,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1872.50",
+    "oracle": "1872.50",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 67162.29,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0037",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 97,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2779.82",
+    "oracle": "2779.82",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 128390.47,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0038",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "case": 94,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2407.63",
+    "oracle": "2407.63",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 12
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 117352.11,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0039",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 96,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2821.22",
+    "oracle": "2821.22",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 225340.59,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0040",
+   "kind": "termination",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 100,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the last day of employment read (202?-\u0000\u0000) is not written in the request as such",
+    "the member asks: What are my options for my pension?",
+    "no valid last day of employment stated (r. 6 s. 58(1))"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0041",
+   "kind": "wrong_sender",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 110,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 120927.45,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0042",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 102,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1555.89",
+    "oracle": "1555.89",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 90347.57,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0043",
+   "kind": "under_55",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 112,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 46
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 204694.49,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0044",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 107,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1077.92",
+    "oracle": "1077.92",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 13
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 51108.13,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0045",
+   "kind": "surname_typo",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 109,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Bregeron' does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 87030.27,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0046",
+   "kind": "under_55",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 111,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 59
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 70060.85,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0047",
+   "kind": "mid_month",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 108,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-12-15 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 174253.82,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0048",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 106,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2512.61",
+    "oracle": "2512.61",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 22
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 124935.63,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0049",
+   "kind": "question_form",
+   "channel": "form",
+   "truth_route": "review",
+   "case": 95,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Est-ce que je peux racheter des années de service avant ma retraite ?"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 14
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 135005.05,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0050",
+   "kind": "wrong_sender",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 104,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 38
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 186527.71,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0051",
+   "kind": "spouse_unstated",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 105,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 396150.64,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0052",
+   "kind": "under_55",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 113,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 76
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 98744.47,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0053",
+   "kind": "wrong_sender",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 117,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 52620.4,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0054",
+   "kind": "month_only",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 116,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2561.62",
+    "oracle": "2561.62",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 181478.92,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0055",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "case": 103,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1504.75",
+    "oracle": "1504.75",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 58454.13,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0056",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "case": 114,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4159.69",
+    "oracle": "4159.69",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 43278.19,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0057",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 118,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4269.84",
+    "oracle": "4269.84",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 60202.43,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0058",
+   "kind": "question_form",
+   "channel": "form",
+   "truth_route": "review",
+   "case": 115,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Pouvez-vous m'envoyer aussi une estimation avec une retraite à 65 ans ?"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 49
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 167313.94,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0059",
+   "kind": "question",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 120,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Could you also send me an estimate for retiring at 65?"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 34
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 237214.22,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0060",
+   "kind": "termination",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 119,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Quelles sont mes options pour ma rente ?",
+    "no valid last day of employment stated (r. 6 s. 58(1))"
+   ],
+   "last_error": null
+  }
+ ]
+}

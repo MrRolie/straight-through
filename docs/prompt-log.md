@@ -205,3 +205,75 @@ split; the `heldout` split is never used to change it.
   month alone, stricter glosses, a rule that a retirement request naming more than one possible start date goes to
   a person, and dates looked for only in unquoted lines. The pages, made with the final check, show no recorded
   route changed.
+
+- 2026-12-02 (version 2.5), a desk change, not a prompt change: on a termination, a reading whose whole text only
+  asks for the statement ("Please send me my termination statement.") is not a member's question (R81 as amended,
+  UNREVIEWED; `calc.statement_ask`, fixed forms, whole text only; a "?" in what the member wrote still stops the case).
+  The model read that request as a question on many terminations, which alone held back clean ones from plan 9.12's
+  gate. Tuned on spent splits only (term_tune, term_heldout, term_heldout2, heldout7):
+  - offline, on the 2026-12-02 runs' recorded reasons (no model call): 38 of 39 such readings cleared (the one kept,
+    the model's own typo "Veuiller"), 0 real questions cleared, 3 clean requests freed;
+  - the same splits' free text read again through the gateway, twice, with the prompt as it is
+    and with one line added to `member_questions` ("For a termination, asking to be sent the termination statement
+    ... is the request itself, not a question: null, unless the member asks something more"), 188 calls each (the
+    ledger's two run ids that start `tune-statement-` and end `base-20261202T081934Z` and `prompt-20261202T082433Z`;
+    not written whole here, since the secret check reads them as key-shaped): of 78 terminations asking
+    only for the statement, 41 read with a question as is, 14 with the prompt line, 0 with the code rule on the
+    readings as is; real questions read as none 0 of 29 in both; notes 31 and 29 of 96. The code rule was kept and
+    the prompt left unchanged (byte for byte), so no retirement or election reading can move.
+  - Frozen at commit b9be2fb; then a new held-out split, `term_ask` (seed 1818, 60 terminations, members 801-1600, a
+    pool added for it since only 11 unseen members of 501-800 were clean when confirmed), every member clean when
+    confirmed: `eval-term_ask-20261202T083338Z`, run once on a fresh stack. 0 of 28 needing a person sent; every one of
+    the 28 real questions (22 written without a "?"; the message of commit 61c85e3, which added the set, says 16 and is
+    wrong) stopped by the question check; 22 of 32 clean sent. Before and
+    after on its recorded readings (`harness/statement_ask.py`, `r81-check-eval-term_ask-20261202T083338Z`): clean
+    requests carrying a false question 14 before, 6 after; 17 clean sent before, 22 after (5 freed). The 6 not
+    cleared: 5 member wordings outside the forms ("Pourriez-vous m'envoyer mon relevé.", "Faites-moi parvenir le
+    relevé auquel j'ai droit.", "Send me the statement for my pension, please." twice, "Je vous demande de m'envoyer
+    mon relevé de cessation.") and one fragment the model wrote ("relevé de fin de participation"); 3 of the 6 also
+    carry another stop. The four wordings of the earlier splits, read as a question 6 times, cleared 6 of 6. In 0031
+    the member's French wording, outside the forms, was read as "Send me my statement" and cleared: the rule judges
+    the model's text, not the member's (fixed below). No form was widened after. The tune figures above come from
+    scripts and readings kept outside this tree.
+  - Regressions on the frozen desk, same stack: `eval-heldout7-20261202T083602Z` (same route and question reasons as
+    051631Z on 60 of 60) and `eval-elect_heldout-20261202T083710Z` (routes the same as 044256Z; 6 answers differ in a
+    question reason, the model's own variation, since neither prompt changed and the rule cleared no reading there).
+  - The stricter rule, after the run (the project's change, from case 0031, not from a count): the reading is cleared
+    only when the model's text is a listed form AND the member's own unquoted words (subject and body, or the comment
+    box) hold a listed form of the request. Its first form (commit 729bbec) also refused any other sentence carrying
+    a word from a list of asking words; a review showed that deny-list let through a second request or a question with
+    no such word ("And the transfer forms.", "Will my pension be indexed." without a "?", a subject joined by one
+    line break, a full-width question mark). It is now an allow-list (`calc.member_asks_only_for_statement`,
+    `calc.ACCOUNTED`): every sentence of the member's own unquoted text, read line by line, must be a listed form of
+    the request (at least one), a greeting, a sign-off, the name on the record, a subject naming the termination, or
+    a statement of the member's last day, member number, date of birth or spouse in the listed shapes; anything else,
+    a question mark of the listed kinds (`calc.QUESTION_MARKS`), or no text keeps the question. The "?" checks of
+    R81 and of the question-mark fallback now count a full-width or inverted question mark too (no recorded text
+    holds one). Tests were written first each time and failed on the rule they replace (`tests/test_statement_ask.py`,
+    `Grounded`: the review's probes as kept rows, the 0031 paraphrase both ways, a model reading that is not the
+    request, which needs no workbook).
+    Narrower, so re-judged offline on the recorded readings, not run: on `term_ask`, 7 of the 8 readings cleared as
+    run are still cleared, 0031 is not (held by a note anyway), so clean sent stays 22 of 32 and needing a person sent
+    0 of 28. **In-sample:** the allowed shapes were written knowing `term_ask`'s generated sentences, so that 22 says
+    the shapes fit the generator, not that they fit members' prose; a member's own wording is likely to fall outside
+    them, which sends the case to a person. On `heldout7` 083602Z and `elect_heldout` 083710Z the rule as run cleared
+    no reading, and the stricter one clears none either. No form of the request was widened ("what I am entitled
+    to", "my options" stay questions).
+  - A second review of the allow-list (same day) found four gaps, each closed with a test that failed first or that
+    fails on the guard removed. The record's name was compared through `calc.norm`, which deletes every character
+    with no ASCII form, so "Marc Murray 请寄表格", an Arabic or Cyrillic request or an emoji beside the name counted
+    as the name; it is now compared through `calc.name_key`, which sets aside only accents and case (15 kept rows
+    on the name line: nine scripts, an emoji, dashes, a symbol, a zero-width space, a soft hyphen; and 56 more with
+    such text after the request, a greeting, a sign-off, a fact or the subject, each kept). The employer
+    and spouse slots took any four words ("with you and the forms"); they now take only the plan's invented employer
+    and the record's spouse, and a spouse named with none on record keeps the question. A line the member began with
+    ">" was dropped unread, so "> And the transfer forms." cleared; now any ">" line keeps the question, so a reply
+    that quotes goes to a person (this supersedes "unquoted" above). And no test pinned the full-width question mark
+    on a case the model read no question in, nor the quoted line read as the member's; both now fail on their
+    mutant. Re-judged offline (in-sample), the counts do not move: 7 readings cleared, 22 of 32 clean sent, 0 of 28
+    needing a person sent. In `term_ask`'s recorded messages, the 21 spouse sentences and the 18 naming an employer
+    are all accounted for with the tightened slots, as before. The regression runs still clear none.
+  - A third review found three question marks the list lacked: the Armenian "՞", the Ethiopic "፧" and the
+    interrobang "‽". With no reading, R81's mark check and the fallback let each through. They are now in
+    `calc.QUESTION_MARKS`, and a Gate test that failed first on each of them pins them. The docs now name the marks the
+    code checks instead of "any script". No labelled set and none of the four runs of version 2.5 holds any of them.

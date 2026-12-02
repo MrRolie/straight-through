@@ -13,6 +13,7 @@ import re
 import unicodedata
 
 import election
+import readings
 import recompute
 import second
 import statutes
@@ -691,6 +692,167 @@ def calculate(member, ret):
     }, []
 
 
+# ---------- a termination's "question" that only asks for the statement (R81 as amended 2026-12-02, UNREVIEWED) ----------
+# The reading model fills `member_questions` when a member leaving the plan only asks to be sent the statement the desk
+# drafts for every termination anyway ("Please send me my termination statement."), and that alone held back clean
+# terminations from plan 9.12's gate. The model's text is cleared only when the WHOLE of it is such a request, in one
+# of the forms below, after case, spacing, apostrophes and a closing period are evened out; anything more (a second
+# sentence, a question, a word not in the forms, a "?") keeps it a question. Fail-safe: the forms can only clear a
+# question; a doubt keeps it. A question mark anywhere in what the member wrote still stops the case (R81).
+_EN_ASK = (r"(?:(?:please|kindly)\s+)?(?:send|mail|email|e-mail|forward)(?:\s+me)?\s+(?:(?:my|the)\s+)?"
+           r"(?:(?:termination|expected)\s+)?statement(?:\s+(?:i\s+am|i'm)\s+entitled\s+to)?(?:\s*\(relevé\))?"
+           r"(?:,?\s+please)?")
+_FR_ASK = (r"(?:(?:veuillez|merci\s+de)\s+)?(?:m'envoyer|me\s+faire\s+parvenir|envoyer|envoyez(?:-moi)?)\s+"
+           r"(?:mon|le)\s+relevé(?:\s+(?:de\s+fin\s+de\s+participation|de\s+cessation|prévu))?"
+           r"(?:\s+auquel\s+j'ai\s+droit)?(?:,?\s+(?:svp|s'il\s+vous\s+plaît))?")
+STATEMENT_ASK = re.compile(f"(?:{_EN_ASK}|{_FR_ASK})")
+
+
+def statement_ask(text):
+    """True only when the whole of `text` (the model's `member_questions`) asks to be sent the termination statement,
+    in one of the forms above, and nothing else."""
+    if not text or not isinstance(text, str) or has_question_mark(text):
+        return False
+    t = unicodedata.normalize("NFC", text).replace("’", "'").replace(" ", " ").lower()
+    t = " ".join(t.split()).rstrip(".").strip()
+    return STATEMENT_ASK.fullmatch(t) is not None
+
+
+# The member's own words must carry the request too (added after the term_ask run): the model's text alone is a
+# paraphrase, and on term_ask it turned a wording outside the forms ("Pourriez-vous m'envoyer mon relevé.") into one
+# inside them ("Send me my statement"); a shortening can as well drop a second request or a question. So the member's
+# own text (the subject and the body, or the form's comment box), read line by line and sentence by sentence, must
+# consist ONLY of sentences the desk accounts for: a listed form of the request (at least one), a greeting, a sign-off,
+# the name on the record, a subject line naming the termination, or a statement of the member's own facts in the shapes
+# below (last day, with the plan's employer if any; member number; date of birth; the record's spouse). Any other
+# sentence, a question mark of the listed kinds (`QUESTION_MARKS`), any line starting with ">" (not read, so it could
+# hold anything), or no text at all keeps the question: an allow-list, so a doubt keeps it. The shapes were written
+# knowing term_ask's generated sentences, so its figures with them are in-sample (docs/prompt-log.md).
+# ASCII, inverted, Arabic, reversed, full-width, small, Armenian, Ethiopic, the interrobang (NFKC first, so "⁇" counts)
+QUESTION_MARKS = ("?", "\u00bf", "\u061f", "\u2e2e", "\uff1f", "\ufe56", "\u055e", "\u1367", "\u203d")
+_MONTHS_EN = "january|february|march|april|may|june|july|august|september|october|november|december"
+_MONTHS_FR = "janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"
+_DATE = (rf"(?:\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}/\d{{1,2}}/\d{{4}}|(?:{_MONTHS_EN})\s+\d{{1,2}},?\s+\d{{4}}|"
+         rf"(?:1er|\d{{1,2}})\s+(?:{_MONTHS_FR})\s+\d{{4}})")
+_EMPLOYER = r"ferronnerie\s+val-brume(?:\s+inc)?"          # the plan's (invented) employer, plan/plan-text.md
+_NO = r"[a-z]{0,3}\s?\d{4,8}"
+ACCOUNTED = re.compile("|".join([
+    # greetings and sign-offs
+    r"(?:hello|hi|good\s+(?:morning|afternoon)|dear\s+plan\s+administrator|dear\s+sir\s+or\s+madam|bonjour|"
+    r"madame,?\s+monsieur|monsieur,?\s+madame|madame|monsieur)",
+    r"(?:thanks|thank\s+you|regards|best\s+regards|kind\s+regards|sincerely|merci|cordialement|salutations|"
+    r"meilleures\s+salutations|bien\s+à\s+vous)",
+    # a subject line naming the termination
+    r"(?:end\s+of\s+employment|leaving\s+the\s+company|termination|termination\s+statement|fin\s+d'emploi|"
+    r"départ\s+de\s+l'entreprise|relevé\s+de\s+cessation|relevé\s+de\s+fin\s+de\s+participation)",
+    # the member's own facts, English
+    rf"my\s+last\s+day\s+of\s+employment(?:\s+with\s+{_EMPLOYER})?\s+was\s+{_DATE}",
+    r"i\s+left\s+the\s+company",
+    rf"my\s+last\s+day\s+of\s+work\s+was\s+{_DATE}",
+    rf"my\s+employment\s+ended\s+on\s+{_DATE}(?:,\s+my\s+last\s+day\s+at\s+work)?",
+    rf"member\s+number\s*:?\s*{_NO}",
+    rf"date\s+of\s+birth\s*:?\s*{_DATE}",
+    r"i\s+do\s+not\s+have\s+a\s+spouse",
+    # and French
+    rf"mon\s+dernier\s+jour\s+d'emploi(?:\s+chez\s+{_EMPLOYER})?\s+a\s+été\s+le\s+{_DATE}",
+    r"j'ai\s+quitté\s+mon\s+emploi",
+    rf"mon\s+dernier\s+jour\s+de\s+travail\s+était\s+le\s+{_DATE}",
+    rf"ma\s+participation\s+active\s+a\s+pris\s+fin\s+le\s+{_DATE}(?:,\s+mon\s+dernier\s+jour\s+d'emploi)?",
+    rf"(?:no|numéro)\s+de\s+participant\s*:?\s*{_NO}",
+    rf"date\s+de\s+naissance\s*:?\s*{_DATE}",
+    r"je\s+n'ai\s+pas\s+de\s+conjoint",
+]))
+# The spouse, named: accounted for only when the name is the record's spouse (`name_key`).
+SPOUSE_SHAPES = (re.compile(rf"my\s+spouse\s+is\s+(?P<name>[^,]+),\s+born\s+{_DATE}"),
+                 re.compile(rf"ma\s+conjointe\s+ou\s+mon\s+conjoint\s*:?\s*(?P<name>[^,]+),\s+né\(e\)\s+le\s+{_DATE}"))
+
+
+def has_question_mark(text):
+    """A question mark of the kinds in `QUESTION_MARKS` (ASCII, inverted, Arabic, reversed, full-width, small, Armenian,
+    Ethiopic, the interrobang) in `text`, after NFKC, so a compatibility form such as "⁇" counts; no other mark does."""
+    t = unicodedata.normalize("NFKC", text or "")
+    return any(m in t for m in QUESTION_MARKS)
+
+
+def sentence(s):
+    """One sentence as the allow-list reads it: NFKC, straight apostrophes, lower case, single spaces, no closing
+    comma, colon or period."""
+    t = unicodedata.normalize("NFKC", s).replace("’", "'").lower()
+    return " ".join(t.split()).strip(" ,:")
+
+
+def name_key(s):
+    """A name as the allow-list compares it: accents (combining marks) and case set aside, hyphens and apostrophes as
+    spaces; every other character is kept, so "Marc Murray 🙏" or a name followed by another script is not the name.
+    (`norm` deletes every character with no ASCII form, which made those equal to the name.)"""
+    t = "".join(c for c in unicodedata.normalize("NFKD", s or "") if not unicodedata.combining(c))
+    return " ".join(t.casefold().replace("-", " ").replace("'", " ").split())
+
+
+def accounted_for(s, names, spouse=None):
+    """True when sentence `s` (already through `sentence`) is one the desk accounts for: a greeting, a sign-off, a
+    subject naming the termination, a statement of the member's facts in the listed shapes, the record's spouse in a
+    spouse shape, or the record's name (`names`, `spouse`: through `name_key`)."""
+    if ACCOUNTED.fullmatch(s) is not None or name_key(s) in names:
+        return True
+    for shape in SPOUSE_SHAPES:
+        m = shape.fullmatch(s)
+        if m and spouse and name_key(m.group("name")) == spouse:
+            return True
+    return False
+
+
+def own_lines(said):
+    """The member's lines, or None when any line starts with ">": such a line is a quote the desk does not read, or
+    the member's own text hidden behind the mark, and either way it is not accounted for."""
+    lines = said.split("\n")
+    return None if any(x.lstrip().startswith(">") for x in lines) else lines
+
+
+def member_asks_only_for_statement(said, member=None):
+    """True only when what the member wrote (`said`: the subject and the body, or the form's comment box) holds at
+    least one listed form of the request for the statement and nothing but sentences the desk accounts for
+    (`accounted_for`). No text, a question mark, a ">" line, or any other sentence: False."""
+    if not said or not isinstance(said, str) or has_question_mark(said):
+        return False
+    lines = own_lines(said)
+    if lines is None:
+        return False
+    m = member or {}
+    names = {name_key(x) for x in (m.get("given"), m.get("surname"), f"{m.get('given') or ''} {m.get('surname') or ''}")
+             if x and x.strip()}
+    spouse = name_key((m.get("spouse") or {}).get("name")) or None
+    asks = 0
+    for line in lines:
+        for s in re.split(r"[.!;]+", line):
+            s = sentence(s)
+            if not s:
+                continue
+            if statement_ask(s):
+                asks += 1
+            elif not accounted_for(s, names, spouse):
+                return False
+    return asks >= 1
+
+
+def said_by_member(subject, free_text):
+    """What the member wrote, as the question checks read it: the email's subject and body, or the comment box."""
+    return "\n".join(x for x in (subject, free_text) if x) or None
+
+
+def asks_a_question(fields, said=None, member=None):
+    """The member asks something a person must answer: the model read a question, other than a termination's request
+    for the statement the desk drafts anyway: the model's whole text a listed form (`statement_ask`) AND the member's
+    own words nothing but listed forms of the request and sentences the desk accounts for
+    (`member_asks_only_for_statement`; R81 as amended). With no text of the member's to look in, the reading stays a
+    question. `member`: the record, whose name may sign the message."""
+    q = (fields or {}).get("member_questions")
+    if not q:
+        return False
+    return not (readings.STATEMENT_ASK_IS_NO_QUESTION and (fields or {}).get("request_type") == "termination"
+                and statement_ask(q) and member_asks_only_for_statement(said, member))
+
+
 def assess(fields, member, received, source, sender, text=None, others=(), free_text=None, election_ctx=None,
            receipt=None, history=None, subject=None):
     """fields: what the request states. member: the record read from the old system's screens (or None).
@@ -728,9 +890,9 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     kind = x.get("request_type")
     if kind not in ("retirement", "termination", "election", "recompute"):
         reasons.append(f"neither a retirement nor a termination request (read as '{kind}')")
-    if x.get("member_questions"):
+    if asks_a_question(x, said=said_by_member(subject, free_text), member=member):
         reasons.append(f"the member asks: {x['member_questions']}")
-    elif free_text and "?" in free_text:
+    elif free_text and has_question_mark(free_text):
         # The model can miss a question (held-out run eval-heldout3-20261125T213307Z): a question mark in
         # anything the member wrote sends the case to a person, whatever the model read.
         reasons.append("the member's message contains a question (a question mark), not read as one by the model")

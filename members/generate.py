@@ -114,7 +114,9 @@ def main():
     # 401-500: a second termination pool, drawn the same way, for term_heldout2 (1-400 are unchanged).
     # 501-800: a third termination pool, drawn the same way, for term_heldout3 (version 2.4, plan 9.12 as amended):
     # unseen by every earlier split, and large enough to hold about 60 members with a transfer right (1-500 unchanged).
-    ap.add_argument("--members", type=int, default=800)
+    # 801-1600: a fourth termination pool, drawn the same way, for term_ask (version 2.5): of 501-800, only 11 unseen
+    # members were left whose confirmed termination is clean under plan 9.12 as amended (1-800 unchanged).
+    ap.add_argument("--members", type=int, default=1600)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     rng = random.Random(a.seed)

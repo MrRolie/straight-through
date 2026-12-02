@@ -155,6 +155,16 @@ CONFIRM_FINAL_EARNINGS = True
 # model alone (README, Limits); R86 adds the model's notes.
 NO_MEMBER_QUESTION = True
 
+# R81 as amended (UNREVIEWED; 2026-12-02): on a termination, a reading whose whole text only asks to be sent the
+# statement ("Please send me my termination statement.", "Merci de m'envoyer le relevé prévu.") is the request itself,
+# not a question, in the fixed forms of calc.STATEMENT_ASK; anything more keeps it a question, and a "?" anywhere in
+# what the member wrote still stops the case. Since the stricter rule (same day): the member's own words must also
+# hold a listed form of the request and consist of nothing else but sentences the desk accounts for (an allow-list:
+# greetings, sign-offs, the record's name, the member's own facts in listed shapes; calc.member_asks_only_for_statement),
+# and any line starting with ">" keeps the question, so the model's paraphrase alone never clears a stop. False: any
+# reading in `member_questions` is a question, as before.
+STATEMENT_ASK_IS_NO_QUESTION = True
+
 # R82 (UNREVIEWED; widened 2026-12-02 after review): no other case on the member, in ANY state, closed included: an
 # election, a year-end recompute, a retirement, the same request again, or a termination a reviewer rejected to answer
 # by hand. A member the desk has dealt with before is for a person. The member number is matched without regard to
