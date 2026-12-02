@@ -682,8 +682,9 @@ R16 by the approval of 2026-11-25, and ruled R17 and R18 on 2026-11-26.
   (their members joined before the FAE years).
 
 The readings below are the project's drafting of what the author's rulings of 2026-12-02 left open. **UNREVIEWED:**
-not yet seen by the author. Each only adds a route to the reviewer or fixes what a statement prints; none lets a case
-go out that the rulings would hold back.
+not yet seen by the author. R87 and R89 only add a route to the reviewer or fix what a statement prints. R88 does more:
+its basis decides the s. 66 answer past the cutoff, and a "not entitled" on it lets such a case go out, so a wrong
+basis could send a case that the rulings would hold back.
 
 - **R87. The register counts on every termination** (`RECORDS_ON_EVERY_TERMINATION = True`). The ruling names the
   records r. 6 s. 58(5)(b) and (g) need, which only the statement past the cutoff prints. A seizure, a partition or a
