@@ -1,6 +1,7 @@
 """The date check before and after version 2.3, on a run's recorded readings, with no model call. Runs on the host:
 
     python3 -I harness/date_check.py --db <copy of the run's desk.sqlite> --split hard_dates --run <run id>
+        [--labels <labels file>] [--out-dir <folder>]
 
 For every email case of the run, every date the model read (retirement date, last day of employment, date of
 birth) is judged by the check as it was before version 2.3 (`written_before_2_3`, a verbatim copy of the old
@@ -26,6 +27,7 @@ import calc  # noqa: E402
 
 FIELDS = ("requested_retirement_date", "termination_date", "date_of_birth")
 DATE_REASON = "is not written in the request as such"
+START_REASON = "more than one date that could be the start"           # version 2.3, fix round 1 (calc.assess)
 MONTHS_BEFORE_2_3 = {"fr": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
                             "octobre", "novembre", "décembre"],
                      "en": ["january", "february", "march", "april", "may", "june", "july", "august", "september",
@@ -64,10 +66,14 @@ def judge(con, reqs, run):
             if x.get(k):
                 dates.append({"field": k, "read": x[k], "truth": truth.get(k), "right": str(x[k]) == str(truth.get(k)),
                               "before": written_before_2_3(text, x[k]), "now": calc.written(text, x[k])})
-        base = [y for y in json.loads(c["reasons"] or "[]") if DATE_REASON not in y]
+        base = [y for y in json.loads(c["reasons"] or "[]") if DATE_REASON not in y and START_REASON not in y]
+        received = calc.d((c["received"] or "")[:10])
+        starts = (calc.other_start_dates(text, x["requested_retirement_date"], received)
+                  if x.get("requested_retirement_date") and received else [])
         rows.append({"id": rid, "kind": r.get("kind"), "label": r.get("expect_route"), "recorded": c["route"],
                      "before": "review" if base or any(not d["before"] for d in dates) else "clean",
-                     "now": "review" if base or any(not d["now"] for d in dates) else "clean", "dates": dates})
+                     "now": "review" if base or starts or any(not d["now"] for d in dates) else "clean",
+                     "other_start_dates": starts, "dates": dates})
     return rows
 
 
@@ -76,9 +82,11 @@ def main():
     ap.add_argument("--db", required=True, help="a copy of the run's desk database (data/runtime/desk/desk.sqlite)")
     ap.add_argument("--split", required=True)
     ap.add_argument("--run", required=True)
+    ap.add_argument("--labels", help="the split's labels, when not labelled/<split>.json")
+    ap.add_argument("--out-dir", help="where to write the page, when not docs/measurements/")
     a = ap.parse_args()
-    reqs = {r["id"]: r for r in json.load(open(os.path.join(HERE, "..", "labelled", f"{a.split}.json"),
-                                               encoding="utf-8"))["requests"]}
+    labels = a.labels or os.path.join(HERE, "..", "labelled", f"{a.split}.json")
+    reqs = {r["id"]: r for r in json.load(open(labels, encoding="utf-8"))["requests"]}
     con = sqlite3.connect(f"file:{a.db}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     rows = judge(con, reqs, a.run)
@@ -101,16 +109,20 @@ def main():
            "label_review_routed_clean": {"before": [x["id"] for x in rows if x["label"] == "review" and x["before"] == "clean"],
                                          "now": [x["id"] for x in rows if x["label"] == "review" and x["now"] == "clean"]},
            "now_differs_from_recorded": [x["id"] for x in rows if x["now"] != x["recorded"]],
+           "other_start_dates": {x["id"]: x["other_start_dates"] for x in rows if x["other_start_dates"]},
            "rows": rows}
-    os.makedirs(os.path.join(HERE, "..", "docs", "measurements"), exist_ok=True)
-    base = os.path.join(HERE, "..", "docs", "measurements", f"date-check-{a.run}")
+    out_dir = a.out_dir or os.path.join(HERE, "..", "docs", "measurements")
+    os.makedirs(out_dir, exist_ok=True)
+    base = os.path.join(out_dir, f"date-check-{a.run}")
     with open(base + ".json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     lines = [f"# Date check before and after version 2.3: {a.run}", "",
              f"The run's recorded readings (split `{a.split}`, {len(rows)} email cases), judged again by "
              "`harness/date_check.py` with no model call: by the date check as it was before version 2.3 and by "
              f"`calc.written` as it is now (calc.py sha256 {out['calc_sha256'][:12]}). Each case is routed again from "
-             "its recorded reasons. A rescore of a recorded run, not a new measurement.", "",
+             "its recorded reasons; \"now\" also applies the rule that a retirement request naming more than one "
+             "possible start date goes to a person (`calc.other_start_dates`). A rescore of a recorded run, not a new "
+             "measurement.", "",
              "| Measure | Before 2.3 | Now |", "|---|---|---|",
              f"| Dates read by the model, flagged as not written | {out['flagged']['before']} of {len(dates)} | "
              f"{out['flagged']['now']} of {len(dates)} |",
@@ -123,7 +135,9 @@ def main():
              f"| Requests needing review (by the label) routed clean | "
              f"{len(out['label_review_routed_clean']['before'])} | {len(out['label_review_routed_clean']['now'])} |",
              "", f"Dates whose flag differs between the two checks: {out['changed_flag']}. Cases routed now otherwise "
-             f"than the run recorded: {', '.join(out['now_differs_from_recorded']) or 'none'}.", "",
+             f"than the run recorded: {', '.join(out['now_differs_from_recorded']) or 'none'}. Cases naming more "
+             f"than one possible start date: {', '.join(out['other_start_dates']) or 'none'}. Needing review by "
+             f"the label but routed clean now: {', '.join(out['label_review_routed_clean']['now']) or 'none'}.", "",
              "## Dates read wrong but accepted, or read right but flagged", ""]
     for x in rows:
         for d in x["dates"]:

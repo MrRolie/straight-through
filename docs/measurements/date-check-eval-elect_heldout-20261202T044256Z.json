@@ -3,7 +3,7 @@
  "split": "elect_heldout",
  "cases": 60,
  "dates_read": 52,
- "calc_sha256": "f6b30af9b36aba56860ecfd31c69724e9678c3e978dfe8a4ddcc4dbf709d61a2",
+ "calc_sha256": "afe11bf89fd8076cada419f9366fb28a3f560c2fe0a2e3b9c7469aa42f6158a1",
  "flagged": {
   "before": 2,
   "now": 2
@@ -27,6 +27,7 @@
   "now": []
  },
  "now_differs_from_recorded": [],
+ "other_start_dates": {},
  "rows": [
   {
    "id": "0001",
@@ -35,6 +36,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": []
   },
   {
@@ -44,6 +46,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -62,6 +65,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -80,6 +84,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -98,6 +103,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": []
   },
   {
@@ -107,6 +113,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -125,6 +132,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -143,6 +151,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -161,6 +170,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -179,6 +189,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -197,6 +208,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -215,6 +227,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -233,6 +246,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -251,6 +265,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -269,6 +284,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -287,6 +303,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -305,6 +322,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -323,6 +341,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": []
   },
   {
@@ -332,6 +351,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": []
   },
   {
@@ -341,6 +361,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -359,6 +380,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -377,6 +399,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -395,6 +418,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -413,6 +437,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -431,6 +456,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -449,6 +475,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -467,6 +494,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -485,6 +513,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -503,6 +532,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -521,6 +551,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -539,6 +570,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -557,6 +589,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -575,6 +608,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -593,6 +627,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -611,6 +646,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -629,6 +665,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -647,6 +684,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": []
   },
   {
@@ -656,6 +694,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -674,6 +713,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -692,6 +732,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -710,6 +751,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -728,6 +770,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -746,6 +789,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -764,6 +808,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -782,6 +827,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -800,6 +846,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -818,6 +865,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -836,6 +884,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -854,6 +903,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -872,6 +922,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -890,6 +941,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": []
   },
   {
@@ -899,6 +951,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": []
   },
   {
@@ -908,6 +961,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -926,6 +980,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -944,6 +999,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -962,6 +1018,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -980,6 +1037,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": []
   },
   {
@@ -989,6 +1047,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -1007,6 +1066,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -1025,6 +1085,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",

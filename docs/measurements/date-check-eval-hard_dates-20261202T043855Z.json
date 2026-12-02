@@ -3,7 +3,7 @@
  "split": "hard_dates",
  "cases": 60,
  "dates_read": 118,
- "calc_sha256": "f6b30af9b36aba56860ecfd31c69724e9678c3e978dfe8a4ddcc4dbf709d61a2",
+ "calc_sha256": "afe11bf89fd8076cada419f9366fb28a3f560c2fe0a2e3b9c7469aa42f6158a1",
  "flagged": {
   "before": 96,
   "now": 8
@@ -27,6 +27,20 @@
   "now": []
  },
  "now_differs_from_recorded": [],
+ "other_start_dates": {
+  "0003": [
+   "2027-10-01"
+  ],
+  "0020": [
+   "2027-01-08"
+  ],
+  "0022": [
+   "2027-10-01"
+  ],
+  "0014": [
+   "2027-11-01"
+  ]
+ },
  "rows": [
   {
    "id": "0001",
@@ -35,6 +49,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -61,6 +76,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -87,6 +103,9 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [
+    "2027-10-01"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -113,6 +132,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -139,6 +159,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -165,6 +186,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -191,6 +213,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -217,6 +240,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -243,6 +267,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -269,6 +294,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -295,6 +321,9 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [
+    "2027-01-08"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -321,6 +350,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -347,6 +377,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -373,6 +404,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -399,6 +431,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -425,6 +458,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -451,6 +485,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -477,6 +512,9 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [
+    "2027-10-01"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -503,6 +541,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -529,6 +568,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -555,6 +595,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -581,6 +622,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -607,6 +649,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -633,6 +676,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -659,6 +703,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -685,6 +730,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -711,6 +757,9 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [
+    "2027-11-01"
+   ],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -737,6 +786,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -763,6 +813,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -789,6 +840,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -815,6 +867,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -841,6 +894,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -867,6 +921,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -893,6 +948,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -919,6 +975,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -945,6 +1002,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -971,6 +1029,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -989,6 +1048,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1015,6 +1075,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1041,6 +1102,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1067,6 +1129,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1093,6 +1156,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1119,6 +1183,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1145,6 +1210,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1171,6 +1237,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1197,6 +1264,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1223,6 +1291,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1249,6 +1318,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1275,6 +1345,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1301,6 +1372,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1327,6 +1399,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "date_of_birth",
@@ -1345,6 +1418,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1371,6 +1445,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1397,6 +1472,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1423,6 +1499,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1449,6 +1526,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1475,6 +1553,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1501,6 +1580,7 @@
    "recorded": "clean",
    "before": "clean",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1527,6 +1607,7 @@
    "recorded": "review",
    "before": "review",
    "now": "review",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",
@@ -1553,6 +1634,7 @@
    "recorded": "clean",
    "before": "review",
    "now": "clean",
+   "other_start_dates": [],
    "dates": [
     {
      "field": "requested_retirement_date",

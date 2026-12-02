@@ -1,6 +1,6 @@
 # Date check before and after version 2.3: eval-term_heldout2-20261202T043736Z
 
-The run's recorded readings (split `term_heldout2`, 46 email cases), judged again by `harness/date_check.py` with no model call: by the date check as it was before version 2.3 and by `calc.written` as it is now (calc.py sha256 f6b30af9b36a). Each case is routed again from its recorded reasons. A rescore of a recorded run, not a new measurement.
+The run's recorded readings (split `term_heldout2`, 46 email cases), judged again by `harness/date_check.py` with no model call: by the date check as it was before version 2.3 and by `calc.written` as it is now (calc.py sha256 afe11bf89fd8). Each case is routed again from its recorded reasons; "now" also applies the rule that a retirement request naming more than one possible start date goes to a person (`calc.other_start_dates`). A rescore of a recorded run, not a new measurement.
 
 | Measure | Before 2.3 | Now |
 |---|---|---|
@@ -10,7 +10,7 @@ The run's recorded readings (split `term_heldout2`, 46 email cases), judged agai
 | Clean requests (by the label) routed clean | 3 of 3 | 3 of 3 |
 | Requests needing review (by the label) routed clean | 0 | 0 |
 
-Dates whose flag differs between the two checks: 0. Cases routed now otherwise than the run recorded: none.
+Dates whose flag differs between the two checks: 0. Cases routed now otherwise than the run recorded: none. Cases naming more than one possible start date: none. Needing review by the label but routed clean now: none.
 
 ## Dates read wrong but accepted, or read right but flagged
 
