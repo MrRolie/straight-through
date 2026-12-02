@@ -198,3 +198,8 @@ split; the `heldout` split is never used to change it.
   and `elect_ground` on the changed desk (2026-12-02, ids in `docs/measurements/history.md`): on their recorded
   readings the old and new checks flag the same dates, so they measure the model again, not the change. No prompt
   change came from any of them.
+  The old-versus-new comparison on each run's recorded readings is `harness/date_check.py` (pages
+  `docs/measurements/date-check-<run id>`). After the hard_dates run, an agent review of the check (not the run's
+  results) found a month with a year still counted as the 1st when words stood between a day and the month ("the
+  15th day of July 2027"); the check now looks back over such words, and the pages, made with it, show no recorded
+  route changed.

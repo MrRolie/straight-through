@@ -1,0 +1,959 @@
+{
+ "run": "eval-elect_transfer-20261202T044515Z",
+ "split": "elect_transfer",
+ "cases": 60,
+ "dates_read": 43,
+ "calc_sha256": "f6b30af9b36aba56860ecfd31c69724e9678c3e978dfe8a4ddcc4dbf709d61a2",
+ "flagged": {
+  "before": 1,
+  "now": 1
+ },
+ "read_right_flagged": {
+  "before": 0,
+  "now": 0
+ },
+ "read_wrong_accepted": {
+  "before": 0,
+  "now": 0
+ },
+ "changed_flag": 0,
+ "label_clean": 0,
+ "clean_routed_clean": {
+  "before": 0,
+  "now": 0
+ },
+ "label_review_routed_clean": {
+  "before": [],
+  "now": []
+ },
+ "now_differs_from_recorded": [],
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0003",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0004",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0002",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-01-16",
+     "truth": "1976-01-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0008",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-11-20",
+     "truth": "1976-11-20",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0006",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-08-07",
+     "truth": "1973-08-07",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0005",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0007",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-11-03",
+     "truth": "1972-11-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0021",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-01-16",
+     "truth": "1974-01-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0009",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-09-09",
+     "truth": "1976-07-09",
+     "right": false,
+     "before": false,
+     "now": false
+    }
+   ]
+  },
+  {
+   "id": "0016",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-04-27",
+     "truth": "1974-04-27",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0018",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-01-15",
+     "truth": "1976-01-15",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0017",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-10-09",
+     "truth": "1974-10-09",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0015",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0020",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0019",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0022",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-07-08",
+     "truth": "1972-07-08",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0023",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-09-26",
+     "truth": "1975-09-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0025",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-05-25",
+     "truth": "1974-05-25",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0027",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-05-12",
+     "truth": "1973-05-12",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0028",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-11-19",
+     "truth": "1976-11-19",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0026",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0024",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-04-27",
+     "truth": "1974-04-27",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0010",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0011",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0012",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-07-23",
+     "truth": "1973-07-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0014",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-02-27",
+     "truth": "1976-02-27",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0013",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-10-03",
+     "truth": "1975-10-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0035",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-11-03",
+     "truth": "1972-11-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0036",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-11-20",
+     "truth": "1976-11-20",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0033",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-04-22",
+     "truth": "1975-04-22",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0029",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-08-16",
+     "truth": "1976-08-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0034",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-08-07",
+     "truth": "1973-08-07",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0032",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-08-02",
+     "truth": "1972-08-02",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0031",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-10-10",
+     "truth": "1975-10-10",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0030",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0037",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-07-09",
+     "truth": "1976-07-09",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0038",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-11-06",
+     "truth": "1973-11-06",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0040",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-07-23",
+     "truth": "1973-07-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0039",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0043",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-04-06",
+     "truth": "1973-04-06",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0044",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0045",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0041",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0042",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-02-27",
+     "truth": "1976-02-27",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0060",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-08-02",
+     "truth": "1972-08-02",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0059",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-10-10",
+     "truth": "1975-10-10",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0056",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-11-19",
+     "truth": "1976-11-19",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0055",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-05-12",
+     "truth": "1973-05-12",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0054",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-09-23",
+     "truth": "1976-09-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0058",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-01-16",
+     "truth": "1976-01-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0053",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-05-25",
+     "truth": "1974-05-25",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0057",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-08-16",
+     "truth": "1976-08-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0052",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-04-27",
+     "truth": "1974-04-27",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0047",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0046",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": []
+  },
+  {
+   "id": "0050",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-07-08",
+     "truth": "1972-07-08",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0049",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-01-16",
+     "truth": "1974-01-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0051",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-09-26",
+     "truth": "1975-09-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0048",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-10-07",
+     "truth": "1973-10-07",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  }
+ ]
+}

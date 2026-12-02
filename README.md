@@ -234,7 +234,8 @@ in them is written as members wrote dates on a test the earlier desk failed: an 
 twenty-fifth of June, nineteen sixty-six"), or a slash date written month first with its meaning in words beside it
 ("10/01/2027, soit le 1er octobre"). 40 are clean. 20 must go to a reviewer: a date in mid-month, a wrong date of
 birth, a slash date written month first with nothing beside it (08/01/2027 is 1 August or 8 January), and a date the
-member describes instead of writing ("the first of the month after I turn 62"). The set was generated after the
+member describes instead of writing ("the first of the month after I turn 62"); the last two are the project's
+labelling rules, not yet ruled on by the author. The set was generated after the
 desk's date check was frozen, with the generator's own words for numbers and months, and run once:
 [eval-hard_dates-20261202T043855Z](docs/measurements/eval-hard_dates-20261202T043855Z.md).
 
@@ -244,20 +245,24 @@ desk's date check was frozen, with the generator's own words for numbers and mon
 | Requests needing a person sent to the reviewer | 20 of 20 |
 | Requests needing a person sent out anyway | 0 of 20 |
 | Pensions equal to the separate calculator, exactly to the cent | 37 of the 37 sent |
-| The same readings judged by the date check before version 2.3 (offline, no model call): clean requests completed | 1 of 40 |
+| The same readings judged by the date check before version 2.3 (a rescore, no model call): clean requests completed | 1 of 40 |
 | Model cost | 0.0040 USD for 60 calls |
 
 The 3 clean requests sent to review are slash dates with their meaning in words that the model read day first (10
 January for "10/01/2027, soit le 1er octobre"); the date check refused each reading, so a person sees it. Of the 118
-dates the model read, the earlier check flagged 96, 92 of them read right; the new one flags 8, one of them read
-right: an unglossed 08/01/2027, refused because a reader cannot tell which date it is. The run's page says it is not
-trusted: on one request already going to review, the model turned "the first of the month after I turn 62" into
-2026-01-01, and the s. 72 check could not run for want of bond yields that old. 0 of 20 sent out is consistent with
-a true rate of up to about 14% (95% confidence). The check and this set were written in the same session, so the
-set shows the check knows the forms it was built for, in wordings it did not see; members' real prose is untested.
+dates the model read, the earlier check would have flagged 96, 92 of them read right; the new one flags 8, one of
+them read right: an unglossed 08/01/2027, refused because a reader cannot tell which date it is
+([date-check-eval-hard_dates-20261202T043855Z](docs/measurements/date-check-eval-hard_dates-20261202T043855Z.md),
+`harness/date_check.py`). The run's page says it is not trusted: on one request already going to review, the model
+turned "the first of the month after I turn 62" into 2026-01-01, and the s. 72 check could not run for want of bond
+yields that old. 0 of 20 sent out is consistent with a true rate of up to about 14% (95% confidence); most of those
+20 are referred by other rules too (a date not on the first of a month, a birth date not the record's), so the
+check's refusals rest mainly on its unit tests. The check and this set were written in the same session: the set
+shows the check finds the forms it was built for, in wordings it did not see; members' real prose is untested.
 
-The five sets above were run again on version 2.3 (`docs/measurements/history.md`). On their recorded readings, the
-check before and after the change flags the same dates (0 of 325 moved), so the tables above stand.
+The five sets above were run again on version 2.3 (`docs/measurements/history.md`). Judged again by
+`harness/date_check.py`, the check before and after the change flags the same dates on their recorded readings (0
+of 325 dates read; one `date-check-` page per run), so the tables above stand.
 
 ## Production-shaped: what that means here
 

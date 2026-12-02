@@ -84,6 +84,9 @@ short videos, six stills and the two statements as mailed.
     - `build_hard` (version 2.3) writes the `hard_dates` split: every date abbreviated, in words or glossed, with the
       generator's own words for numbers and months, kept apart from the desk's so that a form the date check lacks
       shows as a referral. It was generated after the check was frozen.
+    - **`harness/date_check.py`**: a run's recorded readings judged by the date check before version 2.3 (a verbatim
+      copy, kept only for this) and as it is now, each case routed again from its recorded reasons, with no model
+      call. It shows what the check changed apart from what the model did differently between runs.
     - **`harness/mutated.py`**: the same members and dates on a deliberately broken plan (no reduction; 1% a
       month), where both sides must fail the targeted check and agree, because on the real plan every case passes
       and agreement on a pass says nothing about a failure.

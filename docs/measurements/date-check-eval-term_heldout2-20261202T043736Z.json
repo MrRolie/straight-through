@@ -1,0 +1,1196 @@
+{
+ "run": "eval-term_heldout2-20261202T043736Z",
+ "split": "term_heldout2",
+ "cases": 46,
+ "dates_read": 88,
+ "calc_sha256": "f6b30af9b36aba56860ecfd31c69724e9678c3e978dfe8a4ddcc4dbf709d61a2",
+ "flagged": {
+  "before": 2,
+  "now": 2
+ },
+ "read_right_flagged": {
+  "before": 0,
+  "now": 0
+ },
+ "read_wrong_accepted": {
+  "before": 0,
+  "now": 0
+ },
+ "changed_flag": 0,
+ "label_clean": 3,
+ "clean_routed_clean": {
+  "before": 3,
+  "now": 3
+ },
+ "label_review_routed_clean": {
+  "before": [],
+  "now": []
+ },
+ "now_differs_from_recorded": [],
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-16",
+     "truth": "2026-09-16",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1965-11-16",
+     "truth": "1965-11-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0004",
+   "kind": "retire_deferred",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-04-01",
+     "truth": "2027-04-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1966-05-14",
+     "truth": "1966-05-14",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0003",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-06",
+     "truth": "2026-07-06",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-03-10",
+     "truth": "1967-03-10",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0002",
+   "kind": "retire_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "clean",
+   "now": "clean",
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-05-01",
+     "truth": "2027-05-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-04-23",
+     "truth": "1964-04-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0007",
+   "kind": "term_unconfirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-10-27",
+     "truth": "2026-10-27",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1966-04-03",
+     "truth": "1966-03-04",
+     "right": false,
+     "before": false,
+     "now": false
+    }
+   ]
+  },
+  {
+   "id": "0009",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-06-22",
+     "truth": "2026-06-22",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-04-22",
+     "truth": "1964-04-22",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0006",
+   "kind": "term_no_record",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-08",
+     "truth": "2026-11-08",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1968-04-26",
+     "truth": "1968-04-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0010",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-04",
+     "truth": "2026-11-04",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1965-07-22",
+     "truth": "1965-07-22",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0032",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-08-25",
+     "truth": "2026-08-25",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1970-06-21",
+     "truth": "1970-06-21",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0033",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-10-02",
+     "truth": "2026-10-02",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1976-07-09",
+     "truth": "1976-07-09",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0029",
+   "kind": "other_request",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1964-10-17",
+     "truth": "1964-10-17",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0030",
+   "kind": "term_question",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-08",
+     "truth": "2026-11-08",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-12-26",
+     "truth": "1967-12-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0031",
+   "kind": "retire_deferred",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-12-01",
+     "truth": "2027-12-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1972-11-03",
+     "truth": "1972-11-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0034",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-27",
+     "truth": "2026-07-27",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1974-10-09",
+     "truth": "1974-10-09",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0028",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-13",
+     "truth": "2026-07-13",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1968-09-26",
+     "truth": "1968-09-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0024",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-02",
+     "truth": "2026-09-02",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-12-12",
+     "truth": "1962-12-12",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0025",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-20",
+     "truth": "2026-09-20",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1965-11-15",
+     "truth": "1965-11-15",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0027",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-03",
+     "truth": "2026-09-03",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1970-12-14",
+     "truth": "1970-12-14",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0019",
+   "kind": "term_question",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-09",
+     "truth": "2026-11-09",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1972-08-02",
+     "truth": "1972-08-02",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0021",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-17",
+     "truth": "2026-09-17",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1968-09-26",
+     "truth": "1968-09-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0026",
+   "kind": "other_request",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1968-04-05",
+     "truth": "1968-04-05",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0013",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-06-22",
+     "truth": "2026-06-22",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-07-04",
+     "truth": "1969-07-04",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0015",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-10-28",
+     "truth": "2026-10-28",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1961-12-23",
+     "truth": "1961-12-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0016",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-21",
+     "truth": "2026-07-21",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-05-10",
+     "truth": "1969-10-05",
+     "right": false,
+     "before": false,
+     "now": false
+    }
+   ]
+  },
+  {
+   "id": "0020",
+   "kind": "term_no_record",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-08-08",
+     "truth": "2026-08-08",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1972-11-09",
+     "truth": "1972-11-09",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0014",
+   "kind": "term_question",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-04",
+     "truth": "2026-07-04",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1972-07-08",
+     "truth": "1972-07-08",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0018",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-06",
+     "truth": "2026-11-06",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-03-14",
+     "truth": "1969-03-14",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0039",
+   "kind": "term_unconfirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-08-14",
+     "truth": "2026-08-14",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-03-12",
+     "truth": "1962-03-12",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0042",
+   "kind": "retire_deferred",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-07-01",
+     "truth": "2027-07-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-09-03",
+     "truth": "1969-09-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0041",
+   "kind": "term_unconfirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-07",
+     "truth": "2026-11-07",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-07-03",
+     "truth": "1962-07-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0044",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-08",
+     "truth": "2026-11-08",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1963-06-26",
+     "truth": "1963-06-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0046",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-13",
+     "truth": "2026-09-13",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-02-01",
+     "truth": "1964-02-01",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0036",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-12",
+     "truth": "2026-07-12",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-12-17",
+     "truth": "1967-12-17",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0040",
+   "kind": "retire_deferred",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-07-01",
+     "truth": "2027-07-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1966-10-05",
+     "truth": "1966-10-05",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0060",
+   "kind": "retire_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "clean",
+   "now": "clean",
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-11-01",
+     "truth": "2027-11-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-01-02",
+     "truth": "1969-01-02",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0053",
+   "kind": "term_unconfirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-03",
+     "truth": "2026-11-03",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-03-19",
+     "truth": "1969-03-19",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0052",
+   "kind": "other_request",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1966-06-27",
+     "truth": "1966-06-27",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0057",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-15",
+     "truth": "2026-07-15",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1973-10-07",
+     "truth": "1973-10-07",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0058",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-08",
+     "truth": "2026-07-08",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1961-12-26",
+     "truth": "1961-12-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0051",
+   "kind": "term_unconfirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-08-16",
+     "truth": "2026-08-16",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1976-09-23",
+     "truth": "1976-09-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0056",
+   "kind": "term_question",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-10-25",
+     "truth": "2026-10-25",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-12-25",
+     "truth": "1967-12-25",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0049",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-01",
+     "truth": "2026-09-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1968-02-02",
+     "truth": "1968-02-02",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0045",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-16",
+     "truth": "2026-11-16",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1966-01-03",
+     "truth": "1966-01-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0047",
+   "kind": "term_question",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-06-02",
+     "truth": "2026-06-02",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-12-08",
+     "truth": "1964-12-08",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0050",
+   "kind": "other_request",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1962-06-13",
+     "truth": "1962-06-13",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0048",
+   "kind": "retire_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "clean",
+   "now": "clean",
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-01",
+     "truth": "2027-01-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-12-12",
+     "truth": "1964-12-12",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  }
+ ]
+}

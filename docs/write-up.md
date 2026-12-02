@@ -414,11 +414,13 @@ termination dossier (T-000034), and whose statement was sent.
 dates use abbreviated months, words in English or French, or a slash date with its meaning in words beside it,
 generated after the widened date check was frozen and run once. 37 of 40 clean requests completed with no human
 touch and 20 of 20 that need a person went to review; the 37 pensions equal the separate calculator to the cent. The
-same readings judged by the check before version 2.3 complete 1 of the 40. The 3 clean ones referred are glossed
+same readings judged again by the check before version 2.3 would complete 1 of the 40
+([date-check-eval-hard_dates-20261202T043855Z](measurements/date-check-eval-hard_dates-20261202T043855Z.md)). The
+3 clean ones referred are glossed
 slash dates the model read day first against their gloss. The run's page is marked not trusted because one s. 72
 check could not run, on a request already referred (the model computed a past date from "the first of the month
 after I turn 62"). On the reruns of `heldout7` and `term_heldout2` on version 2.3 the check flags the same dates as
-before (`docs/measurements/history.md`).
+the earlier one would (`docs/measurements/history.md`).
 
 **What these numbers do not show.**
 

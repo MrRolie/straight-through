@@ -88,7 +88,8 @@ How to read the table:
   ordinal suffixes, a slash date glossed in words; and a month with a year counts as its first day only when no day
   stands before it. Every split the README cites was run again on it (heldout7, term_heldout2 and the three election
   sets). On each run's recorded readings, the earlier check and the new one flag the same dates (0 of 325 dates
-  read in the emails moved), so every difference from the earlier runs is the model's. heldout7's routes and amounts
+  read in the emails changed flag; `harness/date_check.py`, one `date-check-<run id>` page per run), so every
+  difference from the earlier runs is the model's. heldout7's routes and amounts
   are the same as in its four earlier runs.
 - **hard_dates** (seed 1616, members 1 to 200) was generated after the new check was frozen, with the generator's
   own words for numbers and months, and run once. Its 3 clean requests sent to review are glossed slash dates
@@ -96,8 +97,13 @@ How to read the table:
   Its page says not trusted because the s. 72 check could not run on one case: the model turned "the first of the
   month after I turn 62" into 2026-01-01, before any published bond yields; the case went to review on two other
   reasons. On the same recorded readings, the earlier check would have completed 1 of the 40 clean requests (it
-  flags 96 of the 118 dates read, 92 of them read right); the new one completes 37 and flags 8 (1 read right: an
-  unglossed 08/01/2027, refused by design because a reader cannot tell 1 August from 8 January).
+  would have flagged 96 of the 118 dates read, 92 of them read right); the new one completes 37 and flags 8 (1 read
+  right: an unglossed 08/01/2027, refused by design because a reader cannot tell 1 August from 8 January):
+  [date-check-eval-hard_dates-20261202T043855Z](date-check-eval-hard_dates-20261202T043855Z.md).
+- **After the hard_dates run**, an agent review of the check (not the run's results) found that a month with a year
+  still counted as the 1st when words stood between a day and the month ("the 15th day of July 2027", "le 15 du
+  mois de juillet 2027", "le 15ème juillet 2027"). The check now looks back over such words. The `date-check-`
+  pages judge every run with the check after that fix: no recorded route changes.
 
 The broken-plan run on heldout7's 27 clean members and dates changes plan 5.3 on both the desk and the separate
 calculator at once. It ran on version 1.1
