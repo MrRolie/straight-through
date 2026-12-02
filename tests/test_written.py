@@ -6,6 +6,7 @@ a near date, an ambiguous date, or a date that is computed rather than written. 
 import os
 import sys
 import unittest
+from unittest import mock
 
 os.environ.setdefault("FIGURES", os.path.join(os.path.dirname(__file__), "..", "rules", "figures.json"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "services", "desk"))
@@ -127,6 +128,59 @@ class Refused(unittest.TestCase):
         self.assertFalse(calc.written("", "2027-07-01"))
         self.assertFalse(calc.written("Jul 1st, 2027", None))
         self.assertFalse(calc.written("Jul 1st, 2027", "2027-13-01"))
+
+
+def _all_months(month):
+    return [(w,) for names in calc.MONTH_NAMES for w in names]
+
+
+def _any_year(year, _forms=calc.year_forms):
+    return [f for y in range(1900, 2100) for f in _forms(y)]
+
+
+def _both_readings(toks, i):
+    a, b, y = (int(x) for x in toks[i].replace("-", "/").split("/"))
+    out = set()
+    for dd, m in ((a, b), (b, a)):
+        try:
+            out.add(calc.date(y, m, dd))
+        except ValueError:
+            pass
+    return out
+
+
+# Each mutant loosens the matcher in one way; the refused row named with it must then be accepted, so the table fails.
+MUTANTS = [
+    ("any month name", {"month_forms": _all_months},
+     ("I would like to retire on Jul 1st, 2027.", "2027-08-01")),
+    ("no year check", {"year_forms": _any_year},
+     ("I would like to retire on Jul 1st, 2027.", "2028-07-01")),
+    ("no number boundary", {"continues_number": lambda toks, i: False},
+     ("Je suis né le vingt-huit janvier 2027.", "2027-01-08")),
+    ("no number boundary (year)", {"continues_number": lambda toks, i: False},
+     ("Je souhaite prendre ma retraite le premier octobre deux mille vingt-sept.", "2020-10-01")),
+    ("a gloss anywhere in the text", {"GLOSS_GAP": 1000, "SENTENCE_END": set()},
+     ("Start date 08/01/2027. My birthday is August 1st.", "2027-08-01")),
+    ("a slash date read both ways", {"slash_readings": _both_readings},
+     ("I would like to retire on 08/01/2027.", "2027-08-01")),
+    ("a month alone even after a day", {"is_day_like": lambda w: False},
+     ("Je souhaite prendre ma retraite le 15 juillet 2027.", "2027-07-01")),
+]
+
+
+class Mutants(unittest.TestCase):
+    """The refused table can fail: each loosening of the matcher lets through the row named with it."""
+
+    def test_each_mutant_is_caught(self):
+        refused = [(t, iso) for lang in REFUSED.values() for t, iso, _ in lang]
+        for name, patch, row in MUTANTS:
+            with self.subTest(mutant=name):
+                self.assertIn(row, refused)
+                self.assertFalse(calc.written(*row))
+                with mock.patch.multiple(calc, **patch):
+                    let_through = [r for r in refused if calc.written(*r)]
+                self.assertIn(row, let_through)
+                self.assertFalse(calc.written(*row))          # the patch is undone
 
 
 if __name__ == "__main__":

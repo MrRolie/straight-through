@@ -9,6 +9,7 @@ never routes it: only facts checked against the plan's record and the plan's rul
 """
 import json
 import os
+import re
 import unicodedata
 
 import election
@@ -61,30 +62,241 @@ def norm(s):
     return " ".join(s.upper().replace("-", " ").replace("'", " ").split())
 
 
-MONTHS = {"fr": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
-                  "novembre", "décembre"],
-          "en": ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
-                 "november", "december"]}
+# ---------- the date grounding: is a date the model read written in the request? ----------
+# The guard keeps an invented or misread date from reaching a statement or an amount, so it accepts a date only when
+# one unbroken run of the text's words names that exact day, month and year, and nothing next to that run continues
+# its number ("huit janvier" inside "vingt-huit janvier", "deux mille vingt" inside "deux mille vingt-sept").
+# A month with a year and no day is its first day (plan 8.2). A slash date is read day first; it is read month first
+# only when words right next to it name that reading ("08/01/2027, soit le 1er août"). A relative date ("the first
+# of the month after I turn 62") is computed, not written, and is never found. tests/test_written.py holds the table.
+
+# Each month as members write it, English and French, full or abbreviated (with or without a period).
+MONTH_NAMES = [("january", "jan", "janvier", "janv"), ("february", "feb", "février", "févr", "fév"),
+               ("march", "mar", "mars"), ("april", "apr", "avril", "avr"), ("may", "mai"), ("june", "jun", "juin"),
+               ("july", "jul", "juillet", "juil", "juill"), ("august", "aug", "août"),
+               ("september", "sep", "sept", "septembre"), ("october", "oct", "octobre"),
+               ("november", "nov", "novembre"), ("december", "dec", "décembre", "déc")]
+MONTH_ABBREVIATIONS = {"jan", "janv", "feb", "févr", "fév", "mar", "apr", "avr", "jun", "jul", "juil", "juill", "aug",
+                       "sep", "sept", "oct", "nov", "dec", "déc"}
+DAY_SUFFIXES = ("st", "nd", "rd", "th", "e", "er")       # 1st, 2nd, 3rd, 4th; 1er, 2e
+EN_UNITS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+            "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+EN_TENS = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty", 6: "sixty", 7: "seventy", 8: "eighty", 9: "ninety"}
+EN_ORDINALS = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",
+               "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth",
+               "eighteenth", "nineteenth"]
+EN_TENS_ORDINALS = {2: "twentieth", 3: "thirtieth"}
+FR_UNITS = ["", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze",
+            "treize", "quatorze", "quinze", "seize", "dix sept", "dix huit", "dix neuf"]
+FR_TENS = {2: "vingt", 3: "trente", 4: "quarante", 5: "cinquante", 6: "soixante"}
+GLOSS_GAP = 3                     # words or marks allowed between a slash date and the words that gloss it
+SENTENCE_END = {".", ";", ":", "!", "?"}
+TOKEN = re.compile(r"(?<![\d/-])(?:\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4}|\d{2}-\d{2}-\d{4})(?![\d/-])"
+                   r"|\d+(?:st|nd|rd|th|er|e)\b|\d+|[^\W\d_]+|[.,;:!?()]")
+
+
+def en_number(n):
+    """1 to 99 in English words, as tuples of words (a hyphen splits words: "twenty-seven" is twenty, seven)."""
+    if n < 20:
+        return [(EN_UNITS[n],)]
+    t, u = divmod(n, 10)
+    return [(EN_TENS[t],) + ((EN_UNITS[u],) if u else ())]
+
+
+def en_ordinal(n):
+    if n < 20:
+        return [(EN_ORDINALS[n],)]
+    t, u = divmod(n, 10)
+    return [(EN_TENS[t], EN_ORDINALS[u])] if u else [(EN_TENS_ORDINALS.get(t, EN_TENS[t] + "ieth"),)]
+
+
+def fr_number(n):
+    """1 to 99 in French words, each spelling in use (vingt et un or vingt-et-un, quatre-vingt or quatre-vingts)."""
+    if n < 20:
+        return [tuple(FR_UNITS[n].split())]
+    t, u = divmod(n, 10)
+    if t in FR_TENS:
+        if u == 0:
+            return [(FR_TENS[t],)]
+        return [(FR_TENS[t], "et", "un"), (FR_TENS[t], "un")] if u == 1 else [(FR_TENS[t],) + w for w in fr_number(u)]
+    if t == 7:                                                   # soixante-dix to soixante-dix-neuf
+        return [("soixante", "et", "onze")] * (u == 1) + [("soixante",) + w for w in fr_number(10 + u)]
+    if n == 80:
+        return [("quatre", "vingts"), ("quatre", "vingt")]
+    return [("quatre", "vingt") + w for w in fr_number(n - 80)]
+
+
+NUMBER_WORDS = ({w for n in range(1, 100) for f in en_number(n) + fr_number(n) for w in f}
+                | {w for n in range(1, 32) for f in en_ordinal(n) for w in f}
+                | {"hundred", "thousand", "cent", "cents", "mille", "mil", "premier", "première"})
+
+
+def day_forms(day):
+    """The day as members write it: 1, 01, 1st, 1er, first, one, premier; in words for every day."""
+    forms = [(str(day),), (f"{day:02d}",)] + [(f"{day}{s}",) for s in DAY_SUFFIXES]
+    forms += en_number(day) + en_ordinal(day) + ([("premier",)] if day == 1 else fr_number(day))
+    return forms                                                  # French "un" is never a day: "trente et un"
+
+
+def month_forms(month):
+    return [(w,) for w in MONTH_NAMES[month - 1]]
+
+
+def year_forms(year):
+    """The year in digits, and in words for 1900 to 2099: two thousand (and) twenty-seven, twenty twenty-seven,
+    nineteen sixty-five, nineteen hundred (and) sixty-five, deux mille vingt-sept, mille neuf cent soixante-deux,
+    mil neuf cent soixante-deux, dix-neuf cent soixante-deux."""
+    forms = [(str(year),)]
+    c, n = divmod(year, 100)
+    en, fr = (en_number(n), fr_number(n)) if n else ([()], [()])
+    if c == 20:
+        forms += [("two", "thousand") + w for w in en] + [("two", "thousand", "and") + w for w in en if w]
+        forms += [("twenty",) + w for w in en] if n >= 10 else [("twenty", "oh") + w for w in en if w]
+        forms += [("deux", "mille") + w for w in fr]
+    elif c == 19:
+        forms += [("nineteen",) + w for w in en] if n >= 10 else [("nineteen", "oh") + w for w in en if w]
+        forms += [p + w for p in (("nineteen", "hundred"), ("one", "thousand", "nine", "hundred")) for w in en]
+        forms += [p + ("and",) + w for p in (("nineteen", "hundred"), ("one", "thousand", "nine", "hundred"))
+                  for w in en if w]
+        forms += [p + (cent,) + w for p in (("mille", "neuf"), ("mil", "neuf"), ("dix", "neuf"))
+                  for cent in ("cent", "cents") for w in fr if cent == "cent" or not w]
+    return forms
+
+
+def tokens(text):
+    """The text's words, numbers, dates in figures and marks, lowercased; a period after a month's abbreviation and
+    the periods of "i.e." are dropped, so they neither end a sentence nor part a date."""
+    t = unicodedata.normalize("NFKC", text).lower().replace("’", "'")
+    t = re.sub(r"\bi\.\s?e\.", " ie ", t)
+    t = re.sub(r"\bc\.-à-d\.", " cad ", t)
+    out = []
+    for w in TOKEN.findall(t):
+        if w == "." and out and out[-1] in MONTH_ABBREVIATIONS:
+            continue
+        out.append(w)
+    return out
+
+
+def continues_number(toks, i):
+    """Does the word at i belong to a number in words (a number word, or "et" / "and" between two of them)?"""
+    if not 0 <= i < len(toks):
+        return False
+    w = toks[i]
+    if w in NUMBER_WORDS:
+        return True
+    return w in ("et", "and") and i > 0 and toks[i - 1] in NUMBER_WORDS
+
+
+def is_day_like(w):
+    return w in NUMBER_WORDS or bool(re.fullmatch(r"\d{1,2}(?:st|nd|rd|th|er|e)?", w))
+
+
+def match(toks, i, slots):
+    """Every index where the sequence of slots, matched from i, can end. A slot is (alternatives, optional)."""
+    ends = {i}
+    for alts, optional in slots:
+        nxt = set(ends) if optional else set()
+        for j in ends:
+            nxt |= {j + len(a) for a in alts if tuple(toks[j:j + len(a)]) == a}
+        ends = nxt
+    return ends
+
+
+def word_run(toks, i, e):
+    """The run toks[i:e] is one date: no number in words continues it on either side."""
+    before = toks[i].isalpha() and continues_number(toks, i - 1)
+    after = e > 0 and toks[e - 1].isalpha() and continues_number(toks, e)
+    return not before and not after
+
+
+def named_in_words(toks, dt):
+    comma = ([(",",)], True)
+    day, month, year = (day_forms(dt.day), False), (month_forms(dt.month), False), (year_forms(dt.year), False)
+    patterns = [[day, ([("of",), ("de",)], True), month, comma, year],          # 1st of July, 2027; 1er juillet 2027
+                [month, ([("the",)], True), day, comma, year]]                  # July the 1st, 2027
+    for i in range(len(toks)):
+        for p in patterns:
+            if any(word_run(toks, i, e) for e in match(toks, i, p)):
+                return True
+        if dt.day == 1 and month_alone(toks, i, month, comma, year):
+            return True
+    return False
+
+
+def month_alone(toks, i, month, comma, year):
+    """A month and a year with no day before the month (plan 8.2: the first of the month)."""
+    if not any(word_run(toks, i, e) for e in match(toks, i, [month, comma, year])):
+        return False
+    j = i - 1
+    if j >= 0 and toks[j] in ("of", "the", "de", "du", "le"):
+        j -= 1
+    return not (j >= 0 and is_day_like(toks[j]))
+
+
+def glosses(toks, i):
+    """The (day, month) pairs named in words right next to the figures at i, with no year, or with the figures' own
+    year: what the member says the figures mean."""
+    year = toks[i][-4:]
+    found = set()
+    for m in range(1, 13):
+        for dd in range(1, 32):
+            try:
+                date(2000, m, dd)
+            except ValueError:
+                continue
+            dm, mm = (day_forms(dd), False), (month_forms(m), False)
+            for p in ([dm, ([("of",), ("de",)], True), mm], [mm, ([("the",)], True), dm]):
+                for j in range(max(0, i - GLOSS_GAP - 8), min(len(toks), i + GLOSS_GAP + 2)):
+                    for e in match(toks, j, p):
+                        if not word_run(toks, j, e):
+                            continue
+                        k = e + (e < len(toks) and toks[e] == ",")
+                        if k < len(toks) and re.fullmatch(r"\d{4}", toks[k]):
+                            if toks[k] != year:               # a date of its own, another year: not a gloss
+                                continue
+                            e = k + 1                         # the gloss carries the figures' own year
+                        if e <= i and gap_ok(toks, e, i) or j > i and gap_ok(toks, i + 1, j):
+                            found.add((dd, m))
+    return found
+
+
+def gap_ok(toks, a, b):
+    """Between a slash date and its gloss: at most GLOSS_GAP words or marks, none ending a sentence, no figures."""
+    between = toks[a:b]
+    return len(between) <= GLOSS_GAP and not any(w in SENTENCE_END or w[0].isdigit() for w in between)
+
+
+def slash_readings(toks, i):
+    """The dates a slash date (or dd-mm-yyyy) at i names: day first, unless a gloss next to it names the month-first
+    reading; none when the gloss names neither reading or both."""
+    a, b, y = (int(x) for x in re.split(r"[/-]", toks[i]))
+    day_first, month_first = (a, b), (b, a)                     # (day, month)
+    g = glosses(toks, i)
+    picked = [day_first] if not g or g == {day_first} else [month_first] if g == {month_first} else []
+    out = set()
+    for dd, m in picked:
+        try:
+            out.add(date(y, m, dd))
+        except ValueError:
+            pass
+    return out
 
 
 def written(text, iso_date):
-    """Is this date written in the request, in any common form? The model's reading of a date is used
-    only when the date can be found in the text; a date it produced on its own sends the case to review."""
+    """Is this date written in the request? The model's reading of a date is used only when the date can be found
+    in the text; a date it produced on its own, or misread, sends the case to review."""
     if not text or not iso_date:
         return False
     dt = d(iso_date)
     if not dt:
         return False
-    t = " ".join(text.lower().replace(",", " ").split())
-    forms = {dt.isoformat(), f"{dt.day:02d}/{dt.month:02d}/{dt.year}", f"{dt.day}/{dt.month}/{dt.year}",
-             f"{dt.day:02d}-{dt.month:02d}-{dt.year}"}
-    for lang, names in MONTHS.items():
-        mo = names[dt.month - 1]
-        forms |= {f"{dt.day} {mo} {dt.year}", f"{mo} {dt.day} {dt.year}", f"{mo} {dt.day}th {dt.year}",
-                  f"{mo} {dt.day}st {dt.year}"}
-        if dt.day == 1:
-            forms |= {f"1er {mo} {dt.year}", f"{mo} {dt.year}", f"{mo} 1st {dt.year}"}
-    return any(f in t for f in forms)
+    toks = tokens(text)
+    for i, w in enumerate(toks):
+        if w == dt.isoformat():
+            return True
+        if re.fullmatch(r"\d{1,2}/\d{1,2}/\d{4}|\d{2}-\d{2}-\d{4}", w) and dt in slash_readings(toks, i):
+            return True
+    return named_in_words(toks, dt)
 
 
 def fae_months(joined, years):
