@@ -1,0 +1,1549 @@
+{
+ "run": "eval-elect_heldout-20261202T044256Z",
+ "split": "elect_heldout",
+ "cases": 60,
+ "dates_read": 52,
+ "calc_sha256": "d7946328792e3413b2326bad9990adbf3beef5e30e9a7f499c2f9141315853eb",
+ "flagged": {
+  "before": 2,
+  "now": 2
+ },
+ "read_right_flagged": {
+  "before": 0,
+  "now": 0
+ },
+ "read_wrong_accepted": {
+  "before": 0,
+  "now": 0
+ },
+ "changed_flag": 0,
+ "label_clean": 0,
+ "clean_routed_clean": {
+  "before": 0,
+  "now": 0
+ },
+ "label_review_routed_clean": {
+  "before": [],
+  "now": []
+ },
+ "now_differs_from_recorded": [],
+ "other_start_dates": {},
+ "alternatives": {},
+ "bare_months": {},
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #1 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "no date of birth stated (plan 8.3)",
+    "the plan's record shows employment ended on 2026-11-13: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0006",
+   "kind": "transfer_no_destination",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (lira) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1966-01-03",
+     "truth": "1966-01-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0004",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #4 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: J'hésite encore entre transférer ma valeur et conserver ma rente différée. Que me conseillez-vous ?",
+    "the plan's record shows employment ended on 2026-11-08: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1967-12-26",
+     "truth": "1967-12-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0002",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1968-09-26",
+     "truth": "1968-09-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0008",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0005",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 4,123.87"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-08-08",
+     "truth": "1975-08-08",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0007",
+   "kind": "refund",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the statement did not say the member is entitled to a refund (it said 'no'; Act s. 66)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-01-16",
+     "truth": "1974-01-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0003",
+   "kind": "question",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member's message contains a question (a question mark), not read as one by the model",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the acceptance read (attached) is not supported by the member's own words (the message also says it will come later): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1965-04-18",
+     "truth": "1965-04-18",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0020",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1969-09-03",
+     "truth": "1969-09-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0021",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1965-11-16",
+     "truth": "1965-11-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0017",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #17 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the plan's record shows employment ended on 2026-08-25: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1970-06-21",
+     "truth": "1970-06-21",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0015",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-11-03",
+     "truth": "1972-11-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0016",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #16 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I am still hesitating between transferring my value and keeping my deferred pension. What do you advise?",
+    "the plan's record shows employment ended on 2026-06-02: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1964-12-08",
+     "truth": "1964-12-08",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0018",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #18 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I will probably transfer my value, but I want to talk to my adviser first.",
+    "the plan's record shows employment ended on 2026-11-17: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1966-06-27",
+     "truth": "1966-06-27",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0019",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1965-02-08",
+     "truth": "1965-02-08",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0010",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1967-10-16",
+     "truth": "1967-10-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0009",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 20,984.70 to 126,282.38"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-10-10",
+     "truth": "1975-10-10",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0012",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0011",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0013",
+   "kind": "no_ref",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #13 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I choose the refund offered in my statement.",
+    "the plan's record shows employment ended on 2026-11-13: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-08-16",
+     "truth": "1976-08-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0014",
+   "kind": "transfer_no_destination",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1961-12-23",
+     "truth": "1961-12-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0034",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1968-02-02",
+     "truth": "1968-02-02",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0028",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 2,039.84 to 122,316.00"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-04-06",
+     "truth": "1973-04-06",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0027",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-11-06",
+     "truth": "1973-11-06",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0033",
+   "kind": "transfer_no_destination",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1961-12-26",
+     "truth": "1961-12-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0032",
+   "kind": "question",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Est-ce que ma rente différée sera indexée ?",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-07-23",
+     "truth": "1973-07-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0031",
+   "kind": "question",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member's message contains a question (a question mark), not read as one by the model",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1968-09-26",
+     "truth": "1968-09-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0022",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1971-06-28",
+     "truth": "1971-06-28",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0025",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1963-12-17",
+     "truth": "1963-12-17",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0024",
+   "kind": "transfer_no_destination",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no statement reference read (read 'ST-35171F956C73A9'): the answer cannot be tied to a statement (section 12.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1971-05-14",
+     "truth": "1971-05-14",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0026",
+   "kind": "question",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Will my deferred pension be indexed?",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-01-15",
+     "truth": "1976-01-15",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0023",
+   "kind": "no_ref",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #23 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: Je demande le remboursement de la valeur de ma rente.",
+    "the plan's record shows employment ended on 2026-10-25: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1967-12-25",
+     "truth": "1967-12-25",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0030",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1966-10-05",
+     "truth": "1966-10-05",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0029",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #29 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I am still hesitating between transferring my value and keeping my deferred pension. What do you advise?",
+    "the plan's record shows employment ended on 2026-08-08: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-09-23",
+     "truth": "1976-09-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0036",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #36 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: What do you advise?",
+    "the plan's record shows employment ended on 2026-10-18: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1966-10-20",
+     "truth": "1966-10-20",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0035",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1965-11-15",
+     "truth": "1965-11-15",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0037",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0038",
+   "kind": "question",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Can I still ask for a transfer later?",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1968-04-05",
+     "truth": "1968-04-05",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0039",
+   "kind": "no_ref",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #39 (sent) for the same member",
+    "the plan's record shows employment ended on 2026-06-26: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1966-01-08",
+     "truth": "1966-01-08",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0044",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "surname 'None' does not match the record (plan 8.3)",
+    "date of birth 1962-12-03 does not match the record (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1962-12-03",
+     "truth": "1962-03-12",
+     "right": false,
+     "before": false,
+     "now": false
+    }
+   ]
+  },
+  {
+   "id": "0043",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #43 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I will probably transfer my value, but I want to talk to my adviser first.",
+    "the plan's record shows employment ended on 2026-10-08: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1966-05-14",
+     "truth": "1966-05-14",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0057",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #57 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: J'hésite encore entre transférer ma valeur et conserver ma rente différée. Que me conseillez-vous ?",
+    "the plan's record shows employment ended on 2026-09-04: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-04-22",
+     "truth": "1975-04-22",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0041",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #41 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I think I will probably transfer my value, but I want to talk to my advisor first.",
+    "the plan's record shows employment ended on 2026-06-22: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1969-07-04",
+     "truth": "1969-07-04",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0040",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 30(3) to (5)) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1964-04-14",
+     "truth": "1964-04-14",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0042",
+   "kind": "no_ref",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #42 (sent) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "no valid last day of employment stated (r. 6 s. 58(1))"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-05-12",
+     "truth": "1973-05-12",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0059",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #59 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I think I will probably transfer my value, but I want to first discuss with my advisor.",
+    "the plan's record shows employment ended on 2026-10-14: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1971-03-23",
+     "truth": "1971-03-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0060",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1964-08-16",
+     "truth": "1964-08-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0056",
+   "kind": "refund",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the statement did not say the member is entitled to a refund (it said 'not computed'; Act s. 66)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1969-10-05",
+     "truth": "1969-10-05",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0055",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1969-03-19",
+     "truth": "1969-03-19",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0051",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #51 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I will probably transfer my value, but I want to talk to my adviser first.",
+    "the plan's record shows employment ended on 2026-09-28: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-10-03",
+     "truth": "1975-10-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0054",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 30(3) to (5)) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0058",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 9,741.92",
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0049",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-07-08",
+     "truth": "1972-07-08",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0053",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 28,963.13"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-09-26",
+     "truth": "1975-09-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0052",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1970-11-18",
+     "truth": "1970-11-18",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0047",
+   "kind": "question",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member's message contains a question (a question mark), not read as one by the model",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the destination read (lira) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1965-07-22",
+     "truth": "1965-07-22",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0045",
+   "kind": "undecided",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #45 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I am still hesitating between transferring my value and keeping my deferred pension. What do you advise?",
+    "no date of birth stated (plan 8.3)",
+    "the plan's record shows employment ended on 2026-08-11: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0046",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1963-04-16",
+     "truth": "1963-04-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0048",
+   "kind": "no_ref",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "possible duplicate of case #48 (sent) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "no valid last day of employment stated (r. 6 s. 58(1))"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1962-12-12",
+     "truth": "1962-12-12",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0050",
+   "kind": "keep",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "date of birth 1969-09-02 does not match the record (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1969-09-02",
+     "truth": "1969-02-09",
+     "right": false,
+     "before": false,
+     "now": false
+    }
+   ]
+  }
+ ]
+}

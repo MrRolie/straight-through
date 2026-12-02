@@ -1,0 +1,1619 @@
+{
+ "run": "eval-term_heldout2-20261202T043736Z",
+ "split": "term_heldout2",
+ "cases": 46,
+ "dates_read": 88,
+ "calc_sha256": "d7946328792e3413b2326bad9990adbf3beef5e30e9a7f499c2f9141315853eb",
+ "flagged": {
+  "before": 2,
+  "now": 2
+ },
+ "read_right_flagged": {
+  "before": 0,
+  "now": 0
+ },
+ "read_wrong_accepted": {
+  "before": 0,
+  "now": 0
+ },
+ "changed_flag": 0,
+ "label_clean": 3,
+ "clean_routed_clean": {
+  "before": 3,
+  "now": 3
+ },
+ "label_review_routed_clean": {
+  "before": [],
+  "now": []
+ },
+ "now_differs_from_recorded": [],
+ "other_start_dates": {},
+ "alternatives": {},
+ "bare_months": {},
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-09-16 is after the transfer cutoff 2020-12-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-16",
+     "truth": "2026-09-16",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1965-11-16",
+     "truth": "1965-11-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0004",
+   "kind": "retire_deferred",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the plan's record shows employment ended on 2026-10-08: a deferred member's pension start is for a person (plan 9.3)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-04-01",
+     "truth": "2027-04-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1966-05-14",
+     "truth": "1966-05-14",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0003",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-07-06 is after the transfer cutoff 2022-04-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-06",
+     "truth": "2026-07-06",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-03-10",
+     "truth": "1967-03-10",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0002",
+   "kind": "retire_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "clean",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-05-01",
+     "truth": "2027-05-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-04-23",
+     "truth": "1964-04-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0007",
+   "kind": "term_unconfirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Please send the statement I am entitled to.",
+    "date of birth 1966-04-03 does not match the record (plan 8.3)",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the stated last day 2026-10-27 differs from the plan's record (2026-10-25)",
+    "the last day 2026-10-27 is after the transfer cutoff 2021-04-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-10-27",
+     "truth": "2026-10-27",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1966-04-03",
+     "truth": "1966-03-04",
+     "right": false,
+     "before": false,
+     "now": false
+    }
+   ]
+  },
+  {
+   "id": "0009",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Please send the statement I am entitled to.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-06-22 is after the transfer cutoff 2019-05-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-06-22",
+     "truth": "2026-06-22",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-04-22",
+     "truth": "1964-04-22",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0006",
+   "kind": "term_no_record",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the plan's record shows no end of employment; the stated last day 2026-11-08 is not confirmed",
+    "the last day 2026-11-08 is after the transfer cutoff 2023-05-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-08",
+     "truth": "2026-11-08",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1968-04-26",
+     "truth": "1968-04-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0010",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-11-04 is after the transfer cutoff 2020-08-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-04",
+     "truth": "2026-11-04",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1965-07-22",
+     "truth": "1965-07-22",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0032",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-08-25 is after the transfer cutoff 2025-07-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-08-25",
+     "truth": "2026-08-25",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1970-06-21",
+     "truth": "1970-06-21",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0033",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-10-02",
+     "truth": "2026-10-02",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1976-07-09",
+     "truth": "1976-07-09",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0029",
+   "kind": "other_request",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "neither a retirement nor a termination request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1964-10-17",
+     "truth": "1964-10-17",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0030",
+   "kind": "term_question",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Can I transfer my value to my new employer's plan?",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-11-08 is after the transfer cutoff 2023-01-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-08",
+     "truth": "2026-11-08",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-12-26",
+     "truth": "1967-12-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0031",
+   "kind": "retire_deferred",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the plan's record shows employment ended on 2026-10-22: a deferred member's pension start is for a person (plan 9.3)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-12-01",
+     "truth": "2027-12-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1972-11-03",
+     "truth": "1972-11-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0034",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "termination: every termination case goes to the reviewer (plan 9.12)"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-27",
+     "truth": "2026-07-27",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1974-10-09",
+     "truth": "1974-10-09",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0028",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-07-13 is after the transfer cutoff 2023-10-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-13",
+     "truth": "2026-07-13",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1968-09-26",
+     "truth": "1968-09-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0024",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Please send the statement I am entitled to.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-09-02 is after the transfer cutoff 2018-01-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-02",
+     "truth": "2026-09-02",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-12-12",
+     "truth": "1962-12-12",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0025",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-09-20 is after the transfer cutoff 2020-12-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-20",
+     "truth": "2026-09-20",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1965-11-15",
+     "truth": "1965-11-15",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0027",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-09-03 is after the transfer cutoff 2026-01-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-03",
+     "truth": "2026-09-03",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1970-12-14",
+     "truth": "1970-12-14",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0019",
+   "kind": "term_question",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Can I transfer my value to my new employer's plan?",
+    "termination: every termination case goes to the reviewer (plan 9.12)"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-09",
+     "truth": "2026-11-09",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1972-08-02",
+     "truth": "1972-08-02",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0021",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Please send me my termination statement.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-09-17 is after the transfer cutoff 2023-10-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-17",
+     "truth": "2026-09-17",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1968-09-26",
+     "truth": "1968-09-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0026",
+   "kind": "other_request",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "neither a retirement nor a termination request (read as 'other')",
+    "the plan's record shows employment ended on 2026-07-03: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1968-04-05",
+     "truth": "1968-04-05",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0013",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Please send the statement I am entitled to.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-06-22 is after the transfer cutoff 2024-08-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-06-22",
+     "truth": "2026-06-22",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-07-04",
+     "truth": "1969-07-04",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0015",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-10-28 is after the transfer cutoff 2017-01-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-10-28",
+     "truth": "2026-10-28",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1961-12-23",
+     "truth": "1961-12-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0016",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "date of birth 1969-05-10 does not match the record (plan 8.3)",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-07-21 is after the transfer cutoff 2024-11-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-21",
+     "truth": "2026-07-21",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-05-10",
+     "truth": "1969-10-05",
+     "right": false,
+     "before": false,
+     "now": false
+    }
+   ]
+  },
+  {
+   "id": "0020",
+   "kind": "term_no_record",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Merci de m'envoyer le relevé prévu.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the plan's record shows no end of employment; the stated last day 2026-08-08 is not confirmed"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-08-08",
+     "truth": "2026-08-08",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1972-11-09",
+     "truth": "1972-11-09",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0014",
+   "kind": "term_question",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Puis-je transférer ma valeur au régime de mon nouvel employeur ?",
+    "termination: every termination case goes to the reviewer (plan 9.12)"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-04",
+     "truth": "2026-07-04",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1972-07-08",
+     "truth": "1972-07-08",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0018",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-11-06 is after the transfer cutoff 2024-04-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-06",
+     "truth": "2026-11-06",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-03-14",
+     "truth": "1969-03-14",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0039",
+   "kind": "term_unconfirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the plan's record shows employment ended on 2026-08-17: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-08-14",
+     "truth": "2026-08-14",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-03-12",
+     "truth": "1962-03-12",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0042",
+   "kind": "retire_deferred",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the plan's record shows employment ended on 2026-09-04: a deferred member's pension start is for a person (plan 9.3)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-07-01",
+     "truth": "2027-07-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-09-03",
+     "truth": "1969-09-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0041",
+   "kind": "term_unconfirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Merci de m'envoyer le relevé prévu.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the stated last day 2026-11-07 differs from the plan's record (2026-11-13)",
+    "the last day 2026-11-07 is after the transfer cutoff 2017-08-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-07",
+     "truth": "2026-11-07",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-07-03",
+     "truth": "1962-07-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0044",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Please send me my termination statement.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-11-08 is after the transfer cutoff 2018-07-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-08",
+     "truth": "2026-11-08",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1963-06-26",
+     "truth": "1963-06-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0046",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-09-13 is after the transfer cutoff 2019-03-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-13",
+     "truth": "2026-09-13",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-02-01",
+     "truth": "1964-02-01",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0036",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-07-12 is after the transfer cutoff 2023-01-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-12",
+     "truth": "2026-07-12",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-12-17",
+     "truth": "1967-12-17",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0040",
+   "kind": "retire_deferred",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the plan's record shows employment ended on 2026-11-18: a deferred member's pension start is for a person (plan 9.3)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-07-01",
+     "truth": "2027-07-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1966-10-05",
+     "truth": "1966-10-05",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0060",
+   "kind": "retire_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "clean",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-11-01",
+     "truth": "2027-11-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-01-02",
+     "truth": "1969-01-02",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0053",
+   "kind": "term_unconfirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Veuillez m'envoyer mon relevé de fin de participation.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the stated last day 2026-11-03 differs from the plan's record (2026-11-09)",
+    "the last day 2026-11-03 is after the transfer cutoff 2024-04-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-03",
+     "truth": "2026-11-03",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-03-19",
+     "truth": "1969-03-19",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0052",
+   "kind": "other_request",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "neither a retirement nor a termination request (read as 'other')",
+    "the plan's record shows employment ended on 2026-11-17: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1966-06-27",
+     "truth": "1966-06-27",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0057",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-15",
+     "truth": "2026-07-15",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1973-10-07",
+     "truth": "1973-10-07",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0058",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-07-08 is after the transfer cutoff 2017-01-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-07-08",
+     "truth": "2026-07-08",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1961-12-26",
+     "truth": "1961-12-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0051",
+   "kind": "term_unconfirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the stated last day 2026-08-16 differs from the plan's record (2026-08-08)",
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-08-16",
+     "truth": "2026-08-16",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1976-09-23",
+     "truth": "1976-09-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0056",
+   "kind": "term_question",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Can I transfer my value to my new employer's plan?",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-10-25 is after the transfer cutoff 2023-01-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-10-25",
+     "truth": "2026-10-25",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-12-25",
+     "truth": "1967-12-25",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0049",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Please send the statement I am entitled to.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-09-01 is after the transfer cutoff 2023-03-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-09-01",
+     "truth": "2026-09-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1968-02-02",
+     "truth": "1968-02-02",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0045",
+   "kind": "term_confirmed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Please send the statement I am entitled to.",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-11-16 is after the transfer cutoff 2021-02-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-11-16",
+     "truth": "2026-11-16",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1966-01-03",
+     "truth": "1966-01-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0047",
+   "kind": "term_question",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "the member asks: Puis-je transférer ma valeur au régime de mon nouvel employeur ?",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "the last day 2026-06-02 is after the transfer cutoff 2020-01-01 (Act s. 99): no transfer right; the member is entitled to an immediate pension, and the desk drafts the r. 6 s. 58(5) statement",
+    "the Act s. 66 refund test is not computed for a member past the cutoff (no value is computed): the reviewer checks it (Reading R14)",
+    "r. 6 s. 58(5)(b): the old system holds no record of an early benefit, seizure or partition of benefits; the statement says none, and the reviewer confirms none applies",
+    "r. 6 s. 58(5)(g): the old system holds no record of a transfer in or a purchase of past service; the reviewer confirms none applies"
+   ],
+   "dates": [
+    {
+     "field": "termination_date",
+     "read": "2026-06-02",
+     "truth": "2026-06-02",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-12-08",
+     "truth": "1964-12-08",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0050",
+   "kind": "other_request",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "neither a retirement nor a termination request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1962-06-13",
+     "truth": "1962-06-13",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0048",
+   "kind": "retire_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "clean",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-01",
+     "truth": "2027-01-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-12-12",
+     "truth": "1964-12-12",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  }
+ ]
+}

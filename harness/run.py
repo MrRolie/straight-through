@@ -39,7 +39,7 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 DESK, N8N = "http://desk:8080", "http://n8n:5678"
 LEDGER = os.environ.get("LEDGER", "/ledger/ledger.jsonl")
 SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5", "heldout6", "heldout7",
-          "term_tune", "term_heldout", "term_heldout2", "term_heldout3"]
+          "term_tune", "term_heldout", "term_heldout2", "hard_dates", "term_heldout3"]
 FIELDS = ["request_type", "member_no", "surname", "date_of_birth", "requested_retirement_date", "termination_date",
           "has_spouse", "has_question", "language"]
 TFORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "termination_date", "spouse", "spouse_name",

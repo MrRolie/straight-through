@@ -1,0 +1,1563 @@
+{
+ "run": "eval-elect_transfer-20261202T044515Z",
+ "split": "elect_transfer",
+ "cases": 60,
+ "dates_read": 43,
+ "calc_sha256": "d7946328792e3413b2326bad9990adbf3beef5e30e9a7f499c2f9141315853eb",
+ "flagged": {
+  "before": 1,
+  "now": 1
+ },
+ "read_right_flagged": {
+  "before": 0,
+  "now": 0
+ },
+ "read_wrong_accepted": {
+  "before": 0,
+  "now": 0
+ },
+ "changed_flag": 0,
+ "label_clean": 0,
+ "clean_routed_clean": {
+  "before": 0,
+  "now": 0
+ },
+ "label_review_routed_clean": {
+  "before": [],
+  "now": []
+ },
+ "now_differs_from_recorded": [],
+ "other_start_dates": {},
+ "alternatives": {},
+ "bare_months": {},
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 5,646.16"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0003",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-3EDBEC49B066CC2D is open: #77 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 30(3) to (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 20,984.70 to 126,282.38"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0004",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 220,895.89 to 429,468.67"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0002",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-460BE54D7ADDD874 is open: #97 (deferred, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 4,348.83"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-01-16",
+     "truth": "1976-01-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0008",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 5,706.62 to 185,892.71",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (lif) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-11-20",
+     "truth": "1976-11-20",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0006",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-764ED39F5A278102 is open: #112 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 9,741.92",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-08-07",
+     "truth": "1973-08-07",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0005",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 11,345.45"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0007",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-FFB931985A097455 is open: #72 (deferred, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 64,296.08",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-11-03",
+     "truth": "1972-11-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0021",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-2216F69446268E2E is open: #67 (refund, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 11,939.10",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-01-16",
+     "truth": "1974-01-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0009",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "date of birth 1976-09-09 does not match the record (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 31,227.87",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-09-09",
+     "truth": "1976-07-09",
+     "right": false,
+     "before": false,
+     "now": false
+    }
+   ]
+  },
+  {
+   "id": "0016",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 60,059.96"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-04-27",
+     "truth": "1974-04-27",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0018",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-B6E6CF4FFBEBD0E7 is open: #91 (deferred, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 25,530.26"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-01-15",
+     "truth": "1976-01-15",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0017",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 235,048.55 to 472,025.56"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-10-09",
+     "truth": "1974-10-09",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0015",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-4A04F13C3FEEB486 is open: #83 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 2,039.84 to 122,316.00",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0020",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 6,354.09"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0019",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-F316E4E54A4E9E86 is open: #66 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 4,123.87"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0022",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-017C570F3F19EF2B is open: #113 (deferred, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 203,566.50 to 421,374.00",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-07-08",
+     "truth": "1972-07-08",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0023",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-A185005447A2812D is open: #114 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 28,963.13",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-09-26",
+     "truth": "1975-09-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0025",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 64,571.66",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-05-25",
+     "truth": "1974-05-25",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0027",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 14,745.45",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-05-12",
+     "truth": "1973-05-12",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0028",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 114,240.07",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (lif) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-11-19",
+     "truth": "1976-11-19",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0026",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 49,871.08",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0024",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 892.57 to 16,620.53",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-04-27",
+     "truth": "1974-04-27",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0010",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-FB545C72F532FE57 is open: #84 (deferred, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 865.96 to 10,199.30",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0011",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 55,055.83",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0012",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-73B826FB4ECAEED1 is open: #86 (deferred, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 1,084.55 to 101,533.91",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-07-23",
+     "truth": "1973-07-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0014",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 1,846.91 to 46,673.39",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-02-27",
+     "truth": "1976-02-27",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0013",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 7,863.86",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-10-03",
+     "truth": "1975-10-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0035",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-FFB931985A097455 is open: #72 (deferred, in_review)",
+    "another election on the statement ST-FFB931985A097455 is open: #139 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 64,296.08"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-11-03",
+     "truth": "1972-11-03",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0036",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-5B0FC54382C8D1BB is open: #136 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 5,706.62 to 185,892.71",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-11-20",
+     "truth": "1976-11-20",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0033",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-E810059CD9603960 is open: #138 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 30(3) to (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 11,345.45"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-04-22",
+     "truth": "1975-04-22",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0029",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "surname 'None' does not match the record (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-A21A137F6432582A is open: #132 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 5,646.16",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-08-16",
+     "truth": "1976-08-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0034",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-764ED39F5A278102 is open: #112 (transfer, in_review)",
+    "another election on the statement ST-764ED39F5A278102 is open: #137 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 9,741.92"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-08-07",
+     "truth": "1973-08-07",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0032",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-AF9373FDC49B5FB9 is open: #134 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 220,895.89 to 429,468.67"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-08-02",
+     "truth": "1972-08-02",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0031",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-3EDBEC49B066CC2D is open: #77 (transfer, in_review)",
+    "another election on the statement ST-3EDBEC49B066CC2D is open: #133 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 20,984.70 to 126,282.38"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-10-10",
+     "truth": "1975-10-10",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0030",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-460BE54D7ADDD874 is open: #97 (deferred, in_review)",
+    "another election on the statement ST-460BE54D7ADDD874 is open: #135 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 4,348.83",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0037",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-3A09FF6714EDCAD3 is open: #141 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 31,227.87",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-07-09",
+     "truth": "1976-07-09",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0038",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-FB545C72F532FE57 is open: #84 (deferred, in_review)",
+    "another election on the statement ST-FB545C72F532FE57 is open: #155 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 30(3) to (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 865.96 to 10,199.30",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-11-06",
+     "truth": "1973-11-06",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0040",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-73B826FB4ECAEED1 is open: #86 (deferred, in_review)",
+    "another election on the statement ST-73B826FB4ECAEED1 is open: #157 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 1,084.55 to 101,533.91",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-07-23",
+     "truth": "1973-07-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0039",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-0499B80DF0C0B54E is open: #156 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 55,055.83",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0043",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-4A04F13C3FEEB486 is open: #83 (transfer, in_review)",
+    "another election on the statement ST-4A04F13C3FEEB486 is open: #145 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 2,039.84 to 122,316.00",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-04-06",
+     "truth": "1973-04-06",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0044",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-CF1157ED1EB6C39B is open: #142 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 60,059.96",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0045",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-3E58F1394F079334 is open: #144 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 235,048.55 to 472,025.56",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0041",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-C6C6892B822616C9 is open: #159 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 7,863.86",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0042",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-64BD53F2113667EC is open: #158 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 1,846.91 to 46,673.39",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-02-27",
+     "truth": "1976-02-27",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0060",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-AF9373FDC49B5FB9 is open: #134 (transfer, in_review)",
+    "another election on the statement ST-AF9373FDC49B5FB9 is open: #165 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 220,895.89 to 429,468.67",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-08-02",
+     "truth": "1972-08-02",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0059",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-3EDBEC49B066CC2D is open: #77 (transfer, in_review)",
+    "another election on the statement ST-3EDBEC49B066CC2D is open: #133 (transfer, in_review)",
+    "another election on the statement ST-3EDBEC49B066CC2D is open: #166 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 20,984.70 to 126,282.38",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-10-10",
+     "truth": "1975-10-10",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0056",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-00E2FFE2E471A540 is open: #152 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 114,240.07",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-11-19",
+     "truth": "1976-11-19",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0055",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-C926949385AE6954 is open: #151 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 14,745.45",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-05-12",
+     "truth": "1973-05-12",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0054",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-16ED169A87356FD3 is open: #153 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 49,871.08",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-09-23",
+     "truth": "1976-09-23",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0058",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-460BE54D7ADDD874 is open: #97 (deferred, in_review)",
+    "another election on the statement ST-460BE54D7ADDD874 is open: #135 (transfer, in_review)",
+    "another election on the statement ST-460BE54D7ADDD874 is open: #167 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 30(3) to (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 4,348.83",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-01-16",
+     "truth": "1976-01-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0053",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-03869E04D985D53D is open: #150 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 30(3) to (5)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 64,571.66",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-05-25",
+     "truth": "1974-05-25",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0057",
+   "kind": "transfer_no_acceptance",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-A21A137F6432582A is open: #132 (transfer, in_review)",
+    "another election on the statement ST-A21A137F6432582A is open: #163 (transfer, in_review)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 5,646.16",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1976-08-16",
+     "truth": "1976-08-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0052",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-BBF7AE3200ED5674 is open: #154 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 892.57 to 16,620.53",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (lira) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-04-27",
+     "truth": "1974-04-27",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0047",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-F316E4E54A4E9E86 is open: #66 (transfer, in_review)",
+    "another election on the statement ST-F316E4E54A4E9E86 is open: #147 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 4,123.87"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0046",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-B6E6CF4FFBEBD0E7 is open: #91 (deferred, in_review)",
+    "another election on the statement ST-B6E6CF4FFBEBD0E7 is open: #143 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 25,530.26"
+   ],
+   "dates": []
+  },
+  {
+   "id": "0050",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-017C570F3F19EF2B is open: #113 (deferred, in_review)",
+    "another election on the statement ST-017C570F3F19EF2B is open: #148 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 203,566.50 to 421,374.00"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1972-07-08",
+     "truth": "1972-07-08",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0049",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-2216F69446268E2E is open: #67 (refund, in_review)",
+    "another election on the statement ST-2216F69446268E2E is open: #140 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 11,939.10"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1974-01-16",
+     "truth": "1974-01-16",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0051",
+   "kind": "transfer_to_follow",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-A185005447A2812D is open: #114 (transfer, in_review)",
+    "another election on the statement ST-A185005447A2812D is open: #149 (transfer, in_review)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 28,963.13",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1975-09-26",
+     "truth": "1975-09-26",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0048",
+   "kind": "transfer",
+   "label": null,
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "another election on the statement ST-753642A893268D35 is open: #146 (transfer, in_review)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 6,354.09"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1973-10-07",
+     "truth": "1973-10-07",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  }
+ ]
+}

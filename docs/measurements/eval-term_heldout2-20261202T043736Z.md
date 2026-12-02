@@ -1,0 +1,54 @@
+# Measurement eval-term_heldout2-20261202T043736Z
+
+Split `term_heldout2`, 60 requests, 50 s. No reviewer acted during the run. Every number below is counted from this run's cases, `docs/measurements/eval-term_heldout2-20261202T043736Z.json`, and the cost ledger.
+
+Version 2.3: the desk's date check widened (calc.written).
+
+**Run trusted**: every reconciliation passed and no case was lost, failed or stalled.
+
+| Measure | Result |
+|---|---|
+| Straight-through (sent, no human touch) | 3/60 (5.0%) |
+| &nbsp; by email | 3/46 through, 43 to review, 0 missed, 0 lost, 0 failed |
+| &nbsp; by form | 0/14 through, 14 to review, 0 missed, 0 lost, 0 failed |
+| Sent to review | 57/60 (95.0%) |
+| of which the label says review was needed | 57/57 (100.0%) |
+| Clean by the label but sent to review | 0 |
+| Needed review by the label but went clean (missed) | 0 |
+| Clean but wrong (missed review, oracle referral, or amount differs) | 0/3 (0.0%) |
+| Failed / lost | 0 / 0 |
+| Amounts compared with the oracle (label's member and start date) | 3 |
+| &nbsp; match / differs / unverified | 3 / 0 / 0 |
+| ITR s. 8503(3)(c)(ii), desk: checked / passed / failed | 7 / 7 / 0 |
+| Act s. 72 at the four spread corners, desk: checked / passed / failed | 7 / 7 / 0; smallest margin 5348.7; rates of 2026-10 |
+| Legal checks that could not run | 0 |
+| Legal checks against the oracle (s. 8503; s. 72): pass/fail, dates, rates, money and values to the cent | 3 agree; 3 agree |
+| Termination requests: to review (plan 9.12) | 49/49 |
+| &nbsp; stated last day flagged exactly when the record does not confirm it | 48/49 |
+| &nbsp; transfer right as the label's rule says (s. 99, cutoff NRD - 10 years) | 48/49 |
+| &nbsp; valued (a range computed) / refund right / s. 8517 limit inside the range | 12 / 0 / 6 |
+| &nbsp; range vs the worked-example calculator (written by the desk's agent sessions: a regression, not the oracle) | 12 True |
+| &nbsp; s. 113 statement due (received + 60 days), desk = oracle, with `received` the day each request was sent (2026-12-01) | 48/49 compared (0 not compared) |
+| &nbsp; against the oracle (label's member and request, `received` = the day sent): transfer right, s. 113 due date; when in scope also service, P, U, rates month, both ends to the cent; past the cutoff (37 cases) also service, P, U, NRD and every start option's date, reduction and annual and monthly amounts to the cent (2061 options) | 48 agree, 1 disagree |
+| Mailbox reconciliation | ok: 96 messages, 96 mapped |
+| Queue reconciliation | ok: 90 in review, 90 waiting runs, strays [], orphans [] |
+| Stalled cases (no step for 10 min) | ok: [] |
+| Model calls (ok / all) | 46 / 46 |
+| Model cost | 0.003247 USD, 0.005411 USD per 100 cases |
+
+## Extraction error by field (errors / scored)
+
+| Field | Errors |
+|---|---|
+| request_type | 1/60 (1.7%) |
+| member_no | 0/60 (0.0%) |
+| surname | 0/60 (0.0%) |
+| date_of_birth | 2/60 (3.3%) |
+| requested_retirement_date | 0/7 (0.0%) |
+| termination_date | 0/56 (0.0%) |
+| has_spouse | 0/7 (0.0%) |
+| has_question | 0/7 (0.0%) |
+| language | 14/60 (23.3%) |
+
+## Cases that went the wrong way
+

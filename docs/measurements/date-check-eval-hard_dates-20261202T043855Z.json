@@ -1,0 +1,1888 @@
+{
+ "run": "eval-hard_dates-20261202T043855Z",
+ "split": "hard_dates",
+ "cases": 60,
+ "dates_read": 118,
+ "calc_sha256": "d7946328792e3413b2326bad9990adbf3beef5e30e9a7f499c2f9141315853eb",
+ "flagged": {
+  "before": 96,
+  "now": 8
+ },
+ "read_right_flagged": {
+  "before": 92,
+  "now": 1
+ },
+ "read_wrong_accepted": {
+  "before": 8,
+  "now": 5
+ },
+ "changed_flag": 94,
+ "label_clean": 40,
+ "clean_routed_clean": {
+  "before": 1,
+  "now": 37
+ },
+ "label_review_routed_clean": {
+  "before": [],
+  "now": []
+ },
+ "now_differs_from_recorded": [],
+ "other_start_dates": {
+  "0003": [
+   "2027-10-01"
+  ],
+  "0020": [
+   "2027-01-08"
+  ],
+  "0022": [
+   "2027-10-01"
+  ],
+  "0014": [
+   "2027-11-01"
+  ]
+ },
+ "alternatives": {},
+ "bare_months": {},
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "hard_mid_month",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "retirement date 2027-10-11 is not the first of a month (plan 8.2)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-10-11",
+     "truth": "2027-10-11",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1966-11-11",
+     "truth": "1966-11-11",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0007",
+   "kind": "slash_unglossed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "retirement date 2027-01-12 is not the first of a month (plan 8.2)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-12",
+     "truth": "2027-12-01",
+     "right": false,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1966-03-04",
+     "truth": "1966-03-04",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0003",
+   "kind": "slash_glossed",
+   "label": "clean",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [
+    "2027-10-01"
+   ],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "retirement date 2027-01-10 is not the first of a month (plan 8.2)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-10",
+     "truth": "2027-10-01",
+     "right": false,
+     "before": true,
+     "now": false
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1971-04-16",
+     "truth": "1971-04-16",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0004",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-05-01",
+     "truth": "2027-05-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-09-18",
+     "truth": "1964-09-18",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0006",
+   "kind": "relative_date",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "retirement date 2026-01-01 is not after the request date 2026-12-01",
+    "Supplemental Pension Plans Act s. 72 check could not run (Unavailable: no published bond yields for 2025-12 or earlier)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2026-01-01",
+     "truth": null,
+     "right": false,
+     "before": false,
+     "now": false
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-10-24",
+     "truth": "1964-10-24",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0002",
+   "kind": "slash_unglossed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "retirement date 2027-01-06 is not the first of a month (plan 8.2)",
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-06",
+     "truth": "2027-06-01",
+     "right": false,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1972-02-13",
+     "truth": "1972-02-13",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0005",
+   "kind": "relative_date",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2024-?",
+     "truth": null,
+     "right": false,
+     "before": false,
+     "now": false
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-04-09",
+     "truth": "1962-04-09",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0008",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-03-01",
+     "truth": "2027-03-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-01-19",
+     "truth": "1967-01-19",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0021",
+   "kind": "hard_wrong_dob",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "date of birth 1971-12-14 does not match the record (plan 8.3)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-02-01",
+     "truth": "2027-02-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1971-12-14",
+     "truth": "1971-12-14",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0018",
+   "kind": "hard_mid_month",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "retirement date 2027-05-04 is not the first of a month (plan 8.2)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-05-04",
+     "truth": "2027-05-04",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1970-10-04",
+     "truth": "1970-10-04",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0020",
+   "kind": "slash_unglossed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [
+    "2027-01-08"
+   ],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-08-01",
+     "truth": "2027-08-01",
+     "right": true,
+     "before": false,
+     "now": false
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-09-25",
+     "truth": "1967-09-25",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0015",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-06-01",
+     "truth": "2027-06-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-07-16",
+     "truth": "1962-07-16",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0019",
+   "kind": "slash_unglossed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "retirement date 2027-01-02 is not the first of a month (plan 8.2)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-02",
+     "truth": "2027-02-01",
+     "right": false,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-04-20",
+     "truth": "1962-04-20",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0016",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-01",
+     "truth": "2027-01-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-11-26",
+     "truth": "1964-11-26",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0017",
+   "kind": "hard_month_only",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-12-01",
+     "truth": "2027-12-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1965-05-01",
+     "truth": "1965-05-01",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0023",
+   "kind": "slash_glossed",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-06-01",
+     "truth": "2027-06-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1971-07-24",
+     "truth": "1971-07-24",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0025",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-05-01",
+     "truth": "2027-05-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-09-12",
+     "truth": "1964-09-12",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0022",
+   "kind": "slash_glossed",
+   "label": "clean",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [
+    "2027-10-01"
+   ],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "date of birth 1967-03-19 does not match the record (plan 8.3)",
+    "retirement date 2027-01-10 is not the first of a month (plan 8.2)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-10",
+     "truth": "2027-10-01",
+     "right": false,
+     "before": true,
+     "now": false
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-03-19",
+     "truth": "1967-03-09",
+     "right": false,
+     "before": false,
+     "now": false
+    }
+   ]
+  },
+  {
+   "id": "0027",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-02-01",
+     "truth": "2027-02-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-06-05",
+     "truth": "1967-06-05",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0024",
+   "kind": "slash_unglossed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "retirement date 2027-01-05 is not the first of a month (plan 8.2)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-05",
+     "truth": "2027-05-01",
+     "right": false,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-12-08",
+     "truth": "1967-12-08",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0034",
+   "kind": "slash_glossed",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-04-01",
+     "truth": "2027-04-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1970-11-21",
+     "truth": "1970-11-21",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0026",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-02-01",
+     "truth": "2027-02-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1971-08-24",
+     "truth": "1971-08-24",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0028",
+   "kind": "hard_wrong_dob",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "date of birth 1971-04-19 does not match the record (plan 8.3)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-09-01",
+     "truth": "2027-09-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1971-04-19",
+     "truth": "1971-04-19",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0013",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-02-01",
+     "truth": "2027-02-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1968-10-10",
+     "truth": "1968-10-10",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0009",
+   "kind": "hard_mid_month",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "retirement date 2027-08-27 is not the first of a month (plan 8.2)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-08-27",
+     "truth": "2027-08-27",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1966-06-25",
+     "truth": "1966-06-25",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0012",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-01",
+     "truth": "2027-01-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1971-02-12",
+     "truth": "1971-02-12",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0014",
+   "kind": "slash_glossed",
+   "label": "clean",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [
+    "2027-11-01"
+   ],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "retirement date 2027-01-11 is not the first of a month (plan 8.2)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-11",
+     "truth": "2027-11-01",
+     "right": false,
+     "before": true,
+     "now": false
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1971-03-19",
+     "truth": "1971-03-19",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0010",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-06-01",
+     "truth": "2027-06-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1963-04-21",
+     "truth": "1963-04-21",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0011",
+   "kind": "hard_month_only",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-08-01",
+     "truth": "2027-08-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-07-18",
+     "truth": "1962-07-18",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0035",
+   "kind": "hard_wrong_dob",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "date of birth 1964-09-17 does not match the record (plan 8.3)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-08-01",
+     "truth": "2027-08-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-09-17",
+     "truth": "1964-09-17",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0036",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-03-01",
+     "truth": "2027-03-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-04-11",
+     "truth": "1962-04-11",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0032",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-01",
+     "truth": "2027-01-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-04-02",
+     "truth": "1964-04-02",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0030",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-10-01",
+     "truth": "2027-10-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1971-02-18",
+     "truth": "1971-02-18",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0031",
+   "kind": "hard_month_only",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-08-01",
+     "truth": "2027-08-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-11-04",
+     "truth": "1969-11-04",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0029",
+   "kind": "hard_wrong_dob",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "date of birth 1968-07-05 does not match the record (plan 8.3)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-05-01",
+     "truth": "2027-05-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1968-07-05",
+     "truth": "1968-07-05",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0033",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-03-01",
+     "truth": "2027-03-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1967-09-16",
+     "truth": "1967-09-16",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0037",
+   "kind": "relative_date",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1967-10-12",
+     "truth": "1967-10-12",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0038",
+   "kind": "hard_mid_month",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "retirement date 2027-08-24 is not the first of a month (plan 8.2)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-08-24",
+     "truth": "2027-08-24",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1964-06-27",
+     "truth": "1964-06-27",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0041",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-02-01",
+     "truth": "2027-02-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-08-07",
+     "truth": "1969-08-07",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0042",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-11-01",
+     "truth": "2027-11-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1963-10-25",
+     "truth": "1963-10-25",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0043",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-11-01",
+     "truth": "2027-11-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1963-03-17",
+     "truth": "1963-03-17",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0044",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-09-01",
+     "truth": "2027-09-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1966-02-11",
+     "truth": "1966-02-11",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0039",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-04-01",
+     "truth": "2027-04-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-04-15",
+     "truth": "1962-04-15",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0046",
+   "kind": "slash_glossed",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-10-01",
+     "truth": "2027-10-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1972-01-22",
+     "truth": "1972-01-22",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0040",
+   "kind": "hard_wrong_dob",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "date of birth 1970-09-09 does not match the record (plan 8.3)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-03-01",
+     "truth": "2027-03-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1970-09-09",
+     "truth": "1970-09-09",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0059",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-02-01",
+     "truth": "2027-02-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1963-07-21",
+     "truth": "1963-07-21",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0060",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-09-01",
+     "truth": "2027-09-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-11-18",
+     "truth": "1969-11-18",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0055",
+   "kind": "hard_month_only",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-01",
+     "truth": "2027-01-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1970-12-11",
+     "truth": "1970-12-11",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0053",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-05-01",
+     "truth": "2027-05-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1963-03-19",
+     "truth": "1963-03-19",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0054",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-04-01",
+     "truth": "2027-04-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-05-21",
+     "truth": "1962-05-21",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0056",
+   "kind": "relative_date",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "dates": [
+    {
+     "field": "date_of_birth",
+     "read": "1962-11-27",
+     "truth": "1962-11-27",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0058",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-02-01",
+     "truth": "2027-02-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1965-06-23",
+     "truth": "1965-06-23",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0049",
+   "kind": "slash_unglossed",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "date of birth 1968-05-11 does not match the record (plan 8.3)",
+    "retirement date 2027-01-11 is not the first of a month (plan 8.2)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-11",
+     "truth": "2027-11-01",
+     "right": false,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1968-05-11",
+     "truth": "1968-05-10",
+     "right": false,
+     "before": false,
+     "now": false
+    }
+   ]
+  },
+  {
+   "id": "0057",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-03-01",
+     "truth": "2027-03-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1962-04-24",
+     "truth": "1962-04-24",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0052",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-01-01",
+     "truth": "2027-01-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1969-01-09",
+     "truth": "1969-01-09",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0048",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-09-01",
+     "truth": "2027-09-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1965-07-08",
+     "truth": "1965-07-08",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0050",
+   "kind": "hard_month_only",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-04-01",
+     "truth": "2027-04-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1963-01-11",
+     "truth": "1963-01-11",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0047",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "clean",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-08-01",
+     "truth": "2027-08-01",
+     "right": true,
+     "before": true,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1968-06-01",
+     "truth": "1968-06-01",
+     "right": true,
+     "before": true,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0045",
+   "kind": "hard_mid_month",
+   "label": "review",
+   "recorded": "review",
+   "before": "review",
+   "now": "review",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [
+    "retirement date 2027-03-23 is not the first of a month (plan 8.2)"
+   ],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-03-23",
+     "truth": "2027-03-23",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1971-07-18",
+     "truth": "1971-07-18",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  },
+  {
+   "id": "0051",
+   "kind": "hard_clean",
+   "label": "clean",
+   "recorded": "clean",
+   "before": "review",
+   "now": "clean",
+   "other_start_dates": [],
+   "alternatives": [],
+   "bare_months": [],
+   "other_reasons": [],
+   "dates": [
+    {
+     "field": "requested_retirement_date",
+     "read": "2027-09-01",
+     "truth": "2027-09-01",
+     "right": true,
+     "before": false,
+     "now": true
+    },
+    {
+     "field": "date_of_birth",
+     "read": "1970-11-03",
+     "truth": "1970-11-03",
+     "right": true,
+     "before": false,
+     "now": true
+    }
+   ]
+  }
+ ]
+}

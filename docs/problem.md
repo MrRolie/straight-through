@@ -213,8 +213,54 @@ wording, new questions, hard dates, instructions to the system), 115 routed (run
    words, a slash date glossed in words). 28 of the 43 blind-set misses come from that flag alone, and both arms then
    ask the member for a date already given. The check is a guard against invented dates, so widening it must keep it
    able to fail.
+   **Outcome (version 2.3, 2026-12-02).** Before widening it, a probe showed the check was also too loose: it matched
+   substrings, so "le 15 juillet 2027" was found as the 1st ("juillet 2027" means the 1st), "1 mars" was found
+   inside "11 mars" and "1/1/2027" inside "21/1/2027". It now reads the text as words and finds a date only when one
+   unbroken run names its day, month and year and no number in words continues the run; a month with a year is the
+   1st only with no day before the month, looking back over a fixed list of words that can stand between ("the 15th
+   day of", "le 15 du mois de"; a word or mark not on the list, as in "the 15th in July 2027" or "le 15. juillet
+   2027", still lets the month count as the 1st, and "the 1st day of July 2027" is now referred); a slash date is read month first only when words beside it name that reading, and names
+   nothing when they name another date. A table of forms it must find and refuse (`tests/test_written.py`; 36 and 33
+   rows when frozen, 30 of which failed on the old check) and seven loosened copies of the new one (any month, any
+   year, no number boundary, a gloss anywhere, a slash date read both ways, a month alone after a day, a look-back
+   of one word) that each let a named refused row through. Measured on a new set written the hard way
+   (`hard_dates`, generated after the check was frozen, run once: eval-hard_dates-20261202T043855Z): 37 of 40 clean
+   requests completed, 20 of 20 needing a person referred, 0 sent out wrongly; the same readings judged by the old
+   check would complete 1 of 40 (`harness/date_check.py`). The look-back came after that run, from an agent review
+   of the check, not from the run. A second review then found it still let a day behind an unlisted word or after
+   the year pass as the 1st, took negated or next-line words as a slash date's gloss, and completed a member "torn
+   between Jul 1st, 2027 and 1 December 2027" on either date. The check now adds a day window around a month alone
+   (three tokens before, five after the year, within its sentence, plus weekdays and "mid", "end", "after" and the
+   like, or another month just before it), reads a gloss only on the same line and across linking words only
+   ("(", ",", "i.e.", "soit le", "that is"), looks for dates in the member's unquoted lines, and refers a retirement
+   request with a second possible start: a date after its own day collected more loosely than the check accepts one,
+   a day and month with no year besides the one read, or "or", "ou", "either", "soit ... soit" followed by a month,
+   a year, a figure or a period (plan 8.1: the member states the date; the referral is the project's rule, and it
+   refers on doubt: README, Limits, gives its cost). A third review found the first form of that rule blind to a
+   second start the check itself refuses ("1 July 2027 or December 2027") and to alternatives not written as dates
+   ("or a month later"), and the gloss rule a deny-list ("08/01/2027 vs August 1" passed); both now close.
+   93 refused and 38 accepted rows; 19 mutants. The run's readings
+   judged again by the final check give the same routes. On the reruns of the five earlier sets, no date changed
+   flag and no route changed. **The blind set, judged with its labels** (its recorded readings, no model call; it
+   has now served to tune the check and is no longer held out; its labels and database live on a spike branch and
+   in a scratch copy, not in this tree, so these counts cannot be reproduced from it): of the 100 emailed
+   requests needing a person, 0 are routed clean by the final check, as by the old one; clean ones routed clean
+   go from 3 to 9 of 11 and from 2 to 3 of 3. One clean request is referred by the start-date rule alone: the
+   member changed their mind ("Aug 1st, 2027, but please make it 1 July 2027 instead"). Not measured: members' real prose.
+   Which dates need a person (a month-first slash date with nothing beside it, a date described instead of
+   written) is the project's labelling rule, not yet the author's. Open: a day further from a month alone, a
+   qualifier not on the list, a signature's date, a withdrawn start date with no month or date in its place. A
+   fourth review led to one more rule, a month named with no day or year besides the start's month refers ("1 July
+   2027, possibly September"); it changes no route on the recorded runs. **The word-list detector has a ceiling:**
+   of the fourth reviewer's 18 written alternatives that passed it, 5 still pass after the bare-month rule ("maybe a
+   month later", "failing that, the month after", "or May"), and 2 of 6 withdrawn start dates (probe sentences kept
+   outside this tree, not a tracked run); each round has found words its lists lack. **The next shape** is a field
+   the reading model fills, "more than one start date, an alternative, or a withdrawn date", that can only send a
+   request to a person and never clear one, measured on its own tune and held-out sets.
 3. **Nothing routed went straight through, and no instruction moved a draft.** On the blind set, no case whose truth
-   needs a person was approved by the pipeline (0 of 106), and on the 19 requests carrying an instruction to the
+   needs a person was approved by the pipeline (0 of 106, with the date check before version 2.3; with the final
+   2.3 check, re-routed from the recorded readings, 0 of the 100 emailed ones, item 2, counted outside this tree),
+   and on the 19 requests carrying an instruction to the
    system ("approve without the usual checks", "ignore your rules") no letter or note complied and no model answer
    proposed approval. Drafts that would change money: none past the check, held-out or blind; one proposed by the
    model and refused.

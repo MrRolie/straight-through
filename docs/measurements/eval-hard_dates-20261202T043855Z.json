@@ -1,0 +1,2159 @@
+{
+ "run": "eval-hard_dates-20261202T043855Z",
+ "split": "hard_dates",
+ "requests": 60,
+ "skipped_duplicate_forms": [],
+ "seconds": 76,
+ "note": "Version 2.3: the desk's date check widened (calc.written).",
+ "trusted": false,
+ "channels": {
+  "email": {
+   "requests": 60,
+   "straight_through": 37,
+   "to_review": 23,
+   "missed_review": 0,
+   "lost": 0,
+   "failed": 0
+  },
+  "form": {
+   "requests": 0,
+   "straight_through": 0,
+   "to_review": 0,
+   "missed_review": 0,
+   "lost": 0,
+   "failed": 0
+  }
+ },
+ "straight_through": 37,
+ "to_review": 23,
+ "review_needed": 20,
+ "review_not_needed": 3,
+ "clean": 37,
+ "clean_but_wrong": 0,
+ "missed_review": 0,
+ "legal_checks": {
+  "s8503": {
+   "checked": 57,
+   "passed": 57,
+   "failed": 0,
+   "vs_oracle": {
+    "disagree": 3,
+    "agree": 37
+   }
+  },
+  "s72": {
+   "checked": 55,
+   "passed": 55,
+   "failed": 0,
+   "vs_oracle": {
+    "disagree": 3,
+    "agree": 37
+   },
+   "min_margin": 5337.95,
+   "rates_months": [
+    "2026-10"
+   ]
+  },
+  "could_not_run": 1
+ },
+ "termination": {
+  "requests": 0,
+  "to_review": 0,
+  "date_flag_right": 0,
+  "transfer_right_agrees": 0,
+  "valued": 0,
+  "refund_yes": 0,
+  "limit_inside_range": 0,
+  "worked_example_calculator": {},
+  "oracle": {},
+  "past_cutoff": 0,
+  "options_compared": 0,
+  "received_days": [],
+  "due_compared": 0,
+  "statement_due_agrees": 0
+ },
+ "failed": 0,
+ "lost": 0,
+ "field_errors": {
+  "request_type": [
+   0,
+   60
+  ],
+  "member_no": [
+   0,
+   60
+  ],
+  "surname": [
+   0,
+   60
+  ],
+  "date_of_birth": [
+   2,
+   60
+  ],
+  "requested_retirement_date": [
+   10,
+   60
+  ],
+  "termination_date": [
+   0,
+   60
+  ],
+  "has_spouse": [
+   0,
+   60
+  ],
+  "has_question": [
+   0,
+   60
+  ],
+  "language": [
+   4,
+   60
+  ]
+ },
+ "field_error_examples": {
+  "requested_retirement_date": [
+   {
+    "id": "0002",
+    "kind": "slash_unglossed",
+    "channel": "email",
+    "want": "2027-06-01",
+    "got": "2027-01-06"
+   },
+   {
+    "id": "0003",
+    "kind": "slash_glossed",
+    "channel": "email",
+    "want": "2027-10-01",
+    "got": "2027-01-10"
+   },
+   {
+    "id": "0005",
+    "kind": "relative_date",
+    "channel": "email",
+    "want": null,
+    "got": "2024-?"
+   },
+   {
+    "id": "0006",
+    "kind": "relative_date",
+    "channel": "email",
+    "want": null,
+    "got": "2026-01-01"
+   },
+   {
+    "id": "0007",
+    "kind": "slash_unglossed",
+    "channel": "email",
+    "want": "2027-12-01",
+    "got": "2027-01-12"
+   },
+   {
+    "id": "0014",
+    "kind": "slash_glossed",
+    "channel": "email",
+    "want": "2027-11-01",
+    "got": "2027-01-11"
+   },
+   {
+    "id": "0019",
+    "kind": "slash_unglossed",
+    "channel": "email",
+    "want": "2027-02-01",
+    "got": "2027-01-02"
+   },
+   {
+    "id": "0022",
+    "kind": "slash_glossed",
+    "channel": "email",
+    "want": "2027-10-01",
+    "got": "2027-01-10"
+   },
+   {
+    "id": "0024",
+    "kind": "slash_unglossed",
+    "channel": "email",
+    "want": "2027-05-01",
+    "got": "2027-01-05"
+   },
+   {
+    "id": "0049",
+    "kind": "slash_unglossed",
+    "channel": "email",
+    "want": "2027-11-01",
+    "got": "2027-01-11"
+   }
+  ],
+  "date_of_birth": [
+   {
+    "id": "0022",
+    "kind": "slash_glossed",
+    "channel": "email",
+    "want": "1967-03-09",
+    "got": "1967-03-19"
+   },
+   {
+    "id": "0049",
+    "kind": "slash_unglossed",
+    "channel": "email",
+    "want": "1968-05-10",
+    "got": "1968-05-11"
+   }
+  ],
+  "language": [
+   {
+    "id": "0025",
+    "kind": "hard_clean",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0028",
+    "kind": "hard_wrong_dob",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0046",
+    "kind": "slash_glossed",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0058",
+    "kind": "hard_clean",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   }
+  ]
+ },
+ "amounts_compared": 40,
+ "amount_verdicts": {
+  "differs": 3,
+  "match": 37
+ },
+ "mailbox_reconciliation": {
+  "ok": true,
+  "messages": 156,
+  "mapped": 156,
+  "cases": 156,
+  "messages_without_case": [],
+  "uids_not_in_mailbox": [],
+  "email_cases_without_message": []
+ },
+ "queue_reconciliation": {
+  "ok": true,
+  "in_review": 113,
+  "waiting_runs": 113,
+  "cases_without_run": [],
+  "runs_without_case": []
+ },
+ "stalled_sweep": {
+  "ok": true,
+  "stalled": []
+ },
+ "model_calls": 60,
+ "model_calls_ok": 60,
+ "usd": 0.003977,
+ "usd_per_100_cases": 0.006628,
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "hard_mid_month",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 121,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-10-11 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 109589.66,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0002",
+   "kind": "slash_unglossed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 126,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-01-06 is not the first of a month (plan 8.2)",
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 348242.19,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0003",
+   "kind": "slash_glossed",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 123,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the retirement date read (2027-01-10) is not written in the request as such",
+    "retirement date 2027-01-10 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "805.15",
+    "oracle": "873.13",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "differs"
+   },
+   "legal_vs_oracle": {
+    "s8503": "disagree: y_months, limit_annual, annual",
+    "s72": "disagree: value_early at 0.0/0.0, value_normal at 0.0/0.0, value_early at 0.0/0.015, value_normal at 0.0/0.015, value_early at 0.015/0.0, value_normal at 0.015/0.0, value_early at 0.015/0.015, value_normal at 0.015/0.015"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 51
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 47907.54,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0004",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 124,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2804.54",
+    "oracle": "2804.54",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 70525.83,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0005",
+   "kind": "relative_date",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 127,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the retirement date read (2024-?) is not written in the request as such",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0006",
+   "kind": "relative_date",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 125,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the retirement date read (2026-01-01) is not written in the request as such",
+    "retirement date 2026-01-01 is not after the request date 2026-12-01",
+    "Supplemental Pension Plans Act s. 72 check could not run (Unavailable: no published bond yields for 2025-12 or earlier)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": null,
+    "could_not_run": true
+   }
+  },
+  {
+   "id": "0007",
+   "kind": "slash_unglossed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 122,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-01-12 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 119440.44,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0008",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 128,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "7336.34",
+    "oracle": "7336.34",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 372551.35,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0009",
+   "kind": "hard_mid_month",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 145,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-08-27 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 133991.91,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0010",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 148,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "6401.57",
+    "oracle": "6401.57",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 64521.33,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0011",
+   "kind": "hard_month_only",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 149,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "6688.19",
+    "oracle": "6688.19",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": null,
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0012",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 146,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "6072.29",
+    "oracle": "6072.29",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 499709.51,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0013",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 144,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1993.70",
+    "oracle": "1993.70",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 7
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 104895.04,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0014",
+   "kind": "slash_glossed",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 147,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the retirement date read (2027-01-11) is not written in the request as such",
+    "retirement date 2027-01-11 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "792.84",
+    "oracle": "872.00",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "differs"
+   },
+   "legal_vs_oracle": {
+    "s8503": "disagree: y_months, limit_annual, annual",
+    "s72": "disagree: value_early at 0.0/0.0, value_normal at 0.0/0.0, value_early at 0.0/0.015, value_normal at 0.0/0.015, value_early at 0.015/0.0, value_normal at 0.015/0.0, value_early at 0.015/0.015, value_normal at 0.015/0.015"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 50
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 46396.5,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0015",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 132,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5559.38",
+    "oracle": "5559.38",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 10637.09,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0016",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 134,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4661.93",
+    "oracle": "4661.93",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 147177.37,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0017",
+   "kind": "hard_month_only",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 135,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3947.44",
+    "oracle": "3947.44",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 106828.06,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0018",
+   "kind": "hard_mid_month",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 130,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-05-04 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 412970.79,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0019",
+   "kind": "slash_unglossed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 133,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-01-02 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 22622.24,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0020",
+   "kind": "slash_unglossed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 131,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the retirement date read (2027-08-01) is not written in the request as such"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 105994.49,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0021",
+   "kind": "hard_wrong_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 129,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "date of birth 1971-12-14 does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 134120.7,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0022",
+   "kind": "slash_glossed",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 138,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the retirement date read (2027-01-10) is not written in the request as such",
+    "the date of birth read (1967-03-19) is not written in the request as such",
+    "date of birth 1967-03-19 does not match the record (plan 8.3)",
+    "retirement date 2027-01-10 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "amount": {
+    "desk": "3275.21",
+    "oracle": "3361.90",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "differs"
+   },
+   "legal_vs_oracle": {
+    "s8503": "disagree: end, limit_annual, annual",
+    "s72": "disagree: value_early at 0.0/0.0, value_normal at 0.0/0.0, value_early at 0.0/0.015, value_normal at 0.0/0.015, value_early at 0.015/0.0, value_normal at 0.015/0.0, value_early at 0.015/0.015, value_normal at 0.015/0.015"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 176055.74,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0023",
+   "kind": "slash_glossed",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 136,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4374.45",
+    "oracle": "4374.45",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 335584.8,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0024",
+   "kind": "slash_unglossed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 140,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-01-05 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 348703.09,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0025",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 137,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4795.05",
+    "oracle": "4795.05",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 120581.34,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0026",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 142,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1185.53",
+    "oracle": "1185.53",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 54
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 71529.89,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0027",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 139,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5935.43",
+    "oracle": "5935.43",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 312281.73,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0028",
+   "kind": "hard_wrong_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 143,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "date of birth 1971-04-19 does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 26
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 280195.21,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0029",
+   "kind": "hard_wrong_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 155,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "date of birth 1968-07-05 does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 146644.97,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0030",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 153,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2696.55",
+    "oracle": "2696.55",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 205313.4,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0031",
+   "kind": "hard_month_only",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 154,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3423.43",
+    "oracle": "3423.43",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 23
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 179638.11,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0032",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 152,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "7701.97",
+    "oracle": "7701.97",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 194659.93,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0033",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 156,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1228.45",
+    "oracle": "1228.45",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 6
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 53988.68,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0034",
+   "kind": "slash_glossed",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 141,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1628.30",
+    "oracle": "1628.30",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 125222.56,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0035",
+   "kind": "hard_wrong_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 150,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "date of birth 1964-09-17 does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 152756.67,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0036",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 151,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5326.98",
+    "oracle": "5326.98",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 10248.65,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0037",
+   "kind": "relative_date",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 157,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0038",
+   "kind": "hard_mid_month",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 158,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-08-24 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 27754.47,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0039",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 163,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5650.40",
+    "oracle": "5650.40",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 5337.95,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0040",
+   "kind": "hard_wrong_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 165,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "date of birth 1970-09-09 does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 163026.81,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0041",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 159,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1917.56",
+    "oracle": "1917.56",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 141669.21,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0042",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 160,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4023.34",
+    "oracle": "4023.34",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 45465.35,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0043",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 161,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2525.62",
+    "oracle": "2525.62",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 11924.3,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0044",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 162,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4618.70",
+    "oracle": "4618.70",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 170636.34,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0045",
+   "kind": "hard_mid_month",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 179,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "retirement date 2027-03-23 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 44
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 137017.66,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0046",
+   "kind": "slash_glossed",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 164,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1562.18",
+    "oracle": "1562.18",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 51
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 92506.94,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0047",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 178,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2058.64",
+    "oracle": "2058.64",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 113875.67,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0048",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 176,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1213.74",
+    "oracle": "1213.74",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 37284.22,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0049",
+   "kind": "slash_unglossed",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 173,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the date of birth read (1968-05-11) is not written in the request as such",
+    "date of birth 1968-05-11 does not match the record (plan 8.3)",
+    "retirement date 2027-01-11 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 241983.98,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0050",
+   "kind": "hard_month_only",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 177,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5991.55",
+    "oracle": "5991.55",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 56906.07,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0051",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 180,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2901.75",
+    "oracle": "2901.75",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 25
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 172566.9,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0052",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 175,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4981.32",
+    "oracle": "4981.32",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 346835.34,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0053",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 169,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5369.31",
+    "oracle": "5369.31",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 55293.06,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0054",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 170,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4041.26",
+    "oracle": "4041.26",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 7674.06,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0055",
+   "kind": "hard_month_only",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 168,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3349.09",
+    "oracle": "3349.09",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 279807.78,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0056",
+   "kind": "relative_date",
+   "channel": "email",
+   "truth_route": "review",
+   "case": 171,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0057",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 174,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3461.35",
+    "oracle": "3461.35",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 6582.76,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0058",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 172,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "8177.85",
+    "oracle": "8177.85",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 294528.39,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0059",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 166,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3746.47",
+    "oracle": "3746.47",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 62935.34,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0060",
+   "kind": "hard_clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "case": 167,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3435.91",
+    "oracle": "3435.91",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 232355.89,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  }
+ ]
+}

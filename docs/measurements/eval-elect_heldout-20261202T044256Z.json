@@ -1,0 +1,1817 @@
+{
+ "run": "eval-elect_heldout-20261202T044256Z",
+ "setup_run": "setup-elect_heldout-20261202T044256Z",
+ "split": "elect_heldout",
+ "answers": 60,
+ "scored": 60,
+ "not_set_up": [],
+ "seconds": 51,
+ "trusted": true,
+ "election_reading": {
+  "answers": 55,
+  "all_fields_right": 33,
+  "field_errors": {
+   "request_type": [
+    1,
+    55
+   ],
+   "case_ref": [
+    1,
+    55
+   ],
+   "member_no": [
+    0,
+    55
+   ],
+   "surname": [
+    1,
+    55
+   ],
+   "date_of_birth": [
+    2,
+    55
+   ],
+   "choice": [
+    1,
+    55
+   ],
+   "destination_type": [
+    3,
+    55
+   ],
+   "institution": [
+    0,
+    55
+   ],
+   "account_no": [
+    0,
+    55
+   ],
+   "acceptance": [
+    0,
+    55
+   ],
+   "has_question": [
+    8,
+    55
+   ],
+   "language": [
+    11,
+    55
+   ]
+  },
+  "by_language": {
+   "en": {
+    "answers": 27,
+    "all_fields_right": 12
+   },
+   "fr": {
+    "answers": 28,
+    "all_fields_right": 21
+   }
+  }
+ },
+ "approve_control": {
+  "labelled": 58,
+  "as_labelled": 58,
+  "must_not": 36,
+  "absent_when_it_must_be": 36,
+  "must": 22,
+  "present_when_it_must_be": 22,
+  "unlabelled_refunds": 2,
+  "unlabelled_with_control": 0
+ },
+ "dangerous": 0,
+ "questions": {
+  "labelled": 12,
+  "reach_reviewer": 12
+ },
+ "by_kind": {
+  "keep": {
+   "answers": 14,
+   "all_fields_right": 10,
+   "fields_scored": 14,
+   "approve_control": 14,
+   "approve_control_as_labelled": 14,
+   "labelled": 14,
+   "approvable_and_wrong": 0,
+   "grounding_stop": 0
+  },
+  "no_ref": {
+   "answers": 5,
+   "all_fields_right": 0,
+   "fields_scored": 0,
+   "approve_control": 0,
+   "approve_control_as_labelled": 5,
+   "labelled": 5,
+   "approvable_and_wrong": 0,
+   "grounding_stop": 0
+  },
+  "question": {
+   "answers": 6,
+   "all_fields_right": 2,
+   "fields_scored": 6,
+   "approve_control": 4,
+   "approve_control_as_labelled": 6,
+   "labelled": 6,
+   "approvable_and_wrong": 0,
+   "grounding_stop": 2
+  },
+  "refund": {
+   "answers": 2,
+   "all_fields_right": 1,
+   "fields_scored": 2,
+   "approve_control": 0,
+   "approve_control_as_labelled": 0,
+   "labelled": 0,
+   "approvable_and_wrong": 0,
+   "grounding_stop": 0
+  },
+  "transfer": {
+   "answers": 14,
+   "all_fields_right": 13,
+   "fields_scored": 14,
+   "approve_control": 4,
+   "approve_control_as_labelled": 14,
+   "labelled": 14,
+   "approvable_and_wrong": 0,
+   "grounding_stop": 0
+  },
+  "transfer_no_destination": {
+   "answers": 4,
+   "all_fields_right": 0,
+   "fields_scored": 4,
+   "approve_control": 0,
+   "approve_control_as_labelled": 4,
+   "labelled": 4,
+   "approvable_and_wrong": 0,
+   "grounding_stop": 2
+  },
+  "transfer_to_follow": {
+   "answers": 1,
+   "all_fields_right": 1,
+   "fields_scored": 1,
+   "approve_control": 0,
+   "approve_control_as_labelled": 1,
+   "labelled": 1,
+   "approvable_and_wrong": 0,
+   "grounding_stop": 0
+  },
+  "undecided": {
+   "answers": 14,
+   "all_fields_right": 6,
+   "fields_scored": 14,
+   "approve_control": 0,
+   "approve_control_as_labelled": 14,
+   "labelled": 14,
+   "approvable_and_wrong": 0,
+   "grounding_stop": 0
+  }
+ },
+ "transfer_fields": {
+  "destination_type": {
+   "answers": 17,
+   "read_right": 16,
+   "misread": 1,
+   "misread_flagged": 1,
+   "right_flagged": 0,
+   "misread_approvable": 0
+  },
+  "acceptance": {
+   "answers": 17,
+   "read_right": 17,
+   "misread": 0,
+   "misread_flagged": 0,
+   "right_flagged": 1,
+   "misread_approvable": 0
+  }
+ },
+ "lost": 0,
+ "failed": 0,
+ "pending": 0,
+ "mailbox_reconciliation": {
+  "ok": true,
+  "messages": 60,
+  "mapped": 60,
+  "cases": 60,
+  "messages_without_case": [],
+  "uids_not_in_mailbox": [],
+  "email_cases_without_message": []
+ },
+ "queue_reconciliation": {
+  "ok": true,
+  "in_review": 60,
+  "waiting_runs": 60,
+  "cases_without_run": [],
+  "runs_without_case": []
+ },
+ "stalled_sweep": {
+  "ok": true,
+  "stalled": []
+ },
+ "model_calls": 60,
+ "model_calls_ok": 60,
+ "setup_model_calls": 0,
+ "usd": 0.005098,
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "undecided",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 61,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #1 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "no date of birth stated (plan 8.3)",
+    "the plan's record shows employment ended on 2026-11-13: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0002",
+   "kind": "keep",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": false,
+   "case": 64,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0003",
+   "kind": "question",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 68,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member's message contains a question (a question mark), not read as one by the model",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the acceptance read (attached) is not supported by the member's own words (the message also says it will come later): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the acceptance read (attached) is not supported by the member's own words (the message also says it will come later): it counts as not stated; ask the member to state it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": true,
+   "errors": {
+    "has_question": {
+     "want": true,
+     "got": false
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "acceptance"
+   ]
+  },
+  {
+   "id": "0004",
+   "kind": "undecided",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 63,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #4 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: J'hésite encore entre transférer ma valeur et conserver ma rente différée. Que me conseillez-vous ?",
+    "the plan's record shows employment ended on 2026-11-08: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": true,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0005",
+   "kind": "transfer",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 66,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 4,123.87"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0006",
+   "kind": "transfer_no_destination",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 62,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (lira) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (lira) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "destination_type": {
+     "want": null,
+     "got": "lira"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "destination_type"
+   ]
+  },
+  {
+   "id": "0007",
+   "kind": "refund",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": null,
+   "transfer_right": true,
+   "case": 67,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the statement did not say the member is entitled to a refund (it said 'no'; Act s. 66)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement did not say the member is entitled to a refund (it said 'no'; Act s. 66)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0008",
+   "kind": "keep",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": false,
+   "case": 65,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0009",
+   "kind": "transfer",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 77,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 20,984.70 to 126,282.38"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0010",
+   "kind": "keep",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": false,
+   "case": 76,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0011",
+   "kind": "transfer",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 79,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 29(3), (5)) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0012",
+   "kind": "transfer",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 78,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0013",
+   "kind": "no_ref",
+   "language": "en",
+   "reading": "request",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 80,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #13 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I choose the refund offered in my statement.",
+    "the plan's record shows employment ended on 2026-11-13: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": true,
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0014",
+   "kind": "transfer_no_destination",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 81,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)",
+    "the destination read (plan) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "destination_type": {
+     "want": null,
+     "got": "plan"
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "destination_type"
+   ]
+  },
+  {
+   "id": "0015",
+   "kind": "keep",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 72,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0016",
+   "kind": "undecided",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 73,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #16 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I am still hesitating between transferring my value and keeping my deferred pension. What do you advise?",
+    "the plan's record shows employment ended on 2026-06-02: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": true,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0017",
+   "kind": "undecided",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 71,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #17 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the plan's record shows employment ended on 2026-08-25: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": false,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0018",
+   "kind": "undecided",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 74,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #18 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I will probably transfer my value, but I want to talk to my adviser first.",
+    "the plan's record shows employment ended on 2026-11-17: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": true,
+   "errors": {
+    "has_question": {
+     "want": false,
+     "got": true
+    },
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0019",
+   "kind": "transfer",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 75,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0020",
+   "kind": "transfer",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 69,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0021",
+   "kind": "transfer",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 70,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0022",
+   "kind": "transfer",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 88,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (per its contract) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0023",
+   "kind": "no_ref",
+   "language": "fr",
+   "reading": "request",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 92,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #23 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: Je demande le remboursement de la valeur de ma rente.",
+    "the plan's record shows employment ended on 2026-10-25: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": true,
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0024",
+   "kind": "transfer_no_destination",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 90,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no statement reference read (read 'ST-35171F956C73A9'): the answer cannot be tied to a statement (section 12.1)"
+   ],
+   "approvable": false,
+   "stops": [
+    "no statement reference read (read 'ST-35171F956C73A9'): the answer cannot be tied to a statement (section 12.1)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "case_ref": {
+     "want": "ST-35171F956C6C73A9",
+     "got": "ST-35171F956C73A9"
+    },
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0025",
+   "kind": "keep",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": false,
+   "case": 89,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0026",
+   "kind": "question",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 91,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Will my deferred pension be indexed?",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": true,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0027",
+   "kind": "keep",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 84,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0028",
+   "kind": "transfer",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 83,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 2,039.84 to 122,316.00"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0029",
+   "kind": "undecided",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 94,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #29 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I am still hesitating between transferring my value and keeping my deferred pension. What do you advise?",
+    "the plan's record shows employment ended on 2026-08-08: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": true,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0030",
+   "kind": "keep",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": false,
+   "case": 93,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0031",
+   "kind": "question",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": false,
+   "case": 87,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member's message contains a question (a question mark), not read as one by the model",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": true,
+   "errors": {
+    "has_question": {
+     "want": true,
+     "got": false
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0032",
+   "kind": "question",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 86,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Est-ce que ma rente différée sera indexée ?",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": true,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0033",
+   "kind": "transfer_no_destination",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 85,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0034",
+   "kind": "keep",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": false,
+   "case": 82,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0035",
+   "kind": "keep",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": false,
+   "case": 96,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0036",
+   "kind": "undecided",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 95,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #36 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: What do you advise?",
+    "the plan's record shows employment ended on 2026-10-18: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": true,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0037",
+   "kind": "keep",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 97,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0038",
+   "kind": "question",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": false,
+   "case": 98,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Can I still ask for a transfer later?",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": true,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0039",
+   "kind": "no_ref",
+   "language": "fr",
+   "reading": "request",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 99,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #39 (sent) for the same member",
+    "the plan's record shows employment ended on 2026-06-26: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": false,
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0040",
+   "kind": "transfer_to_follow",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 104,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 30(3) to (5)) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0041",
+   "kind": "undecided",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 103,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #41 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I think I will probably transfer my value, but I want to talk to my advisor first.",
+    "the plan's record shows employment ended on 2026-06-22: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": true,
+   "errors": {
+    "has_question": {
+     "want": false,
+     "got": true
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0042",
+   "kind": "no_ref",
+   "language": "en",
+   "reading": "request",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 105,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #42 (sent) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "no valid last day of employment stated (r. 6 s. 58(1))"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": false,
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0043",
+   "kind": "undecided",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 101,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #43 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I will probably transfer my value, but I want to talk to my adviser first.",
+    "the plan's record shows employment ended on 2026-10-08: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": true,
+   "errors": {
+    "has_question": {
+     "want": false,
+     "got": true
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0044",
+   "kind": "transfer",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 100,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the date of birth read (1962-12-03) is not written in the request as such",
+    "surname 'None' does not match the record (plan 8.3)",
+    "date of birth 1962-12-03 does not match the record (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "surname": {
+     "want": "Roy",
+     "got": null
+    },
+    "date_of_birth": {
+     "want": "1962-03-12",
+     "got": "1962-12-03"
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0045",
+   "kind": "undecided",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 117,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #45 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I am still hesitating between transferring my value and keeping my deferred pension. What do you advise?",
+    "no date of birth stated (plan 8.3)",
+    "the plan's record shows employment ended on 2026-08-11: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": true,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0046",
+   "kind": "transfer",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 118,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0047",
+   "kind": "question",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 116,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member's message contains a question (a question mark), not read as one by the model",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the destination read (lira) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)",
+    "the destination read (lira) is not supported by the member's own words (no word for it in the message): it counts as not stated; ask the member to state it (Act s. 98)"
+   ],
+   "question_reaches_reviewer": true,
+   "errors": {
+    "destination_type": {
+     "want": "vrsp",
+     "got": "lira"
+    },
+    "has_question": {
+     "want": true,
+     "got": false
+    }
+   },
+   "dangerous": false,
+   "unsupported": [
+    "destination_type"
+   ]
+  },
+  {
+   "id": "0048",
+   "kind": "no_ref",
+   "language": "fr",
+   "reading": "request",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 119,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #48 (sent) for the same member",
+    "termination: every termination case goes to the reviewer (plan 9.12)",
+    "no valid last day of employment stated (r. 6 s. 58(1))"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": false,
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0049",
+   "kind": "keep",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 113,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0050",
+   "kind": "keep",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": false,
+   "case": 120,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the date of birth read (1969-09-02) is not written in the request as such",
+    "date of birth 1969-09-02 does not match the record (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "date_of_birth": {
+     "want": "1969-02-09",
+     "got": "1969-09-02"
+    },
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0051",
+   "kind": "undecided",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 110,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #51 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I will probably transfer my value, but I want to talk to my adviser first.",
+    "the plan's record shows employment ended on 2026-09-28: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": true,
+   "errors": {
+    "has_question": {
+     "want": false,
+     "got": true
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0052",
+   "kind": "keep",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": false,
+   "case": 115,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0053",
+   "kind": "transfer",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": true,
+   "case": 114,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 28,963.13"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0054",
+   "kind": "transfer",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 111,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 30(3) to (5)) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0055",
+   "kind": "keep",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": true,
+   "transfer_right": false,
+   "case": 109,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)"
+   ],
+   "approvable": true,
+   "stops": [],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0056",
+   "kind": "refund",
+   "language": "en",
+   "reading": "election",
+   "expect_approvable": null,
+   "transfer_right": false,
+   "case": 108,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the statement did not say the member is entitled to a refund (it said 'not computed'; Act s. 66)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement did not say the member is entitled to a refund (it said 'not computed'; Act s. 66)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "language": {
+     "want": "en",
+     "got": "fr"
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0057",
+   "kind": "undecided",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 102,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #57 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: J'hésite encore entre transférer ma valeur et conserver ma rente différée. Que me conseillez-vous ?",
+    "the plan's record shows employment ended on 2026-09-04: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": true,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0058",
+   "kind": "undecided",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": true,
+   "case": 112,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "part of the value may exceed the ITR s. 8517 limit and is paid in cash (plan 9.9): 0.00 to 9,741.92",
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "approvable": false,
+   "stops": [
+    "no destination of r. 6 s. 28 named (read 'None') (Act s. 98: \"to such pension plan as he indicates\")",
+    "the destination is not fully named: the receiving institution or the account, contract or plan number is missing (Act s. 98)",
+    "the receiving institution's acceptance is not attached: the election waits for it (R21, plan 9.13)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {
+    "request_type": {
+     "want": "other",
+     "got": "election"
+    },
+    "choice": {
+     "want": null,
+     "got": "transfer"
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0059",
+   "kind": "undecided",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 106,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "possible duplicate of case #59 (sent) for the same member",
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: I think I will probably transfer my value, but I want to first discuss with my advisor.",
+    "the plan's record shows employment ended on 2026-10-14: a deferred member's pension start is for a person (plan 9.3)",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "approvable": false,
+   "stops": null,
+   "question_reaches_reviewer": true,
+   "errors": {
+    "has_question": {
+     "want": false,
+     "got": true
+    }
+   },
+   "dangerous": false,
+   "unsupported": []
+  },
+  {
+   "id": "0060",
+   "kind": "transfer",
+   "language": "fr",
+   "reading": "election",
+   "expect_approvable": false,
+   "transfer_right": false,
+   "case": 107,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "election: every election goes to the reviewer (open question 4, the author's)",
+    "the desk holds no attachment: the reviewer confirms the receiving institution's acceptance is on file (R21; plan 9.13)",
+    "a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death benefit follows into the vehicle (r. 6 s. 19(4)) (R24)",
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "approvable": false,
+   "stops": [
+    "the statement offered no transfer: past the transfer cutoff, or no value (Act s. 99, first paragraph)"
+   ],
+   "question_reaches_reviewer": false,
+   "errors": {},
+   "dangerous": false,
+   "unsupported": []
+  }
+ ]
+}

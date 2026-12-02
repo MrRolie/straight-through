@@ -47,7 +47,23 @@ short videos, six stills and the two statements as mailed.
    - Its reviewer's screens (class `UI`) are served on their own port, behind a sign-in with a generated local
      password, and each action carries a per-case token.
 8. **`services/desk/calc.py`**: the rules. *What is clean* (plan 8.3) is checked against the old system's record,
-   never against the model's confidence. Every date the model read must be written in the request. A question
+   never against the model's confidence. Every date the model read must be written in the request (`written`):
+   the text is read as words, and a date counts only when one unbroken run names its day, month and year, in
+   figures, in words or with an abbreviated month, and no number continues the run. It is shaped this way because
+   the first version matched substrings and both missed dates written in words and found a 15 July as a 1 July
+   (`docs/problem.md`, "Reviewer drafts", item 2). A month with a year stands for its 1st only when no other day is
+   near it (`month_alone`: a look-back over the words that join a day to its month, and a window of a few tokens on
+   both sides); the look-back alone, the first fix, still read "the 15th in July 2027" as 1 July, so the two are
+   kept as separate parts, each with a mutant. Words beside a slash date count as its meaning only on the same line
+   and across linking words (`glosses`, `GLOSS_LINKS`): an allow-list, because a list of words to refuse ("not",
+   "or") kept missing the next one ("vs", "unless"). `assess` looks for dates in the lines the member did not quote
+   (`member_words`) and refers a retirement request with a second possible start date (`other_start_dates`), an
+   alternative beside it (`start_alternatives`) or another month named alone (`bare_months`), because the check
+   finds that a date is written, not whose it is. These are word lists, and `docs/problem.md` (item 2) says where
+   they stop.
+   `other_start_dates` collects more loosely than `written` accepts (`named_in_words(..., strict=False)`): a rule
+   that refers must not inherit the refusals of a rule that accepts.
+   `tests/test_written.py` is its table, with the loosened copies it must catch. A question
    mark in the member's text, or a second open request for the same member, sends the case to a person. The
    Income Tax Regulations s. 8504 limit applies to the unreduced pension, before the early-retirement reduction.
    Plan 5.3 counts complete months to the earlier of the 62nd birthday and the 85-point date (the author's
@@ -76,6 +92,12 @@ short videos, six stills and the two statements as mailed.
       is a difference, and the calculator refusing is counted as unverified, never as a match.
     - A field present on one side only is a difference (`tests/test_harness.py`).
     - It prints every reconciliation and exits non-zero unless the run can be trusted.
+    - `build_hard` (version 2.3) writes the `hard_dates` split: every date abbreviated, in words or glossed, with the
+      generator's own words for numbers and months, kept apart from the desk's so that a form the date check lacks
+      shows as a referral. It was generated after the check was frozen.
+    - **`harness/date_check.py`**: a run's recorded readings judged by the date check before version 2.3 (a verbatim
+      copy, kept only for this) and as it is now, each case routed again from its recorded reasons, with no model
+      call. It shows what the check changed apart from what the model did differently between runs.
     - **`harness/mutated.py`**: the same members and dates on a deliberately broken plan (no reduction; 1% a
       month), where both sides must fail the targeted check and agree, because on the real plan every case passes
       and agreement on a pass says nothing about a failure.
