@@ -183,18 +183,20 @@ same run's recorded readings, in
 | Needing a person (a real question) but sent with no reviewer | **0 of 28** |
 | &nbsp; real questions written without a "?", stopped by the question check | 22 of 22 |
 | Clean by the labels, sent with no reviewer: before the change / after | 17 / 22 of 32 |
-| Clean held back by a request for the statement read as a question: before / after | 14 / 6 |
+| Clean requests whose request for the statement was read as a question: before / after the rule | 14 / 6 |
 | &nbsp; in the four wordings the earlier sets used: read as a question / cleared | 6 / 6 |
 | &nbsp; in wordings no earlier set used: read as a question / cleared | 8 / 2 |
-| Clean held back for another reason: a note from the model (R86) / a misread date | 2 / 2 |
+| Clean held back after the change (10), by: that question alone / it and another stop / a note alone (R86) / another stop (a date misread, so the identity or last day is not the record's) | 3 / 3 / 1 / 3 |
 | Sent with no reviewer, every printed figure equal to the separate calculator on the label's inputs | 22 of 22 |
 | Model cost | 0.0042 USD for 60 calls (56 emails, 4 forms with a comment) |
 
-The 6 still held back are wordings outside the fixed forms ("Pourriez-vous m'envoyer mon relevé.", "Send me the
-statement for my pension, please."): the forms clear only what they list, and a doubt keeps the question. 0 of 28 is
-consistent with a true rate of up to about 10% (95% confidence); the model read every one of the 28 as a question,
-so the set shows the rule did not clear one, not that the model never misses one. The same session wrote the forms
-and the set's new wordings. `heldout7` and `elect_heldout`, run again on this desk, route as their last runs did
+The 6 readings not cleared are 5 member wordings outside the fixed forms ("Pourriez-vous m'envoyer mon relevé.",
+"Send me the statement for my pension, please.") and one fragment the model wrote ("relevé de fin de participation"):
+the forms clear only what they list, and a doubt keeps the question. The rule freed 5 clean requests; widening the
+forms would free at most 3 more, since the other 3 carry another stop. 0 of 28 is consistent with a true rate of up
+to about 10% (95% confidence); the model read every one of the 28 as a question, so the set shows the rule did not
+clear one, not that the model never misses one. The same session wrote the forms and the set's new wordings.
+`heldout7` and `elect_heldout`, run again on this desk, route as their last runs did
 (`docs/measurements/history.md`); the rule cleared no reading in either.
 
 **Answers to the termination statement: `elect_heldout`**, 60 answers by email (version 2.2, 2026-12-01): 14 to
@@ -606,9 +608,16 @@ its regulation: the termination statement item by item, the retirement statement
   2.5 a reading that only asks for the statement is cleared (fixed forms, whole text only): a member who asks for the
   statement and slips a question in that the model leaves out of its reading would now go out, where before the
   request itself stopped the case by accident.
+- **The statement rule judges the model's words, not the member's.** It reads `member_questions` as the model wrote
+  it. In `term_ask` 0031 the member wrote, in French, "Pourriez-vous m'envoyer mon relevé." (a wording outside the
+  forms); the model wrote "Send me my statement", which the forms list, and the reading was cleared. That case asked
+  nothing more, so clearing it was right, but the same shortening could drop "and the transfer forms" from a request
+  and the rest would be cleared. A stricter shape, not built: clear only a reading that is also found in the
+  member's own words.
 - **A broad stop on the model's notes (R86).** The model filled its `notes` field on 34 of 233 terminations, mostly
   restating the date. Any note stops a termination; with "send me my statement" no longer a question (version 2.5),
-  the note alone held back 2 of `term_ask`'s 32 clean requests ("No contradictions detected." was one). A prompt that writes notes only for
+  a note alone held back 1 of `term_ask`'s 32 clean requests ("No contradictions detected."), and a note stood beside
+  another stop on 3 more. A prompt that writes notes only for
   contradictions and corrections would lower that; it is not built.
 - **Two calculators, the same inputs.** The separate calculator and the desk read the same rule and plan files
   (`rules/figures.json`, `rules/itr-8517.json`, `rules/rates-statcan.json`, `plan/plan-data.json`), the same CIA

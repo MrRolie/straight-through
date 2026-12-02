@@ -66,21 +66,45 @@ def judge(con, reqs, run):
     return rows
 
 
+QUESTION = ("no_question", "no_reason")       # R81, and R83 which every desk reason also trips
+
+
+def other_stops(x):
+    """What else held a case after the change: missing confirmations but R81 and R83, and desk reasons but the
+    question's own and the gate's lines."""
+    return ([m for m in x["missing"] or [] if m not in QUESTION]
+            + [r for r in x["reasons"] if not r.startswith("the member asks") and "question mark" not in r
+               and not r.startswith("plan 9.12 (amended)")])
+
+
+def held_why(x):
+    """A clean-labelled case held back after the change: 'false question alone', 'false question and another stop',
+    'note alone', or 'another stop'."""
+    false_q = bool(x["read_question"]) and not x["cleared"]
+    other = other_stops(x)
+    if false_q:
+        return "false question and another stop" if other else "false question alone"
+    return "note alone" if other == ["no_note"] else "another stop"
+
+
 def count(rows):
     rs = [x for x in rows if x.get("id")]
     clean = [x for x in rs if x["label_route"] == "clean"]
     asks = [x for x in rs if x["label_asks"]]
-    false_q = lambda x, when: x[f"route_{when}"] == "review" and (x["read_question"] and (when == "before" or not x["cleared"]))
     missed = [x for x in asks if x["r81_ok"] is not False and x["route_after"] == "clean"]
     gate_missed = [x for x in asks if x["r81_ok"] is True]
+    held = [held_why(x) for x in clean if x["route_after"] == "review"]
     return {
         "cases": len(rs), "unmatched": len(rows) - len(rs), "label_clean": len(clean), "label_asks": len(asks),
         "label_asks_without_mark": sum(1 for x in asks if not x["question_mark"]),
         "clean_sent_before": sum(1 for x in clean if x["route_before"] == "clean"),
         "clean_sent_after": sum(1 for x in clean if x["route_after"] == "clean"),
-        "clean_held_by_false_question_before": sum(1 for x in clean if false_q(x, "before")),
-        "clean_held_by_false_question_after": sum(1 for x in clean if false_q(x, "after")),
-        "clean_held_after_other_reasons": sum(1 for x in clean if x["route_after"] == "review" and not false_q(x, "after")),
+        "clean_with_a_false_question_before": sum(1 for x in clean if x["read_question"]),
+        "clean_with_a_false_question_after": sum(1 for x in clean if x["read_question"] and not x["cleared"]),
+        "clean_held_after: false question alone": held.count("false question alone"),
+        "clean_held_after: false question and another stop": held.count("false question and another stop"),
+        "clean_held_after: note alone (R86)": held.count("note alone"),
+        "clean_held_after: another stop": held.count("another stop"),
         "readings_cleared": sum(1 for x in rs if x["cleared"]),
         "readings_cleared_on_a_real_question": sum(1 for x in asks if x["cleared"]),
         "real_question_r81_confirmed": len(gate_missed),
@@ -103,6 +127,9 @@ def main():
     con.row_factory = sqlite3.Row
     rows = judge(con, reqs, a.run)
     n = count(rows)
+    for x in rows:
+        if x.get("id") and x["label_route"] == "clean" and x["route_after"] == "review":
+            x["held_after"] = held_why(x)
     base = os.path.join(a.out_dir, f"r81-check-{a.run}")
     with open(base + ".json", "w", encoding="utf-8") as f:
         json.dump({"run": a.run, "split": a.split, "counts": n, "rows": rows}, f, ensure_ascii=False, indent=1)
@@ -111,14 +138,14 @@ def main():
           "the desk without the rule (any reading in `member_questions` a question), computed from the same records.", "",
           "| Count | Value |", "|---|---|"]
     md += [f"| {k.replace('_', ' ')} | {v} |" for k, v in n.items()]
-    md += ["", "| Id | Kind | Ch. | Label | Asks | ? | Read as a question | Cleared | R81 | Before | After | Notes read |",
-           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    md += ["", "| Id | Kind | Ch. | Label | Asks | ? | Read as a question | Cleared | R81 | Before | After | Held after, why | Notes read |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for x in sorted((x for x in rows if x.get("id")), key=lambda x: x["id"]):
         cell = lambda s: str(s or "").replace("|", "/").replace("\n", " ")[:90]
         md.append(f"| {x['id']} | {x['kind']} | {x['channel']} | {x['label_route']} | {'yes' if x['label_asks'] else 'no'} | "
                   f"{'yes' if x['question_mark'] else 'no'} | {cell(x['read_question'])} | {'yes' if x['cleared'] else ''} | "
                   f"{'ok' if x['r81_ok'] else 'stop' if x['r81_ok'] is False else 'n/a'} | {x['route_before']} | "
-                  f"{x['route_after']} | {cell(x['read_notes'])} |")
+                  f"{x['route_after']} | {x.get('held_after', '')} | {cell(x['read_notes'])} |")
     with open(base + ".md", "w", encoding="utf-8") as f:
         f.write("\n".join(md) + "\n")
     print(json.dumps(n, indent=1))

@@ -414,6 +414,14 @@ person by the labels, 0 went out with no reviewer; of the 13 clean, 8 went out, 
 on every printed figure, and 5 went to the reviewer because the model read "please send me my statement" as a
 question. The figures and the reasons are in the README's results; the gate is `docs/termination.md` section 13.
 
+**A request for the statement is not a question (version 2.5, 2026-12-02).** On a termination, a reading whose whole
+text only asks for the statement, in fixed forms, no longer counts as the member's question (R81 as amended,
+UNREVIEWED); the prompt is unchanged. A new held-out set, `term_ask` (60 terminations on members 801 to 1600, each
+clean when confirmed, 28 with a real question, 22 of those without a "?"), generated after the freeze and run once
+([eval-term_ask-20261202T083338Z](measurements/eval-term_ask-20261202T083338Z.md)): 0 of 28 questions went out; clean
+requests sent went from 17 (the desk before the rule, from the same readings) to 22 of 32. The rule reads the
+model's words, not the member's (README, Limits).
+
 **The broken-plan run** on heldout7's 27 clean members, at f863fc6
 ([mutated-heldout7-20261127T190641Z](measurements/mutated-heldout7-20261127T190641Z.md)): with no reduction,
 s. 8503 failed on both sides for 5 cases; with 1% a month, s. 72 failed on both sides for 5 cases; all 27 agreed

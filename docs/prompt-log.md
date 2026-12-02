@@ -226,10 +226,14 @@ split; the `heldout` split is never used to change it.
     confirmed: `eval-term_ask-20261202T083338Z`, run once on a fresh stack. 0 of 28 needing a person sent; every one of
     the 28 real questions (22 written without a "?") stopped by the question check; 22 of 32 clean sent. Before and
     after on its recorded readings (`harness/statement_ask.py`, `r81-check-eval-term_ask-20261202T083338Z`): clean
-    held back by a false question 14 before, 6 after; the 6 are new wordings outside the forms ("Pourriez-vous
-    m'envoyer mon relevé.", "Faites-moi parvenir le relevé auquel j'ai droit.", "Send me the statement for my
-    pension, please.", "Je vous demande de m'envoyer mon relevé de cessation.", "relevé de fin de participation");
-    the four wordings of the earlier splits, read as a question 6 times, cleared 6 of 6. No form was widened after.
+    requests carrying a false question 14 before, 6 after; 17 clean sent before, 22 after (5 freed). The 6 not
+    cleared: 5 member wordings outside the forms ("Pourriez-vous m'envoyer mon relevé.", "Faites-moi parvenir le
+    relevé auquel j'ai droit.", "Send me the statement for my pension, please." twice, "Je vous demande de m'envoyer
+    mon relevé de cessation.") and one fragment the model wrote ("relevé de fin de participation"); 3 of the 6 also
+    carry another stop. The four wordings of the earlier splits, read as a question 6 times, cleared 6 of 6. In 0031
+    the member's French wording, outside the forms, was read as "Send me my statement" and cleared: the rule judges
+    the model's text, not the member's (README, Limits). No form was widened after. The tune figures above come from
+    scripts and readings kept outside this tree.
   - Regressions on the frozen desk, same stack: `eval-heldout7-20261202T083602Z` (same route and question reasons as
     051631Z on 60 of 60) and `eval-elect_heldout-20261202T083710Z` (routes the same as 044256Z; 6 answers differ in a
     question reason, the model's own variation, since neither prompt changed and the rule cleared no reading there).
