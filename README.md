@@ -464,12 +464,13 @@ its regulation: the termination statement item by item, the retirement statement
   loosely than the date check accepts a date ("1 July 2027 or December 2027"), quoted lines and signatures included;
   on any day and month with no year; and on "or", "ou", "either", "instead", "plutôt" or "soit ... soit" followed
   within four words by a month, a year, a figure or a period ("or a month later", "ou en septembre", "or 2028"). It
-  refers on doubt, so it also refers single-date mail a reader would settle at a glance: on 17 such sentences
-  written to probe it, 10 are referred (a last day of work, a 62nd birthday, a trip, a deadline, a spouse's
-  retirement, an out-of-office line, a French date line, a service anniversary, a birthday, a Christmas greeting).
-  On the recorded runs it refers few clean requests, because the generator rarely writes a second date: none of
-  heldout7's 22 or term_heldout2's 3; 3 of hard_dates' 40, all already referred for a misread date; 1 of the blind
-  set's 14 (a member who changed their mind), which no other rule referred. Its cost on real mail is unmeasured.
+  refers on doubt, so it also refers single-date mail a reader would settle at a glance: a later date beside the
+  start (a last day of work, a 62nd birthday, a trip, a deadline, a spouse's retirement, an out-of-office line), or
+  a day and month with no year (a service anniversary, a birthday, a Christmas greeting, a French date line "mar.
+  2 déc."). On the recorded runs (the `date-check-` pages) it refers few clean requests, because the generator
+  rarely writes a second date: none of heldout7's 22 or term_heldout2's 3; 3 of hard_dates' 40, all already
+  referred for a misread date; and, counted outside this tree, 1 of the blind set's 14 (a member who changed their
+  mind), which no other rule referred. Its cost on real mail is unmeasured.
 - **No actuary.** The value basis rests on the project's readings and on premises with no primary source
   (`docs/legal-checks.md`).
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image
