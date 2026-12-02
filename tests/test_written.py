@@ -28,6 +28,8 @@ ACCEPTED = {
         ("I was born August 7, nineteen sixty-five.", "1965-08-07"),
         ("I was born on February 29th, 1964.", "1964-02-29"),
         ("I would like to retire in Dec. 2027.", "2027-12-01"),
+        ("I turn 62 in July 2027, so please start then.", "2027-07-01"),
+        ("I was born 4 May 1965 and would like to retire in July 2027.", "2027-07-01"),
         ("Please start paying my pension from\nJuly 1,\n2027.", "2027-07-01"),
         ("I would like to retire on 08/01/2027 (August 1st).", "2027-08-01"),
         ("I would like to retire on 08/01/2027, i.e. August 1.", "2027-08-01"),
@@ -76,6 +78,9 @@ REFUSED = {
         ("Please start paying my pension from 2027-07-15.", "2027-07-01", "another day"),
         ("in July 2027", "2027-07-15", "a month alone is its first day"),
         ("I would like to retire in Dec. 2027.", "2027-12-15", "a month alone is its first day"),
+        ("I would like to retire on the 15th day of July 2027.", "2027-07-01", "a day before the month, words between"),
+        ("I would like to retire on the 15th, July 2027.", "2027-07-01", "a day before the month, a comma between"),
+        ("Start: the fifteenth day of the month of July 2027.", "2027-07-01", "a day in words, words between"),
     ],
     "fr": [
         ("Je souhaite prendre ma retraite le 15 juillet 2027.", "2027-07-01", "le 15 n'est pas le 1er"),
@@ -97,6 +102,9 @@ REFUSED = {
         ("Retraite le 08/01/2027. Mon anniversaire est le 1er août.", "2027-08-01", "pas une glose de la date"),
         ("Je souhaite commencer le premier du mois suivant mes 62 ans.", "2027-07-01", "une date calculée"),
         ("Né le 13 février 1966.", "1966-03-13", "un mois d'écart"),
+        ("Je souhaite prendre ma retraite le 15 du mois de juillet 2027.", "2027-07-01", "un jour avant le mois"),
+        ("Je souhaite prendre ma retraite le 15ème juillet 2027.", "2027-07-01", "un jour avant le mois"),
+        ("Je souhaite prendre ma retraite le 15 (quinze) juillet 2027.", "2027-07-01", "un jour avant le mois"),
     ],
 }
 
@@ -165,6 +173,8 @@ MUTANTS = [
      ("I would like to retire on 08/01/2027.", "2027-08-01")),
     ("a month alone even after a day", {"is_day_like": lambda w: False},
      ("Je souhaite prendre ma retraite le 15 juillet 2027.", "2027-07-01")),
+    ("a look back of one word only", {"BETWEEN_DAY_AND_MONTH": set()},
+     ("I would like to retire on the 15th day of July 2027.", "2027-07-01")),
 ]
 
 

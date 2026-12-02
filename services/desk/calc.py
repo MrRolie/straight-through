@@ -223,12 +223,19 @@ def named_in_words(toks, dt):
     return False
 
 
+# Words and marks that can stand between a day and its month ("the 15th day of July", "le 15 du mois de juillet",
+# "le 15ème juillet", "the 15th, July"): looking back from a month, they are passed over, so a day behind them is
+# still that month's day and the month does not stand alone.
+BETWEEN_DAY_AND_MONTH = {"of", "the", "day", "month", "de", "du", "d", "le", "la", "l", "mois", "jour", ",", "(", ")",
+                         "ème", "eme", "ième", "ieme", "e", "er", "st", "nd", "rd", "th"}
+
+
 def month_alone(toks, i, month, comma, year):
     """A month and a year with no day before the month (plan 8.2: the first of the month)."""
     if not any(word_run(toks, i, e) for e in match(toks, i, [month, comma, year])):
         return False
     j = i - 1
-    if j >= 0 and toks[j] in ("of", "the", "de", "du", "le"):
+    while j >= 0 and toks[j] in BETWEEN_DAY_AND_MONTH:
         j -= 1
     return not (j >= 0 and is_day_like(toks[j]))
 
