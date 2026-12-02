@@ -13,7 +13,9 @@ import unicodedata
 
 import election
 import recompute
+import second
 import statutes
+import straight
 import termination
 from datetime import date, timedelta
 from decimal import Decimal
@@ -216,7 +218,8 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     if kind == "recompute":                      # plan 2.4 (R30): the statement's own facts against the record now
         return recompute.assess(x, member, received, reasons, election_ctx or {})
     if kind == "termination":
-        return assess_termination(x, member, received, reasons)
+        return assess_termination(x, member, received, reasons, source=source, sender=sender, free_text=free_text,
+                                  others=others)
     if member.get("employment_last_day"):
         # calculate() credits service to the retirement date; a member whose employment has ended has a deferred
         # pension (plan 9), which this path does not compute.
@@ -326,9 +329,10 @@ def spouse_reasons(x, member):
     return []
 
 
-def assess_termination(x, member, received, reasons):
-    """plan section 9, docs/termination.md. Every termination case goes to the reviewer (plan 9.12)."""
-    reasons.append("termination: every termination case goes to the reviewer (plan 9.12)")
+def assess_termination(x, member, received, reasons, source=None, sender=None, free_text=None, others=()):
+    """plan section 9, docs/termination.md. Plan 9.12 as amended 2026-12-02: the separate calculator recomputes every
+    termination the desk computes (second.py), and the case goes straight through only when every fact is confirmed on
+    the old system and the two agree (straight.py, R77 to R84); anything else goes to the reviewer with its reasons."""
     last = d(x.get("termination_date"))
     if not last:
         reasons.append("no valid last day of employment stated (r. 6 s. 58(1))")
@@ -349,4 +353,13 @@ def assess_termination(x, member, received, reasons):
     reasons += more
     if k["ita_cap_binds"]:
         reasons.append("Income Tax Regulations s. 8504 maximum binds or is unknown (plan 4.2)")
-    return "review", reasons, k
+    # R84: the separate calculator, on the same record and request (never a figure computed above)
+    k["second_calculator"] = second.check(k, member, last, received, source)
+    gate = straight.decide({"member": member, "fields": x, "stated": last, "received": received, "source": source,
+                            "sender": sender, "free_text": free_text, "others": list(others), "reasons": list(reasons),
+                            "calc": k})
+    k["straight_through"] = gate
+    if gate["clean"]:
+        k["sent_by"] = "the desk, with no reviewer: every fact confirmed on the old system and both calculators agree"
+        return "clean", [], k
+    return "review", reasons + straight.reason_lines(gate) + second.reason_lines(k["second_calculator"]), k

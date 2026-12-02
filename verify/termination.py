@@ -240,7 +240,8 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
     req = parse_request(request, termination_date)
     t = req["stated"]  # R10: the last day of active membership
     figures = _load(FIGURES_PATH)
-    reasons = ["plan 9.12: every termination case is referred"]
+    # Plan 9.12 as amended 2026-12-02 refers no case by itself: every reason below is one this calculator finds.
+    reasons = []
     if req["record_last_day"] is None:
         reasons.append("R10: the record holds no last day of employment; confirm the termination date with the "
                        "employer (r. 6 s. 58(1))")
@@ -293,9 +294,9 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
                      + exact(ACCRUAL_ABOVE) * max(fae - avg_ympe, Fraction(0)))
     limit = sy * _d(figures["db_limit"][str(t.year)])
     p = min(uncapped, limit)
-    out.update({"fae": _s(fae), "average_ympe": _s(avg_ympe), "deferred_annual_uncapped": _s(uncapped),
+    out.update({"fae": _s(fae), "fae_cents": _cents(fae), "average_ympe": _s(avg_ympe), "deferred_annual_uncapped": _s(uncapped),
                 "s8504_limit": _s(limit), "s8504_binds": uncapped > limit, "deferred_annual": _s(p),
-                "deferred_annual_cents": _cents(p)})
+                "deferred_annual_cents": _cents(p), "deferred_monthly_cents": _cents(p / 12)})
     if uncapped > limit:
         reasons.append("plan 4.2 / ITR s. 8504: the defined benefit limit binds")
 
@@ -308,9 +309,12 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
     out["options"] = [{"commencement": o["commencement"].isoformat(), "age_months": o["age_months"],
                        "points_months": o["points_months"], "reduction_months": o["reduction_months"],
                        "reduction": _s(o["reduction"]), "annual": _s(p * (1 - o["reduction"])),
-                       "annual_cents": _cents(p * (1 - o["reduction"]))} for o in stmt]
+                       "annual_cents": _cents(p * (1 - o["reduction"])),
+                       "monthly_cents": _cents(p * (1 - o["reduction"]) / 12)} for o in stmt]
     out["earliest_start"] = stmt[0]["commencement"].isoformat() if stmt else None
     out["earliest_unreduced"] = u["commencement"].isoformat() if u else None
+    # The earliest unreduced start a statement offers: the later of U and E (R17 as drafted, approved 2026-11-27).
+    out["unreduced_offered"] = max(u["commencement"], stmt[0]["commencement"]).isoformat() if u and stmt else None
     if not stmt:
         reasons.append("no start date after both the termination date and the day the request was received, up "
                        "to the normal retirement date: postponed retirement is not built (plan 7.1; R17)")
@@ -404,5 +408,6 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
     fl, bl = s143_split(lv, degree)
     out["s143"] = {"degree": _s(degree), "first_payment_high": _cents(fh), "balance_high": _cents(bh),
                    "first_payment_low": _cents(fl), "balance_low": _cents(bl)}
-    reasons.append("SOP 3550.02: the value is a range, not determined with the published spreads")
+    # A disclosure every value carries (the statement says it), not a reason to refer the case.
+    out["disclosures"] = ["SOP 3550.02: the value is a range, not determined with the published spreads"]
     return out

@@ -124,6 +124,53 @@ UNCHANGED_COMPARES = ("monthly", "annual")
 # recomputed like the others.
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Plan 9.12 as amended 2026-12-02 (the author's card, "Amend 9.12"): a termination goes straight through only when
+# every fact is confirmed on the old system and the two calculators agree to the cent; anything else still goes to the
+# reviewer. R77 to R84 are the project's drafting of that card, UNREVIEWED: not yet seen by the author. Each setting is
+# one reading; a different ruling is a one-line change here plus its tests (tests/test_straight.py). Each check is in
+# straight.py; the case is clean only when every check in straight.REQUIRED has run and holds.
+
+# R77 (UNREVIEWED): the amended rule is in force. False: every termination goes to the reviewer, as plan 9.12 read
+# before 2026-12-02.
+TERMINATION_STRAIGHT_THROUGH = True
+
+# R78 (UNREVIEWED): "the last day confirmed on the old system by the employer". The old system's employment screen
+# (F9) is kept from the employer's notices, so a status TERMINE with a last day is the employer's confirmation. The
+# last day the request states must equal it, and must not be after the day the request was received.
+CONFIRM_LAST_DAY_ON_RECORD = True
+
+# R79 (UNREVIEWED): the record found, the identity matching: the member number found in the old system; the surname
+# and the date of birth stated and equal to the record; by email, sent from the address on record (plan 8.3); and a
+# spouse, where the member states one, as the record shows (the record sets the form, plan 6).
+CONFIRM_IDENTITY = True
+
+# R80 (UNREVIEWED): the earnings final for every year used. Each final-average-earnings year with a month of
+# membership has earnings on record, marked final on the old system's year-end screen (F10) at the figure the
+# earnings screen shows (plan 2.4; R30, R36).
+CONFIRM_FINAL_EARNINGS = True
+
+# R81 (UNREVIEWED): no member question: none read by the model, and no question mark in what the member wrote
+# (the email, or the form's comment box).
+NO_MEMBER_QUESTION = True
+
+# R82 (UNREVIEWED): no other case open on the member: an election, a year-end recompute, a retirement, or the same
+# request again, in any state but closed.
+NO_OTHER_OPEN_CASE = True
+
+# R83 (UNREVIEWED): no desk reason of any kind. Every reason the termination path gives (the R3 window, R13, a value
+# not computable or not bounded, the s. 8517 limit inside the range, a refund right or one to be determined, the
+# s. 8504 cap, past the transfer cutoff with its not-built items, a postponed pension, a date not written in the
+# request, a spouse that contradicts the record) sends the case to the reviewer, as before.
+NO_DESK_REASON = True
+
+# R84 (UNREVIEWED), not a setting: "both calculators agree to the cent" (second.py). The separate calculator
+# (verify/termination.py) runs on every termination the desk computes, from the same record and request; the two
+# agree when every figure the statement prints is equal at the precision printed (money to the cent; dates, months,
+# the rates; the s. 8517 age and factor at the four places printed; the refund answer), and the separate calculator
+# gives no reason of its own. A figure only one side has, an error or a timeout is not agreement.
+
+
 def legal_date(instant):
     """R27: the calendar date of an instant (an aware datetime, or 'YYYY-MM-DDTHH:MM:SSZ' in UTC) in Québec."""
     if isinstance(instant, str):

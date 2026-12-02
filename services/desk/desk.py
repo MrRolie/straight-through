@@ -37,6 +37,8 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /reconcile/queue             every case in review has a waiting n8n run, and back
   POST /recompute/scan              open (or resume) the year-end recomputes that are due; the ids to process
   POST /reconcile/recompute         every due statement has its recompute, every overdue one its alert
+  POST /reconcile/straight-through  every termination sent with no reviewer carries its confirmations and both
+                                    calculators' agreement (plan 9.12 as amended 2026-12-02)
   GET|POST /clock                   the desk's "today" (set only when DESK_CLOCK_SETTABLE=1)
   GET  /report/cases                every case, for the measurement harness
 """
@@ -60,6 +62,7 @@ import calc
 import election
 import readings
 import recompute
+import straight
 import termination
 import termination_statement
 
@@ -645,6 +648,38 @@ def reconcile_recompute():
                 "overdue_without_alert": unalerted}
 
 
+def straight_through_holds(c):
+    """A case that goes out with no reviewer: not a termination, or a termination whose gate (straight.py) recorded
+    every required confirmation and the two calculators' agreement (plan 9.12 as amended, R77 to R84)."""
+    k = c.get("calc") or {}
+    if k.get("kind") != "termination":
+        return True
+    gate, rec = k.get("straight_through") or {}, k.get("second_calculator") or {}
+    return bool(gate.get("clean")) and not gate.get("missing") and bool(rec.get("ran")) and bool(rec.get("agree")) \
+        and not rec.get("differences") and not rec.get("reasons") \
+        and all((gate.get("checks") or {}).get(n, {}).get("ok") for n in straight.REQUIRED)
+
+
+def reconcile_straight_through():
+    """Every termination routed clean (no reviewer) carries its confirmations and the agreement, and no reviewer's
+    decision; every termination the desk computed carries the separate calculator's record. A case that does not is
+    listed: a termination that went out, or would, without what plan 9.12 as amended requires."""
+    bad, unchecked, n_clean, n_terms = [], [], 0, 0
+    for r in db().execute("SELECT id, state, route, calc, decision FROM cases WHERE json_extract(calc, '$.kind') = "
+                          "'termination'").fetchall():
+        k = json.loads(r["calc"] or "{}")
+        n_terms += 1
+        if "second_calculator" not in k:
+            unchecked.append(r["id"])
+        if r["route"] == "clean":
+            n_clean += 1
+            if not straight_through_holds({"calc": k}) or r["decision"]:
+                bad.append(r["id"])
+    ok = not (bad or unchecked)
+    return ok, {"terminations": n_terms, "routed_clean": n_clean, "clean_without_gate": bad,
+                "without_second_calculator": unchecked}
+
+
 def reconcile_queue_at_start():
     for _ in range(60):
         try:
@@ -848,6 +883,27 @@ def retirement_rows(m, k, extra=(), waiver=True, member_row=True):
     return rows
 
 
+def gate_card(c):
+    """A termination's plan 9.12 record, as amended: who sent it, each confirmation, and both calculators' figures."""
+    k = c.get("calc") or {}
+    gate, rec = k.get("straight_through") or {}, k.get("second_calculator") or {}
+    who = (f"<p><b>Sent by {html.escape(k['sent_by'])}.</b></p>" if c.get("route") == "clean" and k.get("sent_by")
+           else "<p><b>Not sent straight through (plan 9.12 as amended): a person decides.</b></p>")
+    checks = "".join(f"<li>{'confirmed' if v.get('ok') else '<b>not confirmed</b>'}: {html.escape(n)}, "
+                     f"{html.escape(str(v.get('note')))}</li>" for n, v in (gate.get("checks") or {}).items())
+    if not rec.get("ran"):
+        agree = f"<p>The separate calculator gave no result: {html.escape(str(rec.get('error')))}</p>"
+    elif rec.get("differences") or rec.get("reasons"):
+        agree = ("<p>The two calculators do not agree:</p><table><tr><th>figure</th><th>desk</th><th>separate "
+                 "calculator</th></tr>" + "".join(f"<tr><td>{html.escape(d['figure'])}</td><td>{html.escape(str(d['desk']))}"
+                                                  f"</td><td>{html.escape(str(d['second']))}</td></tr>"
+                                                  for d in rec.get("differences") or []) + "</table>"
+                 + "".join(f"<p>The separate calculator refers it: {html.escape(r)}</p>" for r in rec.get("reasons") or []))
+    else:
+        agree = f"<p>Both calculators agree on {rec.get('compared')} figures, money to the cent.</p>"
+    return f"<div class='card'>{who}<ul>{checks}</ul>{agree}</div>"
+
+
 def statement(c):
     m, k = c["member"], c["calc"]
     if k.get("kind") == "election":
@@ -978,6 +1034,8 @@ class H(BaseHTTPRequestHandler):
                         "<p>An estimate (plan 2.4): no recompute is open; "
                         + ("its years have closed, so the next scan opens it.</p>" if e.get("due") else
                            "its years have not closed yet (R31).</p>"))
+            if k.get("kind") == "termination" and k.get("second_calculator"):
+                stm += gate_card(c)
             body = (f"<h1>Case #{c['id']}</h1><p><a href='/queue'>Queue</a> · <a href='/'>All cases</a></p>" + stops +
                     "<div class='card'><b>Why it needs a person</b><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in c["reasons"] or []) + "</ul></div>"
                     f"<div class='card'><b>Request ({c['source']}, {html.escape(c['sender'] or '')})</b>"
@@ -1025,6 +1083,9 @@ class H(BaseHTTPRequestHandler):
             return self.out(200, recompute_scan())
         if p == "/reconcile/recompute":
             ok, rep = reconcile_recompute()
+            return self.out(200 if ok else 409, {"ok": ok, **rep})
+        if p == "/reconcile/straight-through":
+            ok, rep = reconcile_straight_through()
             return self.out(200 if ok else 409, {"ok": ok, **rep})
         if p == "/clock":
             if not CLOCK_SETTABLE:
@@ -1098,6 +1159,11 @@ class H(BaseHTTPRequestHandler):
             elif step == "entered":
                 if c["state"] == "assessed" and c["route"] != "clean":
                     return self.out(409, {"error": "state", "detail": "a flagged case is entered only after approval"})
+                if c["state"] == "assessed" and not straight_through_holds(c):
+                    # plan 9.12 as amended: a termination entered with no reviewer must carry its confirmations and
+                    # the two calculators' agreement, as assessed; anything else waits for a person
+                    return self.out(409, {"error": "state", "detail": "a termination without its confirmations and "
+                                          "both calculators' agreement is entered only after approval"})
                 con = update(cid, legacy_no=b.get("legacy_no"), state="entered")
                 event(con, cid, "entered", b)
             elif step == "mailing":

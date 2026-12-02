@@ -204,10 +204,14 @@ services:
       RULES: /rules
       PLAN_DATA: /plan/plan-data.json
       CPM_WORKBOOK: /sources/cpm2014-tables1.xlsx
+      CPM2014_XLSX: /sources/cpm2014-tables1.xlsx       # the separate calculator, run by the desk (second.py)
       UI_PORT: "8090"
       DESK_PUBLIC_URL: http://${BIND_ADDR}:${DESK_PORT}
     volumes:
       - ./services/desk:/app:ro
+      # the separate calculator (verify/), run on every termination in a process of its own (plan 9.12 as amended);
+      # it reads /rules and /plan as it reads ../rules and ../plan in the checkout
+      - ./verify:/verify:ro
       - ./rules:/rules:ro
       - ./plan:/plan:ro
       - ./data/runtime/desk:/data

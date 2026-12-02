@@ -1,0 +1,145 @@
+"""Plan 9.12 as amended 2026-12-02: when a termination goes straight through (Readings R77 to R84 in readings.py,
+UNREVIEWED). The gate is positive: each check below names one confirmation, and the case is clean only when every
+name in REQUIRED is present and holds. A check that did not run, or one missing from this list, leaves its name
+missing, and the case goes to the reviewer with the reason.
+
+Each check reads the facts themselves (the record as the robot read it, the fields read, the case's neighbours), not
+the desk's reasons, so a fact missed by one check is still caught by another: R83 (no desk reason) overlaps with
+every other one on purpose.
+"""
+import calc
+import readings
+
+REQUIRED = ("last_day", "identity", "final_earnings", "no_question", "no_other_case", "no_reason",
+            "calculators_agree")
+
+
+def last_day(f):
+    """R78: the employment screen (F9) shows a last day, equal to the stated one, not after the day received."""
+    if not readings.CONFIRM_LAST_DAY_ON_RECORD:
+        return True, "not required (R78)"
+    record, stated = (f["member"] or {}).get("employment_last_day"), f["stated"]
+    if not record:
+        return False, "the old system shows no end of employment (R78)"
+    if not stated or record != stated.isoformat():
+        return False, f"the stated last day {stated} is not the old system's {record} (R78)"
+    if stated > f["received"]:
+        return False, f"the last day {stated} is after the day received {f['received']} (R78)"
+    return True, f"the old system's employment screen shows {record}, as stated"
+
+
+def identity(f):
+    """R79: plan 8.3 on the record, and a spouse stated as the record shows it."""
+    if not readings.CONFIRM_IDENTITY:
+        return True, "not required (R79)"
+    m, x = f["member"], f["fields"]
+    if not m:
+        return False, "no record found (R79)"
+    miss = []
+    if not x.get("member_no") or x["member_no"].strip().upper() != (m.get("member_no") or "").upper():
+        miss.append("member number")
+    if not x.get("surname") or calc.norm(x["surname"]) != calc.norm(m.get("surname")):
+        miss.append("surname")
+    if not x.get("date_of_birth") or x["date_of_birth"] != m.get("dob"):
+        miss.append("date of birth")
+    if f["source"] == "email" and (f["sender"] or "").strip().lower() != (m.get("email") or "").strip().lower():
+        miss.append("sender's address")
+    if f["source"] not in ("email", "form"):
+        miss.append("channel")
+    said, on_file = x.get("has_spouse"), bool(m.get("spouse"))
+    if said in ("yes", "no") and (said == "yes") != on_file:
+        miss.append("spouse")
+    if said == "yes" and x.get("spouse_date_of_birth") and (m.get("spouse") or {}).get("dob") \
+            and x["spouse_date_of_birth"] != m["spouse"]["dob"]:
+        miss.append("spouse's date of birth")
+    if miss:
+        return False, "not as the record shows: " + ", ".join(miss) + " (R79)"
+    return True, "member number, surname, date of birth" + (", sender" if f["source"] == "email" else "") + \
+        " as the record shows"
+
+
+def final_earnings(f):
+    """R80: every FAE year with a month of membership is final on F10 at the earnings screen's figure."""
+    if not readings.CONFIRM_FINAL_EARNINGS:
+        return True, "not required (R80)"
+    m, k = f["member"] or {}, f["calc"] or {}
+    years = [y for y, n in zip(k.get("fae_years") or [], k.get("fae_months") or []) if n]
+    if not years:
+        return False, "no final-average-earnings year to confirm (R80)"
+    if m.get("year_end") is None:
+        return False, "the old system's year-end screen was not read (R80)"
+    missing = [y for y in years if str(y) not in (m.get("earnings") or {})]
+    open_ = calc.estimated_years(m, years)
+    off = [y for y in years if calc.mark_disagrees(m, y)]
+    if missing or open_ or off:
+        return False, f"earnings not final for {sorted(set(missing + open_ + off))} (R80)"
+    return True, f"earnings final for {years}"
+
+
+def no_question(f):
+    """R81."""
+    if not readings.NO_MEMBER_QUESTION:
+        return True, "not required (R81)"
+    if (f["fields"] or {}).get("member_questions"):
+        return False, "the member asks a question (R81)"
+    if "?" in (f["free_text"] or ""):
+        return False, "the member's message has a question mark (R81)"
+    return True, "no question"
+
+
+def no_other_case(f):
+    """R82: the desk lists the member's other cases not closed (desk.assess_case's `others`)."""
+    if not readings.NO_OTHER_OPEN_CASE:
+        return True, "not required (R82)"
+    if f["others"]:
+        return False, "another case is open on the member: " + ", ".join(f"#{o['id']} ({o['state']})"
+                                                                         for o in f["others"]) + " (R82)"
+    return True, "no other open case"
+
+
+def no_reason(f):
+    """R83."""
+    if not readings.NO_DESK_REASON:
+        return True, "not required (R83)"
+    if f["reasons"]:
+        return False, f"the desk gives {len(f['reasons'])} reason(s) (R83)"
+    return True, "no desk reason"
+
+
+def calculators_agree(f):
+    """R84: the separate calculator ran, gave no reason of its own, and every printed figure is equal."""
+    rec = (f["calc"] or {}).get("second_calculator") or {}
+    if not rec.get("ran"):
+        return False, "the separate calculator gave no result (R84)"
+    if not rec.get("agree"):
+        return False, (f"the two calculators differ on {len(rec.get('differences') or [])} figure(s), and the separate "
+                       f"calculator gives {len(rec.get('reasons') or [])} reason(s) (R84)")
+    return True, f"both calculators agree on {rec.get('compared')} figures"
+
+
+CHECKS = (last_day, identity, final_earnings, no_question, no_other_case, no_reason, calculators_agree)
+
+
+def decide(facts):
+    """facts: member, fields, stated, received, source, sender, free_text, others, reasons, calc. Returns the record
+    kept on the case: {"clean": bool, "checks": {name: {"ok", "note"}}, "missing": [names]}."""
+    checks = {}
+    for fn in CHECKS:
+        try:
+            ok, note = fn(facts)
+        except Exception as e:                     # a check that could not run never confirms
+            ok, note = False, f"the check could not run ({e.__class__.__name__}: {e})"
+        checks[fn.__name__] = {"ok": bool(ok), "note": note}
+    missing = [n for n in REQUIRED if not (checks.get(n) or {}).get("ok")]
+    clean = readings.TERMINATION_STRAIGHT_THROUGH and not missing
+    return {"clean": bool(clean), "checks": checks, "missing": missing, "in_force": readings.TERMINATION_STRAIGHT_THROUGH}
+
+
+def reason_lines(rec):
+    """The reviewer's lines for a termination not sent straight through: each missing confirmation but R83's (its
+    reasons are already listed)."""
+    if not rec.get("in_force"):
+        return ["termination: every termination case goes to the reviewer (plan 9.12 as read before 2026-12-02; R77 "
+                "off)"]
+    return [f"plan 9.12 (amended): not confirmed: {rec['checks'].get(n, {}).get('note') or n + ' (no check ran)'}"
+            for n in rec["missing"] if n not in ("no_reason", "calculators_agree")]

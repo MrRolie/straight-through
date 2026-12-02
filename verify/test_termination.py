@@ -69,11 +69,13 @@ class Deferred(unittest.TestCase):
         self.assertFalse(r["transfer_right"])
         self.assertTrue(any("s. 99" in x for x in r["review_reasons"]))
 
-    def test_every_case_referred(self):
+    def test_no_blanket_referral(self):
+        """Plan 9.12 as amended 2026-12-02: no reason refers every case; here only the absent workbook does."""
         r = tm.expected_termination(member("1980-05-10", "2005-09-01"), "2026-06-30", req("2026-06-30"),
                                     cpm_path="/absent.xlsx")
-        self.assertTrue(any("9.12" in x for x in r["review_reasons"]))
+        self.assertFalse(any("9.12" in x for x in r["review_reasons"]))
         self.assertFalse(any("R10" in x for x in r["review_reasons"]))  # the record confirms the date
+        self.assertTrue(r["review_reasons"] and all("workbook" in x for x in r["review_reasons"]))
 
 
 class Request(unittest.TestCase):
