@@ -140,7 +140,8 @@ re-run, which found it by its reference. Both statements were then sent. Five mo
 10. **Not measured.** No labelled termination set exists: the gateway's new `termination_date` field and its prompt
    line are not covered by any held-out evidence, and the web form still hard-codes a retirement request. Four of
    five messages were flagged "the member asks" for asking for their statement: harmless while every termination
-   goes to the reviewer, noise if that ever changes.
+   goes to the reviewer, noise if that ever changes. (It changed on 2026-12-02 with plan 9.12 as amended: the same
+   flag now holds back 5 of the 13 clean requests in `term_heldout3`.)
 
 **Not built, for the product:** the r. 6 s. 58(5) statement (55 and over); r. 6 s. 58(3); Act ss. 144 to 145.1;
 interest to the payment date and the 9-month recomputation as computed amounts (the statement states the rules

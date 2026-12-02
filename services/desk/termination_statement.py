@@ -1,5 +1,6 @@
-"""The statement on termination of active membership (Act s. 113; r. 6 s. 58), as the desk drafts it for the
-reviewer. Contents: docs/termination.md section 10. Written in the member's language on record."""
+"""The statement on termination of active membership (Act s. 113; r. 6 s. 58), as the desk drafts it, for the
+reviewer or, under plan 9.12 as amended, sent with no reviewer. Contents: docs/termination.md section 10. Written in
+the member's language on record."""
 import html
 
 

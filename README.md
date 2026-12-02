@@ -108,15 +108,18 @@ no longer held out: after its first run, the wording of one statement line was c
 That run measured the desk before plan 9.12 was amended, when every termination went to the reviewer.
 
 **Terminations under plan 9.12 as amended: `term_heldout3`**, 60 termination requests (48 by email, 12 by the form),
-version 2.4, 2026-12-02, from members no earlier set has used. The 23 built faults (a last day the record does not
-confirm or does not hold, a question, a wrong sender, date of birth or surname, a spouse that contradicts the record)
-sit on members with a transfer right and, but for the 3 with no record, a last day on record. The members were not
-otherwise screened: 12 of the 23 also carried a reason by rule (the s. 8517 limit inside the range 9, past the cutoff
-3) and 7 more another missing confirmation (5 a "the member asks" flag, 2 a date the model misread), so the fault was
-the only stop on 4 of the 23. Every one of the 23 names the
-fault's own check (identity, last day or question) among its missing confirmations. 9 other requests are past the
-transfer cutoff. The labels say which need a person: the generator's own facts, and for what depends on the value (the s. 8517
-limit inside the range, a refund right) the separate calculator on the label's member and request, never the desk.
+version 2.4, 2026-12-02, from members no earlier set has used. The 23 built faults (a last day the
+record does not confirm or does not hold, a question, a wrong sender, date of birth or surname, a spouse that
+contradicts the record) sit on members with a transfer right and a last day on record, except the 3 with no
+record, drawn from members with no last day on record and otherwise unscreened (all 3 were past the transfer
+cutoff, so this set never put that fault on a member who would otherwise go through; only the unit tests do).
+The members were not otherwise screened: 12 of the 23 also carried a reason by rule (the s. 8517 limit inside
+the range 9, past the cutoff 3) and 7 more another missing confirmation (5 a "the member asks" flag, 2 a date
+the model misread), so the fault was the only stop on 4 of the 23. Every one of the 23 names the fault's own
+check (identity, last day or question) among its missing confirmations. 9 other requests are built past the
+transfer cutoff. The labels say which need a person: the generator's own facts, and for what depends on the value
+(the s. 8517 limit inside the range, a refund right) the separate calculator on the label's member and request,
+never the desk.
 Generated after the code was frozen (commit 12fcafd) and run once:
 [eval-term_heldout3-20261202T052542Z](docs/measurements/eval-term_heldout3-20261202T052542Z.md).
 
@@ -131,7 +134,7 @@ Generated after the code was frozen (commit 12fcafd) and run once:
 
 Why only 13 of 60 are clean by the labels: 22 of the 47 valued terminations have the s. 8517 transfer limit inside
 the value range, a reason the desk gives the reviewer (whether any part is paid in cash depends on the spreads); the
-9 past the cutoff always carry reasons the old system cannot settle (`docs/termination.md` section 11); and the
+12 past the cutoff (9 built so, 3 of the no-record faults) always carry reasons the old system cannot settle (`docs/termination.md` section 11); and the
 built faults. 0 of 47 is consistent with a true rate of up to about 6% (95% confidence), but most of the 47 were
 stopped by more than one reason, so it bounds the gate as a whole more than any one check; each check alone, and each
 check removed, is tested in `tests/test_straight.py`. The older termination sets,
