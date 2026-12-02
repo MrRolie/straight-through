@@ -283,6 +283,12 @@ NOT_THE_FIRST = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturd
                  "until", "jusqu"}
 
 
+# Another month just before a month alone makes a range or a choice ("July or August 2027", "between July and
+# September 2027"), not a date. "may" is left out: it is also a verb ("I may retire in July 2027").
+MONTH_WORDS = {w for names in MONTH_NAMES for w in names}
+OTHER_MONTH_WORDS = MONTH_WORDS - {"may"}
+
+
 def window_ok(toks, i, e):
     """No day other than the 1st near the month at i whose year ends at e, before it or after it in its sentence;
     no weekday or word of the middle, end or a bound just before it."""
@@ -292,7 +298,8 @@ def window_ok(toks, i, e):
         if toks[k] in SENTENCE_END or k in toks.breaks:
             break
         near.append(toks[k])
-    return not any(may_be_another_day(w) for w in near) and not any(w in NOT_THE_FIRST for w in before)
+    return (not any(may_be_another_day(w) for w in near) and not any(w in NOT_THE_FIRST for w in before)
+            and not any(w in OTHER_MONTH_WORDS for w in before))
 
 
 def month_alone(toks, i, month, comma, year):
@@ -408,8 +415,8 @@ def written(text, iso_date):
 
 def member_words(text):
     """The text the dates are looked for in: the message less its ">" quoted lines, so a date found only in a quote
-    is not taken as the member's. A forwarded message stays in: members forward their own mail to HR, and
-    `election.own_words`, which drops it, sent 1 clean blind-set request of 11 to review."""
+    is not taken as the member's. A forwarded message stays in, unlike in `election.own_words`: members forward their
+    own mail to HR, and their dates are in it."""
     return "\n".join(ln for ln in (text or "").split("\n") if not ln.lstrip().startswith(">"))
 
 
@@ -443,7 +450,38 @@ def other_start_dates(text, read_iso, received):
                 if dt > received and named_in_words(toks, dt):
                     found.add(dt)
     read = d(read_iso)
-    return sorted(x.isoformat() for x in found if x > received and x != read)
+    out = sorted(x.isoformat() for x in found if x > received and x != read)
+    return out + [f"{dd} {MONTH_NAMES[m - 1][0]}, no year" for dd, m in yearless_days(toks, months)
+                  if not read or (dd, m) != (read.day, read.month)]
+
+
+def yearless_days(toks, months):
+    """The (day, month) pairs named in words with no year of their own ("1 July" in "torn between 1 July and 1
+    December 2027"), less those that gloss a slash date: each may be a second start in the year written later. A run
+    followed by a month is part of another date: "mar. 10 nov." is a Tuesday, "vingt-sept juin" the 27th."""
+    glossed = set()
+    for i, w in enumerate(toks):
+        if SLASH_DATE.fullmatch(w):
+            glossed |= {g for g in glosses(toks, i) if g != "x"}
+    found = set()
+    for m in months:
+        mm = (month_forms(m), False)
+        for dd in range(1, 32):
+            try:
+                date(2000, m, dd)
+            except ValueError:
+                continue
+            dm = (day_forms(dd), False)
+            firsts = {f[0] for f in dm[0] + mm[0]}
+            for p in ([dm, ([("of",), ("de",)], True), mm], [mm, ([("the",)], True), dm]):
+                for j in range(len(toks)):
+                    if toks[j] not in firsts:
+                        continue
+                    for e in match(toks, j, p):
+                        if (word_run(toks, j, e) and gloss_year(toks, e + (e < len(toks) and toks[e] == ",")) is None
+                                and not (e < len(toks) and toks[e] in MONTH_WORDS)):
+                            found.add((dd, m))
+    return sorted(found - glossed, key=lambda x: (x[1], x[0]))
 
 
 def fae_months(joined, years):

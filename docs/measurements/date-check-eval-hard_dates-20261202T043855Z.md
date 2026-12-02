@@ -1,6 +1,6 @@
 # Date check before and after version 2.3: eval-hard_dates-20261202T043855Z
 
-The run's recorded readings (split `hard_dates`, 60 email cases), judged again by `harness/date_check.py` with no model call: by the date check as it was before version 2.3 and by `calc.written` as it is now (calc.py sha256 a65fd4b5ff25). Each case is routed again from its recorded reasons; "now" also applies the rule that a retirement request naming more than one possible start date goes to a person (`calc.other_start_dates`). A rescore of a recorded run, not a new measurement.
+The run's recorded readings (split `hard_dates`, 60 email cases), judged again by `harness/date_check.py` with no model call: by the date check as it was before version 2.3 and by `calc.written` as it is now (calc.py sha256 af0515ee3f98). Each case is routed again from its recorded reasons; "now" also applies the rule that a retirement request naming more than one possible start date goes to a person (`calc.other_start_dates`). A rescore of a recorded run, not a new measurement.
 
 | Measure | Before 2.3 | Now |
 |---|---|---|

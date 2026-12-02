@@ -27,7 +27,7 @@ import calc  # noqa: E402
 
 FIELDS = ("requested_retirement_date", "termination_date", "date_of_birth")
 DATE_REASON = "is not written in the request as such"
-START_REASON = "more than one date that could be the start"           # version 2.3, fix round 1 (calc.assess)
+START_REASON = "more than one date that could be the start"           # version 2.3 (calc.assess)
 MONTHS_BEFORE_2_3 = {"fr": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
                             "octobre", "novembre", "décembre"],
                      "en": ["january", "february", "march", "april", "may", "june", "july", "august", "september",

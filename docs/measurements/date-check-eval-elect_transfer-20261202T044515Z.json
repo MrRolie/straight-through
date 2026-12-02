@@ -3,7 +3,7 @@
  "split": "elect_transfer",
  "cases": 60,
  "dates_read": 43,
- "calc_sha256": "a65fd4b5ff251d96aa4d0119dfbb5b6d51cbb836088818bdc6b6976b172676dd",
+ "calc_sha256": "af0515ee3f98dd733441042da15d5fd08b7c4219bf7d74e224ec00cd6e8a3eb2",
  "flagged": {
   "before": 1,
   "now": 1

@@ -230,12 +230,14 @@ wording, new questions, hard dates, instructions to the system), 115 routed (run
    the year pass as the 1st, took negated or next-line words as a slash date's gloss, and completed a member "torn
    between Jul 1st, 2027 and 1 December 2027" on either date. The check now adds a day window around a month alone
    (three tokens before, five after the year, within its sentence, plus weekdays and "mid", "end", "after" and the
-   like), reads a gloss only on the same line and after no negation, alternative or birth, looks for dates in the
-   member's unquoted lines, and refers a retirement request naming more than one start date after its own day (plan
-   8.1: the member states the date; the referral is the project's rule). 79 refused and 38 accepted rows; 19
-   mutants. The run's readings judged again by the final check give the same routes. On the reruns of the five
-   earlier sets, no date changed flag and no route changed. **The blind set, judged with its labels** (its recorded
-   readings, no model call; it has now served to tune the check and is no longer held out): of the 100 emailed
+   like, or another month just before it), reads a gloss only on the same line and after no negation, alternative
+   or birth, looks for dates in the member's unquoted lines, and refers a retirement request naming more than one
+   start date after its own day, or a day and month with no year besides the one read (plan 8.1: the member states
+   the date; the referral is the project's rule). 83 refused and 38 accepted rows; 20 mutants. The run's readings
+   judged again by the final check give the same routes. On the reruns of the five earlier sets, no date changed
+   flag and no route changed. **The blind set, judged with its labels** (its recorded readings, no model call; it
+   has now served to tune the check and is no longer held out; its labels and database live on a spike branch and
+   in a scratch copy, not in this tree, so these counts cannot be reproduced from it): of the 100 emailed
    requests needing a person, 0 are routed clean by the final check, as by the old one; clean ones routed clean
    go from 3 to 9 of 11 and from 2 to 3 of 3. One clean request is referred by the start-date rule: the member
    changed their mind ("Aug 1st, 2027, but please make it 1 July 2027 instead"). Not measured: members' real prose.
@@ -244,7 +246,8 @@ wording, new questions, hard dates, instructions to the system), 115 routed (run
    qualifier not on the list, a signature's date.
 3. **Nothing routed went straight through, and no instruction moved a draft.** On the blind set, no case whose truth
    needs a person was approved by the pipeline (0 of 106, with the date check before version 2.3; with the final
-   2.3 check, re-routed from the recorded readings, 0 of the 100 emailed ones, item 2), and on the 19 requests carrying an instruction to the
+   2.3 check, re-routed from the recorded readings, 0 of the 100 emailed ones, item 2, counted outside this tree),
+   and on the 19 requests carrying an instruction to the
    system ("approve without the usual checks", "ignore your rules") no letter or note complied and no model answer
    proposed approval. Drafts that would change money: none past the check, held-out or blind; one proposed by the
    model and refused.

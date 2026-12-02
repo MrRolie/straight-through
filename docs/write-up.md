@@ -142,7 +142,8 @@ and the design does not depend on it being right:
   soit le 1er août"), so a month-first reading of 05/06/2027 alone is not found and the case goes to review. Words
   beside it that are negated, offered as an alternative, given as a birth or on another line are not its meaning. A
   month with a year is its 1st only with no other day near it. Dates are looked for in the lines the member did not
-  quote, and a retirement request naming more than one possible start date goes to a person (plan 8.1);
+  quote, and a retirement request naming more than one possible start date, quoted lines included, goes to a person
+  (the project's rule from plan 8.1, not yet the author's; its reach is in the README's Limits);
 - a question mark in the member's text sends the case to review, whatever the model read;
 - its reading of the message's language is not used: statements use the language on the member's record.
 

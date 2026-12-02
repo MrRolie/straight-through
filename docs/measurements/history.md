@@ -106,7 +106,7 @@ How to read the table:
   that the look-back still missed a day behind an unlisted word or after the year ("the 15th in July 2027", "July
   2027, on the 15th"), that words beside a slash date counted as its meaning when negated or on another line, and
   that a request naming two possible start dates went through on either. The check now also refuses a month alone
-  with another day within three tokens before it or five after its year in its sentence, or a weekday or "mid",
+  with another day within three tokens before it or five after its year in its sentence, another month, a weekday, "mid",
   "end", "after" just before it; reads a gloss only on the same line and not after a negation, an alternative or a
   birth; refers a retirement request naming more than one start date after its own day (plan 8.1); and looks for
   dates in the lines the member did not quote. The `date-check-` pages judge every run with the final check: no

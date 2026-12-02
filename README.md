@@ -242,7 +242,10 @@ after this run**, twice, from agent reviews of the check rather than from the ru
 with a year now stops the month counting as the 1st, words beside a slash date do not count as its meaning when
 negated, offered as an alternative or on another line, a retirement request that names more than one possible start
 date goes to a person, and dates are looked for only in lines the member did not quote. The run's recorded readings
-judged again by the final check give the same routes as the table below: no recorded route changes.
+judged again by the final check give the same routes as the table below: no recorded route changes, 8 of the 118
+dates read flagged, 37 of 40 clean completed, 20 of 20 needing a person referred, 0 sent out. 4 of its requests name
+more than one possible start date, all already referred: 3 are the misread glossed dates below, whose gloss names
+the other date.
 
 | Result | Count |
 |---|---|
@@ -455,9 +458,13 @@ its regulation: the termination statement item by item, the retirement statement
   "after" or "before" just ahead of it. A day further away, or a qualifier not on that list, still lets the month
   count as the 1st.
 - **The date check finds a date, not whose date it is.** A date written anywhere in the member's unquoted lines
-  passes: a signature's date, or a spouse's date when the member writes no other date that could be the start. A
-  retirement request naming two possible start dates goes to a person, and so does one where the member changed
-  their mind ("Aug 1st, but please make it 1 July instead"), which a reader could have settled.
+  passes: a signature's date, or a spouse's date when the member writes no other date that could be the start.
+- **A retirement request naming more than one date after its own day goes to a person** (the project's rule, from
+  plan 8.1, not yet ruled on by the author). It counts every such date, quoted lines included, and a day and month
+  with no year of their own: two dates offered as a choice are referred, but so are a member who changed their
+  mind ("Aug 1st, but please make it 1 July instead"), a 62nd birthday or a last day of work written beside the
+  start date, which a reader could settle at a glance. Its cost on real mail is unmeasured: the generated sets
+  rarely write a second later date.
 - **No actuary.** The value basis rests on the project's readings and on premises with no primary source
   (`docs/legal-checks.md`).
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image
