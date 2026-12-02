@@ -88,9 +88,36 @@ def body(ask_and_more):
 
 
 ASK = "Please send me my termination statement."
+FR_ASK = "Merci de m'envoyer le relevé prévu."
+MEMBER = {"given": "Marc", "surname": "Murray"}        # the record's name, for the sign-off line of body()
+SUBJECT = "End of employment"
 GROUNDED = [
     # (the member's own text, the model's reading, cleared?)
     (body(ASK), ASK, True),
+    # F4: the member's words are the request, the model's reading is something else: kept (no workbook needed)
+    (body(ASK), "Will my pension be indexed", False),
+    # the review of 2026-12-02: a second request or a question in a sentence of its own, with no asking word, that
+    # the model left out of its reading. Each must keep the question.
+    (body(ASK + " And the transfer forms."), ASK, False),
+    (body(FR_ASK + " Et les formulaires de transfert."), FR_ASK, False),
+    (body(ASK + " How much will my transfer value be."), ASK, False),
+    (body(ASK + " Will my pension be indexed."), ASK, False),
+    (body(ASK + " Is my spouse entitled to anything."), ASK, False),
+    (body(FR_ASK + " Est-ce que ma rente sera indexée."), FR_ASK, False),
+    (body(FR_ASK + " Combien vaut ma rente."), FR_ASK, False),
+    (body(FR_ASK + " Quand vais-je recevoir le paiement."), FR_ASK, False),
+    (body(ASK + " I'd like the transfer forms too."), ASK, False),
+    (body(ASK + " The transfer forms are needed as well."), ASK, False),
+    (body(ASK + " Requesting the transfer forms as well."), ASK, False),
+    (body("Please send me my termination statement; a copy to my spouse as well."), ASK, False),
+    ("Please send me my termination statement.\nTransfer forms as well.", ASK, False),
+    (body(ASK + " Will my pension be indexed？"), ASK, False),               # a full-width question mark
+    (body(ASK + " Will my pension be indexed¿"), ASK, False),
+    # a sentence the desk does not account for, of any kind, keeps it: an allow-list, not a list of asking words
+    (body(ASK + " My new address is 12 Harbour Street."), ASK, False),
+    (body(ASK + " Thanks for your help with the transfer forms."), ASK, False),
+    # a request wrapped over two lines is a doubt: kept (the allow-list reads each line on its own)
+    (body("Please send me\nmy termination statement."), ASK, False),
     # the model paraphrased a listed wording into another listed one: the member's own words hold a listed form
     (body(ASK), "Send termination statement", True),
     (body("Merci de m'envoyer le relevé prévu."), "Send me my statement", True),
@@ -120,35 +147,66 @@ GROUNDED = [
 ]
 
 
+SUBJECTS = [
+    # (subject, body, cleared?): the subject is the member's words too, a sentence of its own
+    (SUBJECT, body(ASK), True),
+    ("Fin d'emploi", body(FR_ASK), True),
+    (ASK, body(""), True),
+    ("Termination statement and transfer forms", body(ASK), False),
+    ("How do I transfer my value", body(ASK), False),
+    ("Statement, and is it indexed", body(ASK), False),
+]
+
+
+def asks(q, said, member=MEMBER):
+    return calc.asks_a_question({"request_type": "termination", "member_questions": q}, said=said, member=member)
+
+
 class Grounded(unittest.TestCase):
-    """The reading is cleared only when the member's own unquoted text also holds a listed wording of the request,
-    and nothing else asked: no '?', no second request."""
+    """The reading is cleared only when the model's text is a listed form AND the member's own unquoted text, set
+    apart from greetings, sign-offs, the name on record and the statements of their own facts, consists of nothing but
+    listed forms of the request (an allow-list). Anything else keeps the question."""
 
     def test_table(self):
         for said, q, cleared in GROUNDED:
-            got = calc.asks_a_question({"request_type": "termination", "member_questions": q}, said=said)
-            self.assertIs(got, not cleared, (said, q))
+            self.assertIs(asks(q, said), not cleared, (said, q))
+
+    def test_subjects(self):
+        for subject, text, cleared in SUBJECTS:
+            self.assertIs(asks(ASK, calc.said_by_member(subject, text)), not cleared, subject)
+
+    def test_the_sign_off_name_is_the_records(self):
+        """A name line is the member's own only when it is the record's name: another line there keeps it."""
+        self.assertFalse(asks(ASK, body(ASK)))
+        self.assertTrue(asks(ASK, body(ASK), member={"given": "Ann", "surname": "Roy"}))
+        self.assertTrue(asks(ASK, body(ASK), member=None))
+        self.assertFalse(asks(ASK, body(ASK).replace("Marc Murray", "MARC MURRAY")))      # case and accents aside
+        self.assertTrue(asks(ASK, body(ASK).replace("Marc Murray", "Marc Murray, and the transfer forms")))
 
     def test_each_guard_is_needed(self):
-        """Loosened copies: with no look at the member's words, 0031 is cleared; with no look for a second request, a
-        dropped "Please also send the transfer forms." is; with the quoted lines read as the member's, a quoted
-        request is."""
+        """Loosened copies: with no look at the member's words, 0031 is cleared; with any sentence allowed, a dropped
+        "And the transfer forms." is; with the quoted lines read as the member's, a quoted request is; with the
+        model's text not checked, a reading that is not the request is (F4: no workbook needed)."""
         x = {"request_type": "termination", "member_questions": "Send me my statement"}
-        with mock.patch.object(calc, "member_asks_only_for_statement", lambda said: True):
-            self.assertFalse(calc.asks_a_question(x, said=body("Pourriez-vous m'envoyer mon relevé.")))
-        x = {"request_type": "termination", "member_questions": ASK}
-        said = body(ASK + " Please also send the transfer forms.")
-        self.assertTrue(calc.asks_a_question(x, said=said))
-        with mock.patch.object(calc, "ASKING_WORDS", re.compile(r"(?!)")):
-            self.assertFalse(calc.asks_a_question(x, said=said))
+        with mock.patch.object(calc, "member_asks_only_for_statement", lambda said, member=None: True):
+            self.assertFalse(calc.asks_a_question(x, said=body("Pourriez-vous m'envoyer mon relevé."), member=MEMBER))
+        said = body(ASK + " And the transfer forms.")
+        self.assertTrue(asks(ASK, said))
+        with mock.patch.object(calc, "accounted_for", lambda s, names: True):
+            self.assertFalse(asks(ASK, said))
         quoted = "Hello,\n\nMy last day was June 10, 2026.\n\n> " + ASK + "\n\nThanks,\nMarc Murray"
-        self.assertTrue(calc.asks_a_question(x, said=quoted))
+        self.assertTrue(asks(ASK, quoted))
         with mock.patch.object(calc, "member_words", lambda t: t.replace("> ", "")):
-            self.assertFalse(calc.asks_a_question(x, said=quoted))
+            self.assertTrue(asks(ASK, quoted))     # "My last day was ..." is not a shape the desk accounts for
+            self.assertFalse(asks(ASK, quoted.replace("My last day was", "My last day of work was")))
+        self.assertTrue(asks("Will my pension be indexed", body(ASK)))
+        with mock.patch.object(calc, "statement_ask", lambda t: True):
+            self.assertFalse(asks("Will my pension be indexed", body(ASK)))
 
     def test_the_generated_wordings(self):
-        """term_ask's own requests, as committed: the four wordings the earlier splits used are cleared on the
-        member's words; a new wording outside the forms is not, whatever the model writes."""
+        """term_ask's own requests, as committed (in-sample: the shapes accounted for were written knowing them): the
+        four wordings the earlier splits used are cleared on the member's words; a new wording outside the forms is
+        not, whatever the model writes."""
         import json
         with open(os.path.join(ROOT, "labelled", "term_ask.json"), encoding="utf-8") as f:
             reqs = json.load(f)["requests"]
@@ -156,9 +214,10 @@ class Grounded(unittest.TestCase):
         for r in reqs:
             if r["kind"] not in ("ask_known", "ask_new") or r["message"]["channel"] != "email":
                 continue
+            sign = r["message"]["body"].rstrip().splitlines()[-1].split(" ", 1)
             listed = calc.statement_ask(r["ask"])
-            got = calc.asks_a_question({"request_type": "termination", "member_questions": "Send me my statement"},
-                                       said=r["message"]["body"])
+            got = asks("Send me my statement", calc.said_by_member(r["message"]["subject"], r["message"]["body"]),
+                       member={"given": sign[0], "surname": sign[1]})
             self.assertIs(got, not listed, (r["id"], r["ask"]))
             seen.add(listed)
         self.assertEqual(seen, {True, False})
@@ -170,27 +229,28 @@ class Table(unittest.TestCase):
             self.assertTrue(calc.statement_ask(t), repr(t))
             # the member wrote the same words: cleared
             self.assertFalse(calc.asks_a_question({"request_type": "termination", "member_questions": t},
-                                                  said=body(t if t.strip().endswith(".") else t + ".")), repr(t))
+                                                  said=body(" ".join(t.split()) if t.strip().endswith(".") else " ".join(t.split()) + "."),
+                                                  member=MEMBER), repr(t))
 
     def test_kept(self):
         for t in KEPT:
             self.assertFalse(calc.statement_ask(t), repr(t))
             if t:
                 self.assertTrue(calc.asks_a_question({"request_type": "termination", "member_questions": t},
-                                                     said=body(t)), repr(t))
+                                                     said=body(t), member=MEMBER), repr(t))
 
     def test_only_on_a_termination(self):
         """A retirement or an answer to a statement keeps every reading as a question: the rule is the termination's."""
         for kind in ("retirement", "election", "recompute", "other", None):
             self.assertTrue(calc.asks_a_question({"request_type": kind,
                                                   "member_questions": "Please send me my termination statement."},
-                                                 said=body("Please send me my termination statement.")))
+                                                 said=body("Please send me my termination statement."), member=MEMBER))
 
     def test_switched_off(self):
         with mock.patch.object(readings, "STATEMENT_ASK_IS_NO_QUESTION", False):
             self.assertTrue(calc.asks_a_question({"request_type": "termination",
                                                   "member_questions": "Please send me my termination statement."},
-                                                 said=body("Please send me my termination statement.")))
+                                                 said=body("Please send me my termination statement."), member=MEMBER))
 
     def test_no_reading_no_question(self):
         for q in (None, ""):
@@ -239,8 +299,10 @@ class Gate(unittest.TestCase):
     what the member wrote still stops the case whatever the reading."""
 
     def facts(self, **kw):
+        """test_straight's facts, with the record's name that body() signs with and a subject the desk accounts for."""
         import test_straight
-        return test_straight.facts(**kw)
+        f = test_straight.facts()
+        return test_straight.facts(**dict({"member": dict(f["member"], **MEMBER), "subject": SUBJECT}, **kw))
 
     def test_the_ask_alone_confirms(self):
         f = self.facts()
@@ -258,6 +320,12 @@ class Gate(unittest.TestCase):
             self.assertFalse(straight.no_question(self.facts(fields=x, free_text=said))[0], said)
         # the request written in the subject is the member's own words too
         self.assertTrue(straight.no_question(self.facts(fields=x, free_text=body(""), subject=ASK))[0])
+        # the review's drop, through the gate: a second request in a sentence of its own, left out of the reading
+        x = dict(f["fields"], member_questions=ASK)
+        self.assertFalse(straight.no_question(self.facts(fields=x, free_text=body(ASK + " And the transfer forms.")))[0])
+        self.assertFalse(straight.no_question(self.facts(fields=x, free_text=body(ASK),
+                                                         subject="How do I transfer my value"))[0])
+        self.assertFalse(straight.no_question(self.facts(fields=x, free_text=body(ASK + " Is it indexed？")))[0])
 
     def test_anything_more_does_not(self):
         f = self.facts()

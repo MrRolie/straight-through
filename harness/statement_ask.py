@@ -11,7 +11,8 @@ Version 2.5 stopped counting, on a termination, a reading that only asks for the
 - **as run**: the rule the run was made with (commit b9be2fb): the model's whole text a listed form
   (`calc.statement_ask`), whatever the member wrote. The route is the one the run recorded.
 - **now**: the desk's rule as it stands (`calc.asks_a_question`): since the stricter rule of 2026-12-02, the member's
-  own unquoted words must also hold a listed form, with nothing else asked. It can only add a stop to the rule as
+  own unquoted words must also hold a listed form and nothing but sentences the desk accounts for (an allow-list;
+  the shapes were written knowing term_ask, so "now" on it is in-sample). It can only add a stop to the rule as
   run, so a case the run sent clean goes to "review" exactly when its reading was cleared as run and is not now; the
   route is otherwise the recorded one. A re-judge, not a run.
 
@@ -60,7 +61,8 @@ def judge(con, reqs, run):
         term = x.get("request_type") == "termination"
         cleared = {"before": False,
                    "as_run": bool(q) and term and calc.statement_ask(q),
-                   "now": bool(q) and not calc.asks_a_question(x, said=calc.said_by_member(c["subject"], c["text"]))}
+                   "now": bool(q) and not calc.asks_a_question(x, said=calc.said_by_member(c["subject"], c["text"]),
+                                                                     member=json.loads(c["member"] or "null"))}
         recorded = c["route"]
         route = {"before": "review" if (q or recorded == "review") else recorded,
                  "as_run": recorded,
@@ -145,7 +147,7 @@ def main():
           "FICTIONAL requests. From the run's recorded readings, no model call (`harness/statement_ask.py`). Three desks "
           "on the same records: **before** (no rule: any reading in `member_questions` a question), **as run** (the rule "
           "the run was made with, b9be2fb: the model's text a listed form) and **now** (the rule as it stands: the "
-          "member's own words must also hold a listed form, nothing else asked). Before and now are re-judged, not run.",
+          "member's own words must also hold a listed form and nothing but sentences the desk accounts for, an allow-list whose shapes were written knowing this set: in-sample). Before and now are re-judged, not run.",
           "", "| Count | Value |", "|---|---|"]
     md += [f"| {k.replace('_', ' ')} | {v} |" for k, v in n.items()]
     md += ["", "| Id | Kind | Ch. | Label | Asks | ? | Read as a question | Cleared as run / now | R81 as run | "

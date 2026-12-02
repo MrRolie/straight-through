@@ -101,9 +101,10 @@ def no_question(f):
     if not readings.NO_MEMBER_QUESTION:
         return True, "not required (R81)"
     x = f["fields"] or {}
-    if calc.asks_a_question(dict(x, request_type="termination"), said=calc.said_by_member(f["subject"], f["free_text"])):
+    if calc.asks_a_question(dict(x, request_type="termination"), said=calc.said_by_member(f["subject"], f["free_text"]),
+                            member=f["member"]):
         return False, "the member asks a question (R81)"
-    if "?" in (f["free_text"] or "") or "?" in (f["subject"] or ""):
+    if calc.has_question_mark(f["free_text"]) or calc.has_question_mark(f["subject"]):
         return False, "the member's message has a question mark (R81)"
     if x.get("member_questions"):
         return True, f"no question: the member only asks for the statement (\"{str(x['member_questions'])[:120]}\", R81)"

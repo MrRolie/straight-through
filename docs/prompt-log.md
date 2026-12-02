@@ -224,7 +224,8 @@ split; the `heldout` split is never used to change it.
   - Frozen at commit b9be2fb; then a new held-out split, `term_ask` (seed 1818, 60 terminations, members 801-1600, a
     pool added for it since only 11 unseen members of 501-800 were clean when confirmed), every member clean when
     confirmed: `eval-term_ask-20261202T083338Z`, run once on a fresh stack. 0 of 28 needing a person sent; every one of
-    the 28 real questions (22 written without a "?") stopped by the question check; 22 of 32 clean sent. Before and
+    the 28 real questions (22 written without a "?"; the message of commit 61c85e3, which added the set, says 16 and is
+    wrong) stopped by the question check; 22 of 32 clean sent. Before and
     after on its recorded readings (`harness/statement_ask.py`, `r81-check-eval-term_ask-20261202T083338Z`): clean
     requests carrying a false question 14 before, 6 after; 17 clean sent before, 22 after (5 freed). The 6 not
     cleared: 5 member wordings outside the forms ("Pourriez-vous m'envoyer mon relevé.", "Faites-moi parvenir le
@@ -237,12 +238,23 @@ split; the `heldout` split is never used to change it.
   - Regressions on the frozen desk, same stack: `eval-heldout7-20261202T083602Z` (same route and question reasons as
     051631Z on 60 of 60) and `eval-elect_heldout-20261202T083710Z` (routes the same as 044256Z; 6 answers differ in a
     question reason, the model's own variation, since neither prompt changed and the rule cleared no reading there).
-  - The stricter rule, after the run (the seat's ruling, from case 0031, not from a count): the reading is cleared
+  - The stricter rule, after the run (the project's change, from case 0031, not from a count): the reading is cleared
     only when the model's text is a listed form AND the member's own unquoted words (subject and body, or the comment
-    box) hold a listed form of the request, with no "?" and no other sentence carrying an asking word
-    (`calc.member_asks_only_for_statement`, `calc.ASKING_WORDS`, a deny-list that can only add stops). Its tests were
-    written first and failed on the rule as run (`tests/test_statement_ask.py`, `Grounded`, the 0031 paraphrase both
-    ways). Narrower, so re-judged offline on the recorded readings, not run: on `term_ask`, 7 of the 8 readings
-    cleared as run are still cleared, 0031 is not (held by a note anyway), so clean sent stays 22 of 32, needing a
-    person sent 0 of 28; on `heldout7` 083602Z and `elect_heldout` 083710Z the rule as run cleared no reading, and the
-    stricter one clears none either. No list was widened ("what I am entitled to", "my options" stay questions).
+    box) hold a listed form of the request. Its first form (commit 729bbec) also refused any other sentence carrying
+    a word from a list of asking words; a review showed that deny-list let through a second request or a question with
+    no such word ("And the transfer forms.", "Will my pension be indexed." without a "?", a subject joined by one
+    line break, a full-width question mark). It is now an allow-list (`calc.member_asks_only_for_statement`,
+    `calc.ACCOUNTED`): every sentence of the member's own unquoted text, read line by line, must be a listed form of
+    the request (at least one), a greeting, a sign-off, the name on the record, a subject naming the termination, or
+    a statement of the member's last day, member number, date of birth or spouse in the listed shapes; anything else,
+    a question mark of any script, or no text keeps the question. The "?" checks of R81 and of the question-mark
+    fallback now count a full-width or inverted question mark too (no recorded text holds one). Tests were written
+    first each time and failed on the rule they replace (`tests/test_statement_ask.py`, `Grounded`: the review's probes
+    as kept rows, the 0031 paraphrase both ways, a model reading that is not the request, which needs no workbook).
+    Narrower, so re-judged offline on the recorded readings, not run: on `term_ask`, 7 of the 8 readings cleared as
+    run are still cleared, 0031 is not (held by a note anyway), so clean sent stays 22 of 32 and needing a person sent
+    0 of 28. **In-sample:** the allowed shapes were written knowing `term_ask`'s generated sentences, so that 22 says
+    the shapes fit the generator, not that they fit members' prose; a member's own wording is likely to fall outside
+    them, which sends the case to a person. On `heldout7` 083602Z and `elect_heldout` 083710Z the rule as run cleared
+    no reading, and the stricter one clears none either. No form of the request was widened ("what I am entitled
+    to", "my options" stay questions).

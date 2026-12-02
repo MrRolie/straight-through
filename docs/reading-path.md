@@ -157,9 +157,11 @@ short videos, six stills and the two statements as mailed.
       only clear the request itself and a doubt keeps the question (`tests/test_statement_ask.py`: the table, the
       loosened copies it must catch, the whole case). It must be applied in both places: clearing it in one alone
       frees nothing, since the other's reason or stop remains. The model's text is not enough on its own: the
-      member's own unquoted words must hold a listed form too, with no other sentence asking
-      (`member_asks_only_for_statement`), because the model once turned a wording outside the forms into one inside
-      them, and a paraphrase can drop what else was asked. A rule that clears a stop rests on the member's words.
+      member's own unquoted words must hold a listed form too, and nothing else but sentences the desk accounts for
+      (`member_asks_only_for_statement`, the allow-list `ACCOUNTED`), because the model once turned a wording outside
+      the forms into one inside them, and a paraphrase can drop what else was asked. An allow-list, not a list of
+      asking words: a list of what may be refused kept missing the next wording (as the date check's gloss rule had).
+      A rule that clears a stop rests on the member's words.
     - **`services/desk/printed.py`** (added after the review of 2026-12-02): the statement as mailed, read back. The
       comparison in `second.py` works on the stored calculation, before rendering; this renders it with the code that
       mails it and checks each row's printed figures against the separate calculator's. It knows a row only by the

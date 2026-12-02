@@ -180,13 +180,14 @@ same run's recorded readings, in
 
 | Result | Count |
 |---|---|
-| Needing a person (a real question) but sent with no reviewer | **0 of 28** |
-| &nbsp; real questions written without a "?", stopped by the question check | 22 of 22 |
-| Clean by the labels, sent with no reviewer: before the change / after | 17 / 22 of 32 |
-| Clean requests whose request for the statement was read as a question: before / after the rule | 14 / 6 |
-| &nbsp; in the four wordings the earlier sets used: read as a question / cleared | 6 / 6 |
-| &nbsp; in wordings no earlier set used: read as a question / cleared | 8 / 2 |
-| Clean held back after the change (10), by: that question alone / it and another stop / a note alone (R86) / another stop (a date misread, so the identity or last day is not the record's) | 3 / 3 / 1 / 3 |
+| Needing a person (a real question) but sent with no reviewer: as run / the desk now (re-judged) | **0 of 28** / 0 of 28 |
+| &nbsp; real questions written without a "?", stopped by the question check (as run) | 22 of 22 |
+| Clean by the labels, sent with no reviewer: before the rule / as run / the desk now (re-judged, in-sample) | 17 / 22 / 22 of 32 |
+| Clean requests whose request for the statement stayed a question: before / as run / now | 14 / 6 / 7 |
+| &nbsp; in the four wordings the earlier sets used, as run: read as a question / cleared | 6 / 6 |
+| &nbsp; in wordings no earlier set used, as run: read as a question / cleared | 8 / 2 |
+| Clean held back as run (10), by: that question alone / it and another stop / a note alone (R86) / another stop (a date misread, so the identity or last day is not the record's) | 3 / 3 / 1 / 3 |
+| The same on the desk now (10, re-judged): 0031 moves from a note alone to its question and another stop | 3 / 4 / 0 / 3 |
 | Sent with no reviewer, every printed figure equal to the separate calculator on the label's inputs | 22 of 22 |
 | Model cost | 0.0042 USD for 60 calls (56 emails, 4 forms with a comment) |
 
@@ -199,16 +200,21 @@ clear one, not that the model never misses one. The same session wrote the forms
 `heldout7` and `elect_heldout`, run again on this desk, route as their last runs did
 (`docs/measurements/history.md`); the rule cleared no reading in either.
 
-**The stricter rule (after the run; re-judged, not run).** The table measured the rule as frozen, which looked only at
+**The stricter rule (after the run; re-judged, not run).** The run measured the rule as frozen, which looked only at
 the model's text. In one case (0031) the member wrote "Pourriez-vous m'envoyer mon relevé.", a wording outside the
 forms, and the model wrote "Send me my statement", inside them: the rule cleared the model's paraphrase. A paraphrase
-could as well drop "and the transfer forms", so the desk now clears the reading only when the member's own unquoted
-words also hold a listed form of the request and no other sentence of theirs asks for anything (any "?", or a word on
-a fixed list of asking words, keeps the question; `calc.member_asks_only_for_statement`). It can only add stops, so
-the same run's recorded readings were judged again with it, with no model call (the "now" columns of the
-`r81-check-` page): 7 of the 8 readings cleared as run are still cleared, each on the member's own words; 0031 is not,
-and was held back by a model note anyway, so clean sent stays 22 of 32 and needing a person sent stays 0 of 28. On
-`heldout7` and `elect_heldout` the rule as run cleared nothing, so the stricter one changes nothing there.
+can as well drop a second request or a question, so the desk now clears the reading only when the member's own
+unquoted words (the subject and body, or the comment box), read line by line, consist of nothing but listed forms of
+the request (at least one) and sentences the desk accounts for: a greeting, a sign-off, the name on the record, a
+subject naming the termination, or the member's own last day, member number, date of birth or spouse in listed
+shapes (`calc.member_asks_only_for_statement`, `calc.ACCOUNTED`). Any other sentence ("And the transfer forms.",
+"Will my pension be indexed." with no "?"), a question mark of any script, or no text keeps the question: an
+allow-list, so a doubt keeps it. It can only add stops, so the same run's recorded readings were judged again with
+it, with no model call (the "now" columns of the `r81-check-` page): 7 of the 8 readings cleared as run are still
+cleared; 0031 is not, and was held back by a model note anyway, so clean sent stays 22 of 32 and needing a person
+sent 0 of 28. That 22 is in-sample: the accounted-for shapes were written knowing this set's generated sentences, so
+they fit the generator's prose, and a member's own wording of the same facts will usually fall outside them and go to
+a person. On `heldout7` and `elect_heldout` the rule as run cleared nothing, so the stricter one changes nothing there.
 
 **Answers to the termination statement: `elect_heldout`**, 60 answers by email (version 2.2, 2026-12-01): 14 to
 transfer, 4 to transfer with no destination named, 1 whose institution's acceptance will follow, 14 to keep the
@@ -617,16 +623,18 @@ its regulation: the termination statement item by item, the retirement statement
   so its 0 of 47 says nothing about the model catching one without; the unit tests rewrite those questions without
   one and pin both outcomes. `term_ask` wrote 22 without a "?", and the model read each as a question. Since version
   2.5 a reading that only asks for the statement is cleared, but only when the member's own words are that request
-  and nothing else of theirs asks: what a member slips in must then be a question written without a "?" and without
-  any word on the asking list ("please", "tell", "would like", "aimerais", "dites" and the like), and be left out of
-  the model's reading, to go out.
-- **The asking-word list is a deny-list.** It can only add stops, and each new wording it lacks is a way past it
-  (above). It was written in the same session as `term_ask`'s wordings, after the run, from the shape of that one
-  case (0031), and has not been measured on a set written after it.
+  and nothing but sentences the desk accounts for (an allow-list of greetings, sign-offs, the record's name and the
+  member's own facts in listed shapes): a question the model leaves out of its reading then stops the case whatever
+  its wording, unless it is itself written in one of those shapes.
+- **The accounted-for shapes fit the generator, not members.** They were written after the `term_ask` run, knowing its
+  generated sentences, so the re-judged figures with them are in-sample. On members' own prose most messages will
+  hold a sentence outside them and go to a person: the rule then frees little, and its cost is review time, not a
+  missed question. No set written after the shapes measures them.
 - **A broad stop on the model's notes (R86).** The model filled its `notes` field on 34 of 233 terminations, mostly
   restating the date. Any note stops a termination; with "send me my statement" no longer a question (version 2.5),
-  a note alone held back 1 of `term_ask`'s 32 clean requests ("No contradictions detected."), and a note stood beside
-  another stop on 3 more. A prompt that writes notes only for
+  as run a note alone held back 1 of `term_ask`'s 32 clean requests ("No contradictions detected.", 0031) and a note
+  stood beside another stop on 3 more; on the desk now (re-judged) 0031 is also held by its question, so no clean
+  request is held by a note alone. A prompt that writes notes only for
   contradictions and corrections would lower that; it is not built.
 - **Two calculators, the same inputs.** The separate calculator and the desk read the same rule and plan files
   (`rules/figures.json`, `rules/itr-8517.json`, `rules/rates-statcan.json`, `plan/plan-data.json`), the same CIA

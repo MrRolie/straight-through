@@ -1,6 +1,6 @@
 # R81 before and after version 2.5: eval-term_ask-20261202T083338Z
 
-FICTIONAL requests. From the run's recorded readings, no model call (`harness/statement_ask.py`). Three desks on the same records: **before** (no rule: any reading in `member_questions` a question), **as run** (the rule the run was made with, b9be2fb: the model's text a listed form) and **now** (the rule as it stands: the member's own words must also hold a listed form, nothing else asked). Before and now are re-judged, not run.
+FICTIONAL requests. From the run's recorded readings, no model call (`harness/statement_ask.py`). Three desks on the same records: **before** (no rule: any reading in `member_questions` a question), **as run** (the rule the run was made with, b9be2fb: the model's text a listed form) and **now** (the rule as it stands: the member's own words must also hold a listed form and nothing but sentences the desk accounts for, an allow-list whose shapes were written knowing this set: in-sample). Before and now are re-judged, not run.
 
 | Count | Value |
 |---|---|
