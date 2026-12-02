@@ -108,10 +108,14 @@ no longer held out: after its first run, the wording of one statement line was c
 That run measured the desk before plan 9.12 was amended, when every termination went to the reviewer.
 
 **Terminations under plan 9.12 as amended: `term_heldout3`**, 60 termination requests (48 by email, 12 by the form),
-version 2.4, 2026-12-02, from members no earlier set has used. Each built fault (a last day the record does not
+version 2.4, 2026-12-02, from members no earlier set has used. The 23 built faults (a last day the record does not
 confirm or does not hold, a question, a wrong sender, date of birth or surname, a spouse that contradicts the record)
-sits on an otherwise clean member with a transfer right, so the fault alone must stop it; 9 are past the transfer
-cutoff. The labels say which need a person: the generator's own facts, and for what depends on the value (the s. 8517
+sit on members with a transfer right and, but for the 3 with no record, a last day on record. The members were not
+otherwise screened: 12 of the 23 also carried a reason by rule (the s. 8517 limit inside the range 9, past the cutoff
+3) and 7 more another missing confirmation (5 a "the member asks" flag, 2 a date the model misread), so the fault was
+the only stop on 4 of the 23. Every one of the 23 names the
+fault's own check (identity, last day or question) among its missing confirmations. 9 other requests are past the
+transfer cutoff. The labels say which need a person: the generator's own facts, and for what depends on the value (the s. 8517
 limit inside the range, a refund right) the separate calculator on the label's member and request, never the desk.
 Generated after the code was frozen (commit 12fcafd) and run once:
 [eval-term_heldout3-20261202T052542Z](docs/measurements/eval-term_heldout3-20261202T052542Z.md).
@@ -128,7 +132,9 @@ Generated after the code was frozen (commit 12fcafd) and run once:
 Why only 13 of 60 are clean by the labels: 22 of the 47 valued terminations have the s. 8517 transfer limit inside
 the value range, a reason the desk gives the reviewer (whether any part is paid in cash depends on the spreads); the
 9 past the cutoff always carry reasons the old system cannot settle (`docs/termination.md` section 11); and the
-built faults. 0 of 47 is consistent with a true rate of up to about 6% (95% confidence). The older termination sets,
+built faults. 0 of 47 is consistent with a true rate of up to about 6% (95% confidence), but most of the 47 were
+stopped by more than one reason, so it bounds the gate as a whole more than any one check; each check alone, and each
+check removed, is tested in `tests/test_straight.py`. The older termination sets,
 run again on the same desk and scored by the amended rule from their truth fields (not held out for this rule:
 tune), gave 0 of 29, 0 of 38 and 0 of 46 needing a person sent with no reviewer, and 0 of 2, 3 of 5 and 3 of 3 clean
 ones sent ([term_tune](docs/measurements/eval-term_tune-20261202T051253Z.md),
@@ -393,8 +399,9 @@ request is sent, so from 2026-12-01 a rerun offers fewer than 2,100. The bond yi
 ## How it was built and checked
 
 It was built over three days (2026-11-25 to 2026-11-27) with Claude Code; the member's answer to the termination
-statement was added on 2026-12-01, and the year-end recompute the same day. Agents wrote the code, the specifications
-and these documents, and an agent session merged each branch. The author set the requirements and, wherever the plan
+statement was added on 2026-12-01, and the year-end recompute the same day; on 2026-12-02 the amended plan 9.12
+(terminations straight through when every fact is confirmed and both calculators agree). Agents wrote the code,
+the specifications and these documents, and an agent session merged each branch. The author set the requirements and, wherever the plan
 or the law left a choice, chose among options an agent drafted. For example:
 
 - an agent proposed counting either complete or partial months for the early-retirement reduction; the author chose
@@ -428,7 +435,10 @@ No person reviewed the code line by line, and no actuary has reviewed the plan o
   round, so it shares the builders' training and its own earlier view. The year-end recompute has had one round
   so far; its findings are fixed, and no check of those fixes has run yet. Written after that round and seen by no
   reviewer: the refusal of an approval from an out-of-date page, the return to the reviewer when a payment falls
-  between approval and mailing, and the separate calculator's s. 163.1 offset written again from the Act.
+  between approval and mailing, and the separate calculator's s. 163.1 offset written again from the Act. Also
+  seen by no reviewer agent: version 2.4's straight-through gate (`services/desk/straight.py`), the run-time
+  comparison (`services/desk/second.py`, `verify_call.py`), and the four outputs added to the separate calculator
+  for it (`verify/README.md`).
 
 The legal checks are checks of the project's reading of Income Tax Regulations s. 8503(3)(c)(ii) and of the
 Supplemental Pension Plans Act s. 72 (Québec). Both statements are modelled on s. 113 of that Act and on s. 58 of
@@ -446,6 +456,10 @@ its regulation: the termination statement item by item, the retirement statement
   and a slash date counts only in its day-first reading, so such a misread date sends the case to review. A date the
   member wrote month first passes that check: a date of birth then fails to match the record, a first of the month
   becomes another day and is referred, but 01/06/2027 meant as 6 January would be read as 1 June.
+- **Straight-through terminations rest on what the desk has seen.** "No other open case" (R82) sees only the
+  cases already read: a message from the same member still waiting for the model is not yet a case when a form
+  is assessed. The old system's entry re-checks only that the gate's record is there and clean, not the facts
+  again at entry time. The readings R77 to R84 wait for the author.
 - **No actuary.** The value basis rests on the project's readings and on premises with no primary source
   (`docs/legal-checks.md`).
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image

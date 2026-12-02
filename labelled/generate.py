@@ -23,8 +23,9 @@ the member as well as the request. Each change and the split behind it is in doc
 `term_heldout3` (seed 1717, version 2.4) is labelled by plan 9.12 as amended on 2026-12-02 (`term_route`): a
 termination is "clean" only when every fact is confirmed and nothing refers it; the referrals that depend on the
 value come from the separate calculator (verify/termination.py) on the label's member and request. It draws from
-members 501-800, unseen by every earlier split, with each built fault on an otherwise clean member with a transfer
-right, so that the fault alone must stop it. It was generated after the code that runs it was frozen, and run once.
+members 501-800, unseen by every earlier split, with each built fault on a member with a transfer right and a last
+day on record (not otherwise screened: a fault may carry other reasons too). It was generated after the code that
+runs it was frozen, and run once.
 
 Retirement dates are in 2027: the published figures cover a 2027 start only.
 """
@@ -382,8 +383,8 @@ TERM3_COUNTS = {"term_confirmed": 20, "term_form": 8, "term_unconfirmed": 4, "te
 
 
 def term3_fits(m, kind):
-    """Each kind's member: a fault on an otherwise clean member with a transfer right and a last day on record, so
-    that the fault alone must stop it; the past-cutoff kinds on members past the cutoff."""
+    """Each kind's member: a fault on a member with a transfer right and a last day on record (not screened for
+    other reasons, such as the s. 8517 limit inside the range); the past-cutoff kinds on members past the cutoff."""
     record = m.get("employment_last_day")
     if kind == "term_no_record":
         return not record

@@ -34,6 +34,7 @@ The README shows only the current runs. The project was built and measured over 
 | [heldout7 023826Z](eval-heldout7-20261126T023826Z.md), version 1.2 | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003634 |
 | [heldout7 022435Z](eval-heldout7-20261127T022435Z.md), rerun after the rules change | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003637 |
 | [heldout7 190508Z](eval-heldout7-20261127T190508Z.md), reproduction from a fresh clone at f863fc6 | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003628 |
+| [heldout7 051631Z](eval-heldout7-20261202T051631Z.md), version 2.4 (plan 9.12 as amended), a regression | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003661 |
 
 How to read the table:
 
@@ -102,6 +103,10 @@ f863fc6 ([mutated-heldout7-20261127T190641Z](mutated-heldout7-20261127T190641Z.m
 | [term_heldout2 032542Z](eval-term_heldout2-20261126T032542Z.md), version 1.3 | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,176 start options (counted by its rescore) | 0.003138 |
 | [term_heldout2 022332Z](eval-term_heldout2-20261127T022332Z.md), rerun after the rules change | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,100 start options, every one after the day received | 0.003136 |
 | [term_heldout2 190408Z](eval-term_heldout2-20261127T190408Z.md), reproduction from a fresh clone at f863fc6 | 60: 46 email, 14 form | 49 | 49 of 49 agree; 2,100 start options | 0.003164 |
+| [term_tune 051253Z](eval-term_tune-20261202T051253Z.md), version 2.4 (plan 9.12 as amended), scored by the amended rule from its truth fields: tune | 40: 35 email, 5 form | 31 | 31 of 31 agree; 0 of 29 needing a person sent with no reviewer; 0 of 2 clean sent (both "the member asks") | 0.002458 |
+| [term_heldout 051414Z](eval-term_heldout-20261202T051414Z.md), version 2.4, tune for the amended rule | 60: 52 email, 8 form | 43 | 0 of 38 needing a person sent; 3 of 5 clean sent, each equal to the calculator on every printed figure | 0.003608 |
+| [term_heldout2 051519Z](eval-term_heldout2-20261202T051519Z.md), version 2.4, tune for the amended rule | 60: 46 email, 14 form | 49 | 0 of 46 needing a person sent; 3 of 3 clean sent, each equal on every printed figure | 0.003178 |
+| [term_heldout3 052542Z](eval-term_heldout3-20261202T052542Z.md), version 2.4, a new set (seed 1717, members 501-800) generated after the freeze commit 12fcafd, held out, run once | 60: 48 email, 12 form | 60 | **0 of 47** needing a person sent; 8 of 13 clean sent (5 "the member asks"), each equal on every printed figure; 58 of 60 agree on the label's inputs (2 misread dates, both to review) | 0.003283 |
 
 Notes:
 
@@ -136,8 +141,13 @@ Notes:
   - the s. 143 first payment and balance;
   - the s. 8517 limit and cash excess;
   - the s. 66 refund right.
-- **No reviewer acted** during any termination run, so no termination was entered or sent in a run. The drill
-  approves one.
+- **No reviewer acted** during any termination run; before version 2.4 no termination was entered or sent in a
+  run. The drill approves one.
+- **Since version 2.4** (plan 9.12 as amended on 2026-12-02) a termination can go out with no reviewer, so the
+  four runs of 2026-12-02 entered and sent 14 terminations between them (`docs/termination.md` section 13). Their
+  "Against the separate calculator" column compares every printed figure, and the separate calculator also ran
+  inside the desk on every termination, so that comparison tests the inputs and the routing more than the
+  arithmetic.
 
 ## Election runs (answers to the termination statement, version 2.2)
 
@@ -157,6 +167,7 @@ the statements of the first.
 | [elect_transfer 205403Z, rescored](eval-elect_transfer-20261201T205403Z-rescored.md): a rescore of the same run's recorded readings by the desk at 66cf323 (the grounding a stop, on the member's own words), each answer against the run's database as of its own assessment; not a new held-out result, no model call | 60 | 41/60 | 59/60 | 0 | 0 |
 | [elect_ground 214438Z](eval-elect_ground-20261201T214438Z.md), quoted replies, negations and the plan being left, held out, run once, on a new stack, desk at d4cd6ac | 60 | 32/60 | 56/60 | 0 | 0.005313 |
 | [elect_ground 214438Z, rescored](eval-elect_ground-20261201T214438Z-rescored.md): a rescore of the same run's recorded readings by the desk at 66cf323 (French no-break spaces in quote headers; negations to the clause start; more quote styles; pasted desk text); not a new held-out result, no model call | 60 | 32/60 | 56/60 | 0 | 0 |
+| [elect_heldout 052805Z](eval-elect_heldout-20261202T052805Z.md), version 2.4, a regression of the setup (which now accepts a statement already sent), on a reused stack: NOT TRUSTED, 9 members not set up (their forms skipped as duplicates of earlier runs); a spent set | 51 scored | 30/46 | 50/50 | 0 | 0.004279 |
 
 A first start of the tune run was stopped during its setup, before any answer was sent: four of its members had a
 last day on or after their normal retirement date, so no statement could be sent to them. The generator now leaves

@@ -400,6 +400,13 @@ s. 143 split, the s. 8517 limit and the s. 66 refund right) in an offline compar
 ([term-pieces-term_heldout2-20261127](measurements/term-pieces-term_heldout2-20261127.md)). No reviewer acted during
 the run.
 
+**Terminations under plan 9.12 as amended (version 2.4, 2026-12-02).** A new held-out set, `term_heldout3` (60
+termination requests from members 501 to 800, generated after the freeze commit and run once,
+[eval-term_heldout3-20261202T052542Z](measurements/eval-term_heldout3-20261202T052542Z.md)): of the 47 that need a
+person by the labels, 0 went out with no reviewer; of the 13 clean, 8 went out, each equal to the separate calculator
+on every printed figure, and 5 went to the reviewer because the model read "please send me my statement" as a
+question. The figures and the reasons are in the README's results; the gate is `docs/termination.md` section 13.
+
 **The broken-plan run** on heldout7's 27 clean members, at f863fc6
 ([mutated-heldout7-20261127T190641Z](measurements/mutated-heldout7-20261127T190641Z.md)): with no reduction,
 s. 8503 failed on both sides for 5 cases; with 1% a month, s. 72 failed on both sides for 5 cases; all 27 agreed
