@@ -503,7 +503,8 @@ without the separate calculator's record.
   form of the request and nothing but sentences the desk accounts for (greetings, a sign-off, the record's name with
   nothing else on its line, a subject naming the termination, the member's own last day with the plan's employer if
   named, number, date of birth or the record's spouse in listed shapes); any other sentence, any line starting with
-  ">", or a question mark of any script keeps it a question. The model's paraphrase alone never clears the stop.
+  ">", or a question mark of the kinds in `calc.QUESTION_MARKS` (ASCII, inverted, Arabic, reversed, full-width, small,
+  Armenian, Ethiopic, the interrobang) keeps it a question. The model's paraphrase alone never clears the stop.
 - **R82. No other case on the member** (`NO_OTHER_OPEN_CASE`): an election, a recompute, a retirement or the same
   request again, in **any** state, closed included: a termination a reviewer rejected to answer by hand is closed, and
   the member's next request must not go out over that hand answer. The number is matched without regard to case or

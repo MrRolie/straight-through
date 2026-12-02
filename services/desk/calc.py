@@ -725,10 +725,11 @@ def statement_ask(text):
 # consist ONLY of sentences the desk accounts for: a listed form of the request (at least one), a greeting, a sign-off,
 # the name on the record, a subject line naming the termination, or a statement of the member's own facts in the shapes
 # below (last day, with the plan's employer if any; member number; date of birth; the record's spouse). Any other
-# sentence, any question mark (ASCII, full-width, inverted or Arabic), any line starting with ">" (not read, so it could
+# sentence, a question mark of the listed kinds (`QUESTION_MARKS`), any line starting with ">" (not read, so it could
 # hold anything), or no text at all keeps the question: an allow-list, so a doubt keeps it. The shapes were written
 # knowing term_ask's generated sentences, so its figures with them are in-sample (docs/prompt-log.md).
-QUESTION_MARKS = ("?", "¿", "؟", "⸮", "？", "﹖")
+# ASCII, inverted, Arabic, reversed, full-width, small, Armenian, Ethiopic, the interrobang (NFKC first, so "⁇" counts)
+QUESTION_MARKS = ("?", "\u00bf", "\u061f", "\u2e2e", "\uff1f", "\ufe56", "\u055e", "\u1367", "\u203d")
 _MONTHS_EN = "january|february|march|april|may|june|july|august|september|october|november|december"
 _MONTHS_FR = "janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"
 _DATE = (rf"(?:\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}/\d{{1,2}}/\d{{4}}|(?:{_MONTHS_EN})\s+\d{{1,2}},?\s+\d{{4}}|"
@@ -767,7 +768,8 @@ SPOUSE_SHAPES = (re.compile(rf"my\s+spouse\s+is\s+(?P<name>[^,]+),\s+born\s+{_DA
 
 
 def has_question_mark(text):
-    """A question mark of any script in `text` (after NFKC, so a full-width one counts)."""
+    """A question mark of the kinds in `QUESTION_MARKS` (ASCII, inverted, Arabic, reversed, full-width, small, Armenian,
+    Ethiopic, the interrobang) in `text`, after NFKC, so a compatibility form such as "⁇" counts; no other mark does."""
     t = unicodedata.normalize("NFKC", text or "")
     return any(m in t for m in QUESTION_MARKS)
 

@@ -417,10 +417,11 @@ class Gate(unittest.TestCase):
             self.assertFalse(ok, q)
 
     def test_a_non_ascii_question_mark_with_no_reading(self):
-        """The model read no question; a full-width, inverted or Arabic question mark in the member's words still
-        stops the gate."""
+        """The model read no question; a question mark of the listed kinds (full-width, inverted, Arabic,
+        Armenian, Ethiopic, an interrobang) in the member's words still stops the gate."""
         f = self.facts()
-        for text in ("Will it be indexed？", "¿Sera-t-elle indexée", "Will it be indexed؟"):
+        for text in ("Will it be indexed？", "¿Sera-t-elle indexée", "Will it be indexed؟", "Will it be indexed՞",
+                     "Will it be indexed፧", "Will it be indexed‽", "Will it be indexed⁇"):
             self.assertFalse(straight.no_question(self.facts(fields=dict(f["fields"], member_questions=None),
                                                              free_text=text))[0], text)
             self.assertTrue(calc.has_question_mark(text), text)

@@ -209,9 +209,10 @@ least one) and sentences the desk accounts for: a greeting, a sign-off, the name
 aside, nothing else on the line), a subject naming the termination, or the member's own last day (with the plan's
 invented employer, if named), member number, date of birth or the record's spouse in listed shapes
 (`calc.member_asks_only_for_statement`, `calc.ACCOUNTED`). Any other sentence ("And the transfer forms.", "Will my
-pension be indexed." with no "?", "Marc Murray 请寄表格"), a question mark of any script, any line starting with ">"
-(a quote the desk does not read, so it could hold anything), or no text keeps the question: an allow-list, so a doubt
-keeps it. It can only add stops, so the same run's recorded readings were judged again with
+pension be indexed." with no "?", "Marc Murray 请寄表格"), a question mark of the listed kinds (`calc.QUESTION_MARKS`:
+ASCII, inverted, Arabic, reversed, full-width, small, Armenian, Ethiopic, the interrobang), any line starting with
+">" (a quote the desk does not read, so it could hold anything), or no text keeps the question: an allow-list, so a
+doubt keeps it. It can only add stops, so the same run's recorded readings were judged again with
 it, with no model call (the "now" columns of the `r81-check-` page): 7 of the 8 readings cleared as run are still
 cleared; 0031 is not, and was held back by a model note anyway, so clean sent stays 22 of 32 and needing a person
 sent 0 of 28. That 22 is in-sample: the accounted-for shapes were written knowing this set's generated sentences, so

@@ -247,10 +247,11 @@ split; the `heldout` split is never used to change it.
     `calc.ACCOUNTED`): every sentence of the member's own unquoted text, read line by line, must be a listed form of
     the request (at least one), a greeting, a sign-off, the name on the record, a subject naming the termination, or
     a statement of the member's last day, member number, date of birth or spouse in the listed shapes; anything else,
-    a question mark of any script, or no text keeps the question. The "?" checks of R81 and of the question-mark
-    fallback now count a full-width or inverted question mark too (no recorded text holds one). Tests were written
-    first each time and failed on the rule they replace (`tests/test_statement_ask.py`, `Grounded`: the review's probes
-    as kept rows, the 0031 paraphrase both ways, a model reading that is not the request, which needs no workbook).
+    a question mark of the listed kinds (`calc.QUESTION_MARKS`), or no text keeps the question. The "?" checks of
+    R81 and of the question-mark fallback now count a full-width or inverted question mark too (no recorded text
+    holds one). Tests were written first each time and failed on the rule they replace (`tests/test_statement_ask.py`,
+    `Grounded`: the review's probes as kept rows, the 0031 paraphrase both ways, a model reading that is not the
+    request, which needs no workbook).
     Narrower, so re-judged offline on the recorded readings, not run: on `term_ask`, 7 of the 8 readings cleared as
     run are still cleared, 0031 is not (held by a note anyway), so clean sent stays 22 of 32 and needing a person sent
     0 of 28. **In-sample:** the allowed shapes were written knowing `term_ask`'s generated sentences, so that 22 says
@@ -272,3 +273,7 @@ split; the `heldout` split is never used to change it.
     mutant. Re-judged offline (in-sample), the counts do not move: 7 readings cleared, 22 of 32 clean sent, 0 of 28
     needing a person sent. In `term_ask`'s recorded messages, the 21 spouse sentences and the 18 naming an employer
     are all accounted for with the tightened slots, as before. The regression runs still clear none.
+  - A third review found three question marks the list lacked: the Armenian "՞", the Ethiopic "፧" and the
+    interrobang "‽". With no reading, R81's mark check and the fallback let each through. They are now in
+    `calc.QUESTION_MARKS`, and a Gate test that failed first on each of them pins them. The docs now name the marks the
+    code checks instead of "any script". No labelled set and none of the four runs of version 2.5 holds any of them.
