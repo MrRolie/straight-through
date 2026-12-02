@@ -107,6 +107,7 @@ f863fc6 ([mutated-heldout7-20261127T190641Z](mutated-heldout7-20261127T190641Z.m
 | [term_heldout 051414Z](eval-term_heldout-20261202T051414Z.md), version 2.4, tune for the amended rule | 60: 52 email, 8 form | 43 | 0 of 38 needing a person sent; 3 of 5 clean sent, each equal to the calculator on every printed figure | 0.003608 |
 | [term_heldout2 051519Z](eval-term_heldout2-20261202T051519Z.md), version 2.4, tune for the amended rule | 60: 46 email, 14 form | 49 | 0 of 46 needing a person sent; 3 of 3 clean sent, each equal on every printed figure | 0.003178 |
 | [term_heldout3 052542Z](eval-term_heldout3-20261202T052542Z.md), version 2.4, a new set (seed 1717, members 501-800) generated after the freeze commit 12fcafd, held out, run once | 60: 48 email, 12 form | 60 | **0 of 47** needing a person sent; 8 of 13 clean sent (5 "the member asks"), each equal on every printed figure; 58 of 60 agree on the label's inputs (2 misread dates, both to review) | 0.003283 |
+| [term_heldout2 074003Z](eval-term_heldout2-20261202T074003Z.md), the final version 2.4 desk (commit 70f0544: ten confirmations, the statement read back), on a fresh desk database; a spent set, tune | 60: 46 email, 14 form | 49 | 0 of 46 needing a person sent; 3 of 3 clean sent, each read back and equal on all 35 figures; NOT TRUSTED: one request needing a person failed visibly on the old system's simulated "busy" | 0.003206 |
 
 Notes:
 
@@ -148,6 +149,16 @@ Notes:
   "Against the separate calculator" column compares every printed figure, and the separate calculator also ran
   inside the desk on every termination, so that comparison tests the inputs and the routing more than the
   arithmetic.
+- **Which desk each version 2.4 run measured.** The four runs of 05:12 to 05:25Z (term_tune, term_heldout,
+  term_heldout2, term_heldout3) measured the gate's first form, the desk of commit f4bdc2b with seven
+  confirmations. After an agent review the gate gained R85, R86 and a wider R82, every figure required, and the
+  read-back of the statement as mailed; each only adds a stop, so no case those runs sent to a person could go out
+  under the final desk. Re-assessed offline by the final desk's code from that stack's own database (no model
+  call; not a run): 0 of the 233 terminations it held changed route, each with the member's other cases as they
+  stood at its assessment (with every case the reused stack later held, 3 of the 16 sent would go to a person).
+  The final desk ran once in the stack, on the tune set term_heldout2 (074003Z, above). A first attempt at that
+  run, on its own fresh database, stopped at its first form when n8n had not yet registered the form's webhook:
+  4 emails were read (4 model calls, 0.000267 USD, run id `intake-2026-12-02`) and that stack was torn down.
 
 ## Election runs (answers to the termination statement, version 2.2)
 

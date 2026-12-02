@@ -145,6 +145,24 @@ ones sent ([term_tune](docs/measurements/eval-term_tune-20261202T051253Z.md),
 [term_heldout](docs/measurements/eval-term_heldout-20261202T051414Z.md),
 [term_heldout2](docs/measurements/eval-term_heldout2-20261202T051519Z.md)).
 
+**Which desk was measured.** These runs measured the gate in its first form: the desk of commit f4bdc2b, seven
+confirmations. After an agent review the gate gained three more (the day received dated by the mailbox or the form,
+R85; no note from the model, R86; R82 widened to any other case on the member, closed included), every figure is now
+required on both sides, and the statement as mailed is read back against the separate calculator (`docs/termination.md`
+section 13). Each of these only adds a stop, so "0 of 47 needing a person sent" holds of the final desk by
+construction; "8 of 13 clean sent" does not carry over by construction. What shows it: the final desk's code
+re-assessed every termination the same stack held (233, those four runs, `heldout7`'s and an answers run's setup), from
+that stack's own database, offline and with no model call (not a run, so not a measurement file): 0 of 233 changed
+route, with each case's other cases as they stood when it was assessed. Counting every other case the reused stack
+later held, 3 of the 16 sent would have gone to a person under R82.
+
+**The final desk, run once in the stack, on a tune set:**
+[eval-term_heldout2-20261202T074003Z](docs/measurements/eval-term_heldout2-20261202T074003Z.md) (`term_heldout2`,
+a spent set, never held out; a fresh desk database): needing a person sent with no reviewer 0 of 46; clean sent 3 of
+3, each read back against the separate calculator on every row and equal on all 35 figures. The run is marked not
+trusted: one request needing a person failed visibly when the simulated old system answered "busy" four times running
+(its configurable share of busy answers), so it was neither sent nor queued.
+
 **Answers to the termination statement: `elect_heldout`**, 60 answers by email (version 2.2, 2026-12-01): 14 to
 transfer, 4 to transfer with no destination named, 1 whose institution's acceptance will follow, 14 to keep the
 deferred pension, 2 refunds, 6 with a question, 14 undecided, and 5 that quote no reference; 29 in English, 31 in
@@ -439,10 +457,12 @@ No person reviewed the code line by line, and no actuary has reviewed the plan o
   round, so it shares the builders' training and its own earlier view. The year-end recompute has had one round
   so far; its findings are fixed, and no check of those fixes has run yet. Written after that round and seen by no
   reviewer: the refusal of an approval from an out-of-date page, the return to the reviewer when a payment falls
-  between approval and mailing, and the separate calculator's s. 163.1 offset written again from the Act. Also
-  seen by no reviewer agent: version 2.4's straight-through gate (`services/desk/straight.py`), the run-time
-  comparison (`services/desk/second.py`, `verify_call.py`), and the four outputs added to the separate calculator
-  for it (`verify/README.md`).
+  between approval and mailing, and the separate calculator's s. 163.1 offset written again from the Act.
+  Version 2.4's straight-through gate (`services/desk/straight.py`), the run-time comparison
+  (`services/desk/second.py`, `verify_call.py`), the read-back of the mailed statement (`services/desk/printed.py`)
+  and the four outputs added to the separate calculator for it (`verify/README.md`) had one round of review by a
+  separate agent session of the same model family and a check of its fixes; the changes made after that check (the
+  re-check under the lock and its tests) have not been reviewed.
 
 The legal checks are checks of the project's reading of Income Tax Regulations s. 8503(3)(c)(ii) and of the
 Supplemental Pension Plans Act s. 72 (Québec). Both statements are modelled on s. 113 of that Act and on s. 58 of
@@ -469,6 +489,10 @@ its regulation: the termination statement item by item, the retirement statement
   written without a "?" and read as neither would go out. Every question built into `term_heldout3` carried a "?",
   so its 0 of 47 says nothing about the model catching one without; the unit tests rewrite those questions without
   one and pin both outcomes.
+- **A broad stop on the model's notes (R86).** The model filled its `notes` field on 34 of 233 terminations, mostly
+  restating the date. Any note stops a termination, so once "send me my statement" stops being read as a question,
+  about 1 clean email in 5 would still go to a person for a note alone. A prompt that writes notes only for
+  contradictions and corrections would lower that; it is not built.
 - **Two calculators, the same inputs.** The separate calculator and the desk read the same rule and plan files
   (`rules/figures.json`, `rules/itr-8517.json`, `rules/rates-statcan.json`, `plan/plan-data.json`), the same CIA
   workbook, the same record as the robot read it from the old system's screens, and the day received as the desk
