@@ -455,14 +455,26 @@ def assess_case(c):
         ctx = {"original": orig, "mailed": first_event(orig["id"], "sent") if orig else None}
         return calc.assess(x, c["member"], today(), c["source"], c["sender"], None, (), None, ctx)
     else:
-        no = (c["member"] or {}).get("member_no") or x.get("member_no")
-        others = [dict(r) for r in db().execute(
-            "SELECT id, state FROM cases WHERE id != ? AND state != 'closed' AND "
-            "(json_extract(member, '$.member_no') = ? OR json_extract(extracted, '$.member_no') = ?)",
-            (c["id"], no, no))] if no else []
+        others = [h for h in history(c) if h["state"] != "closed"]
         ctx = None
     return calc.assess(c["extracted"], c["member"], date.fromisoformat(c["received"][:10]), c["source"], c["sender"],
-                       c["model_text"] if c["source"] == "email" else None, others, c["text"], ctx)
+                       c["model_text"] if c["source"] == "email" else None, others, c["text"], ctx,
+                       receipt={"basis": c.get("received_from"), "clock_settable": CLOCK_SETTABLE},
+                       history=history(c), subject=c.get("subject"))
+
+
+def history(c):
+    """The member's other cases on the desk, in any state, closed included (R82: a termination a reviewer rejected to
+    answer by hand is closed), by the member number on the record or as read, matched without regard to case or
+    spaces. A retirement's duplicate check uses the ones not closed, as before."""
+    no = (c["member"] or {}).get("member_no") or (c["extracted"] or {}).get("member_no")
+    key = "".join(str(no).split()).upper() if no else ""
+    if not key:
+        return []
+    return [dict(r) for r in db().execute(
+        "SELECT id, state FROM cases WHERE id != ? AND "
+        "(replace(upper(json_extract(member, '$.member_no')), ' ', '') = ? OR "
+        "replace(upper(json_extract(extracted, '$.member_no')), ' ', '') = ?) ORDER BY id", (c["id"], key, key))]
 
 
 # ---------- reconciliation ----------
@@ -650,13 +662,14 @@ def reconcile_recompute():
 
 def straight_through_holds(c):
     """A case that goes out with no reviewer: not a termination, or a termination whose gate (straight.py) recorded
-    every required confirmation and the two calculators' agreement (plan 9.12 as amended, R77 to R84)."""
+    every required confirmation and the two calculators' agreement on every figure (plan 9.12 as amended, R77 to R86)."""
     k = c.get("calc") or {}
     if k.get("kind") != "termination":
         return True
     gate, rec = k.get("straight_through") or {}, k.get("second_calculator") or {}
     return bool(gate.get("clean")) and not gate.get("missing") and bool(rec.get("ran")) and bool(rec.get("agree")) \
-        and not rec.get("differences") and not rec.get("reasons") \
+        and not rec.get("differences") and not rec.get("reasons") and bool(rec.get("expected")) \
+        and rec.get("compared") == rec.get("expected") \
         and all((gate.get("checks") or {}).get(n, {}).get("ok") for n in straight.REQUIRED)
 
 
@@ -715,8 +728,7 @@ def page(title, body):
             f"and members, for a software demonstration. Not actuarial advice.</p>{body}</body></html>")
 
 
-def money(x):
-    return f"{x:,.2f} $"
+money = termination_statement.money      # one money format: the statement read back before mailing is the one mailed
 
 
 def money4(x):
@@ -1106,6 +1118,13 @@ class H(BaseHTTPRequestHandler):
         if step == "redrive":
             c = get(cid)
             return self.redrive(c, force=bool(b.get("resend"))) if c else self.out(404, {"error": "no such case"})
+        early = None
+        if step == "assess":
+            # The rule check runs the separate calculator in a process of its own (up to its timeout): outside the
+            # lock, so a slow one holds up no other request. It is kept only if the case has not changed since.
+            pre = get(cid)
+            if pre and pre["state"] in expected(pre, step) and not pre["failed"]:
+                early = ((pre["updated"], pre["state"], pre["member"], pre["extracted"]), assess_case(pre))
         with LOCK:
             c = get(cid)
             if not c:
@@ -1144,7 +1163,10 @@ class H(BaseHTTPRequestHandler):
                 con = update(cid, member=member, state="looked_up")
                 event(con, cid, "looked_up", {"status": status})
             elif step == "assess":
-                route, reasons, k = assess_case(c)
+                if early and early[0] == (c["updated"], c["state"], c["member"], c["extracted"]):
+                    route, reasons, k = early[1]
+                else:                                 # the case moved while it was checked: check it again
+                    route, reasons, k = assess_case(c)
                 # a recompute may wait for its final figure, be confirmed with nothing to send (R32), or be an alert
                 # whose figure has arrived; every other route is assessed, as before
                 state = {"wait": "awaiting_final", "confirmed": "confirmed", "dropped": "closed"}.get(route, "assessed")

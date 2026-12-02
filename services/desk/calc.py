@@ -172,12 +172,15 @@ def calculate(member, ret):
     }, []
 
 
-def assess(fields, member, received, source, sender, text=None, others=(), free_text=None, election_ctx=None):
+def assess(fields, member, received, source, sender, text=None, others=(), free_text=None, election_ctx=None,
+           receipt=None, history=None, subject=None):
     """fields: what the request states. member: the record read from the old system's screens (or None).
     text: the free text the model read (email), or None for the form. election_ctx: for an answer to a termination
     statement, what the desk holds about the statement it names (election.assess); for a year-end recompute, the
     retirement case it recomputes (recompute.assess), with `received` the desk's day. Every path, the election and
-    the recompute included, goes through the checks below before its own. Returns (route, reasons, calc)."""
+    the recompute included, goes through the checks below before its own. For a termination's gate (straight.py):
+    receipt, how `received` was dated ({"basis", "clock_settable"}, R85); history, the member's other cases in any
+    state (R82); subject, the email's subject (R81). Returns (route, reasons, calc)."""
     reasons = []
     for o in others:                       # one member, one retirement: a second open request is never sent untouched
         reasons.append(f"possible duplicate of case #{o['id']} ({o['state']}) for the same member")
@@ -219,7 +222,7 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
         return recompute.assess(x, member, received, reasons, election_ctx or {})
     if kind == "termination":
         return assess_termination(x, member, received, reasons, source=source, sender=sender, free_text=free_text,
-                                  others=others)
+                                  others=others, receipt=receipt, history=history, subject=subject)
     if member.get("employment_last_day"):
         # calculate() credits service to the retirement date; a member whose employment has ended has a deferred
         # pension (plan 9), which this path does not compute.
@@ -329,10 +332,11 @@ def spouse_reasons(x, member):
     return []
 
 
-def assess_termination(x, member, received, reasons, source=None, sender=None, free_text=None, others=()):
+def assess_termination(x, member, received, reasons, source=None, sender=None, free_text=None, others=(),
+                       receipt=None, history=None, subject=None):
     """plan section 9, docs/termination.md. Plan 9.12 as amended 2026-12-02: the separate calculator recomputes every
     termination the desk computes (second.py), and the case goes straight through only when every fact is confirmed on
-    the old system and the two agree (straight.py, R77 to R84); anything else goes to the reviewer with its reasons."""
+    the old system and the two agree (straight.py, R77 to R86); anything else goes to the reviewer with its reasons."""
     last = d(x.get("termination_date"))
     if not last:
         reasons.append("no valid last day of employment stated (r. 6 s. 58(1))")
@@ -355,9 +359,10 @@ def assess_termination(x, member, received, reasons, source=None, sender=None, f
         reasons.append("Income Tax Regulations s. 8504 maximum binds or is unknown (plan 4.2)")
     # R84: the separate calculator, on the same record and request (never a figure computed above)
     k["second_calculator"] = second.check(k, member, last, received, source)
-    gate = straight.decide({"member": member, "fields": x, "stated": last, "received": received, "source": source,
-                            "sender": sender, "free_text": free_text, "others": list(others), "reasons": list(reasons),
-                            "calc": k})
+    gate = straight.decide({"member": member, "fields": x, "stated": last, "received": received, "receipt": receipt,
+                            "source": source, "sender": sender, "subject": subject, "free_text": free_text,
+                            "others": list(others), "history": None if history is None else list(history),
+                            "reasons": list(reasons), "calc": k})
     k["straight_through"] = gate
     if gate["clean"]:
         k["sent_by"] = "the desk, with no reviewer: every fact confirmed on the old system and both calculators agree"

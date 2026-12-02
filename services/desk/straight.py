@@ -1,4 +1,4 @@
-"""Plan 9.12 as amended 2026-12-02: when a termination goes straight through (Readings R77 to R84 in readings.py,
+"""Plan 9.12 as amended 2026-12-02: when a termination goes straight through (Readings R77 to R86 in readings.py,
 UNREVIEWED). The gate is positive: each check below names one confirmation, and the case is clean only when every
 name in REQUIRED is present and holds. A check that did not run, or one missing from this list, leaves its name
 missing, and the case goes to the reviewer with the reason.
@@ -8,10 +8,13 @@ the desk's reasons, so a fact missed by one check is still caught by another: R8
 every other one on purpose.
 """
 import calc
+import printed
 import readings
+import termination
+import termination_statement
 
-REQUIRED = ("last_day", "identity", "final_earnings", "no_question", "no_other_case", "no_reason",
-            "calculators_agree")
+REQUIRED = ("last_day", "identity", "receipt_dated", "final_earnings", "no_question", "no_note", "no_other_case",
+            "no_reason", "calculators_agree", "statement_as_mailed")
 
 
 def last_day(f):
@@ -58,6 +61,22 @@ def identity(f):
         " as the record shows"
 
 
+def receipt_dated(f):
+    """R85: the day received dated by the mailbox (an email's INTERNALDATE) or the form (n8n's submission time), never
+    by the desk's registration fallback; a test run's set clock only where the desk allows one. The day received sets
+    the start options printed, and both calculators take it from the desk, so their agreement cannot confirm it."""
+    if not readings.CONFIRM_RECEIPT_DATED:
+        return True, "not required (R85)"
+    r = f["receipt"] or {}
+    basis = r.get("basis")
+    if basis in ("mailbox", "form"):
+        return True, f"the day received {f['received']} is dated by the {basis}"
+    if basis == "test clock" and r.get("clock_settable"):
+        return True, f"the day received {f['received']} is the test run's set day"
+    return False, (f"the day received {f['received']} is dated by {basis or 'nothing recorded'}, not by the mailbox or "
+                   "the form (R85)")
+
+
 def final_earnings(f):
     """R80: every FAE year with a month of membership is final on F10 at the earnings screen's figure."""
     if not readings.CONFIRM_FINAL_EARNINGS:
@@ -77,24 +96,37 @@ def final_earnings(f):
 
 
 def no_question(f):
-    """R81."""
+    """R81: none read by the model, and no question mark in the subject, the body or the form's comment box."""
     if not readings.NO_MEMBER_QUESTION:
         return True, "not required (R81)"
     if (f["fields"] or {}).get("member_questions"):
         return False, "the member asks a question (R81)"
-    if "?" in (f["free_text"] or ""):
+    if "?" in (f["free_text"] or "") or "?" in (f["subject"] or ""):
         return False, "the member's message has a question mark (R81)"
     return True, "no question"
 
 
+def no_note(f):
+    """R86: the model noted nothing odd (a contradiction, a correction in the text): with no reviewer, a note would
+    reach nobody."""
+    if not readings.NO_MODEL_NOTE:
+        return True, "not required (R86)"
+    note = (f["fields"] or {}).get("notes")
+    if note and str(note).strip():
+        return False, f"the model notes: {str(note).strip()[:200]} (R86)"
+    return True, "no note from the model"
+
+
 def no_other_case(f):
-    """R82: the desk lists the member's other cases not closed (desk.assess_case's `others`)."""
+    """R82: no other case on the member, in any state, closed included (desk.history)."""
     if not readings.NO_OTHER_OPEN_CASE:
         return True, "not required (R82)"
-    if f["others"]:
-        return False, "another case is open on the member: " + ", ".join(f"#{o['id']} ({o['state']})"
-                                                                         for o in f["others"]) + " (R82)"
-    return True, "no other open case"
+    if f["history"] is None:
+        return False, "the member's other cases were not looked up (R82)"
+    if f["history"]:
+        return False, "the desk has another case on the member: " + ", ".join(f"#{o['id']} ({o['state']})"
+                                                                            for o in f["history"]) + " (R82)"
+    return True, "no other case on the member"
 
 
 def no_reason(f):
@@ -114,14 +146,41 @@ def calculators_agree(f):
     if not rec.get("agree"):
         return False, (f"the two calculators differ on {len(rec.get('differences') or [])} figure(s), and the separate "
                        f"calculator gives {len(rec.get('reasons') or [])} reason(s) (R84)")
+    if not rec.get("expected") or rec.get("compared") != rec.get("expected"):
+        return False, f"only {rec.get('compared')} of {rec.get('expected')} figures compared (R84)"
     return True, f"both calculators agree on {rec.get('compared')} figures"
 
 
-CHECKS = (last_day, identity, final_earnings, no_question, no_other_case, no_reason, calculators_agree)
+def body(title, b):
+    return b
+
+
+def statement_as_mailed(f):
+    """R84, on what is mailed: the statement rendered from this calculation by the code that mails it
+    (termination_statement.render, with the desk's money format), read back row by row against the separate
+    calculator's figures (printed.py)."""
+    k, m = f["calc"] or {}, f["member"] or {}
+    rec = k.get("second_calculator") or {}
+    if not rec.get("figures"):
+        return False, "no figure of the separate calculator to read the statement against (R84)"
+    if k.get("immediate"):
+        return False, "a statement past the transfer cutoff is not read back; such a case goes to a person (R84)"
+    page = termination_statement.render({"member": m, "calc": k, "ref": None, "legacy_no": None}, body,
+                                        termination_statement.money)
+    problems = printed.check(page, rec["figures"], m, termination.plan_data())
+    if problems:
+        return False, "the statement as mailed does not print the separate calculator's figures: " + \
+            "; ".join(problems[:3]) + (f" (and {len(problems) - 3} more)" if len(problems) > 3 else "") + " (R84)"
+    return True, "the statement as mailed prints the separate calculator's figures, row by row"
+
+
+CHECKS = (last_day, identity, receipt_dated, final_earnings, no_question, no_note, no_other_case, no_reason,
+          calculators_agree, statement_as_mailed)
 
 
 def decide(facts):
-    """facts: member, fields, stated, received, source, sender, free_text, others, reasons, calc. Returns the record
+    """facts: member, fields, stated, received, receipt, source, sender, subject, free_text, history, reasons, calc.
+    Returns the record
     kept on the case: {"clean": bool, "checks": {name: {"ok", "note"}}, "missing": [names]}."""
     checks = {}
     for fn in CHECKS:

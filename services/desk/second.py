@@ -1,6 +1,8 @@
 """The second calculator at run time (plan 9.12 as amended 2026-12-02, Reading R84): every termination the desk
 computes is computed again by the separate calculator, verify/termination.py, and the two are compared on every
-figure the statement prints and the dates that drive them.
+figure the statement prints and the dates that drive them (the form and the service in years included, since the
+review of 2026-12-02); every figure of the case's kind must be there. The statement as mailed is then read back
+against the separate calculator's figures (printed.py, straight.statement_as_mailed).
 
 Independence: the separate calculator runs in a process of its own (verify_call.py, `python -I`), from its own
 folder, and is given only what the desk was given: the member's record as the robot read it from the old system's
@@ -80,6 +82,9 @@ def pairs(k, o):
            ("normal_retirement_date", k.get("normal_retirement_date"), o.get("normal_retirement_date"), same),
            ("transfer_cutoff", k.get("transfer_cutoff"), o.get("transfer_cutoff"), same),
            ("service_months", k.get("service_months"), o.get("service_months"), same),
+           # printed "N months = Y.YYYY": the years at the four places printed, from the separate calculator's months
+           ("service_years", k.get("service_years"),
+            None if o.get("service_months") is None else Decimal(o["service_months"]) / 12, places),
            ("fae_years", k.get("fae_years"), o.get("fae_years"), same),
            ("fae", k.get("fae"), o.get("fae_cents"), cents),
            ("deferred_annual", k.get("deferred_annual"), o.get("deferred_annual_cents"), cents),
@@ -105,7 +110,9 @@ def pairs(k, o):
     corners = o.get("corners") or [{}, {}]
     fp, bal, cash = k.get("first_payment") or [None, None], k.get("balance") or [None, None], \
         k.get("cash_above_limit") or [None, None]
-    out += [("rates_month", k.get("rates_month"), o.get("rates_month"), same),
+    valued = o.get("forms_valued") or []
+    out += [("form", k.get("form"), ("JS60" if "JS60" in valued else "G060") if valued else None, same),  # plan 6
+            ("rates_month", k.get("rates_month"), o.get("rates_month"), same),
             ("rate_10y at 0%", ends_k[0].get("rate_10y"), corners[0].get("r1"), exact),
             ("rate_after at 0%", ends_k[0].get("rate_after"), corners[0].get("r2"), exact),
             ("rate_10y at 1.5%", ends_k[-1].get("rate_10y"), corners[1].get("r1"), exact),
@@ -127,23 +134,32 @@ def pairs(k, o):
     return out
 
 
+def jsonable(y):
+    return str(y) if isinstance(y, Decimal) else y
+
+
 def compare(k, o, error=None):
     """The agreement record kept on the case: agree only when the separate calculator ran, gave no reason for a person,
-    and every figure is equal at the precision printed; a figure present on one side only is a difference."""
+    and every figure of the case's kind is there and equal at the precision printed; a figure present on one side only
+    is a difference, and one neither side gives is not compared, so `compared` falls short of `expected` and there is
+    no agreement (a date both sides lost would print "None"). `figures` keeps the separate calculator's figures, which
+    the statement as mailed is read back against (printed.py)."""
     if error or o is None:
-        return {"agree": False, "ran": False, "error": error or "no result", "compared": 0, "differences": [],
-                "reasons": []}
-    diffs, n = [], 0
-    for name, a, b, norm in pairs(k, o):
+        return {"agree": False, "ran": False, "error": error or "no result", "compared": 0, "expected": None,
+                "differences": [], "reasons": [], "figures": {}}
+    diffs, n, figures = [], 0, {}
+    every = pairs(k, o)
+    for name, a, b, norm in every:
         x, y = (None if a is None else norm(a)), (None if b is None else norm(b))
+        figures[name] = jsonable(y)
         if x is None and y is None:          # neither side has the figure (no value past the cutoff, say)
             continue
         n += 1
         if x is None or y is None or x != y:
             diffs.append({"figure": name, "desk": None if a is None else str(x), "second": None if b is None else str(y)})
     reasons = list(o.get("review_reasons") or [])
-    return {"agree": not diffs and not reasons, "ran": True, "error": None, "compared": n, "differences": diffs,
-            "reasons": reasons}
+    return {"agree": not diffs and not reasons and n == len(every), "ran": True, "error": None, "compared": n,
+            "expected": len(every), "differences": diffs, "reasons": reasons, "figures": figures}
 
 
 def check(k, member, stated, received, channel):
@@ -158,4 +174,7 @@ def reason_lines(rec):
     out = [f"plan 9.12 (amended): the two calculators differ on {d['figure']}: desk {d['desk']}, separate calculator "
            f"{d['second']}" for d in rec.get("differences") or []]
     out += [f"plan 9.12 (amended): the separate calculator refers the case: {r}" for r in rec.get("reasons") or []]
+    if rec.get("expected") is not None and rec.get("compared") != rec.get("expected"):
+        out.append(f"plan 9.12 (amended): only {rec.get('compared')} of the {rec.get('expected')} figures were given by "
+                   "either calculator")
     return out

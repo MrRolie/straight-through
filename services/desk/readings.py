@@ -127,7 +127,7 @@ UNCHANGED_COMPARES = ("monthly", "annual")
 # ---------------------------------------------------------------------------------------------------------------------
 # Plan 9.12 as amended 2026-12-02 (the author's card, "Amend 9.12"): a termination goes straight through only when
 # every fact is confirmed on the old system and the two calculators agree to the cent; anything else still goes to the
-# reviewer. R77 to R84 are the project's drafting of that card, UNREVIEWED: not yet seen by the author. Each setting is
+# reviewer. R77 to R86 are the project's drafting of that card, UNREVIEWED: not yet seen by the author. Each setting is
 # one reading; a different ruling is a one-line change here plus its tests (tests/test_straight.py). Each check is in
 # straight.py; the case is clean only when every check in straight.REQUIRED has run and holds.
 
@@ -151,11 +151,14 @@ CONFIRM_IDENTITY = True
 CONFIRM_FINAL_EARNINGS = True
 
 # R81 (UNREVIEWED): no member question: none read by the model, and no question mark in what the member wrote
-# (the email, or the form's comment box).
+# (the email's subject or body, or the form's comment box). A question written without a question mark rests on the
+# model alone (README, Limits); R86 adds the model's notes.
 NO_MEMBER_QUESTION = True
 
-# R82 (UNREVIEWED): no other case open on the member: an election, a year-end recompute, a retirement, or the same
-# request again, in any state but closed.
+# R82 (UNREVIEWED; widened 2026-12-02 after review): no other case on the member, in ANY state, closed included: an
+# election, a year-end recompute, a retirement, the same request again, or a termination a reviewer rejected to answer
+# by hand. A member the desk has dealt with before is for a person. The member number is matched without regard to
+# case or spaces. (It sees only the cases already read: README, Limits.)
 NO_OTHER_OPEN_CASE = True
 
 # R83 (UNREVIEWED): no desk reason of any kind. Every reason the termination path gives (the R3 window, R13, a value
@@ -168,7 +171,21 @@ NO_DESK_REASON = True
 # (verify/termination.py) runs on every termination the desk computes, from the same record and request; the two
 # agree when every figure the statement prints is equal at the precision printed (money to the cent; dates, months,
 # the rates; the s. 8517 age and factor at the four places printed; the refund answer), and the separate calculator
-# gives no reason of its own. A figure only one side has, an error or a timeout is not agreement.
+# gives no reason of its own. A figure only one side has, an error or a timeout is not agreement. Added 2026-12-02
+# after review: every figure of the case's kind must be present on both sides (none skipped), and the statement as it
+# will be mailed (rendered from the stored calculation by the same code that mails it) is read back line by line, each
+# printed figure checked against the separate calculator's, the form against the record's spouse, and the plan's own
+# dated lines against the plan data (printed.py). Agreement cannot catch an error in what both read: README, Limits.
+
+# R85 (UNREVIEWED; added 2026-12-02 after review): the day received is dated by the mailbox (an email's INTERNALDATE)
+# or by the form (n8n's submission time), never by the desk's registration fallback; a test run's set clock counts
+# only where the desk allows one (DESK_CLOCK_SETTABLE). The day received sets the start options printed, and both
+# calculators take it from the desk, so their agreement cannot confirm it.
+CONFIRM_RECEIPT_DATED = True
+
+# R86 (UNREVIEWED; added 2026-12-02 after review): no note from the model. The model is asked for "anything odd
+# (contradictions, corrections in the text)"; with no reviewer, a note would reach nobody, so any note stops the case.
+NO_MODEL_NOTE = True
 
 
 def legal_date(instant):

@@ -1,0 +1,273 @@
+{
+ "calc": {
+  "accrual_lower": 894.4,
+  "accrual_upper": 252.7481,
+  "age_8517": 51.8822,
+  "annuity_purchasing_policy": false,
+  "avg_ympe": 68800.0,
+  "balance": [
+   7861.97,
+   10319.36
+  ],
+  "cash_above_limit": [
+   2994.71,
+   43951.15
+  ],
+  "deferred_annual": 13096.61,
+  "deferred_monthly": 1091.38,
+  "degree_as_at": "2025-12-31",
+  "degree_of_solvency": 0.94,
+  "earliest_start": "2029-08-01",
+  "earliest_unreduced": "2036-07-01",
+  "ends": [
+   {
+    "best_date": "2029-08-01",
+    "best_reduction_months": 83,
+    "cv": 171989.32,
+    "cv_exact": 171989.31682165415,
+    "form_valued": "JS60",
+    "rate_10y": 0.033,
+    "rate_after": 0.042,
+    "s1": 0.0,
+    "s2": 0.0,
+    "sop_3530_06": true,
+    "value_best": 183750.02,
+    "value_nrd": 133755.36,
+    "value_unreduced": 160228.61
+   },
+   {
+    "best_date": "2029-08-01",
+    "best_reduction_months": 83,
+    "cv": 131032.88,
+    "cv_exact": 131032.88240570518,
+    "form_valued": "JS60",
+    "rate_10y": 0.048,
+    "rate_after": 0.057,
+    "s1": 0.015,
+    "s2": 0.015,
+    "sop_3530_06": true,
+    "value_best": 144868.96,
+    "value_nrd": 94641.46,
+    "value_unreduced": 117196.81
+   }
+  ],
+  "entry_date": "2026-06-02",
+  "entry_type": "T",
+  "factor_8517": 9.7764,
+  "fae": 81437.4,
+  "fae_months": [
+   12,
+   12,
+   12
+  ],
+  "fae_years": [
+   2023,
+   2024,
+   2025
+  ],
+  "first_payment": [
+   123170.91,
+   161669.96
+  ],
+  "form": "JS60",
+  "high": 171989.32,
+  "ita_cap_annual": 44892.85,
+  "ita_cap_binds": false,
+  "kind": "termination",
+  "limit_8517": 128038.17,
+  "low": 131032.88,
+  "monthly": 1091.38,
+  "normal_annual": 13096.61,
+  "normal_retirement_date": "2039-08-01",
+  "rates_month": "2026-05",
+  "received": "2026-12-02",
+  "refund": "no",
+  "refund_threshold": 14920.0,
+  "second_calculator": {
+   "agree": true,
+   "compared": 35,
+   "differences": [],
+   "error": null,
+   "expected": 35,
+   "figures": {
+    "age_8517": "51.8822",
+    "balance high": "10319.36",
+    "balance low": "7861.97",
+    "cash_above_limit high": "43951.15",
+    "cash_above_limit low": "2994.71",
+    "deferred_annual": "13096.61",
+    "deferred_monthly": "1091.38",
+    "degree_of_solvency": "0.94",
+    "earliest_start": "2029-08-01",
+    "earliest_unreduced": "2036-07-01",
+    "factor_8517": "9.7764",
+    "fae": "81437.40",
+    "fae_years": [
+     2023,
+     2024,
+     2025
+    ],
+    "first_payment high": "161669.96",
+    "first_payment low": "123170.91",
+    "form": "JS60",
+    "high": "171989.32",
+    "limit_8517": "128038.17",
+    "low": "131032.88",
+    "normal_retirement_date": "2039-08-01",
+    "rate_10y at 0%": "0.033",
+    "rate_10y at 1.5%": "0.048",
+    "rate_after at 0%": "0.042",
+    "rate_after at 1.5%": "0.057",
+    "rates_month": "2026-05",
+    "refund": "no",
+    "refund_threshold": "14920.00",
+    "service_months": 137,
+    "service_years": "11.4167",
+    "statement_due": "2027-01-31",
+    "termination_date": "2026-06-02",
+    "transfer_cutoff": "2029-08-01",
+    "transfer_right": true,
+    "unreduced_offered": "2036-07-01",
+    "valuation_date": "2026-06-02"
+   },
+   "ran": true,
+   "reasons": []
+  },
+  "sent_by": "the desk, with no reviewer: every fact confirmed on the old system and both calculators agree",
+  "service_months": 137,
+  "service_years": 11.4167,
+  "statement_due": "2027-01-31",
+  "straight_through": {
+   "checks": {
+    "calculators_agree": {
+     "note": "both calculators agree on 35 figures",
+     "ok": true
+    },
+    "final_earnings": {
+     "note": "earnings final for [2023, 2024, 2025]",
+     "ok": true
+    },
+    "identity": {
+     "note": "member number, surname, date of birth as the record shows",
+     "ok": true
+    },
+    "last_day": {
+     "note": "the old system's employment screen shows 2026-06-02, as stated",
+     "ok": true
+    },
+    "no_note": {
+     "note": "no note from the model",
+     "ok": true
+    },
+    "no_other_case": {
+     "note": "no other case on the member",
+     "ok": true
+    },
+    "no_question": {
+     "note": "no question",
+     "ok": true
+    },
+    "no_reason": {
+     "note": "no desk reason",
+     "ok": true
+    },
+    "receipt_dated": {
+     "note": "the day received 2026-12-02 is dated by the form",
+     "ok": true
+    },
+    "statement_as_mailed": {
+     "note": "the statement as mailed prints the separate calculator's figures, row by row",
+     "ok": true
+    }
+   },
+   "clean": true,
+   "in_force": true,
+   "missing": []
+  },
+  "termination_date": "2026-06-02",
+  "transfer_cutoff": "2029-08-01",
+  "transfer_right": true,
+  "unreduced_offered": "2036-07-01",
+  "valuation_date": "2026-06-02"
+ },
+ "id": 1,
+ "legacy_no": "T-000001",
+ "member": {
+  "address": "264 chemin de la Brume, Val-Brume QC",
+  "dob": "1974-07-15",
+  "earnings": {
+   "2018": 70226.94,
+   "2019": 72464.11,
+   "2020": 73625.19,
+   "2021": 75013.29,
+   "2022": 78728.53,
+   "2023": 78711.84,
+   "2024": 82014.0,
+   "2025": 83586.37,
+   "2026": 85624.26
+  },
+  "email": "julie.belanger.303@members.example.test",
+  "employment_last_day": "2026-06-02",
+  "given": "Julie",
+  "joined": "2015-01-01",
+  "lang": "fr",
+  "member_no": "VB100303",
+  "sex": "F",
+  "spouse": {
+   "dob": "1971-09-15",
+   "name": "Denis Wilson"
+  },
+  "surname": "Bélanger",
+  "year_end": {
+   "2018": {
+    "base_paid": 70226.94,
+    "bonus": 0.0,
+    "final": true,
+    "last_pay": null
+   },
+   "2019": {
+    "base_paid": 72464.11,
+    "bonus": 0.0,
+    "final": true,
+    "last_pay": null
+   },
+   "2020": {
+    "base_paid": 73625.19,
+    "bonus": 0.0,
+    "final": true,
+    "last_pay": null
+   },
+   "2021": {
+    "base_paid": 75013.29,
+    "bonus": 0.0,
+    "final": true,
+    "last_pay": null
+   },
+   "2022": {
+    "base_paid": 78728.53,
+    "bonus": 0.0,
+    "final": true,
+    "last_pay": null
+   },
+   "2023": {
+    "base_paid": 78711.84,
+    "bonus": 0.0,
+    "final": true,
+    "last_pay": null
+   },
+   "2024": {
+    "base_paid": 82014.0,
+    "bonus": 0.0,
+    "final": true,
+    "last_pay": null
+   },
+   "2025": {
+    "base_paid": 83586.37,
+    "bonus": 0.0,
+    "final": true,
+    "last_pay": null
+   }
+  }
+ },
+ "ref": "ST-0000000000000001"
+}

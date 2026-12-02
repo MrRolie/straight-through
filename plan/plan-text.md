@@ -96,8 +96,8 @@ balance within the period of s. 146 of the Act.
 refund of it instead (s. 66 of the Act).
 9.11 The plan sends the statement of s. 113 of the Act within 60 days after it learns of the termination.
 9.12 A termination case goes out with no reviewer only when every fact it rests on is confirmed on the plan's records
-(the last day of employment, as the employer reported it; the member's identity; final earnings for every year used)
-and nothing in it calls for a person, and a second calculation, made separately from the same record and request,
+(the last day of employment, as the employer reported it; the member's identity; final earnings for every year used),
+the day the request was received is dated by the channel it came by, and nothing in it calls for a person, and a second calculation, made separately from the same record and request,
 agrees with the first to the cent on every figure the statement gives. Every other termination case is referred to a
 reviewer. *(Amended 2026-12-02: the author's card; the project's wording, not yet reviewed by the author. It read:
 "Every termination case is referred to a reviewer.")*

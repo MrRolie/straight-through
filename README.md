@@ -33,11 +33,12 @@ English. For each request the desk:
 
 For a termination, a second calculator, written separately from the same specification, computes the statement
 again from the same record and request (plan 9.12 as amended on 2026-12-02 by the author's card; the plan's wording
-and its readings R77 to R84 are the project's and wait for the author's review). The statement goes out with no
+and its readings R77 to R86 are the project's and wait for the author's review). The statement goes out with no
 reviewer only when every fact is confirmed on the old system (the last day of employment as the employer reported it,
-the member's identity, final earnings for every year used), the member asks nothing, no other case is open, the desk
-gives no reason of any kind, and the two calculators agree to the cent on every figure the statement prints. Anything
-else goes to the reviewer with both figures (`docs/termination.md`, section 13). The public rules and figures it
+the member's identity, final earnings for every year used), the day received is dated by the mailbox or the form, the
+member asks nothing and the model notes nothing odd, the desk has no other case on the member in any state, the desk
+gives no reason of any kind, and the two calculators agree to the cent on every figure, read back from the statement
+as it will be mailed. Anything else goes to the reviewer with both figures (`docs/termination.md`, section 13). The public rules and figures it
 applies are real and cited (`docs/data-licences.md`).
 
 A member then answers the termination statement, by a third form or by email: keep the deferred pension, transfer
@@ -128,7 +129,7 @@ Generated after the code was frozen (commit 12fcafd) and run once:
 | Built to need a person but sent with no reviewer | **0 of 47** |
 | Clean by the labels, sent with no reviewer | 8 of 13 |
 | &nbsp; the other 5: the model read "please send me my statement" as a question (each email) | 5 |
-| Sent with no reviewer, every printed figure equal to the separate calculator on the label's inputs | 8 of 8 |
+| Sent with no reviewer, every printed figure equal to the separate calculator on the label's inputs (this checks the inputs the robot read and the routing, not the arithmetic: the desk already required the two to agree at run time; the arithmetic's outside anchors are the four approved worked examples) | 8 of 8 |
 | The desk's run-time second calculator ran / agreed | 60 / 40 (the 20 others go to the reviewer anyway) |
 | Model cost | 0.0033 USD for 48 calls (the 48 emails; no form had a comment) |
 
@@ -459,10 +460,20 @@ its regulation: the termination statement item by item, the retirement statement
   and a slash date counts only in its day-first reading, so such a misread date sends the case to review. A date the
   member wrote month first passes that check: a date of birth then fails to match the record, a first of the month
   becomes another day and is referred, but 01/06/2027 meant as 6 January would be read as 1 June.
-- **Straight-through terminations rest on what the desk has seen.** "No other open case" (R82) sees only the
-  cases already read: a message from the same member still waiting for the model is not yet a case when a form
+- **Straight-through terminations rest on what the desk has seen.** "No other case on the member" (R82) sees only
+  the cases already read: a message from the same member still waiting for the model is not yet a case when a form
   is assessed. The old system's entry re-checks only that the gate's record is there and clean, not the facts
-  again at entry time. The readings R77 to R84 wait for the author.
+  again at entry time. The readings R77 to R86 wait for the author.
+- **A question with no question mark rests on the model.** A termination with a question goes to a person when the
+  model reads a question or notes anything odd, or when a "?" appears in the subject or the message. A question
+  written without a "?" and read as neither would go out. Every question built into `term_heldout3` carried a "?",
+  so its 0 of 47 says nothing about the model catching one without; the unit tests rewrite those questions without
+  one and pin both outcomes.
+- **Two calculators, the same inputs.** The separate calculator and the desk read the same rule and plan files
+  (`rules/figures.json`, `rules/itr-8517.json`, `rules/rates-statcan.json`, `plan/plan-data.json`), the same CIA
+  workbook, the same record as the robot read it from the old system's screens, and the day received as the desk
+  dated it. An error in any of these is agreed to the cent: the agreement catches a difference in the arithmetic,
+  never one in what both were given.
 - **No actuary.** The value basis rests on the project's readings and on premises with no primary source
   (`docs/legal-checks.md`).
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image

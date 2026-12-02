@@ -4,6 +4,12 @@ the member's language on record."""
 import html
 
 
+def money(x):
+    """Money as the desk prints it in English ("1,234.56 $"); french() turns it into the French form. The desk's own
+    money() is this one, so the statement read back before mailing (printed.py) is the statement mailed."""
+    return f"{x:,.2f} $"
+
+
 def num(x, spec, fr):
     """A number in the statement's language: "20,50" in French, "20.50" in English."""
     out = format(x, spec)

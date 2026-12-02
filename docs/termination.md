@@ -19,7 +19,7 @@ section 1, the two kinds of case; in section 6, the paragraph on the SOP 3530.06
 sentence; and in Rounding, the exact arithmetic. Approved by the author on 2026-12-01 (the author's card): section 12
 (the member's election) with its readings R19 to R28, accepted as drafted; plan 9.13 adopted (R21); and every
 election goes to the reviewer. **Waiting for the author:** plan 9.12 as amended on 2026-12-02 by the author's card
-(the project's wording) and its readings R77 to R84 (section 13), drafted by the project and not yet reviewed; every
+(the project's wording) and its readings R77 to R86 (section 13), drafted by the project and not yet reviewed; every
 other item on this page is approved as above.
 
 This page specifies how the desk handles a member who leaves employment before retirement (plan section 9,
@@ -477,8 +477,9 @@ below are the project's drafting of that card, **not yet reviewed by the author*
 (`verify/termination.py`) in a process of its own (`python -I`, from its own folder, the desk's code not importable
 there) and gives it what the desk was given: the member's record as the robot read it, the last day the request
 states, the day it was received, and the channel. Never a figure the desk computed. The two results are compared on
-every figure the statement prints and the dates that drive them. The case is clean only when each confirmation below
-is present and holds (a check that does not run, or is missing, leaves its name missing: the case goes to the
+every figure the statement prints and the dates that drive them, every one of them required on both sides; the
+statement as it will be mailed is then read back against the separate calculator's figures. The case is clean only
+when each confirmation below is present and holds (a check that does not run, or is missing, leaves its name missing: the case goes to the
 reviewer). A clean case is entered in the old system and its statement mailed exactly as an approved one is; the
 case's page shows that the desk sent it and the confirmations it rests on. A reconciliation
 (`POST /reconcile/straight-through`) lists any termination routed clean without them, and any computed termination
@@ -494,9 +495,12 @@ without the separate calculator's record.
 - **R80. Earnings final for every year used** (`CONFIRM_FINAL_EARNINGS`): each FAE year with a month of membership
   marked final on the year-end screen (F10) at the earnings screen's figure (R30, R36).
 - **R81. No member question** (`NO_MEMBER_QUESTION`): none read by the model, no question mark in what the member
-  wrote.
-- **R82. No other open case on the member** (`NO_OTHER_OPEN_CASE`): an election, a recompute, a retirement or a
-  duplicate, in any state but closed.
+  wrote (the email's subject or body, the form's comment box). A question written without a question mark rests on
+  the model alone (README, Limits).
+- **R82. No other case on the member** (`NO_OTHER_OPEN_CASE`): an election, a recompute, a retirement or the same
+  request again, in **any** state, closed included: a termination a reviewer rejected to answer by hand is closed, and
+  the member's next request must not go out over that hand answer. The number is matched without regard to case or
+  spaces. (Widened on 2026-12-02 after review; it read "in any state but closed".)
 - **R83. No desk reason of any kind** (`NO_DESK_REASON`): every reason of sections 1 to 11 still sends the case to
   the reviewer (the R3 window, R13, a value not computable or not bounded, the s. 8517 limit inside the range, a
   refund right or one to be determined, the s. 8504 cap, past the cutoff with its 58(5)(b) and (g) and R14 items, a
@@ -506,11 +510,30 @@ without the separate calculator's record.
   printed; the refund answer; and the separate calculator gives no reason of its own. A figure only one side has, an
   error or a timeout is not agreement. Its figures the desk prints but it did not give before 2026-12-02 (the monthly
   deferred pension and each option's monthly amount in cents, the FAE in cents, the earliest unreduced start offered)
-  are derived in `verify/termination.py` from its own exact values (`verify/README.md`).
+  are derived in `verify/termination.py` from its own exact values (`verify/README.md`). Since the review of
+  2026-12-02 the comparison also covers the service in years (printed to four places) and the form (JS60 with a
+  spouse on record, G060 without, plan 6), every figure of the case's kind must be given by both (a figure neither
+  gives is no agreement), and **the statement as mailed is read back** (`services/desk/printed.py`): rendered from the
+  stored calculation by the code that mails it, each row is found by the section its label cites and each figure it
+  prints (money, dates, the rates month, the four-place numbers, the percentages, the months, the FAE years) must be
+  exactly the separate calculator's, in order; the member's dates against the record, the degree's date and the
+  annuity line against the plan data. A statement past the transfer cutoff is not read back (such a case always goes
+  to a person).
+- **R85. The day received dated by the mailbox or the form** (`CONFIRM_RECEIPT_DATED`; added 2026-12-02 after
+  review). The day received sets the start options the statement prints, and both calculators take it from the desk,
+  so their agreement cannot confirm it. It must come from the mailbox's receipt time (an email) or n8n's submission
+  time (a form), not from the desk's registration fallback (`desk.arrival`); a test run's set day counts only where
+  the desk allows one (`DESK_CLOCK_SETTABLE`).
+- **R86. No note from the model** (`NO_MODEL_NOTE`; added 2026-12-02 after review). The model is asked for anything
+  odd (a contradiction, a correction in the text); with no reviewer such a note would reach nobody, so any note sends
+  the case to a person.
 
 What the agreement shows: two implementations of this page compute the same figures from the same inputs. They share
 their authors' model family and every reading this page fixes, so agreement does not show the readings right
-(README, "How it was built and checked"). The outside anchors of the arithmetic stay the approved worked examples.
+(README, "How it was built and checked"). They also share every input: the rule and plan files (`rules/figures.json`,
+`rules/itr-8517.json`, `rules/rates-statcan.json`, `plan/plan-data.json`), the CIA workbook, the robot's reading of
+the old system's screens, and the day received (R85); an error in any of these is agreed to the cent. The outside
+anchors of the arithmetic stay the approved worked examples.
 
 ## Readings (the project's, for the author)
 

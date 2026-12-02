@@ -33,6 +33,7 @@ import termination  # noqa: E402
 
 WORKBOOK = os.path.exists(os.environ["CPM_WORKBOOK"])
 RECEIVED = date(2026, 12, 2)
+FORM = {"basis": "form", "clock_settable": False}           # the day received, dated by the form's submission time
 _MEMBERS = {}
 
 
@@ -70,11 +71,26 @@ def facts(**kw):
                       {"2023": 60000.0, "2024": 61000.0, "2025": 62000.0}.items()}}
     f = {"member": m, "fields": {"member_no": "VB1", "surname": "Roy", "date_of_birth": "1975-03-10", "has_spouse": "no"},
          "stated": date(2026, 8, 14), "received": RECEIVED, "source": "email", "sender": "a@b.test", "free_text": "Hello.",
-         "others": [], "reasons": [],
+         "subject": "Termination", "receipt": {"basis": "mailbox", "clock_settable": False},
+         "others": [], "history": [], "reasons": [],
          "calc": {"fae_years": [2023, 2024, 2025], "fae_months": [12, 12, 12],
-                  "second_calculator": {"ran": True, "agree": True, "compared": 40, "differences": [], "reasons": []}}}
+                  "second_calculator": {"ran": True, "agree": True, "compared": 35, "expected": 35, "differences": [],
+                                        "reasons": []}}}
     f.update(kw)
     return f
+
+
+def stub_mailed():
+    """straight.CHECKS with the statement-as-mailed check standing in as confirmed: the facts above carry no full
+    calculation to render (the whole-case tests below render real ones)."""
+    def statement_as_mailed(f):
+        return True, "stub"
+    return mock.patch.object(straight, "CHECKS", tuple(statement_as_mailed if c.__name__ == "statement_as_mailed" else c
+                                                      for c in straight.CHECKS))
+
+
+REQUIRED = ("last_day", "identity", "receipt_dated", "final_earnings", "no_question", "no_note", "no_other_case",
+            "no_reason", "calculators_agree", "statement_as_mailed")
 
 
 class EachReading(unittest.TestCase):
@@ -86,10 +102,38 @@ class EachReading(unittest.TestCase):
         return note
 
     def test_all_confirmed(self):
-        rec = straight.decide(facts())
+        with stub_mailed():
+            rec = straight.decide(facts())
         self.assertTrue(rec["clean"], rec)
         self.assertEqual(rec["missing"], [])
         self.assertEqual(set(rec["checks"]), set(straight.REQUIRED))
+
+    def test_required_is_pinned(self):
+        """The gate's confirmations, as a literal: removing one from REQUIRED and CHECKS together (which leaves every
+        other test of a single check green) fails here."""
+        self.assertEqual(straight.REQUIRED, REQUIRED)
+        self.assertEqual(tuple(c.__name__ for c in straight.CHECKS), REQUIRED)
+
+    def test_r85_receipt_dated(self):
+        """The day received dated by the mailbox or the form, never by the desk's registration fallback; a test clock
+        only where the desk allows one."""
+        for basis, settable, ok in (("mailbox", False, True), ("form", False, True), ("registration", False, False),
+                                    (None, False, False), ("test clock", False, False), ("test clock", True, True),
+                                    ("registration", True, False)):
+            self.check(straight.receipt_dated, ok, receipt={"basis": basis, "clock_settable": settable})
+        self.check(straight.receipt_dated, False, receipt=None)
+
+    def test_r86_no_note(self):
+        f = facts()
+        self.check(straight.no_note, True)
+        self.check(straight.no_note, True, fields=dict(f["fields"], notes=None))
+        self.check(straight.no_note, True, fields=dict(f["fields"], notes="  "))
+        self.check(straight.no_note, False, fields=dict(f["fields"], notes="the member contests the dismissal"))
+        self.check(straight.no_note, False, fields=dict(f["fields"], notes="corrects the last day from 30 to 31 July"))
+
+    def test_r81_subject(self):
+        self.check(straight.no_question, False, subject="Is my pension indexed?")
+        self.check(straight.no_question, True, subject=None)
 
     def test_r78_last_day(self):
         f = facts()
@@ -142,8 +186,16 @@ class EachReading(unittest.TestCase):
 
     def test_r82_no_other_case(self):
         self.check(straight.no_other_case, True)
-        note = self.check(straight.no_other_case, False, others=[{"id": 7, "state": "in_review"}])
+        note = self.check(straight.no_other_case, False, history=[{"id": 7, "state": "in_review"}])
         self.assertIn("#7", note)
+
+    def test_r82_a_closed_case_counts(self):
+        """A termination a reviewer rejected to answer by hand is closed: the member's next request still goes to a
+        person."""
+        note = self.check(straight.no_other_case, False, history=[{"id": 4, "state": "closed"}])
+        self.assertIn("#4", note)
+        self.check(straight.no_other_case, False, history=[{"id": 5, "state": "sent"}])
+        self.check(straight.no_other_case, False, history=None)          # not looked up: not confirmed
 
     def test_r83_no_reason(self):
         self.check(straight.no_reason, True)
@@ -154,7 +206,8 @@ class EachReading(unittest.TestCase):
         rec = f["calc"]["second_calculator"]
         self.check(straight.calculators_agree, True)
         for bad in ({"ran": False}, {"agree": False, "differences": [{"figure": "low"}]},
-                    {"agree": False, "reasons": ["inner corner outside"]}):
+                    {"agree": False, "reasons": ["inner corner outside"]},
+                    {"compared": 34}, {"compared": 0, "expected": 0}, {"expected": None}):
             self.check(straight.calculators_agree, False, calc=dict(f["calc"], second_calculator=dict(rec, **bad)))
         self.check(straight.calculators_agree, False, calc=dict(f["calc"], second_calculator=None))
 
@@ -183,10 +236,11 @@ class Agreement(unittest.TestCase):
          "ends": [{"rate_10y": 0.045, "rate_after": 0.05}, {"rate_10y": 0.06, "rate_after": 0.065}],
          "low": 100000.0, "high": 130000.55, "degree_of_solvency": 0.94, "first_payment": [94000.0, 122200.52],
          "balance": [6000.0, 7800.03], "age_8517": 51.4277, "factor_8517": 9.7711, "limit_8517": 120628.4,
-         "cash_above_limit": [0.0, 9372.15], "refund_threshold": 14920.0, "refund": "no"}
+         "cash_above_limit": [0.0, 9372.15], "refund_threshold": 14920.0, "refund": "no",
+         "service_years": 200 / 12, "form": "G060"}
     O = {"termination_date": "2026-08-14", "valuation_date": "2026-08-14", "statement_due": "2027-01-31",
          "transfer_right": True, "normal_retirement_date": "2040-04-01", "transfer_cutoff": "2030-04-01",
-         "service_months": 200, "fae_years": [2023, 2024, 2025], "fae_cents": "61000.00",
+         "service_months": 200, "fae_years": [2023, 2024, 2025], "fae_cents": "61000.00", "forms_valued": ["G060"],
          "deferred_annual_cents": "12345.67", "deferred_monthly_cents": "1028.81", "earliest_start": "2030-04-01",
          "earliest_unreduced": "2037-03-01", "unreduced_offered": "2037-03-01", "in_scope": True, "rates_month": "2026-07",
          "corners": [{"r1": "0.045", "r2": "0.05"}, {"r1": "0.06", "r2": "0.065"}],
@@ -204,11 +258,62 @@ class Agreement(unittest.TestCase):
 
     def test_every_figure_can_differ(self):
         """Each of the compared figures, moved by a cent (money), a day (dates) or one unit, on the desk's side, is a
-        difference named for that figure; removed from the separate calculator's side, likewise."""
+        difference named for that figure."""
         for name, a, b, norm in second.pairs(self.K, self.O):
             got = second.compare(*self.moved(name))
             self.assertFalse(got["agree"], name)
             self.assertIn(name, [d["figure"] for d in got["differences"]], name)
+
+    # where each compared figure sits in the separate calculator's result
+    WHERE = {"fae": ("fae_cents",), "deferred_annual": ("deferred_annual_cents",),
+             "deferred_monthly": ("deferred_monthly_cents",), "service_years": ("service_months",),
+             "form": ("forms_valued",), "rate_10y at 0%": ("corners", 0, "r1"), "rate_after at 0%": ("corners", 0, "r2"),
+             "rate_10y at 1.5%": ("corners", 1, "r1"), "rate_after at 1.5%": ("corners", 1, "r2"),
+             "low": ("value", "low"), "high": ("value", "high"), "degree_of_solvency": ("s143", "degree"),
+             "first_payment low": ("s143", "first_payment_low"), "first_payment high": ("s143", "first_payment_high"),
+             "balance low": ("s143", "balance_low"), "balance high": ("s143", "balance_high"),
+             "age_8517": ("s8517", "age"), "factor_8517": ("s8517", "factor"), "limit_8517": ("s8517", "limit"),
+             "cash_above_limit low": ("s8517", "cash_excess_low"), "cash_above_limit high": ("s8517", "cash_excess_high"),
+             "refund_threshold": ("s66", "threshold"), "refund": ("s66", "right")}
+
+    def test_every_figure_missing_on_either_side(self):
+        """Each compared figure removed from the separate calculator's side, or from the desk's, is a difference named
+        for it (a figure only one side has is never agreement)."""
+        for name, a, b, norm in second.pairs(self.K, self.O):
+            o = copy.deepcopy(self.O)
+            path = self.WHERE.get(name, (name,))
+            d = o
+            for p in path[:-1]:
+                d = d[p]
+            d[path[-1]] = None
+            got = second.compare(self.K, o)
+            self.assertFalse(got["agree"], name)
+            self.assertIn(name, [x["figure"] for x in got["differences"]], f"{name}: separate side")
+            k = copy.deepcopy(self.K)
+            key, _, end = name.partition(" ")
+            idx = {"low": 0, "high": 1, "at 0%": 0, "at 1.5%": -1}.get(end)
+            if key.startswith("rate_"):
+                k["ends"][idx][key] = None
+            elif idx is not None and isinstance(k.get(key), list):
+                k[key][idx] = None
+            else:
+                k[key] = None
+            got = second.compare(k, self.O)
+            self.assertFalse(got["agree"], name)
+            self.assertIn(name, [x["figure"] for x in got["differences"]], f"{name}: desk side")
+
+    def test_every_figure_must_be_there(self):
+        """A figure neither side gives is not compared, and then the two do not agree: the gate requires every figure
+        of the case's kind (a date both sides lost would print "None")."""
+        k, o = copy.deepcopy(self.K), copy.deepcopy(self.O)
+        k["earliest_start"], o["earliest_start"] = None, None
+        got = second.compare(k, o)
+        self.assertEqual(got["differences"], [])
+        self.assertLess(got["compared"], got["expected"])
+        self.assertFalse(got["agree"])
+        full = second.compare(self.K, self.O)
+        self.assertEqual(full["compared"], full["expected"])
+        self.assertEqual(full["expected"], 35)
 
     def moved(self, name):
         k = copy.deepcopy(self.K)
@@ -230,6 +335,8 @@ class Agreement(unittest.TestCase):
             k[key] = k[key][1:]
         elif key == "refund":
             k[key] = "yes"
+        elif key == "form":
+            k[key] = "JS60"
         else:
             d = date.fromisoformat(k[key]) if key != "rates_month" else None
             k[key] = (d.replace(day=d.day % 28 + 1).isoformat()) if d else "2026-06"
@@ -253,19 +360,124 @@ class Agreement(unittest.TestCase):
 class WholeCases(unittest.TestCase):
     """calc.assess on generated members, the separate calculator in its own process."""
 
-    def assess(self, m, x=None, source="form", sender=None, text=None, others=()):
+    def assess(self, m, x=None, source="form", sender=None, text=None, others=(), receipt=None, history=(),
+               subject=None):
         x = x or fields(m)
-        return calc.assess(x, m, RECEIVED, source, sender, text if source == "email" else None, others, text)
+        return calc.assess(x, m, RECEIVED, source, sender, text if source == "email" else None, others, text,
+                           receipt=receipt or {"basis": "mailbox" if source == "email" else "form",
+                                               "clock_settable": False},
+                           history=list(history), subject=subject)
 
     def test_straight_through(self):
         for no in ("VB100303", "VB100387"):                     # with and without a spouse
-            m = record(no)
+            for lang in ("fr", "en"):
+                m = dict(record(no), lang=lang)
+                route, reasons, k = self.assess(m)
+                self.assertEqual((route, reasons), ("clean", []), (no, lang))
+                self.assertTrue(k["second_calculator"]["agree"])
+                self.assertEqual(k["second_calculator"]["compared"], 35)      # every printed figure and date
+                self.assertEqual(k["second_calculator"]["expected"], 35)
+                self.assertIn("both calculators agree", k["sent_by"])
+                self.assertTrue(all(v["ok"] for v in k["straight_through"]["checks"].values()))
+                self.assertEqual(list(k["straight_through"]["checks"]), list(REQUIRED))
+
+    def test_the_receipt_dated_by_registration_goes_to_the_reviewer(self):
+        """H1 of the 2026-12-02 review: a 55th birthday after the last day and before the receipt, so the day received
+        moves the printed earliest start; dated by the desk's registration fallback, the case goes to a person."""
+        m = dict(record("VB100303"), dob="1971-10-15")
+        route, _, k = self.assess(m, fields(m))
+        self.assertEqual(route, "clean")                            # dated by the form: confirmed
+        for receipt in ({"basis": "registration", "clock_settable": False}, {"basis": None, "clock_settable": False},
+                        {"basis": "test clock", "clock_settable": False}):
+            route, reasons, k = self.assess(m, fields(m), receipt=receipt)
+            self.assertEqual(route, "review", receipt)
+            self.assertEqual(k["straight_through"]["missing"], ["receipt_dated"], receipt)
+            self.assertTrue(any("R85" in r for r in reasons), reasons)
+        route, _, k = calc.assess(fields(m), m, RECEIVED, "form", None, None, (), None)      # no basis given at all
+        self.assertEqual(route, "review")
+        self.assertIn("receipt_dated", k["straight_through"]["missing"])
+
+    def test_any_earlier_case_goes_to_the_reviewer(self):
+        """M1: a case on the member in any state, closed included (a termination rejected to answer by hand)."""
+        m = record("VB100303")
+        for state in ("closed", "sent", "in_review"):
+            route, reasons, k = self.assess(m, history=[{"id": 4, "state": state}])
+            self.assertEqual(route, "review", state)
+            self.assertEqual(k["straight_through"]["missing"], ["no_other_case"], state)
+
+    def test_a_model_note_goes_to_the_reviewer(self):
+        """M2: the model's note of a contradiction or a correction stops the case; so does a '?' in the subject."""
+        m = record("VB100303")
+        route, _, k = self.assess(m, fields(m, notes="the member contests the dismissal; hold any transfer"))
+        self.assertEqual((route, k["straight_through"]["missing"]), ("review", ["no_note"]))
+        route, _, k = self.assess(m, subject="Statement?")
+        self.assertEqual(route, "review")
+        self.assertIn("no_question", k["straight_through"]["missing"])
+
+    def test_generated_questions_without_a_question_mark(self):
+        """M2: term_heldout3's question faults, each written with a '?', rewritten without one. The '?' fallback then
+        cannot stop them: read by the model as a question or as a note, the case goes to a person; read as neither, it
+        would go out (the limit README states; no held-out fault was written that way)."""
+        with open(os.path.join(ROOT, "labelled", "term_heldout3.json"), encoding="utf-8") as f:
+            qs = [r for r in json.load(f)["requests"] if r["kind"] == "term_question"]
+        self.assertEqual(len(qs), 4)
+        for r in qs:
+            m = record(r["member_no"])
+            body = r["message"]["body"].replace(" ?", ".").replace("?", ".")
+            self.assertNotIn("?", body)
+            asked = next(line for line in r["message"]["body"].splitlines() if "?" in line).replace("?", ".").strip()
+            x = fields(m, termination_date=r["request"]["termination_date"])
+            for how in ({"member_questions": asked}, {"notes": "the member asks: " + asked}):
+                route, reasons, k = self.assess(m, dict(x, **how), source=r["message"]["channel"],
+                                                sender=r["message"].get("from"), text=body)
+                self.assertEqual(route, "review", (r["id"], how))
+            _, _, k = self.assess(m, x, source=r["message"]["channel"], sender=r["message"].get("from"), text=body)
+            self.assertTrue(k is None or k["straight_through"]["checks"]["no_question"]["ok"], r["id"])
+
+    def test_the_statement_as_mailed_is_checked(self):
+        """M3: the statement rendered from the stored calculation, by the code that mails it, is read back line by line
+        against the separate calculator: a statement whose rows are swapped, or a form not the record's, stops."""
+        import termination_statement
+        m = record("VB100303")
+        real = termination_statement.render
+
+        def swapped(c, page, money):
+            k = dict(c["calc"], first_payment=c["calc"]["balance"], balance=c["calc"]["first_payment"])
+            return real(dict(c, calc=k), page, money)
+
+        def limit_for_pension(c, page, money):
+            return real(dict(c, calc=dict(c["calc"], deferred_annual=c["calc"]["limit_8517"])), page, money)
+        for what, fn in (("first payment and balance swapped", swapped),
+                         ("the s. 8517 limit printed as the pension", limit_for_pension)):
+            with mock.patch.object(termination_statement, "render", fn):
+                route, reasons, k = self.assess(m)
+            self.assertEqual(route, "review", what)
+            self.assertEqual(k["straight_through"]["missing"], ["statement_as_mailed"], what)
+        real_assess = termination.assess
+
+        def other_form(*a, **kw):
+            k, r = real_assess(*a, **kw)
+            k["form"] = "G060" if k["form"] == "JS60" else "JS60"
+            return k, r
+        with mock.patch.object(termination, "assess", other_form):
             route, reasons, k = self.assess(m)
-            self.assertEqual((route, reasons), ("clean", []), no)
-            self.assertTrue(k["second_calculator"]["agree"])
-            self.assertEqual(k["second_calculator"]["compared"], 33)          # every printed figure and date
-            self.assertIn("both calculators agree", k["sent_by"])
-            self.assertTrue(all(v["ok"] for v in k["straight_through"]["checks"].values()))
+        self.assertEqual(route, "review")
+        self.assertIn("form", [d["figure"] for d in k["second_calculator"]["differences"]])
+
+    def test_each_confirmation_holds_by_itself(self):
+        """L1: with R83 off (no double cover from the desk's own reasons), each fact missing still sends the case to
+        a person, named by its own check."""
+        m = record("VB100303")
+        email = "Hello. My last day of employment was 2026-06-02. Member number VB100303, born 1974-07-15."
+        cases = {"last_day": dict(x=fields(m, termination_date="2026-06-03")),
+                 "no_question": dict(x=fields(m, member_questions="Is it indexed")),
+                 "no_other_case": dict(history=[{"id": 3, "state": "closed"}]),
+                 "identity": dict(x=fields(m), source="email", sender="x@elsewhere.test", text=email)}
+        with mock.patch.object(readings, "NO_DESK_REASON", False):
+            for name, kw in cases.items():
+                route, _, k = self.assess(m, **kw)
+                self.assertEqual(route, "review", name)
+                self.assertIn(name, k["straight_through"]["missing"], name)
 
     def test_each_missing_fact_goes_to_the_reviewer(self):
         m = record("VB100303")
@@ -318,11 +530,12 @@ class Mutants(unittest.TestCase):
 
     def setUp(self):
         self.m = record("VB100303")
-        route, _, self.k = calc.assess(fields(self.m), self.m, RECEIVED, "form", None, None, (), None)
+        route, _, self.k = calc.assess(fields(self.m), self.m, RECEIVED, "form", None, None, (), None, receipt=FORM,
+                                       history=[])
         self.assertEqual(route, "clean")                              # the case is clean before the mutant
 
     def assess(self):
-        return calc.assess(fields(self.m), self.m, RECEIVED, "form", None, None, (), None)
+        return calc.assess(fields(self.m), self.m, RECEIVED, "form", None, None, (), None, receipt=FORM, history=[])
 
     def test_one_cent_in_the_desk(self):
         real = termination.assess
@@ -382,6 +595,149 @@ class Mutants(unittest.TestCase):
                 o, err = second.run(self.m, date(2026, 6, 2), RECEIVED, "form")
         self.assertIsNone(err)
         self.assertEqual(o, {"calc": False, "desk": False, "straight": False, "second": False, "statutes": False})
+
+
+class DeskGate(unittest.TestCase):
+    """The desk around the gate: the entry refusal, the reconciliation behind a trusted run, the member's earlier
+    cases (any state, the number matched without regard to case or spaces), the receipt's basis passed to the gate, and
+    the separate calculator run outside the desk's lock."""
+
+    def setUp(self):
+        import desk
+        self.desk = desk
+        self.tmp = tempfile.TemporaryDirectory()
+        self.saved = desk.DB
+        desk.DB = os.path.join(self.tmp.name, "desk.sqlite")
+        desk.init()
+
+    def tearDown(self):
+        self.desk.DB = self.saved
+        self.tmp.cleanup()
+
+    def post(self, path, body=None):
+        h = self.desk.H.__new__(self.desk.H)
+        data = json.dumps(body or {}).encode()
+        h.path, h.headers, h.rfile, h.got = path, {"Content-Type": "application/json", "Content-Length": len(data)}, \
+            __import__("io").BytesIO(data), {}
+        h.out = lambda status, b, ctype="application/json": h.got.update(status=status, body=b)
+        h.html = lambda status, title, b: h.got.update(status=status, body=b)
+        h.do_POST()
+        return h.got["status"], h.got["body"]
+
+    def case(self, state, route, k, member_no="VB100303", extracted_no=None, received_from="form", member=None,
+             extracted=None):
+        con = self.desk.db()
+        n = con.execute("SELECT count(*) FROM cases").fetchone()[0]
+        cur = con.execute(
+            "INSERT INTO cases (request_id, ref, source, sender, text, received, received_from, state, route, member, "
+            "extracted, calc, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (f"r-{n}", f"ST-{n:016d}", "form", None, "", "2026-12-02", received_from, state, route,
+             json.dumps(member or {"member_no": member_no}),
+             json.dumps(extracted or {"request_type": "termination", "member_no": extracted_no or member_no}),
+             json.dumps(k), "2026-12-02T15:00:00Z", "2026-12-02T15:00:00Z"))
+        con.commit()
+        return cur.lastrowid
+
+    GOOD = {"kind": "termination",
+            "straight_through": {"clean": True, "missing": [], "checks": {n: {"ok": True} for n in REQUIRED}},
+            "second_calculator": {"ran": True, "agree": True, "compared": 35, "expected": 35, "differences": [],
+                                  "reasons": []}}
+
+    def test_entry_refused_without_the_gate(self):
+        for k in ({"kind": "termination"},
+                  dict(self.GOOD, straight_through=dict(self.GOOD["straight_through"], missing=["no_note"])),
+                  dict(self.GOOD, second_calculator=dict(self.GOOD["second_calculator"], compared=34)),
+                  dict(self.GOOD, straight_through={"clean": True, "missing": [],
+                                                    "checks": {n: {"ok": True} for n in REQUIRED[:-1]}})):
+            cid = self.case("assessed", "clean", k)
+            status, body = self.post(f"/cases/{cid}/entered", {"legacy_no": "T-000001"})
+            self.assertEqual(status, 409, k)
+        cid = self.case("assessed", "clean", self.GOOD)
+        status, body = self.post(f"/cases/{cid}/entered", {"legacy_no": "T-000002"})
+        self.assertEqual(status, 200, body)
+
+    def test_reconciliation_lists_a_termination_without_its_gate(self):
+        good = self.case("sent", "clean", self.GOOD)
+        ok, rep = self.desk.reconcile_straight_through()
+        self.assertTrue(ok, rep)
+        bad = self.case("sent", "clean", dict(self.GOOD, straight_through={"clean": True, "missing": [], "checks": {}}))
+        unchecked = self.case("in_review", "review", {"kind": "termination"})
+        ok, rep = self.desk.reconcile_straight_through()
+        self.assertFalse(ok)
+        self.assertEqual(rep["clean_without_gate"], [bad])
+        self.assertEqual(rep["without_second_calculator"], [unchecked])
+        self.assertNotIn(good, rep["clean_without_gate"])
+
+    def test_the_members_earlier_cases_in_any_state(self):
+        closed = self.case("closed", "review", {"kind": "termination"}, extracted_no="vb 100303", member={})
+        sent = self.case("sent", "clean", {"kind": "election"}, member_no="VB100303")
+        other = self.case("sent", "clean", {"kind": "termination"}, member_no="VB100999")
+        new = self.case("looked_up", None, {}, member_no="VB100303")
+        hist = self.desk.history(self.desk.get(new))
+        self.assertEqual(sorted(h["id"] for h in hist), sorted([closed, sent]))
+        self.assertNotIn(other, [h["id"] for h in hist])
+
+    @unittest.skipUnless(WORKBOOK, "the CIA workbook is absent")
+    def test_the_desk_passes_the_receipt_basis(self):
+        m = record("VB100303")
+        x = dict(fields(m), language="en")
+        seen = {}
+        real = straight.decide
+
+        def spy(f):
+            seen.update(receipt=f["receipt"], history=f["history"])
+            return real(f)
+        for basis, route in (("form", "clean"), ("registration", "review")):
+            cid = self.case("looked_up", None, None, received_from=basis, member=m, extracted=x)
+            with mock.patch.object(straight, "decide", spy):
+                got = self.desk.assess_case(self.desk.get(cid))
+            self.assertEqual(seen["receipt"]["basis"], basis)
+            self.assertEqual(got[0], route, basis)
+
+    @unittest.skipUnless(WORKBOOK, "the CIA workbook is absent")
+    def test_the_separate_calculator_runs_outside_the_lock(self):
+        """L6: a hung separate calculator must not hold the desk's lock (every request waits on it)."""
+        m = record("VB100303")
+        cid = self.case("looked_up", None, None, member=m, extracted=dict(fields(m), language="en"))
+        held = []
+        real = second.run
+
+        def spy(*a, **kw):
+            held.append(self.desk.LOCK._is_owned())
+            return real(*a, **kw)
+        with mock.patch.object(second, "run", spy):
+            status, body = self.post(f"/cases/{cid}/assess", {})
+        self.assertEqual(status, 200, body)
+        self.assertEqual(held, [False])
+        self.assertEqual(self.desk.get(cid)["route"], "clean")
+
+
+@unittest.skipUnless(WORKBOOK, "the CIA workbook is absent: the golden statements not checked")
+class GoldenTerminationStatement(unittest.TestCase):
+    """The termination statement as mailed, byte for byte (tests/golden/termination-statement-*.html, written by this
+    branch's desk code on 2026-12-02 for VB100303 and pinned here), and each of its printed figures read back against the
+    separate calculator's figures for the same case, stored beside it (printed.check)."""
+
+    def test_golden(self):
+        import desk
+        import printed
+        for lang in ("fr", "en"):
+            with open(os.path.join(ROOT, "tests", "golden", f"termination-statement-{lang}.json"), encoding="utf-8") as f:
+                c = json.load(f)
+            with open(os.path.join(ROOT, "tests", "golden", f"termination-statement-{lang}.html"), encoding="utf-8") as f:
+                want = f.read()
+            self.assertEqual(desk.statement(copy.deepcopy(c)), want, lang)
+            problems = printed.check(want, c["calc"]["second_calculator"]["figures"], c["member"],
+                                     termination.plan_data())
+            self.assertEqual(problems, [], lang)
+            # a printed figure moved by a cent in the mailed text is found
+            import termination_statement
+            fmt = termination_statement.french(desk.money) if lang == "fr" else desk.money
+            low = float(c["calc"]["second_calculator"]["figures"]["first_payment low"])
+            moved = want.replace(fmt(low), fmt(round(low + 0.01, 2)), 1)
+            self.assertNotEqual(moved, want)
+            self.assertTrue(printed.check(moved, c["calc"]["second_calculator"]["figures"], c["member"],
+                                          termination.plan_data()), lang)
 
 
 if __name__ == "__main__":

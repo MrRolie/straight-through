@@ -114,7 +114,9 @@ The desk runs `verify/termination.py` on every termination it computes, to decid
 reviewer (`docs/termination.md` section 13). `compose.yaml` mounts `./verify` read-only at `/verify` in the desk
 container, beside `/rules` and `/plan`, which it reads as it reads them in the checkout; it reads the workbook from
 `CPM2014_XLSX` (the same file as `CPM_WORKBOOK`). It runs in a process of its own, with a 40-second limit
-(`SECOND_CALCULATOR_TIMEOUT`); a run that fails or times out sends the case to the reviewer. `VERIFY_DIR` names
+(`SECOND_CALCULATOR_TIMEOUT`); a run that fails or times out sends the case to the reviewer. The rule check that
+starts it runs outside the desk's lock, so a slow run holds up no other request (the reviewer's pages included); its
+result is kept only if the case has not changed meanwhile, else the check runs again. `VERIFY_DIR` names
 another folder for it (the mutant tests use this). `POST /reconcile/straight-through` fails while a termination routed
 clean lacks its confirmations or the agreement, or a computed termination lacks the separate calculator's record;
 the harness counts a run as trusted only when it passes.

@@ -114,12 +114,17 @@ short videos, six stills and the two statements as mailed.
       the precision printed. A difference, an error or a reason of its own is not agreement. Shaped this way
       because the agreement is only worth something while the two stay apart: the module names even collide
       (both have a `termination.py`), so an import in the desk's process could have run the wrong one.
-    - **`services/desk/straight.py`**: the gate (readings R77 to R84 in `readings.py`, UNREVIEWED). Each check
+    - **`services/desk/straight.py`**: the gate (readings R77 to R86 in `readings.py`, UNREVIEWED). Each check
       reads the facts (the record, the fields read, the member's other cases), not the desk's reasons, and the case
       is clean only when every name in `REQUIRED` is present and holds, so a check removed by mistake sends cases
       to the reviewer instead of letting them through (`tests/test_straight.py` drops each in turn). The desk's
       `entered` step refuses a clean termination without that record, and `POST /reconcile/straight-through`
       lists any.
+    - **`services/desk/printed.py`** (added after the review of 2026-12-02): the statement as mailed, read back. The
+      comparison in `second.py` works on the stored calculation, before rendering; this renders it with the code that
+      mails it and checks each row's printed figures against the separate calculator's. It knows a row only by the
+      section its label cites and a figure only by its printed shape, so it does not share the renderer's mistakes;
+      `tests/golden/termination-statement-*.html` pins the rendering itself.
     - **`services/desk/termination.py`**:
       - the transfer cutoff, the reduction with points frozen at termination, and the start dates;
       - the value at each date. Before the pension starts there is no mortality discount, because the Act's s. 86
