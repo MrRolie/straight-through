@@ -170,6 +170,7 @@ class WithoutTheWorkbook(unittest.TestCase):
     set before any value is. They run under the README's test command, with or without the CIA workbook."""
     @classmethod
     def setUpClass(cls):
+        termination.statutes.WORKBOOK = os.environ["CPM_WORKBOOK"]     # another test module may have imported it first
         cls.members = members()
 
     def test_unconfirmed_and_past_cutoff(self):
