@@ -187,3 +187,21 @@ split; the `heldout` split is never used to change it.
     the desk's own sentences pasted) followed; both runs' recorded readings judged again at 66cf323 change no approve
     control and no stop.
 
+- 2026-12-02 (version 2.3), a desk change, not a prompt change: the date grounding check (`calc.written`) reads the
+  text as words and finds dates in words, with abbreviated months and ordinal suffixes, and a slash date glossed in
+  words; a month with a year is the 1st only when no day stands before the month (the old substring match found "le
+  15 juillet 2027" as the 1st). It came from the reviewer-draft spikes' blind set (`docs/problem.md`, "Reviewer
+  drafts", item 2), not from a split here. Measured on a new split, `hard_dates` (seed 1616, members 1 to 200, 60
+  emails), generated after the check was frozen and run once: `eval-hard_dates-20261202T043855Z`, 37 of 40 clean
+  completed, 20 of 20 needing a person referred, 0 missed; the 3 referred clean requests are glossed slash dates the
+  model read day first against the gloss. Reruns of `heldout7`, `term_heldout2`, `elect_heldout`, `elect_transfer`
+  and `elect_ground` on the changed desk (2026-12-02, ids in `docs/measurements/history.md`): on their recorded
+  readings the old and new checks flag the same dates, so they measure the model again, not the change. No prompt
+  change came from any of them.
+  The old-versus-new comparison on each run's recorded readings is `harness/date_check.py` (pages
+  `docs/measurements/date-check-<run id>`). After the hard_dates run, an agent review of the check (not the run's
+  results) found a month with a year still counted as the 1st when words stood between a day and the month ("the
+  15th day of July 2027"); the check now looks back over such words. A second review led to a day window around a
+  month alone, stricter glosses, a rule that a retirement request naming more than one possible start date goes to
+  a person, and dates looked for only in unquoted lines. The pages, made with the final check, show no recorded
+  route changed.

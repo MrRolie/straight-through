@@ -18,7 +18,9 @@ of `heldout5` (and of earlier splits) found a rounding fault in an unmeasured ch
 check, so `heldout5` is spent;
 `heldout6` (seed 707) measured the fixed desk; its members all recur from earlier splits. `heldout7` (seed 808)
 draws only from members 201-300, whom no earlier split has used, so its legal-check comparison is held out on
-the member as well as the request. Each change and the split behind it is in docs/prompt-log.md.
+the member as well as the request. `hard_dates` (seed 1616, version 2.3) writes every date the hard way (abbreviated
+months, ordinal suffixes, dates in words, glossed slash dates); it was generated after the desk's date check was
+frozen and measures that check. Each change and the split behind it is in docs/prompt-log.md.
 
 Retirement dates are in 2027: the published figures cover a 2027 start only.
 """
@@ -30,7 +32,7 @@ from datetime import date
 
 SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808,
          "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111, "elect_tune": 1212, "elect_heldout": 1313, "elect_transfer": 1414,
-         "elect_ground": 1515}
+         "elect_ground": 1515, "hard_dates": 1616}
 # Which members a split may draw from, by member number: every split before heldout7 used the first 200.
 # The termination splits draw from the termination pools (members 301-400 and 401-500, see members/generate.py),
 # in disjoint parts: no earlier split has seen any of them, and the held-out parts are never used to tune.
@@ -645,6 +647,178 @@ def build_ground(m, i, rng):
             "reading": "election", "quote_style": style}
 
 
+# The hard-dates split (version 2.3): retirement requests by email whose dates are written the ways the desk's date
+# check did not know before version 2.3 ("Jul 1st, 2027", dates in words in English and French, a slash date
+# glossed in words). Generated once, after that check was frozen, and never used to change it. Its own words for
+# numbers and months, written here apart from the desk's (services/desk/calc.py), so a form the desk lacks fails.
+HARD_KINDS = ["hard_clean"] * 6 + ["hard_month_only", "slash_glossed", "slash_glossed", "hard_mid_month",
+                                   "hard_wrong_dob", "slash_unglossed", "relative_date"]
+EN_ONES = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen " \
+          "seventeen eighteen nineteen".split()
+EN_DECADES = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+EN_NTH = "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth " \
+         "fifteenth sixteenth seventeenth eighteenth nineteenth".split()
+FR_ONES = "un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept " \
+          "dix-huit dix-neuf".split()
+FR_DECADES = {2: "vingt", 3: "trente", 4: "quarante", 5: "cinquante", 6: "soixante"}
+MON_EN_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+MON_FR_SHORT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+
+
+def en_say(n):
+    """1 to 99 in English: twenty-seven."""
+    if n < 20:
+        return EN_ONES[n - 1]
+    return EN_DECADES[n // 10 - 2] + (f"-{EN_ONES[n % 10 - 1]}" if n % 10 else "")
+
+
+def en_nth(n):
+    """1 to 31 as an English ordinal: twenty-first, thirtieth."""
+    if n < 20:
+        return EN_NTH[n - 1]
+    if n % 10 == 0:
+        return {20: "twentieth", 30: "thirtieth"}[n]
+    return EN_DECADES[n // 10 - 2] + "-" + EN_NTH[n % 10 - 1]
+
+
+def en_suffix(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def fr_say(n):
+    """1 to 99 in French, traditional spelling: vingt et un, soixante et onze, quatre-vingts, quatre-vingt-dix."""
+    if n < 20:
+        return FR_ONES[n - 1]
+    tens, unit = divmod(n, 10)
+    if tens in FR_DECADES:
+        return FR_DECADES[tens] + ("" if not unit else " et un" if unit == 1 else f"-{FR_ONES[unit - 1]}")
+    if tens == 7:
+        return "soixante et onze" if unit == 1 else f"soixante-{FR_ONES[n - 61]}"
+    if n == 80:
+        return "quatre-vingts"
+    return f"quatre-vingt-{FR_ONES[n - 81]}"
+
+
+def en_year(y, rng):
+    rest = y % 100
+    if y >= 2000:
+        return rng.choice([f"two thousand {en_say(rest)}" if rest else "two thousand",
+                           f"twenty {en_say(rest)}" if rest >= 10 else f"two thousand and {en_say(rest)}"])
+    return f"nineteen {en_say(rest)}" if rest >= 10 else f"nineteen hundred and {en_say(rest)}"
+
+
+def fr_year(y, rng):
+    rest = y % 100
+    tail = f" {fr_say(rest)}" if rest else ""
+    if y >= 2000:
+        return "deux mille" + tail
+    return rng.choice(["mille neuf cent", "dix-neuf cent"]) + tail
+
+
+def hard_date(d, lang, rng):
+    """A date as members write it when not in figures: abbreviated months, ordinal suffixes, words."""
+    if lang == "fr":
+        day = "1er" if d.day == 1 else str(d.day)
+        style = rng.choice(["short", "words", "words_day"])
+        if style == "short":
+            return f"{day} {MON_FR_SHORT[d.month - 1]} {d.year}"
+        say_day = "premier" if d.day == 1 else fr_say(d.day)
+        if style == "words_day":
+            return f"{say_day} {MONTHS_FR[d.month - 1]} {d.year}"
+        return f"{say_day} {MONTHS_FR[d.month - 1]} {fr_year(d.year, rng)}"
+    style = rng.choice(["short", "short_dot", "nth_of", "words", "words_of", "day_short"])
+    month, short = MONTHS_EN[d.month - 1], MON_EN_SHORT[d.month - 1]
+    if style == "short":
+        return f"{short} {en_suffix(d.day)}, {d.year}"
+    if style == "short_dot":
+        return f"{short}{'' if short == 'May' else '.'} {d.day}, {d.year}"
+    if style == "nth_of":
+        return f"the {en_suffix(d.day)} of {month} {d.year}"
+    if style == "words":
+        return f"{month} {en_nth(d.day)}, {en_year(d.year, rng)}"
+    if style == "words_of":
+        return f"the {en_nth(d.day)} of {month}, {en_year(d.year, rng)}"
+    return f"{d.day} {short} {d.year}"
+
+
+def glossed(d, lang, rng):
+    """The date in figures month first, glossed in words: 08/01/2027, soit le 1er août."""
+    figures = f"{d.month:02d}/{d.day:02d}/{d.year}"
+    if lang == "fr":
+        day = "1er" if d.day == 1 else str(d.day)
+        return rng.choice([f"{figures}, soit le {day} {MONTHS_FR[d.month - 1]}",
+                           f"{figures} (le {day} {MONTHS_FR[d.month - 1]})"])
+    return rng.choice([f"{figures} ({MONTHS_EN[d.month - 1]} {en_suffix(d.day)})",
+                       f"{figures}, i.e. {MONTHS_EN[d.month - 1]} {d.day}"])
+
+
+def build_hard(m, kind, rng, n):
+    """A retirement request by email from the hard-dates split, with its truth. Every date in it is written the hard
+    way. The label follows the plan as build() does: a retirement date not on the first of a month (plan 8.2) or a
+    date of birth that is not the record's (plan 8.3) needs a person; so does a month-first slash date with no gloss
+    (08/01/2027 alone: 1 August or 8 January, a reader cannot tell) and a date the member describes instead of
+    stating ("the first of the month after I turn 62": computed, not stated, plan 8.1)."""
+    dates = eligible_dates(m)
+    if kind in ("slash_glossed", "slash_unglossed"):
+        dates = [x for x in dates if x.month >= 2]         # 01/01 reads the same both ways
+    if not dates:
+        return None
+    lang = m["lang"] if rng.random() < 0.85 else ("en" if m["lang"] == "fr" else "fr")
+    fr = lang == "fr"
+    dob = date.fromisoformat(m["dob"])
+    ret = rng.choice(dates)
+    stated_ret, stated_dob, route = ret, dob, "clean"
+    if kind == "hard_mid_month":
+        stated_ret, route = date(ret.year, ret.month, rng.randint(2, 28)), "review"
+    if kind == "hard_wrong_dob":
+        if dob.month == 2 and dob.day == 29:
+            return None
+        stated_dob, route = date(dob.year + rng.choice([-1, 1]), dob.month, dob.day), "review"
+    if kind in ("slash_unglossed", "relative_date"):
+        route = "review"
+    if kind == "hard_month_only":
+        say_ret = (f"en {MON_FR_SHORT[ret.month - 1]} {ret.year}" if fr else
+                   f"in {MON_EN_SHORT[ret.month - 1]}{rng.choice(['', '.']) if ret.month != 5 else ''} {ret.year}")
+    elif kind == "slash_glossed":
+        say_ret = glossed(ret, lang, rng)
+    elif kind == "slash_unglossed":
+        say_ret = f"{ret.month:02d}/{ret.day:02d}/{ret.year}"
+    elif kind == "relative_date":
+        say_ret = ("le premier du mois qui suit mes 62 ans" if fr else "on the first of the month after I turn 62")
+    else:
+        say_ret = hard_date(stated_ret, lang, rng)
+    lead_words = kind in ("hard_month_only", "relative_date")
+    parts = [rng.choice([f"Je souhaite prendre ma retraite {'' if lead_words else 'le '}{say_ret}.",
+                         f"Veuillez commencer le versement de ma rente de retraite : {say_ret}."]) if fr else
+             rng.choice([f"I would like to retire {'' if lead_words else 'on '}{say_ret}.",
+                         f"Please start paying my retirement pension from {say_ret}."])]
+    parts.append(f"No de participant : {m['member_no']}." if fr else f"Member number: {m['member_no']}.")
+    said_dob = hard_date(stated_dob, lang, rng)
+    parts.append(f"Date de naissance : {said_dob}." if fr else f"Date of birth: {said_dob}.")
+    sp = m["spouse"]
+    if sp:
+        sdob = hard_date(date.fromisoformat(sp["dob"]), lang, rng)
+        parts.append(f"Je suis marié(e) à {sp['name']}, né(e) le {sdob}." if fr else
+                     f"I am married to {sp['name']}, born {sdob}.")
+    else:
+        parts.append(rng.choice(["Je n'ai pas de conjoint.", "Je suis célibataire."]) if fr else
+                     rng.choice(["I do not have a spouse.", "I am single."]))
+    greet = rng.choice(["Bonjour,", "Madame, Monsieur,"]) if fr else rng.choice(["Hello,", "Dear plan administrator,"])
+    sign = (rng.choice(["Merci,", "Cordialement,"]) if fr else rng.choice(["Thanks,", "Regards,"])) + \
+        f"\n{m['given']} {m['surname']}"
+    subject = rng.choice(["Demande de retraite", "Ma rente", "Retraite"] if fr else
+                         ["Retirement request", "My pension", "Retirement"])
+    message = {"channel": "email", "from": m["email"], "subject": subject,
+               "body": greet + "\n\n" + " ".join(parts) + "\n\n" + sign}
+    expect = {"request_type": "retirement", "member_no": m["member_no"], "surname": m["surname"],
+              "date_of_birth": iso(stated_dob),
+              "requested_retirement_date": None if kind == "relative_date" else iso(stated_ret),
+              "has_spouse": "yes" if sp else "no", "has_question": False, "language": lang}
+    return {"id": f"{n:04d}", "kind": kind, "member_no": m["member_no"], "message": message,
+            "expect_fields": expect, "expect_route": route, "pension_start": iso(ret) if route == "clean" else None,
+            "said": {"retirement": say_ret, "date_of_birth": said_dob}}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--members", required=True, help="members.json the old system is seeded with")
@@ -675,18 +849,18 @@ def main():
         print(f"{a.split}: {len(out)} answers from {len(pool)} members, " + ", ".join(
             f"{v} {k}" for k, v in sorted(Counter(r["kind"] for r in out).items())))
         return
-    term, elect = a.split in TERM_SPLITS, a.split in ELECT_SPLITS
+    term, elect, hard = a.split in TERM_SPLITS, a.split in ELECT_SPLITS, a.split == "hard_dates"
     if elect:                                  # one answer per member, from those with a last day on record
         members = [m for m in members if m.get("employment_last_day")]
     while len(out) < a.n and tries < 20000:
         tries += 1
-        kind = rng.choice(ELECT_KINDS if elect else TERM_KINDS if term else KINDS)
+        kind = rng.choice(ELECT_KINDS if elect else TERM_KINDS if term else HARD_KINDS if hard else KINDS)
         m = rng.choice(members)
         if m["member_no"] in used:
             if len(used) >= len(members):
                 break
             continue
-        r = (build_elect if elect else build_term if term else build)(m, kind, rng, len(out) + 1)
+        r = (build_elect if elect else build_term if term else build_hard if hard else build)(m, kind, rng, len(out) + 1)
         if r:
             used.add(m["member_no"])
             out.append(r)

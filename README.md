@@ -228,6 +228,51 @@ change no approve control and no stop:
 as the run's page does.
 Every field read right: 32 of 60 (7 English answers read as French).
 
+**Dates written the hard way: `hard_dates`**, 60 retirement requests by email (version 2.3, 2026-12-02). Every date
+in them is written as members wrote dates on a test the earlier desk failed: an abbreviated month ("Jul 1st, 2027",
+"1er juil. 2027"), a date in words in English or French ("premier octobre deux mille vingt-sept", "the
+twenty-fifth of June, nineteen sixty-six"), or a slash date written month first with its meaning in words beside it
+("10/01/2027, soit le 1er octobre"). 40 are clean. 20 must go to a reviewer: a date in mid-month, a wrong date of
+birth, a slash date written month first with nothing beside it (08/01/2027 is 1 August or 8 January), and a date the
+member describes instead of writing ("the first of the month after I turn 62"); the last two are the project's
+labelling rules, not yet ruled on by the author. The set was generated after the
+desk's date check was frozen, with the generator's own words for numbers and months, and run once:
+[eval-hard_dates-20261202T043855Z](docs/measurements/eval-hard_dates-20261202T043855Z.md). **The check changed
+after this run**, twice, from agent reviews of the check rather than from the run's results: a day near a month
+with a year now stops the month counting as the 1st, words beside a slash date count as its meaning only when
+joined to it by a linking word on the same line, a retirement request that names a second possible start date or
+offers an alternative to it goes to a person, and dates are looked for only in lines the member did not quote. The run's recorded readings
+judged again by the final check give the same routes as the table below: no recorded route changes, 8 of the 118
+dates read flagged, 37 of 40 clean completed, 20 of 20 needing a person referred, 0 sent out. 4 of its requests name
+more than one possible start date, all already referred: 3 are the misread glossed dates below, whose gloss names
+the other date.
+
+| Result | Count |
+|---|---|
+| Clean requests completed with no human touch | 37 of 40 |
+| Requests needing a person sent to the reviewer | 20 of 20 |
+| Requests needing a person sent out anyway | 0 of 20 |
+| Pensions equal to the separate calculator, exactly to the cent | 37 of the 37 sent |
+| The same readings judged by the date check before version 2.3 (a rescore, no model call): clean requests completed | 1 of 40 |
+| Model cost | 0.0040 USD for 60 calls |
+
+The 3 clean requests sent to review are slash dates with their meaning in words that the model read day first (10
+January for "10/01/2027, soit le 1er octobre"); the date check refused each reading, so a person sees it. Of the 118
+dates the model read, the earlier check would have flagged 96, 92 of them read right; the new one flags 8, one of
+them read right: an unglossed 08/01/2027, refused because a reader cannot tell which date it is
+([date-check-eval-hard_dates-20261202T043855Z](docs/measurements/date-check-eval-hard_dates-20261202T043855Z.md),
+`harness/date_check.py`). The run's page says it is not trusted: on one request already going to review, the model
+turned "the first of the month after I turn 62" into 2026-01-01, and the s. 72 check could not run for want of bond
+yields that old. 0 of 20 sent out is consistent with a true rate of up to about 14% (95% confidence); most of those
+20 are referred by other rules too (a date not on the first of a month, a birth date not the record's), so the
+check's refusals rest mainly on its unit tests. The check and this set were written in the same session: the set
+shows the check finds the forms it was built for, in wordings it did not see; members' real prose is untested.
+
+The five sets above were run again on version 2.3 (`docs/measurements/history.md`). Judged again by
+`harness/date_check.py`, the check before and after the change (the final check) flags the same dates on their
+recorded readings (0 of 325 dates read changed flag; no route changed; one `date-check-` page per run), so the tables
+above stand.
+
 ## Production-shaped: what that means here
 
 Sixty requests do not need any of this. What makes it production-shaped is how it fails. The failure drill
@@ -315,6 +360,7 @@ docker compose run --rm tools python -I tools/fetch_mail.py alain.leblanc.34@mem
 ```
 docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60       # retirement
 docker compose run --rm tools python -I harness/run.py --split term_heldout2 --n 60  # terminations
+docker compose run --rm tools python -I harness/run.py --split hard_dates --n 60     # dates written the hard way
 docker compose run --rm tools python -I harness/mutated.py --split heldout7          # legal checks, broken plan
 docker compose run --rm tools python -I harness/elections.py --split elect_heldout   # answers to a statement
 scripts/drill.sh                                                                     # failure drill
@@ -356,7 +402,8 @@ request is sent, so from 2026-12-01 a rerun offers fewer than 2,100. The bond yi
 ## How it was built and checked
 
 It was built over three days (2026-11-25 to 2026-11-27) with Claude Code; the member's answer to the termination
-statement was added on 2026-12-01, and the year-end recompute the same day. Agents wrote the code, the specifications
+statement was added on 2026-12-01, and the year-end recompute the same day; the date check was widened on 2026-12-02.
+Agents wrote the code, the specifications
 and these documents, and an agent session merged each branch. The author set the requirements and, wherever the plan
 or the law left a choice, chose among options an agent drafted. For example:
 
@@ -402,9 +449,40 @@ its regulation: the termination statement item by item, the retirement statement
 - **One model, one worker.** Only `gpt-5-nano` with minimal reasoning was run, and n8n ran one worker.
 - **A model that misreads.** It read a message's language wrongly 3 to 9 times in 60 across the four runs of
   `heldout7`, and some dates written day first as month first. Statements use the language on the member's record,
-  and a slash date counts only in its day-first reading, so such a misread date sends the case to review. A date the
-  member wrote month first passes that check: a date of birth then fails to match the record, a first of the month
-  becomes another day and is referred, but 01/06/2027 meant as 6 January would be read as 1 June.
+  and a slash date counts only in its day-first reading unless words beside it give the other ("08/01/2027, soit le
+  1er août"), so such a misread date sends the case to review. A date the member wrote month first with nothing
+  beside it passes that check: a date of birth then fails to match the record, a first of the month becomes another
+  day and is referred, but 01/06/2027 meant as 6 January would be read as 1 June.
+- **A month with a year is read as its 1st** (plan 8.2) unless something near it says otherwise: a day within three
+  words or marks before the month or five after the year in its sentence, or a weekday, "mid", "end", "last",
+  "after" or "before" just ahead of it. A day further away, or a qualifier not on that list, still lets the month
+  count as the 1st.
+- **The date check finds a date, not whose date it is.** A date written anywhere in the member's unquoted lines
+  passes: a signature's date, or a spouse's date when the member writes no other date that could be the start.
+  **A start date the member withdrew still counts as written**: "Forget 1 July 2027. Make it the month after." If
+  the model reads 1 July from it, the desk can send a statement for a date the member cancelled. A month named
+  besides it ("cancel 1 July 2027; I now want September") is referred; a withdrawal with no month or date in it is
+  not. The earlier versions have the same gap.
+- **A retirement request with a second possible start goes to a person** (the project's rule, from plan 8.1, not
+  yet ruled on by the author). It fires on any date after the request's day other than the one read, collected more
+  loosely than the date check accepts a date ("1 July 2027 or December 2027"), quoted lines and signatures included;
+  on any day and month with no year; on a month named in the member's own lines with no day or year, other than
+  the start's month ("1 July 2027, possibly September"); and on "or", "ou", "either", "instead", "rather", "plutôt",
+  "otherwise", "sinon", "alternatively" or "soit ... soit" followed within four words of the same sentence by a
+  month, a year, a figure or a word of a period ("or a month later", "ou en septembre", "or 2028"). Those words
+  fire anywhere in the message, not only beside the start date, so a phone number after "or" ("555-0165 or
+  555-0166"), "either 30 or 31 years", "by mail or email within 30 days" or "one or two questions for later" is
+  referred too; the start date itself never counts after "rather" or "plutôt" ("I would rather retire on 1 July
+  2027" is not referred), but after "or" it does ("As soon as possible, or 1 July 2027 at the latest" is). An
+  alternative in other words, further than four words on, or with "May" is missed ("maybe a month later",
+  "failing that, the month after", "or in a couple of months", "or May"): the date sent is then one the member
+  offered, not one the member did not write. It refers on doubt, so it also refers single-date mail a reader would
+  settle at a glance: a later date beside the start (a last day of work, a 62nd birthday, a trip, a deadline, a
+  spouse's retirement, an out-of-office line), or a day and month with no year (a service anniversary, a birthday, a
+  Christmas greeting, a French date line "mar. 2 déc."). On the recorded runs (the `date-check-` pages) it refers few clean requests, because the generator
+  rarely writes a second date: none of heldout7's 22 or term_heldout2's 3; 3 of hard_dates' 40, all already
+  referred for a misread date; and, counted outside this tree, 1 of the blind set's 14 (a member who changed their
+  mind), which no other rule referred. Its cost on real mail is unmeasured.
 - **No actuary.** The value basis rests on the project's readings and on premises with no primary source
   (`docs/legal-checks.md`).
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image
