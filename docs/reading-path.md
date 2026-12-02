@@ -103,10 +103,23 @@ short videos, six stills and the two statements as mailed.
     - **`services/legacy/legacy.py`** gained the employment screen (F9=EMPLOI, its own table so an older database
       gains it), and **`services/bot/bot.py`** reads it: the desk can only check a stated last day against a record
       the robot can see on a screen.
-    - **`services/desk/calc.py`** `assess_termination`: every termination goes to review (plan 9.12) with its
-      reasons, including a last day the record does not confirm (R10). A retirement request from a member whose
-      employment has ended also goes to review, because the retirement path would credit service to the
-      retirement date.
+    - **`services/desk/calc.py`** `assess_termination`: the termination's reasons, including a last day the
+      record does not confirm (R10), then the two steps of plan 9.12 as amended on 2026-12-02 (below): the
+      separate calculator's run and the gate. A retirement request from a member whose employment has ended goes
+      to review, because the retirement path would credit service to the retirement date.
+    - **`services/desk/second.py`** and **`services/desk/verify_call.py`**: the second calculator at run time.
+      `verify/termination.py` runs in a process of its own (`python -I`, from its own folder, so the desk's code
+      cannot be imported there), given only the record the robot read and the request, never a figure the desk
+      computed; `second.pairs` lists every figure the statement prints and the dates behind them, each brought to
+      the precision printed. A difference, an error or a reason of its own is not agreement. Shaped this way
+      because the agreement is only worth something while the two stay apart: the module names even collide
+      (both have a `termination.py`), so an import in the desk's process could have run the wrong one.
+    - **`services/desk/straight.py`**: the gate (readings R77 to R84 in `readings.py`, UNREVIEWED). Each check
+      reads the facts (the record, the fields read, the member's other cases), not the desk's reasons, and the case
+      is clean only when every name in `REQUIRED` is present and holds, so a check removed by mistake sends cases
+      to the reviewer instead of letting them through (`tests/test_straight.py` drops each in turn). The desk's
+      `entered` step refuses a clean termination without that record, and `POST /reconcile/straight-through`
+      lists any.
     - **`services/desk/termination.py`**:
       - the transfer cutoff, the reduction with points frozen at termination, and the start dates;
       - the value at each date. Before the pension starts there is no mortality discount, because the Act's s. 86

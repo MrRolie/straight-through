@@ -108,6 +108,17 @@ workbook is not redistributed. On first start `up.sh` fetches it into `data/runt
 `rules/sources.json`), save it as `data/runtime/sources/cia/cpm2014-tables1.xlsx`, or anywhere and name it in
 `CPM_WORKBOOK`. `up.sh` checks its sha256 either way.
 
+## The separate calculator at run time (plan 9.12 as amended, 2026-12-02)
+
+The desk runs `verify/termination.py` on every termination it computes, to decide whether the case may go out with no
+reviewer (`docs/termination.md` section 13). `compose.yaml` mounts `./verify` read-only at `/verify` in the desk
+container, beside `/rules` and `/plan`, which it reads as it reads them in the checkout; it reads the workbook from
+`CPM2014_XLSX` (the same file as `CPM_WORKBOOK`). It runs in a process of its own, with a 40-second limit
+(`SECOND_CALCULATOR_TIMEOUT`); a run that fails or times out sends the case to the reviewer. `VERIFY_DIR` names
+another folder for it (the mutant tests use this). `POST /reconcile/straight-through` fails while a termination routed
+clean lacks its confirmations or the agreement, or a computed termination lacks the separate calculator's record;
+the harness counts a run as trusted only when it passes.
+
 ## Network and ports
 
 Everything binds `127.0.0.1` unless `BIND_ADDR` names another address. Three ports are published, all by the edge:

@@ -72,6 +72,7 @@ class Generator(unittest.TestCase):
         """Members 1 to 500 are byte-for-byte what the generator gave before the year-end file was added."""
         g = dict(generated())
         g.pop("payroll_year_end")
+        g["members"] = g["members"][:500]            # 501-800 were added in version 2.4 (term_heldout3's pool)
         blob = json.dumps(g, ensure_ascii=False, indent=1).encode()
         self.assertEqual(hashlib.sha256(blob).hexdigest(), MEMBERS_SHA256)
 

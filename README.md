@@ -31,8 +31,14 @@ English. For each request the desk:
 5. enters the case in the old system and mails the member a PDF statement;
 6. or, when anything does not check out, sends the case to a human reviewer with its reasons.
 
-Every termination goes to the reviewer (plan 9.12). The public rules and figures it applies are real and cited
-(`docs/data-licences.md`).
+For a termination, a second calculator, written separately from the same specification, computes the statement
+again from the same record and request (plan 9.12 as amended on 2026-12-02 by the author's card; the plan's wording
+and its readings R77 to R84 are the project's and wait for the author's review). The statement goes out with no
+reviewer only when every fact is confirmed on the old system (the last day of employment as the employer reported it,
+the member's identity, final earnings for every year used), the member asks nothing, no other case is open, the desk
+gives no reason of any kind, and the two calculators agree to the cent on every figure the statement prints. Anything
+else goes to the reviewer with both figures (`docs/termination.md`, section 13). The public rules and figures it
+applies are real and cited (`docs/data-licences.md`).
 
 A member then answers the termination statement, by a third form or by email: keep the deferred pension, transfer
 its value, or take a refund where the statement says so. The answer is tied to its statement by the reference the
@@ -315,6 +321,7 @@ docker compose run --rm tools python -I tools/fetch_mail.py alain.leblanc.34@mem
 ```
 docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60       # retirement
 docker compose run --rm tools python -I harness/run.py --split term_heldout2 --n 60  # terminations
+docker compose run --rm tools python -I harness/run.py --split term_heldout3 --n 60  # terminations, plan 9.12 amended
 docker compose run --rm tools python -I harness/mutated.py --split heldout7          # legal checks, broken plan
 docker compose run --rm tools python -I harness/elections.py --split elect_heldout   # answers to a statement
 scripts/drill.sh                                                                     # failure drill
@@ -373,7 +380,11 @@ No person reviewed the code line by line, and no actuary has reviewed the plan o
 - **The separate calculator** (`verify/`), written by separate agent sessions of the same model family, from the same
   written specification, without reading the desk's code. That limits its independence: the two share their
   training and every reading the specification fixes, so their agreement shows two implementations compute the same
-  readings, not that the readings are right. Two parts are less independent still: the election windows
+  readings, not that the readings are right. Since 2026-12-02 its termination part also runs live, in a process of
+  its own, on every termination (plan 9.12 as amended); four printed figures it did not give before were added to it
+  by the session that built the desk's side (`verify/README.md`). A termination now goes out only when the two agree,
+  so on the termination sets the harness's comparison with it (on the label's member and request) tests the desk's
+  inputs and routing more than its arithmetic, whose outside anchors stay the four approved worked examples. Two parts are less independent still: the election windows
   (`verify/election.py`) and the year-end recompute (`verify/year_end.py`) were each written by the same session that wrote
   the desk's side, the first after reading the spike's window code, the second after reading the desk's `calc.py`
   (`verify/README.md` says what each is worth).

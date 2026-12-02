@@ -226,6 +226,17 @@ spreads (0, 0), `low` at (1.5%, 1.5%), `inner_corners_inside`), `s8517`, `s66`, 
 Exact decimals as strings; values in cents as strings. When the value cannot be computed, `value` is null and
 `review_reasons` says why; null is never a value.
 
+**Added 2026-12-02 (version 2.4, plan 9.12 as amended): this calculator now also runs live.** The desk starts it on
+every termination it computes, in a process of its own (`services/desk/verify_call.py`, `python -I`; the desk's code
+is not importable there), with the record the robot read and the request, and compares the two on every printed
+figure (`docs/termination.md` section 13). Four keys were added for that comparison, each derived from this
+calculator's own exact values, by the session that built the desk's side (so less independent than the rest):
+`deferred_monthly_cents` (P / 12), each option's `monthly_cents`, `fae_cents`, and `unreduced_offered` (the later of
+U and E, which the statement prints). `disclosures` holds the SOP 3550.02 line (T12). Consequence for the labelled
+sets: a termination now goes out only when the desk and this calculator agree on the desk's inputs, so the harness's
+comparison of the two (on the label's member and request) tests the inputs and the routing more than the arithmetic,
+whose outside anchors remain the four approved examples and `tools/termination_examples.py`.
+
 **Computable window:** termination dates from 2026-06-01 to 2026-11-30. The rates month (the month before) must be
 published (2026-05 to 2026-10 are held), the three FAE years need a YMPE and the termination year a defined benefit
 limit (`rules/figures.json`). `oracle.py`'s own figure tables are tested equal to that file.
@@ -237,8 +248,8 @@ check: section 6's two guards (no range when SOP 3530.06 applies at one end only
 exceeds the zero-spread value; by the spec's own argument they never fire for this plan); the R13 reason (a member
 already unreduced at the valuation date); the R3-window reason (a member between the 55th birthday and the cutoff,
 whose 58(5)(a) and (b) lines are not built); section 11's record reasons (no record of an early benefit, seizure,
-partition, transfer in or past-service purchase); and the printed earliest unreduced start offered, the later of
-U and E (the calculator returns U and E). Those rest on the desk's own tests alone.
+partition, transfer in or past-service purchase). Since 2026-12-02 it returns the printed earliest unreduced start
+offered, the later of U and E (`unreduced_offered`). The reasons it does not check rest on the desk's own tests.
 
 ### Readings taken for termination
 
@@ -307,10 +318,13 @@ T11. **Member sex absent**: the value is not computed and the case says why (no 
     section 5.4, line 111, says nothing about a record without one).*
 T12. **The request** (contract set 2026-11-26): `received` is taken as the day the committee learned of the
     termination, so the s. 113 statement is due 60 days after it. The R10 reason (confirm the date with the
-    employer) is added only when `record_last_day` is null or differs from the stated date. Every case carries
-    the plan 9.12 reason. *Approved: the R10 review rule (R10; section 1, lines 32 to 35), plan 9.12 (section 1,
-    line 41), and the 60 days (section 10, line 172). The request keys and their checks, and taking
-    `received` as the day the committee learned of the termination: approved by the author on 2026-11-27.*
+    employer) is added only when `record_last_day` is null or differs from the stated date. Until 2026-12-02 every
+    case also carried the plan 9.12 reason; plan 9.12 as amended that day (the author's card) refers no case by
+    itself, so the line was removed, and the SOP 3550.02 line, which every value carries, moved from
+    `review_reasons` to `disclosures` (a statement line, not a referral). *Approved: the R10 review rule (R10;
+    section 1, lines 32 to 35), and the 60 days (section 10). The request keys and their checks, and taking
+    `received` as the day the committee learned of the termination: approved by the author on 2026-11-27. The
+    removal of the 9.12 line follows the amended 9.12, whose wording waits for the author's review.*
 T13. **Inner corners** outside the two ends add a review reason; nothing is clamped. *Approved: the inner
     corners are computed and checked to fall inside (section 6, line 130). The review reason when one does not:
     approved by the author on 2026-11-27. Not implemented here: section 6's two guards (lines 134 to 136: 3530.06 applying at one end only,

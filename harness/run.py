@@ -34,11 +34,12 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "verify"))
 import oracle  # noqa: E402  (the separate calculator; shares no code with the desk)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "labelled"))
 
 DESK, N8N = "http://desk:8080", "http://n8n:5678"
 LEDGER = os.environ.get("LEDGER", "/ledger/ledger.jsonl")
 SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5", "heldout6", "heldout7",
-          "term_tune", "term_heldout", "term_heldout2"]
+          "term_tune", "term_heldout", "term_heldout2", "term_heldout3"]
 FIELDS = ["request_type", "member_no", "surname", "date_of_birth", "requested_retirement_date", "termination_date",
           "has_spouse", "has_question", "language"]
 TFORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "termination_date", "spouse", "spouse_name",
@@ -115,7 +116,14 @@ def termination_row(r, c, members, due=True):
                "termination_date", "service_months", "deferred_annual", "transfer_right", "transfer_cutoff",
                "earliest_unreduced", "rates_month", "low", "high", "first_payment", "balance", "limit_8517",
                "cash_above_limit", "refund", "statement_due", "normal_retirement_date", "immediate",
-               "earliest_start", "earliest_annual", "earliest_monthly", "received", "fae_months", "options")},
+               "earliest_start", "earliest_annual", "earliest_monthly", "received", "fae_months", "options",
+               "deferred_monthly", "fae", "unreduced_offered", "refund_threshold", "age_8517", "factor_8517",
+               "degree_of_solvency", "sent_by")},
+           # plan 9.12 as amended: the gate's record and the desk's own run of the separate calculator (on the desk's
+           # inputs), kept to read the run; the label is scored by the oracle below, on the label's inputs
+           "gate_missing": (k.get("straight_through") or {}).get("missing"),
+           "second_at_run_time": {x: (k.get("second_calculator") or {}).get(x) for x in ("ran", "agree", "compared",
+                                                                                          "differences", "reasons")},
            "date_flag_right": flagged == (not want["date_confirmed"]),
            "transfer_right_agrees": k.get("transfer_right") == want["transfer_right"] if k else None}
     # A regression (tools/termination_examples.py, written by the desk's agent sessions): never the oracle.
@@ -133,16 +141,35 @@ def termination_row(r, c, members, due=True):
     return out
 
 
-# The desk's field -> the oracle's (verify/README.md, "Termination"); values in cents as strings there.
-TERM_FIELDS = [("transfer_right", "transfer_right", "exact"), ("statement_due", "statement_due", "exact"),
-               ("service_months", "service_months", "exact"),
-               ("deferred_annual", "deferred_annual_cents", "cents"), ("earliest_unreduced", "earliest_unreduced", "exact"),
-               ("rates_month", "rates_month", "exact"), ("low", "low", "cents"), ("high", "high", "cents")]
+# The desk's field -> the oracle's (verify/README.md, "Termination"); values in cents as strings there. Since version
+# 2.4 (plan 9.12 as amended) every figure the statement prints, so that a statement sent with no reviewer is scored
+# whole against the oracle on the label's inputs; the desk's own run-time comparison (second.py) is not used here.
+COMMON_FIELDS = [("transfer_right", "transfer_right", "exact"), ("statement_due", "statement_due", "exact"),
+                 ("service_months", "service_months", "exact"), ("deferred_annual", "deferred_annual_cents", "cents"),
+                 ("deferred_monthly", "deferred_monthly_cents", "cents"), ("fae", "fae_cents", "cents"),
+                 ("earliest_unreduced", "earliest_unreduced", "exact"), ("earliest_start", "earliest_start", "exact"),
+                 ("unreduced_offered", "unreduced_offered", "exact"),
+                 ("normal_retirement_date", "normal_retirement_date", "exact"),
+                 ("transfer_cutoff", "transfer_cutoff", "exact")]
+TERM_FIELDS = COMMON_FIELDS + [
+    ("rates_month", "rates_month", "exact"), ("low", "low", "cents"), ("high", "high", "cents"),
+    ("first_payment_low", "s143_first_payment_low", "cents"), ("first_payment_high", "s143_first_payment_high", "cents"),
+    ("balance_low", "s143_balance_low", "cents"), ("balance_high", "s143_balance_high", "cents"),
+    ("limit_8517", "s8517_limit", "cents"), ("age_8517", "s8517_age", "places4"),
+    ("factor_8517", "s8517_factor", "places4"), ("cash_above_limit_low", "s8517_cash_excess_low", "cents"),
+    ("cash_above_limit_high", "s8517_cash_excess_high", "cents"), ("refund_threshold", "s66_threshold", "cents"),
+    ("refund", "s66_right", "refund")]
 # Past the cutoff (README T15): no value; the deferred pension, U, the NRD and every start option.
-PAST_FIELDS = [("transfer_right", "transfer_right", "exact"), ("statement_due", "statement_due", "exact"),
-               ("service_months", "service_months", "exact"), ("deferred_annual", "deferred_annual_cents", "cents"),
-               ("earliest_unreduced", "earliest_unreduced", "exact"),
-               ("normal_retirement_date", "normal_retirement_date", "exact")]
+PAST_FIELDS = COMMON_FIELDS + [("refund", "s66_right", "refund")]
+
+
+def flat_desk(k):
+    """The desk's calculation with its two-ended pieces named one by one."""
+    out = dict(k or {})
+    for key in ("first_payment", "balance", "cash_above_limit"):
+        pair = out.get(key) or [None, None]
+        out[f"{key}_low"], out[f"{key}_high"] = pair[0], pair[1]
+    return out
 
 
 def options_differ(desk, oracle):
@@ -173,11 +200,15 @@ def compare_termination(k, r, members, due=True):
         return {"verdict": "not compared", "refused": f"{e.__class__.__name__}: {e}"}
     flat = dict(o)
     flat.update({"low": (o.get("value") or {}).get("low"), "high": (o.get("value") or {}).get("high")})
+    for part in ("s143", "s8517", "s66"):
+        flat.update({f"{part}_{x}": v for x, v in (o.get(part) or {}).items()})
     past = o.get("in_scope") is False
     fields = PAST_FIELDS if past else TERM_FIELDS
-    if not due:                     # a rescore without the send dates: the s. 113 due date is not compared
-        fields = [f for f in fields if f[0] != "statement_due"]
-    bad = [f for f, g, kind in fields if differ(kind, k or {}, f, flat, g)]
+    if not due:                     # a rescore without the send dates: the s. 113 due date and the dates offered
+        fields = [f for f in fields if f[0] not in ("statement_due", "earliest_start", "unreduced_offered")]
+    if past and not (k or {}).get("options"):          # a postponed pension: the desk drafts no statement, so no
+        fields = [f for f in fields if f[0] != "refund"]   # refund line (the oracle says "not computed")
+    bad = [f for f, g, kind in fields if differ(kind, flat_desk(k), f, flat, g)]
     if past and options_differ((k or {}).get("options"), o.get("options")):
         bad.append("options")
     if past and (k or {}).get("options") and "earliest_monthly" in k \
@@ -236,6 +267,11 @@ def _same(kind, x, y):
         return cents(Decimal(str(x))) == cents(Decimal(str(y)))
     if kind == "rate":
         return abs(Decimal(str(x)) - Decimal(str(y))) < Decimal("0.00001")
+    if kind == "places4":                    # as the statement prints it: four places, half up
+        q = Decimal("0.0001")
+        return Decimal(str(x)).quantize(q, ROUND_HALF_UP) == Decimal(str(y)).quantize(q, ROUND_HALF_UP)
+    if kind == "refund":                     # the oracle writes "to be determined with the published spreads"
+        return str(x) == str(y).replace(" with the published spreads", "")
     return money_eq(x, y)
 
 
@@ -350,6 +386,13 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
             # a rescore takes each request's send day from the run's own earlier report; without it, the s. 113 due
             # date is not compared (the desk's receipt day would compare the desk with itself)
             row["termination"] = termination_row(r, c, members, due=bool(sent))
+            if "expect_route_why" in r:              # a split labelled under plan 9.12 as amended (term_heldout3)
+                row["truth_why"] = r["expect_route_why"]
+            else:                                    # an older split, labelled "review" by plan 9.12 before 2026-12-02:
+                import generate as labels           # scored by the amended rule from its truth fields (tune)
+                row["truth_route"], row["truth_why"] = labels.term_route(r["kind"], members[r["member_no"]],
+                                                                         r["request"])
+                row["truth_from"] = "plan 9.12 as amended, at scoring, from the label's truth fields (tune)"
         if c.get("calc") and c["calc"].get("kind") != "termination":   # the desk's own legal checks, as recorded
             k = c["calc"]
             row["legal"] = {x: ({"pass": k[x]["pass"], **({"min_margin": k[x]["min_margin"], "rates_month": k[x]["rates_month"]}
@@ -369,7 +412,8 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
     verdicts = Counter(a["verdict"] for a in amounts)
     clean_wrong = [x for x in clean if x["truth_route"] == "review"
                    or x.get("amount", {}).get("verdict") == "differs"
-                   or x.get("amount", {}).get("oracle_referrals")]
+                   or x.get("amount", {}).get("oracle_referrals")
+                   or ("termination" in x and x["termination"]["oracle"]["verdict"] != "agree")]
     legal = [x["legal"] for x in rows if "legal" in x]
     legal_counts = {}
     for k in ("s8503", "s72"):
@@ -403,6 +447,30 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
                                           and x["termination"]["desk"]["statement_due"] is not None
                                           and x["termination"]["desk"]["statement_due"]
                                           == (x["termination"]["oracle"].get("oracle") or {}).get("statement_due"))}
+    # plan 9.12 as amended 2026-12-02: which terminations went straight through, against the amended truth
+    t_clean = [x for x in terms if x["truth_route"] == "clean"]
+    t_through = [x for x in terms if x.get("route") == "clean"]
+    t_over = [x for x in t_clean if x.get("route") == "review"]
+    over_why = Counter()
+    for x in t_over:
+        for y in x.get("reasons") or []:
+            over_why["the member asks / a question mark" if y.startswith("the member asks") or "question mark" in y
+                     else "not written in the request" if "not written in the request" in y
+                     else "plan 9.12 (amended) lines" if y.startswith("plan 9.12 (amended)") else y[:60]] += 1
+    tcount.update({
+        "label_clean": len(t_clean), "label_review": len(terms) - len(t_clean),
+        "straight_through": len(t_through),
+        "straight_through_sent": sum(1 for x in t_through if x.get("state") == "sent"),
+        "label_clean_through": sum(1 for x in t_clean if x.get("route") == "clean"),
+        "label_review_routed": sum(1 for x in terms if x["truth_route"] == "review" and x.get("route") == "review"),
+        "label_review_through": sum(1 for x in terms if x["truth_route"] == "review" and x.get("route") == "clean"),
+        "through_oracle_agree": sum(1 for x in t_through if x["termination"]["oracle"]["verdict"] == "agree"),
+        "through_second_agree": sum(1 for x in t_through if x["termination"]["second_at_run_time"].get("agree")),
+        "second_ran": sum(1 for x in terms if x["termination"]["second_at_run_time"].get("ran")),
+        "second_agree": sum(1 for x in terms if x["termination"]["second_at_run_time"].get("agree")),
+        "second_differences": sum(1 for x in terms if x["termination"]["second_at_run_time"].get("differences")),
+        "label_clean_to_review_reasons": dict(over_why.most_common()),
+        "truth_from": sorted({x.get("truth_from", "the split's committed label") for x in terms})})
     channels = {}
     for ch in ("email", "form"):
         rs = [x for x in rows if x["channel"] == ch]
@@ -413,10 +481,12 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
     st_m, mail = call("POST", f"{DESK}/reconcile/mailbox")
     st_q, queue = call("POST", f"{DESK}/reconcile/queue")
     st_s, stalled = call("POST", f"{DESK}/reconcile/stalled", {"minutes": STALL_MINUTES})
+    st_t, straight = call("POST", f"{DESK}/reconcile/straight-through")
     ledger = [json.loads(x) for x in open(LEDGER, encoding="utf-8") if x.strip()]
     spend = [x for x in ledger if x.get("run_id") == run]
     usd = sum(x["usd"] for x in spend)
-    trusted = st_m == 200 and st_q == 200 and st_s == 200 and not lost and not failed and not legal_counts["could_not_run"]
+    trusted = st_m == 200 and st_q == 200 and st_s == 200 and st_t == 200 and not lost and not failed \
+        and not legal_counts["could_not_run"]
     res = {"run": run, "split": split, "requests": n, "skipped_duplicate_forms": sorted(skipped), "seconds": elapsed,
            "note": note, "trusted": trusted, "channels": channels,
            "straight_through": len(stp), "to_review": len(review), "review_needed": len(review_needed),
@@ -426,6 +496,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
            "field_errors": {k: [field_err[k], field_n[k]] for k in FIELDS}, "field_error_examples": field_examples,
            "amounts_compared": len(amounts), "amount_verdicts": dict(verdicts),
            "mailbox_reconciliation": mail, "queue_reconciliation": queue, "stalled_sweep": stalled,
+           "straight_through_reconciliation": straight,
            "model_calls": len(spend), "model_calls_ok": sum(1 for x in spend if x["outcome"] == "ok"),
            "usd": round(usd, 6), "usd_per_100_cases": round(usd / n * 100, 6) if n else None, "rows": rows}
     os.makedirs("docs/measurements", exist_ok=True)
@@ -465,13 +536,22 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
               f"| Legal checks against the oracle (s. 8503; s. 72): pass/fail, dates, rates, money and values to the "
               f"cent | {fmt(legal_counts['s8503']['vs_oracle'])}; "
               f"{fmt(legal_counts['s72']['vs_oracle'])} |",
-              f"| Termination requests: to review (plan 9.12) | {tcount['to_review']}/{tcount['requests']} |",
+              f"| Termination requests: to review / straight through (plan 9.12 as amended 2026-12-02) | "
+              f"{tcount['to_review']} / {tcount['straight_through']} of {tcount['requests']} |",
+              f"| &nbsp; truth: {'; '.join(tcount['truth_from'])} | {tcount['label_clean']} clean, {tcount['label_review']} need a person |",
+              f"| &nbsp; **needing a person but sent straight through (the headline)** | **{tcount['label_review_through']} of {tcount['label_review']}** |",
+              f"| &nbsp; needing a person, routed to the reviewer | {tcount['label_review_routed']} of {tcount['label_review']} |",
+              f"| &nbsp; clean, straight through / to the reviewer | {tcount['label_clean_through']} / {tcount['label_clean'] - tcount['label_clean_through']} of {tcount['label_clean']} |",
+              f"| &nbsp; reasons on the clean ones sent to the reviewer | {fmt(tcount['label_clean_to_review_reasons'])} |",
+              f"| &nbsp; straight through: sent / every printed figure equal to the oracle on the label's inputs / both calculators agreed at run time | {tcount['straight_through_sent']} / {tcount['through_oracle_agree']} / {tcount['through_second_agree']} of {tcount['straight_through']} |",
+              f"| &nbsp; the desk's run-time second calculator: ran / agreed / with a figure differing | {tcount['second_ran']} / {tcount['second_agree']} / {tcount['second_differences']} of {tcount['requests']} |",
+              f"| Straight-through reconciliation (every termination sent with no reviewer carries its confirmations and both calculators' agreement) | {ok(st_t)}: {straight.get('routed_clean')} routed clean, without the gate {straight.get('clean_without_gate')}, without the second calculator {straight.get('without_second_calculator')} |",
               f"| &nbsp; stated last day flagged exactly when the record does not confirm it | {tcount['date_flag_right']}/{tcount['requests']} |",
               f"| &nbsp; transfer right as the label's rule says (s. 99, cutoff NRD - 10 years) | {tcount['transfer_right_agrees']}/{tcount['requests']} |",
               f"| &nbsp; valued (a range computed) / refund right / s. 8517 limit inside the range | {tcount['valued']} / {tcount['refund_yes']} / {tcount['limit_inside_range']} |",
               f"| &nbsp; range vs the worked-example calculator (written by the desk's agent sessions: a regression, not the oracle) | {fmt(tcount['worked_example_calculator'])} |",
               f"| &nbsp; s. 113 statement due (received + 60 days), desk = oracle, with `received` the day each request was sent ({', '.join(tcount['received_days']) or '-'}) | {tcount['statement_due_agrees']}/{tcount['due_compared']} compared ({tcount['requests'] - tcount['due_compared']} not compared) |",
-              f"| &nbsp; against the oracle (label's member and request, `received` = the day sent): transfer right, s. 113 due date; when in scope also service, P, U, rates month, both ends to the cent; past the cutoff ({tcount['past_cutoff']} cases) also service, P, U, NRD and every start option's date, reduction and annual and monthly amounts to the cent ({tcount['options_compared']} options) | {fmt(tcount['oracle'])} |",
+              f"| &nbsp; against the oracle (label's member and request, `received` = the day sent): every figure the statement prints and the dates that drive them (since 2.4), money to the cent; past the cutoff ({tcount['past_cutoff']} cases) also service, P, U, NRD and every start option's date, reduction and annual and monthly amounts to the cent ({tcount['options_compared']} options) | {fmt(tcount['oracle'])} |",
               f"| Mailbox reconciliation | {ok(st_m)}: {mail.get('messages')} messages, {mail.get('mapped')} mapped |",
               f"| Queue reconciliation | {ok(st_q)}: {queue.get('in_review')} in review, {queue.get('waiting_runs')} waiting runs, "
               f"strays {queue.get('runs_without_case')}, orphans {queue.get('cases_without_run')} |",

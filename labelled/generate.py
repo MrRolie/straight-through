@@ -20,6 +20,12 @@ check, so `heldout5` is spent;
 draws only from members 201-300, whom no earlier split has used, so its legal-check comparison is held out on
 the member as well as the request. Each change and the split behind it is in docs/prompt-log.md.
 
+`term_heldout3` (seed 1717, version 2.4) is labelled by plan 9.12 as amended on 2026-12-02 (`term_route`): a
+termination is "clean" only when every fact is confirmed and nothing refers it; the referrals that depend on the
+value come from the separate calculator (verify/termination.py) on the label's member and request. It draws from
+members 501-800, unseen by every earlier split, with each built fault on an otherwise clean member with a transfer
+right, so that the fault alone must stop it. It was generated after the code that runs it was frozen, and run once.
+
 Retirement dates are in 2027: the published figures cover a 2027 start only.
 """
 import argparse
@@ -27,17 +33,18 @@ import json
 import random
 from collections import Counter
 from datetime import date
+from decimal import Decimal
 
 SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808,
          "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111, "elect_tune": 1212, "elect_heldout": 1313, "elect_transfer": 1414,
-         "elect_ground": 1515}
+         "elect_ground": 1515, "term_heldout3": 1717}
 # Which members a split may draw from, by member number: every split before heldout7 used the first 200.
 # The termination splits draw from the termination pools (members 301-400 and 401-500, see members/generate.py),
 # in disjoint parts: no earlier split has seen any of them, and the held-out parts are never used to tune.
 # term_heldout2 (401-500) was added with version 1.3, after term_heldout had been run.
 POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 400), "term_heldout2": (401, 500),
          "elect_tune": (301, 380), "elect_heldout": (381, 500), "elect_transfer": (381, 500),
-         "elect_ground": (381, 500)}
+         "elect_ground": (381, 500), "term_heldout3": (501, 800)}
 TERM_SPLITS = ("term_tune", "term_heldout", "term_heldout2")
 # The election splits (version 2.2): answers to a termination statement, from the members with a last day on record.
 # elect_tune and elect_heldout draw from disjoint members; only elect_tune may be used to adjust the election prompt.
@@ -215,8 +222,9 @@ def say_last_day(d, lang, rng, form):
 
 
 def build_term(m, kind, rng, n):
-    """A request from the termination pool, with its truth. Every termination request is labelled "review"
-    (plan 9.12). `request` carries what the oracle needs, from this generator: the stated last day, the day the
+    """A request from the termination pool, with its truth. Every termination request is labelled "review" (plan 9.12 as
+    it read until 2026-12-02; the harness scores these splits by the amended rule with term_route). `request` carries
+    what the oracle needs, from this generator: the stated last day, the day the
     desk received it, the plan record's last day, and the channel."""
     if kind in ("retire_clean",):
         if m.get("employment_last_day"):
@@ -311,6 +319,183 @@ def build_term(m, kind, rng, n):
             "request": {"termination_date": iso(stated), "received": iso(REQUEST_DAY),
                         "record_last_day": iso(record) if record else None, "channel": message["channel"]},
             "expect_termination": {"date_confirmed": record == stated, "transfer_right": stated <= cutoff}}
+
+
+# ---------- plan 9.12 as amended 2026-12-02 (version 2.4) ----------
+# The amended rule's truth for a termination request: "clean" only when every fact is confirmed on the plan's record
+# and nothing in the plan or the specification refers it. Decided here from the generator's own facts (the kind of
+# variation written, the record, the stated date, the member's age), and for the referrals that depend on the value
+# from the separate calculator (verify/termination.py) on the label's member and request, never from the desk.
+FAULT_KINDS = ("term_unconfirmed", "term_no_record", "term_question", "term_wrong_sender", "term_wrong_dob",
+               "term_surname_typo", "term_spouse_contradicts")
+CONFIRMED_KINDS = ("term_confirmed", "term_form", "term_past_cutoff", "term_past_cutoff_form")
+_VERIFY = []
+
+
+def separate_calculator():
+    """verify/termination.py, refusing to label without the CIA workbook (a value it cannot compute is no label)."""
+    if not _VERIFY:
+        import os
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "verify"))
+        import legal
+        import termination as vterm
+        if legal.find_cpm_workbook() is None:
+            raise SystemExit("the CIA workbook is absent (CPM2014_XLSX): the amended labels need the separate calculator")
+        _VERIFY.append(vterm)
+    return _VERIFY[0]
+
+
+def term_route(kind, m, request):
+    """(route, why) for a termination request under plan 9.12 as amended. `why` lists every referral found."""
+    if kind not in FAULT_KINDS + CONFIRMED_KINDS:
+        raise ValueError(f"not a termination kind: {kind}")
+    why = [f"built fault: {kind}"] if kind in FAULT_KINDS else []
+    dob, stated = date.fromisoformat(m["dob"]), date.fromisoformat(request["termination_date"])
+    cutoff = nrd(dob).replace(year=nrd(dob).year - 10)
+    if stated > cutoff:     # r. 6 s. 58(5)(b), (g) and R14: facts the old system does not hold, a person confirms
+        why.append("past the transfer cutoff: no record of an early benefit, seizure, partition or transfer in")
+    elif age_months(dob, stated) >= 660:
+        why.append("55 or over before the cutoff (R3): the 58(5)(a), (b) lines are added by a person")
+    else:
+        o = separate_calculator().expected_termination(
+            {k: m[k] for k in ("dob", "joined", "earnings", "spouse", "sex")}, request["termination_date"], request)
+        v, s8517, s66 = o.get("value") or {}, o.get("s8517") or {}, o.get("s66") or {}
+        why += [f"separate calculator: {x}" for x in o.get("review_reasons") or []
+                if not x.startswith("R10")]                              # R10 is the fault itself, named above
+        if not v:
+            why.append("separate calculator: no value")
+        else:
+            lo, hi, lim = Decimal(v["low"]), Decimal(v["high"]), Decimal(s8517["limit"])
+            if lo < lim < hi:
+                why.append("separate calculator: the s. 8517 limit lies inside the value range")
+            if s66.get("right") != "no":
+                why.append(f"separate calculator: the s. 66 refund right is {s66.get('right')}")
+        if o.get("s8504_binds"):
+            why.append("separate calculator: the s. 8504 limit binds")
+    return ("review" if why else "clean"), why
+
+
+TERM3_COUNTS = {"term_confirmed": 20, "term_form": 8, "term_unconfirmed": 4, "term_no_record": 3, "term_question": 4,
+                "term_wrong_sender": 3, "term_wrong_dob": 3, "term_surname_typo": 3, "term_spouse_contradicts": 3,
+                "term_past_cutoff": 5, "term_past_cutoff_form": 4}
+
+
+def term3_fits(m, kind):
+    """Each kind's member: a fault on an otherwise clean member with a transfer right and a last day on record, so
+    that the fault alone must stop it; the past-cutoff kinds on members past the cutoff."""
+    record = m.get("employment_last_day")
+    if kind == "term_no_record":
+        return not record
+    if not record:
+        return False
+    last, dob = date.fromisoformat(record), date.fromisoformat(m["dob"])
+    if not (TERM_WINDOW[0] <= last <= TERM_WINDOW[1]) or date.fromisoformat(m["joined"]) >= last:
+        return False
+    past = last > nrd(dob).replace(year=nrd(dob).year - 10)
+    if kind in ("term_past_cutoff", "term_past_cutoff_form"):
+        return past and last < nrd(dob)
+    return not past
+
+
+def build_term3(m, kind, rng, n):
+    """A termination request for term_heldout3, with its truth under plan 9.12 as amended (term_route)."""
+    record = date.fromisoformat(m["employment_last_day"]) if m.get("employment_last_day") else None
+    stated = record
+    if kind == "term_no_record":
+        stated = date(2026, rng.randint(6, 11), rng.randint(1, 20))
+        if date.fromisoformat(m["joined"]) >= stated:
+            return None
+    if kind == "term_unconfirmed":
+        for _ in range(10):
+            stated = date.fromordinal(record.toordinal() + rng.choice([-1, 1]) * rng.randint(1, 10))
+            if TERM_WINDOW[0] <= stated <= TERM_WINDOW[1]:
+                break
+        else:
+            return None
+    lang = m["lang"] if rng.random() < 0.85 else ("en" if m["lang"] == "fr" else "fr")
+    fr = lang == "fr"
+    form = kind in ("term_form", "term_past_cutoff_form")
+    sp = m["spouse"]
+    spouse_said = ("yes" if sp else "no") if (form or rng.random() < 0.6) else "unknown"
+    if kind == "term_spouse_contradicts":
+        spouse_said = "no" if sp else "yes"
+    surname = typo(m["surname"], rng) if kind == "term_surname_typo" else m["surname"]
+    dob = date.fromisoformat(m["dob"])
+    stated_dob = date(dob.year + rng.choice([-1, 1]), dob.month, dob.day) if kind == "term_wrong_dob" else dob
+    sender = (f"{m['given'].lower()}.{m['surname'].lower()}.perso@elsewhere.example.test".replace("é", "e")
+              .replace("è", "e").replace("ô", "o")) if kind == "term_wrong_sender" else m["email"]
+    question = None
+    if kind == "term_question":
+        question = rng.choice([("Puis-je transférer ma valeur au régime de mon nouvel employeur ?",
+                                "Can I transfer my value to my new employer's plan?"),
+                               ("Est-ce que ma rente sera indexée ?", "Will my pension be indexed?"),
+                               ("Quand vais-je recevoir le relevé ?", "When will I receive the statement?")])[0 if fr else 1]
+    other_sp = {"name": "Sam Morin", "dob": date(dob.year + rng.randint(-5, 5), rng.randint(1, 12), rng.randint(1, 28)).isoformat()}
+    said_sp = sp if sp else other_sp
+    if form:
+        f = {"member_no": m["member_no"], "given_name": m["given"], "surname": surname, "date_of_birth": iso(stated_dob),
+             "termination_date": iso(stated), "spouse": "yes / oui" if spouse_said == "yes" else "no / non",
+             "spouse_name": said_sp["name"] if spouse_said == "yes" else "",
+             "spouse_date_of_birth": said_sp["dob"] if spouse_said == "yes" else "",
+             "email": m["email"], "language": "Français" if fr else "English", "comments": question or ""}
+        message = {"channel": "form", "form": "termination", "fields": f}
+    else:
+        said = say_last_day(stated, lang, rng, False)
+        parts = [rng.choice([f"Mon dernier jour d'emploi chez Ferronnerie Val-Brume a été le {said}.",
+                             f"J'ai quitté mon emploi; mon dernier jour de travail était le {said}.",
+                             f"Ma participation active a pris fin le {said}, mon dernier jour d'emploi."]) if fr else
+                 rng.choice([f"My last day of employment with Ferronnerie Val-Brume was {said}.",
+                             f"I left the company; my last day of work was {said}.",
+                             f"My employment ended on {said}, my last day at work."]),
+                 rng.choice(["Veuillez m'envoyer mon relevé de fin de participation.", "Merci de m'envoyer le relevé prévu."]) if fr else
+                 rng.choice(["Please send me my termination statement.", "Please send the statement I am entitled to."])]
+        parts.append(f"No de participant : {m['member_no']}." if fr else f"Member number: {m['member_no']}.")
+        parts.append(f"Date de naissance : {say_date(stated_dob, lang, rng)}." if fr else
+                     f"Date of birth: {say_date(stated_dob, lang, rng)}.")
+        if spouse_said == "yes":
+            parts.append(f"Ma conjointe ou mon conjoint : {said_sp['name']}, né(e) le {say_date(date.fromisoformat(said_sp['dob']), lang, rng)}." if fr else
+                         f"My spouse is {said_sp['name']}, born {say_date(date.fromisoformat(said_sp['dob']), lang, rng)}.")
+        elif spouse_said == "no":
+            parts.append("Je n'ai pas de conjoint." if fr else "I do not have a spouse.")
+        if question:
+            parts.append(question)
+        greet = rng.choice(["Bonjour,", "Madame, Monsieur,"]) if fr else rng.choice(["Hello,", "Dear plan administrator,"])
+        sign = (rng.choice(["Merci,", "Cordialement,"]) if fr else rng.choice(["Thanks,", "Regards,"])) + f"\n{m['given']} {surname}"
+        subject = rng.choice(["Fin d'emploi", "Départ de l'entreprise", "Relevé de cessation"] if fr else
+                             ["End of employment", "Leaving the company", "Termination statement"])
+        message = {"channel": "email", "from": sender, "subject": subject,
+                   "body": greet + "\n\n" + " ".join(parts) + "\n\n" + sign}
+    cutoff = nrd(dob).replace(year=nrd(dob).year - 10)
+    request = {"termination_date": iso(stated), "received": iso(REQUEST_DAY),
+               "record_last_day": iso(record) if record else None, "channel": message["channel"]}
+    route, why = term_route(kind, m, request)
+    expect = {"request_type": "termination", "member_no": m["member_no"], "surname": surname,
+              "date_of_birth": iso(stated_dob), "requested_retirement_date": None, "termination_date": iso(stated),
+              "has_spouse": None, "has_question": True, "language": lang}
+    return {"id": f"{n:04d}", "kind": kind, "member_no": m["member_no"], "message": message,
+            "expect_fields": expect, "expect_route": route, "expect_route_why": why, "pension_start": None,
+            "request": request,
+            "expect_termination": {"date_confirmed": record == stated, "transfer_right": stated <= cutoff}}
+
+
+def build_term3_split(members, rng):
+    """term_heldout3: the kinds in TERM3_COUNTS, in a shuffled order, each on a member drawn from those it fits."""
+    kinds = [k for k, n in TERM3_COUNTS.items() for _ in range(n)]
+    rng.shuffle(kinds)
+    used, out = set(), []
+    for kind in kinds:
+        pool = [m for m in members if m["member_no"] not in used and term3_fits(m, kind)]
+        rng.shuffle(pool)
+        for m in pool:
+            r = build_term3(m, kind, rng, len(out) + 1)
+            if r:
+                used.add(m["member_no"])
+                out.append(r)
+                break
+        else:
+            raise SystemExit(f"no member left for {kind}: widen the pool")
+    return out
 
 
 ELECT_KINDS = ["transfer"] * 4 + ["keep"] * 3 + ["refund"] * 2 + [
@@ -658,6 +843,14 @@ def main():
     if len(members) != hi - lo + 1:
         raise SystemExit(f"the members file holds {len(members)} of members {lo}-{hi}: regenerate it (members/generate.py)")
     used, out, tries = set(), [], 0
+    if a.split == "term_heldout3":             # plan 9.12 as amended (version 2.4): kinds by count, truth by term_route
+        out = build_term3_split(members, rng)
+        with open(a.out, "w", encoding="utf-8") as f:
+            json.dump({"_fictional": "Invented requests; no real person.", "split": a.split, "seed": SEEDS[a.split],
+                       "requests": out}, f, ensure_ascii=False, indent=1)
+        print(f"{a.split}: {len(out)} requests, {sum(r['expect_route'] == 'clean' for r in out)} labelled clean; " + ", ".join(
+            f"{v} {k}" for k, v in sorted(Counter(r["kind"] for r in out).items())))
+        return
     if a.split in TRANSFER_SPLITS:             # members with a transfer right, in turn, two or three answers each
         pool = []
         for m in members:

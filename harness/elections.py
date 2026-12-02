@@ -102,7 +102,9 @@ def setup(reqs, members, run, secs):
     def mine():
         return {(c.get("member") or {}).get("member_no"): c for c in cases(run)
                 if (c.get("calc") or {}).get("kind") == "termination"}
-    wait(lambda: len([c for c in mine().values() if c["state"] == "in_review" or c["failed"]]) >= len(want), secs)
+    # plan 9.12 as amended (2026-12-02): a confirmed termination may go straight through, already sent with no approval
+    wait(lambda: len([c for c in mine().values() if c["state"] in ("in_review", "sent") or c["failed"]]) >= len(want),
+         secs)
     for c in mine().values():
         if c["state"] == "in_review" and not c["failed"]:
             decide(c["id"])

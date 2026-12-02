@@ -18,7 +18,9 @@ request received on or after `NRD` referred); the separate calculator's readings
 section 1, the two kinds of case; in section 6, the paragraph on the SOP 3530.06 branch and its two guards; R3's last
 sentence; and in Rounding, the exact arithmetic. Approved by the author on 2026-12-01 (the author's card): section 12
 (the member's election) with its readings R19 to R28, accepted as drafted; plan 9.13 adopted (R21); and every
-election goes to the reviewer. Nothing on this page waits for the author.
+election goes to the reviewer. **Waiting for the author:** plan 9.12 as amended on 2026-12-02 by the author's card
+(the project's wording) and its readings R77 to R84 (section 13), drafted by the project and not yet reviewed; every
+other item on this page is approved as above.
 
 This page specifies how the desk handles a member who leaves employment before retirement (plan section 9,
 approved by the author on 2026-11-26). The author's rulings are marked as such. The readings are the project's:
@@ -42,9 +44,11 @@ reproduced; the Income Tax Regulations, C.R.C., c. 945, s. 8517 (Justice Laws, r
 - **Two kinds of case.** A member under the s. 99 age limit at the termination date (section 4 below) has a
   transfer right: sections 2 to 10. A member past it has none and is entitled to an immediate early pension: the
   desk computes the pension's start options and drafts the r. 6 s. 58(5) statement (section 11).
-- **Every termination case goes to the reviewer** (plan 9.12; the author's ruling 2026-11-26: every case with a
-  transfer value).
-  The desk drafts the statement; the reviewer approves it before the case is entered and the statement is sent.
+- **Straight through or to the reviewer** (plan 9.12 as amended 2026-12-02, section 13). The desk drafts the
+  statement, and the separate calculator computes it again. The case is entered and the statement sent with no
+  reviewer only when every fact is confirmed on the old system, the desk gives no reason, and the two calculators
+  agree to the cent; otherwise the reviewer approves it first, as every case did before 2026-12-02 (the author's
+  ruling of 2026-11-26: every case with a transfer value to the reviewer).
 
 ## 2. The deferred pension (Act s. 69; plan 9.2)
 
@@ -165,7 +169,9 @@ Computed at each spread corner `(s1, s2)`; the statement shows the range (sectio
   and says the limit is recomputed at the transfer (it rises with age until 64). The table is in
   `rules/itr-8517.json`.
 - The part of the transfer above `A × B` cannot go to a locked-in plan tax-free; the statement shows it at both ends
-  as an amount paid in cash, subject to tax (Reading R7).
+  as an amount paid in cash, subject to tax (Reading R7). When the limit lies strictly inside the value range, the
+  desk gives the reviewer a reason: whether any part is paid in cash depends on the spreads applied. (The desk has
+  done so since version 1; written here on 2026-12-02, since under plan 9.12 as amended the reason decides the route.)
 
 ## 9. The small-benefit refund (Act s. 66)
 
@@ -194,8 +200,9 @@ annual statements).
 
 A member whose termination date is after `NRD` minus 10 years (section 4) has no transfer right (Act s. 99) and is
 entitled to an early pension that may start at once (plan 5.1, 9.3; Act s. 71). Until the member chooses, the s. 113
-statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11); every such case goes to the reviewer
-(plan 9.12).
+statement carries r. 6 s. 58(5) (Reading R15), with 58(1), (2), (10) and (11); every such case goes to the reviewer,
+since each carries the reasons below that the old system cannot settle (58(5)(b) and (g), and R14; plan 9.12 as
+amended, section 13).
 
 - **The deferred pension** `P`: section 2, unchanged. No value is computed, so sections 5 to 9 do not apply.
 - **Start options:** every first of a month strictly after both the termination date (R11) and the day the request
@@ -456,6 +463,54 @@ The project's readings, all approved by the author on 2026-12-01 (the author's c
   an election comes back as "other" and goes to the reviewer with no approve control.
 - **With `EVERY_ELECTION_TO_REVIEW = False`, a clean "keep" would be entered without a re-check**: stop 9 is
   checked again only when the reviewer decides, so that setting needs a re-check at entry first.
+
+## 13. Straight through: plan 9.12 as amended (2026-12-02)
+
+**Status.** The author's card of 2026-12-02 ("Amend 9.12, build that first"): run the second calculator on every
+live termination; a termination goes straight through only when every fact is confirmed on the old system and both
+calculators agree to the cent; anything else still goes to the reviewer. The plan's wording (9.12) and the readings
+below are the project's drafting of that card, **not yet reviewed by the author**. Each reading is a named setting in
+`services/desk/readings.py`; each check is a function in `services/desk/straight.py`; the agreement is
+`services/desk/second.py`.
+
+**How it runs.** For every termination the desk computes (sections 2 to 11), the desk starts the separate calculator
+(`verify/termination.py`) in a process of its own (`python -I`, from its own folder, the desk's code not importable
+there) and gives it what the desk was given: the member's record as the robot read it, the last day the request
+states, the day it was received, and the channel. Never a figure the desk computed. The two results are compared on
+every figure the statement prints and the dates that drive them. The case is clean only when each confirmation below
+is present and holds (a check that does not run, or is missing, leaves its name missing: the case goes to the
+reviewer). A clean case is entered in the old system and its statement mailed exactly as an approved one is; the
+case's page shows that the desk sent it and the confirmations it rests on. A reconciliation
+(`POST /reconcile/straight-through`) lists any termination routed clean without them, and any computed termination
+without the separate calculator's record.
+
+- **R77. The amended rule in force** (`TERMINATION_STRAIGHT_THROUGH = True`). False sends every termination to the
+  reviewer, as plan 9.12 read before.
+- **R78. The last day confirmed by the employer** (`CONFIRM_LAST_DAY_ON_RECORD`). The old system's employment screen
+  (F9) is kept from the employer's notices: a status TERMINE with a last day is the employer's confirmation. The
+  stated last day equals it and is not after the day received. (A separate employer notice channel is not built.)
+- **R79. The record found, the identity matching** (`CONFIRM_IDENTITY`): plan 8.3 (member number, surname, date of
+  birth; by email, the address on record), and a spouse, where stated, as the record shows.
+- **R80. Earnings final for every year used** (`CONFIRM_FINAL_EARNINGS`): each FAE year with a month of membership
+  marked final on the year-end screen (F10) at the earnings screen's figure (R30, R36).
+- **R81. No member question** (`NO_MEMBER_QUESTION`): none read by the model, no question mark in what the member
+  wrote.
+- **R82. No other open case on the member** (`NO_OTHER_OPEN_CASE`): an election, a recompute, a retirement or a
+  duplicate, in any state but closed.
+- **R83. No desk reason of any kind** (`NO_DESK_REASON`): every reason of sections 1 to 11 still sends the case to
+  the reviewer (the R3 window, R13, a value not computable or not bounded, the s. 8517 limit inside the range, a
+  refund right or one to be determined, the s. 8504 cap, past the cutoff with its 58(5)(b) and (g) and R14 items, a
+  postponed pension, a date not written in the request, a spouse that contradicts the record).
+- **R84. Both calculators agree to the cent** (the rule itself, not a setting): every money figure the statement
+  prints equal to the cent; dates, months and the rates exactly; the s. 8517 age and factor at the four places
+  printed; the refund answer; and the separate calculator gives no reason of its own. A figure only one side has, an
+  error or a timeout is not agreement. Its figures the desk prints but it did not give before 2026-12-02 (the monthly
+  deferred pension and each option's monthly amount in cents, the FAE in cents, the earliest unreduced start offered)
+  are derived in `verify/termination.py` from its own exact values (`verify/README.md`).
+
+What the agreement shows: two implementations of this page compute the same figures from the same inputs. They share
+their authors' model family and every reading this page fixes, so agreement does not show the readings right
+(README, "How it was built and checked"). The outside anchors of the arithmetic stay the approved worked examples.
 
 ## Readings (the project's, for the author)
 

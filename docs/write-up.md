@@ -36,7 +36,9 @@ form, in French or in English. This project handles two kinds of request.
   a statement.
 - **Termination of employment.** The desk works out what the member is entitled to: either a transfer of the
   value of the deferred pension, given as a range, or, close to retirement, a pension with its start options. It
-  drafts the statement and sends every termination to a reviewer (plan 9.12).
+  drafts the statement. Since plan 9.12 was amended (2026-12-02, the author's card), the statement goes out with no
+  reviewer only when every fact is confirmed on the old system and a separate calculator, run on the same record and
+  request, agrees to the cent; every other termination goes to a reviewer (`docs/termination.md` section 13).
 
 Anything the desk cannot settle goes to a person, with the reasons. **Straight-through** means a request that goes
 from arrival to statement sent with no human touch. The author decided that a clean retirement's statement goes out
@@ -384,7 +386,7 @@ run an agent changed the wording of one statement line from looking at its cases
 
 | Measure | Result |
 |---|---|
-| Terminations to review (plan 9.12) | 49 of 49 |
+| Terminations to review (plan 9.12, as it read before 2026-12-02) | 49 of 49 |
 | Stated last day flagged when the old system's record does not confirm it (7), and not flagged when it does (42) | 49 of 49 right |
 | Equal to the separate calculator, exactly to the cent: transfer right and s. 113 due date for all 49; service, pension and range for the 12 with a transfer value; every start option for the 37 past the cutoff | 49 of 49; 2,100 start options, each after the day received |
 | The 7 retirements | 3 clean, sent, amounts equal; 4 to review, all needing it |
