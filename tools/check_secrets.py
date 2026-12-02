@@ -23,7 +23,7 @@ import subprocess
 import sys
 
 PATTERNS = [
-    ("openai-style key", re.compile(r"sk-[A-Za-z0-9_\-]{20,}")),
+    ("openai-style key", re.compile(r"(?<![A-Za-z0-9])sk-[A-Za-z0-9_\-]{20,}")),  # not inside a word ("ask-...")
     ("private key block", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("bearer token", re.compile(r"[Bb]earer\s+[A-Za-z0-9_\-\.=]{24,}")),
     ("assigned secret", re.compile(
