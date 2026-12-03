@@ -759,7 +759,8 @@ request is sent, so from 2026-12-01 a rerun offers fewer than 2,100. The bond yi
 It was built over three days (2026-11-25 to 2026-11-27) with Claude Code; the member's answer to the termination
 statement was added on 2026-12-01, and the year-end recompute the same day; on 2026-12-02 the date check was widened
 and the amended plan 9.12 added (terminations straight through when every fact is confirmed and both calculators
-agree). Agents wrote the code, the specifications and these documents, and an agent session merged each branch. The
+agree), and the reviewer's drafts built (after two spikes that started the evening of 2026-12-01); the old system's
+register and the value past the transfer cutoff followed the same day. Agents wrote the code, the specifications and these documents, and an agent session merged each branch. The
 author set the requirements and, wherever the plan
 or the law left a choice, chose among options an agent drafted. For example:
 
