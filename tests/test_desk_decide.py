@@ -27,7 +27,8 @@ if not os.path.exists(drafts.PLAN_TEXT):
     drafts._SECTIONS.clear()
 
 MEMBER = {"member_no": "VB109001", "given": "Odile", "surname": "Fictive", "dob": "1964-09-18", "sex": "F",
-          "email": "odile.fictive@members.example.test", "lang": "en", "spouse": None, "address": "1 Rue Inventée"}
+          "email": "odile.fictive@members.example.test", "lang": "en", "spouse": None, "address": "1 Rue Inventée",
+          "records": []}      # the register (F11) read in full by the robot: no record (R90)
 OTHER = dict(MEMBER, member_no="VB109002", given="Paul", surname="Inventé", email="paul.invente@members.example.test")
 UNDER_55 = "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
 NOT_FIRST = "retirement date 2027-01-15 is not the first of a month (plan 8.2)"

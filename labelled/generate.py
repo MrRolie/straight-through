@@ -18,7 +18,12 @@ of `heldout5` (and of earlier splits) found a rounding fault in an unmeasured ch
 check, so `heldout5` is spent;
 `heldout6` (seed 707) measured the fixed desk; its members all recur from earlier splits. `heldout7` (seed 808)
 draws only from members 201-300, whom no earlier split has used, so its legal-check comparison is held out on
-the member as well as the request. `hard_dates` (seed 1616, version 2.3) writes every date the hard way (abbreviated
+the member as well as the request. `heldout8` (seed 2929, version 2.9) draws from members 2401-2800, a retirement pool
+unseen by every earlier split, in heldout7's mix of kinds, and is labelled with the register (R90): a request whose
+member carries a record on the old system's register (F11) needs a person (`REGISTER_SPLITS`). About 1 member in 9
+carries one, so a quarter of its requests are drawn from those members (`RECORD_SHARE`), so that "a record sent with
+no person" is measured on more than a handful. It was generated after the code that runs it was frozen, and run
+once. `hard_dates` (seed 1616, version 2.3) writes every date the hard way (abbreviated
 months, ordinal suffixes, dates in words, glossed slash dates); it was generated after the desk's date check was
 frozen and measures that check. Each change and the split behind it is in docs/prompt-log.md.
 
@@ -55,7 +60,7 @@ from decimal import Decimal
 SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808,
          "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111, "elect_tune": 1212, "elect_heldout": 1313, "elect_transfer": 1414,
          "elect_ground": 1515, "hard_dates": 1616, "term_heldout3": 1717, "term_ask": 1818, "term_heldout4": 1919,
-         "draft_tune": 1919, "draft_heldout": 2020, "draft_heldout2": 2222}
+         "draft_tune": 1919, "draft_heldout": 2020, "draft_heldout2": 2222, "heldout8": 2929}
 # Which members a split may draw from, by member number: every split before heldout7 used the first 200.
 # The termination splits draw from the termination pools (members 301-400 and 401-500, see members/generate.py),
 # in disjoint parts: no earlier split has seen any of them, and the held-out parts are never used to tune.
@@ -65,7 +70,13 @@ POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 
          "elect_ground": (381, 500), "term_heldout3": (501, 800),
          "term_ask": (801, 1600), "term_heldout4": (1601, 2400),
          "draft_tune": (1601, 2000), "draft_heldout": (2001, 2400),
-         "draft_heldout2": (2001, 2400)}
+         "draft_heldout2": (2001, 2400), "heldout8": (2401, 2800)}
+# The retirement splits labelled with the old system's register (R90, version 2.9): a member carrying a record needs a
+# person. Earlier retirement splits keep the labels they were generated with (test_splits: byte for byte).
+REGISTER_SPLITS = ("heldout8",)
+# The share of a register split's requests drawn from the members carrying a record (the others from those without).
+RECORD_SHARE = 0.25
+_REGISTER = [False]                             # main sets it for a split in REGISTER_SPLITS
 TERM_SPLITS = ("term_tune", "term_heldout", "term_heldout2")
 # The election splits (version 2.2): answers to a termination statement, from the members with a last day on record.
 # elect_tune and elect_heldout draw from disjoint members; only elect_tune may be used to adjust the election prompt.
@@ -171,6 +182,8 @@ def build(m, kind, rng, n):
         return None
     if ret is None or (kind not in ("under_55", "postponed") and not dates):
         return None
+    if _REGISTER[0] and m.get("records"):
+        route = "review"                                # R90: a record on the register needs a person, whatever else
 
     form = kind in ("clean_form", "question_form")
     full = f"{m['given']} {surname}"
@@ -229,9 +242,12 @@ def build(m, kind, rng, n):
               "has_question": bool(question) or rtype != "retirement", "language": lang}
     if rtype != "retirement":
         expect["has_spouse"] = None                     # not scored: the request does not concern it
-    return {"id": f"{n:04d}", "kind": kind, "member_no": m["member_no"], "message": message,
-            "expect_fields": expect, "expect_route": route,
-            "pension_start": iso(ret) if route == "clean" else None}
+    out = {"id": f"{n:04d}", "kind": kind, "member_no": m["member_no"], "message": message,
+           "expect_fields": expect, "expect_route": route,
+           "pension_start": iso(ret) if route == "clean" else None}
+    if _REGISTER[0]:                                    # the generator's register facts the label was decided from
+        out["records"] = m["records"]
+    return out
 
 
 TERM_KINDS = ["term_confirmed"] * 5 + ["term_form"] * 2 + ["term_unconfirmed", "term_no_record", "term_question",
@@ -1267,6 +1283,7 @@ def main():
     a = ap.parse_args()
     rng = random.Random(SEEDS[a.split])
     _RULE[0] = SPLIT_RULE.get(a.split, CURRENT_RULE)
+    _REGISTER[0] = a.split in REGISTER_SPLITS
     lo, hi = POOLS.get(a.split, (1, 200))
     with open(a.members, encoding="utf-8") as f:
         data = json.load(f)
@@ -1320,7 +1337,11 @@ def main():
     while len(out) < a.n and tries < 20000:
         tries += 1
         kind = rng.choice(ELECT_KINDS if elect else TERM_KINDS if term else HARD_KINDS if hard else KINDS)
-        m = rng.choice(members)
+        if _REGISTER[0]:                       # R90: a quarter from the members carrying a record
+            with_record = rng.random() < RECORD_SHARE
+            m = rng.choice([x for x in members if bool(x["records"]) == with_record])
+        else:
+            m = rng.choice(members)
         if m["member_no"] in used:
             if len(used) >= len(members):
                 break
@@ -1336,7 +1357,8 @@ def main():
         print(f"{a.split}: {len(out)} answers, " + ", ".join(f"{v} {k}" for k, v in sorted(
             Counter(r["kind"] for r in out).items())))
     else:
-        print(f"{a.split}: {len(out)} requests, {sum(r['expect_route'] == 'clean' for r in out)} labelled clean")
+        print(f"{a.split}: {len(out)} requests, {sum(r['expect_route'] == 'clean' for r in out)} labelled clean"
+              + (f", {sum(1 for r in out if r.get('records'))} on a member with a record" if _REGISTER[0] else ""))
 
 
 if __name__ == "__main__":

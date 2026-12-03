@@ -26,16 +26,18 @@ TOWNS = ["Val-Brume", "Saint-Héron", "Lac-aux-Outardes-Nord", "Mont-Sauvin"]
 
 
 def member(rng, n):
-    """Members 1-300 are drawn exactly as before (every earlier split used them). Members from 301 on are a pool
-    for termination requests and differ by design: some joined recently (short service), and many have a last day
-    of employment on record in 2026."""
+    """Members 1-300 are drawn exactly as before (every earlier split used them). Members 301-2400 are pools for
+    termination requests and differ by design: some joined recently (short service), and many have a last day of
+    employment on record in 2026. Members from 2401 on are a retirement pool again (version 2.9), drawn as 1-300 are:
+    active members, with no last day on record."""
+    term_pool = 300 < n <= 2400
     female = rng.random() < 0.5
     given = rng.choice(GIVEN_F if female else GIVEN_M)
     surname = rng.choice(SURNAMES)
     dob = date(rng.randint(1960, 1976), rng.randint(1, 12), rng.randint(1, 28))
     join_age = rng.randint(22, 45)
     joined = date(dob.year + join_age, rng.randint(1, 12), 1)
-    if n > 300 and rng.random() < 0.2:
+    if term_pool and rng.random() < 0.2:
         joined = date(rng.randint(2024, 2025), rng.randint(1, 12), 1)
     lang = "fr" if rng.random() < 0.6 else "en"
     salary = rng.randint(42, 135) * 1000
@@ -50,7 +52,7 @@ def member(rng, n):
             "dob": date(dob.year + rng.randint(-6, 6), rng.randint(1, 12), rng.randint(1, 28)).isoformat(),
         }
     last_day = None
-    if n > 300 and rng.random() < 0.75:
+    if term_pool and rng.random() < 0.75:
         last_day = date(2026, rng.randint(6, 11), 1)
         last_day = date(last_day.year, last_day.month, rng.randint(1, 20 if last_day.month == 11 else 28))
     out = {
@@ -146,7 +148,9 @@ def main():
     # 1601-2400: a fifth pool, drawn the same way, for term_heldout4 (version 2.6, the author's choices of
     # 2026-12-02) and the reviewer's drafts (version 2.7: draft_tune draws from 1601-2000, draft_heldout and
     # draft_heldout2 from 2001-2400); each split is run on a stack of its own (1-1600 unchanged).
-    ap.add_argument("--members", type=int, default=2400)
+    # 2401-2800: a retirement pool (version 2.9, R90: every case reads the register), drawn as members 1-300 are
+    # (see member()), for heldout8, unseen by every earlier split (1-2400 unchanged).
+    ap.add_argument("--members", type=int, default=2800)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     rng = random.Random(a.seed)

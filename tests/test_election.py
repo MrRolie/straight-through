@@ -35,7 +35,8 @@ D = date.fromisoformat
 REF = "ST-24F4692B05507FE1"
 MEMBER = {"member_no": "VB100368", "given": "Luc", "surname": "Pelletier", "sex": "M", "dob": "1974-03-20",
           "joined": "2001-05-01", "lang": "en", "email": "luc.pelletier.368@members.example.test", "spouse": None,
-          "earnings": {}, "employment_last_day": "2026-11-05"}
+          "earnings": {}, "employment_last_day": "2026-11-05",
+          "records": []}      # the register (F11) read in full by the robot: no record (R90)
 OTHER = dict(MEMBER, member_no="VB100374", given="Chantal", surname="Gauthier", dob="1975-05-26",
              email="chantal.gauthier.374@members.example.test")
 K = {"kind": "termination", "termination_date": "2026-11-05", "valuation_date": "2026-11-05", "received": "2026-11-10",

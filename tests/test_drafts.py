@@ -43,7 +43,10 @@ def members():
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "m.json")
         subprocess.run([sys.executable, "-I", os.path.join(ROOT, "members", "generate.py"), "--out", out], check=True)
-        return {m["member_no"]: m for m in json.load(open(out, encoding="utf-8"))["members"]}
+        data = json.load(open(out, encoding="utf-8"))
+    # each record as the robot reads it: with its register (F11) read in full ([] for none), as the old system holds it
+    reg = data["benefit_records"]["members"]
+    return {m["member_no"]: dict(m, records=list(reg.get(m["member_no"], []))) for m in data["members"]}
 
 
 MEMBERS = members()

@@ -313,11 +313,12 @@ robot reads F11 again (`GET /member/<no>/register`) in the step right before the
 route to the mail (n8n "Read the register again (screens)"), and the desk compares it with the read the case was
 decided on (`desk.register_changed`). The same whole read, of the case's own member (the robot's answer names it),
 mails the statement; a new or removed line, a read not whole, a read of another member, or no second read sends the
-termination back to the reviewer, its old-system entry kept (never entered twice). It goes back **judged again** on the
+case back to the reviewer, its old-system entry kept (never entered twice). It goes back **judged again** on the
 register as read now (`desk.judged_again`, as at assessment): its reasons, the gate's checks, the draft statement and
 its read-back all come from that read, so the page the reviewer approves names what the register now holds, never the
-"none" drafted before. The desk's own stop is not counted a failure: a new pass queues it for the reviewer. Another
-kind of case is mailed as before.
+"none" drafted before. The desk's own stop is not counted a failure: a new pass queues it for the reviewer. Until
+2026-12-03 only a termination was read again; since R90 every case that mails a statement is (a retirement, a year-end
+recompute's revised statement or confirmation, an answer's notice), and a reviewer's letter is not.
 
 **What the second read costs** (fails safe, by design). A case decided on a register not read in full, and approved by
 the reviewer so, goes back once more when the second read is whole (the read changed), and needs a second approval. A
@@ -755,6 +756,26 @@ their agreement cannot test it.
   statement shows none). "Entitled" adds the windows of s. 66 and that the committee gives the amount, set with the
   published spreads (58(2): "the amount of the refund or the method used to determine it"); such a case goes to the
   reviewer (section 9).
+
+The reading below is the project's reading, adopted 2026-12-03, after a filmed retirement: a member with a surname
+typo and an early benefit on the register was drafted "approve" (R37) and mailed, because only a termination read the
+register.
+
+- **R90. The register on every case** (`REGISTER_ON_EVERY_CASE = True`; `calc.REGISTER_KINDS`). Any record on the old
+  system's register, on any case that could go out with no person or be drafted "approve" (a retirement, a
+  termination, a year-end recompute, an answer to a statement), stops the case: it goes to the reviewer
+  (`calc.register_reasons`, one line per record), and the draft is R-D4, refer to the specialist, no letter. A register
+  not read in full stops it too, with a line no draft row knows: a person decides. Basis: r. 6 s. 58(5)(b) and (g) for
+  a termination, as R87; for a retirement the fail-safe needs no reading of the record's effect (a partition or a
+  seizure reduces the pension, an early benefit is set off: a specialist computes that), only that the desk does not
+  compute what it cannot read. Three layers, each tested with a mutant that restricts it to terminations again
+  (`tests/test_register_every_case.py`): the route; the drafts, which read the register as the robot read it, so no
+  "approve" row fires on a record even from reasons that do not name it; and the desk's own check
+  (`desk.straight_through_holds`) at the entry, at a mailing with no reviewer's decision, and in the straight-through
+  reconciliation. The second read before mailing (section 11.1) applies to every case that mails a statement. R52's
+  order stands: a wrong sender (confirm) or a member under 55 (decline) still outranks the referral; the member's
+  reply is a case of its own, assessed again with the register. False: only a termination reads the register, as from
+  2026-12-02 to 2026-12-03.
 
 ## Rounding (chosen by the author from the project's proposals on 2026-11-26; the exact arithmetic kept as drafted, the author's choice of 2026-11-27)
 

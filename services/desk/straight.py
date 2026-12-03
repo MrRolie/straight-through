@@ -106,7 +106,14 @@ def no_benefit_record(f):
     k = f["calc"] or {}
     if not readings.RECORDS_ON_EVERY_TERMINATION and k.get("transfer_right"):
         return True, "not required with a transfer right (R87 off)"
-    m = f["member"] or {}
+    return register_read(f["member"])
+
+
+def register_read(member):
+    """(ok, note): the old system's register (F11) read in full by the robot and empty. The one test of "no record",
+    for a termination's gate (no_benefit_record) and for every other case that goes out with no person (R90,
+    desk.straight_through_holds). A register not read, or read in part (absent or null), is not "none"."""
+    m = member or {}
     if "records" not in m or m["records"] is None:
         return False, f"the old system's register (F11) was not read in full ({m.get('records_note') or 'not read'})"
     if not isinstance(m["records"], list):

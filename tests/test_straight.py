@@ -920,9 +920,13 @@ class DeskGate(unittest.TestCase):
 
     def mailable(self, records, legacy_no="T-000001", ex=None, state="entered", kind="termination"):
         """A case ready to mail: VB100303 as the robot reads it (its register `records`), so that a send-back can
-        judge it again."""
+        judge it again. kind None: a retirement request, as read from a form."""
         m = dict(record("VB100303"), records=records, records_note=None)
-        cid = self.case(state, "clean", dict(self.GOOD, kind=kind), member=m, extracted=fields(m))
+        x = fields(m) if kind == "termination" else {"request_type": "retirement", "member_no": m["member_no"],
+                                                     "surname": m["surname"], "date_of_birth": m["dob"],
+                                                     "requested_retirement_date": "2027-06-01",
+                                                     "has_spouse": "yes" if m.get("spouse") else "no"}
+        cid = self.case(state, "clean", dict(self.GOOD, kind=kind), member=m, extracted=x)
         ex = ex or f"e-{cid}"                      # n8n's execution: one per pass, so one per case here
         self.desk.update(cid, legacy_no=legacy_no, execution_id=ex, lease_exec=ex).commit()
         return cid
@@ -980,7 +984,7 @@ class DeskGate(unittest.TestCase):
         """L4 (fix round 1): just before a termination's statement is mailed, the old system's register (F11) is read
         again; the same whole read mails it; a new entry, a read not whole, or no second read at all mails nothing and
         sends the case back to the reviewer, its entry kept; the desk's own stop is not a failure: a new pass queues
-        it. A case of another kind is mailed without it."""
+        it. Since R90 (2026-12-03) a retirement too: read again, the same, it is mailed; else it goes back."""
         sa = [{"code": "SA", "label": "SAISIE DE DROITS", "date": "2026-04-03", "amount": 2500.0}]
         with mock.patch.object(self.desk.H, "mail", lambda h, c: {"case_id": c["id"]}, create=True):
             cid = self.mailable([])
@@ -1035,9 +1039,34 @@ class DeskGate(unittest.TestCase):
             cid = self.mailable([], ex="e7")
             self.assertTrue(self.post("/errors", {"execution_id": "e7", "node": "Print statement", "message": "x"})[1]
                             ["marked_failed"])
-            # a retirement is mailed with no register read
-            cid = self.mailable(None, kind=None, ex="e8")
-            self.assertEqual(self.post(f"/cases/{cid}/mailing", {})[0], 200)
+            # R90 (2026-12-03): a retirement's register is read again before mailing too. Read again in full and the
+            # same as the read it was decided on: mailed
+            whole = {"register": {"status": 200, "body": {"member_no": "VB100303", "records": [], "records_note": None}}}
+            cid = self.mailable([], kind=None, ex="e8")
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", whole)[0], 200)
+            # not read again, or showing a record since: nothing is mailed, back to the reviewer judged again, never
+            # entered twice
+            for what, body in (("no second read", {}),
+                               ("a record since", {"register": {"status": 200, "body": {
+                                   "member_no": "VB100303", "records": sa, "records_note": None}}})):
+                cid = self.mailable([], kind=None, ex=f"e9-{what}")
+                self.assertEqual(self.post(f"/cases/{cid}/mailing", body)[0], 409, what)
+                c = self.desk.get(cid)
+                self.assertEqual((c["state"], c["route"], c["calc"]["entered_as"]), ("assessed", "review", "T-000001"),
+                                 what)
+                self.assertIn("just before mailing", c["reasons"][-1], what)
+                if what == "a record since":
+                    self.assertTrue(any("register (F11) records a seizure of benefits on 2026-04-03" in r
+                                        for r in c["reasons"]), c["reasons"])
+            # a retirement decided on a register not read in full is never mailed with no reviewer, even read whole now
+            cid = self.mailable(None, kind=None, ex="e10")
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", whole)[0], 409)
+            self.assertEqual(self.desk.get(cid)["state"], "entered")
+            # R90 off, as from 2026-12-02 to 2026-12-03 (so the test can fail): a retirement mailed with no register
+            # read, its register never read
+            with mock.patch.object(readings, "REGISTER_ON_EVERY_CASE", False):
+                cid = self.mailable(None, kind=None, ex="e11")
+                self.assertEqual(self.post(f"/cases/{cid}/mailing", {})[0], 200)
 
     def test_reconciliation_lists_a_termination_without_its_gate(self):
         good = self.case("sent", "clean", self.GOOD)
