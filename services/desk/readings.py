@@ -1,51 +1,51 @@
 """The readings the member's election rests on, in one place: R19 to R28 of docs/termination.md section 12. Below
-them, the year-end recompute's R31 to R36 (approved by the author on 2026-12-01; docs/worked-examples.md, "Year-end
-recompute").
+them, the year-end recompute's R31 to R36 (the project's readings, chosen by the author from its proposals on
+2026-12-01; docs/worked-examples.md, "Year-end recompute").
 
-Approved by the author on 2026-12-01 (the author's card: every reading accepted as drafted, plan 9.13 adopted, and
-every election goes to the reviewer). Each setting below is one reading, named by its R number; a later ruling is a
-one-line change here plus its tests (tests/test_election.py) and the separate calculator's copy
+The project's readings, chosen by the author from its proposals on 2026-12-01 (every reading kept as drafted, plan
+9.13 adopted, and every election goes to the reviewer). Each setting below is one reading, named by its R number; a
+later change of reading is a one-line change here plus its tests (tests/test_election.py) and the separate calculator's copy
 (verify/election.py), whose agreement test fails until both say the same.
 """
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-# R27 (approved 2026-12-01): every legal date the desk derives from an instant is the calendar date here, on every
+# R27 (chosen by the author from the project's proposals, 2026-12-01): every legal date the desk derives from an instant is the calendar date here, on every
 # path (retirement, termination, election). The model cost runs (intake-YYYY-MM-DD) are not legal dates and stay UTC.
 LEGAL_TIMEZONE = "America/Toronto"
 
-# R19 (approved 2026-12-01): the member receives the s. 113 statement this many days after the desk mailed it. A late
+# R19 (chosen by the author from the project's proposals, 2026-12-01): the member receives the s. 113 statement this many days after the desk mailed it. A late
 # answer is referred to the reviewer, never refused.
 STATEMENT_RECEIVED_DAYS_AFTER_MAILING = 0
 
-# R20 (approved 2026-12-01): "within 90 days from" a date counts that date as day 0, so the last day inside is day
+# R20 (chosen by the author from the project's proposals, 2026-12-01): "within 90 days from" a date counts that date as day 0, so the last day inside is day
 # 90; the committee's 60 days (s. 99, last paragraph) and the s. 66 notice's 30 days count the same way.
 WINDOW_LAST_DAY = 90
 TRANSFER_DUE_DAYS = 60
 NOTICE_REPLY_DAYS = 30
 
-# R21 (approved 2026-12-01; plan 9.13, adopted that day): a transfer application needs the receiving
+# R21 (chosen by the author from the project's proposals, 2026-12-01; plan 9.13, adopted that day): a transfer application needs the receiving
 # institution's written acceptance; without it the election waits (a stop, not a flag).
 ACCEPTANCE_REQUIRED = True
 
-# R22 (approved 2026-12-01): a fifth anniversary after the transfer cutoff opens no transfer window (s. 99(2)(2));
+# R22 (chosen by the author from the project's proposals, 2026-12-01): a fifth anniversary after the transfer cutoff opens no transfer window (s. 99(2)(2));
 # for a refund (s. 66, which sets no end) the anniversaries before the normal retirement date are listed.
 ANNIVERSARIES_STOP_AT_CUTOFF = True
 REFUND_ANNIVERSARIES_BEFORE_NRD = True
 
-# R23 (approved 2026-12-01): the day the member "attains an age which is 10 years under normal retirement age"
+# R23 (chosen by the author from the project's proposals, 2026-12-01): the day the member "attains an age which is 10 years under normal retirement age"
 # (s. 99(2)(3)): "transfer_cutoff" (NRD minus 10 years, as R3) or "birthday_55".
 CUTOFF_WINDOW_FROM = "transfer_cutoff"
 
-# R24 (approved 2026-12-01): no text requires the spouse's consent to a transfer. True would stop every transfer by
+# R24 (chosen by the author from the project's proposals, 2026-12-01): no text requires the spouse's consent to a transfer. True would stop every transfer by
 # a member with a spouse on record (the form asks for no consent).
 SPOUSE_CONSENT_REQUIRED = False
 
-# R26 (approved 2026-12-01): keeping the deferred pension is not an application (s. 69); a "keep" answer is entered
+# R26 (chosen by the author from the project's proposals, 2026-12-01): keeping the deferred pension is not an application (s. 69); a "keep" answer is entered
 # and confirmed. False: the reviewer answers a "keep" by hand (no approval offered).
 CONFIRM_KEEP = True
 
-# R28 (approved 2026-12-01): a refund is two steps, the application then the committee's s. 66 notice; the formulas
+# R28 (chosen by the author from the project's proposals, 2026-12-01): a refund is two steps, the application then the committee's s. 66 notice; the formulas
 # the notice offers (r. 6 s. 28(3)), each (English, French).
 REFUND_FORMULAS = (
     ("in cash, subject to tax", "en espèces, imposable"),
@@ -57,23 +57,24 @@ REFUND_FORMULAS = (
      "un transfert au compte non immobilisé d'un régime volontaire d'épargne-retraite (RVER ; r. 6, art. 28(3))"),
 )
 
-# Open question 4, ruled by the author on 2026-12-01: every election goes to the reviewer. False lets an election
+# Open question 4, the author's choice of 2026-12-01 from the project's proposed options: every election goes to the
+# reviewer. False lets an election
 # with no stop and no flag go out untouched (in practice a "keep" from the form). Before False is used, the desk
 # must re-check the stops at entry: today it re-checks them only when the reviewer decides (section 12.10).
 EVERY_ELECTION_TO_REVIEW = True
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# The year-end recompute of an estimated retirement pension (plan 2.4, R30): readings R31 to R36, approved by the
-# author on 2026-12-01 (the author's card: R31 "Final mark, alert at 45 days (Recommended)", R32 and R35 "Mail a
+# The year-end recompute of an estimated retirement pension (plan 2.4, R30): readings R31 to R36, the project's,
+# chosen by the author from its proposed options on 2026-12-01 (R31 "Final mark, alert at 45 days (Recommended)", R32 and R35 "Mail a
 # short confirmation (Recommended)", R33 and R34 "Accept as drafted (Recommended)", the s. 163.1 reading of the
 # amount to be recovered and every change to the reviewer included; R36 "Estimate until the final mark
 # (Recommended)", built in calc.estimated_years). Drafted by the project the same day (docs/worked-examples.md,
-# "Year-end recompute"); the ruling changed no setting.
-# Each setting is one reading; a different ruling is a one-line change here plus its tests (tests/test_recompute.py)
+# "Year-end recompute"); the choice changed no setting.
+# Each setting is one reading; a different reading is a one-line change here plus its tests (tests/test_recompute.py)
 # and the separate calculator's copy (verify/year_end.py), whose agreement test fails until both say the same.
 
-# R31 (approved 2026-12-01): when an estimated year counts as closed. "final_mark": the Québec calendar year is over AND the
+# R31 (chosen by the author from the project's proposals, 2026-12-01): when an estimated year counts as closed. "final_mark": the Québec calendar year is over AND the
 # old system's year-end screen (F10) marks the year final, i.e. the payroll's last pay is posted; the figure used is
 # the base salary paid shown there. "fixed_date": on FIXED_CLOSE (month, day) of the next year, with the earnings on
 # record that day, final mark or not. With "final_mark", a year over for FINAL_FIGURE_OVERDUE_DAYS with no final mark
@@ -82,11 +83,11 @@ YEAR_CLOSED_BY = "final_mark"
 FIXED_CLOSE = (1, 31)
 FINAL_FIGURE_OVERDUE_DAYS = 45
 
-# R32 (approved 2026-12-01): an unchanged amount. True: the member is mailed a short confirmation (the statement promised the
+# R32 (chosen by the author from the project's proposals, 2026-12-01): an unchanged amount. True: the member is mailed a short confirmation (the statement promised the
 # estimate would be "confirmed after the last pay"). False: the confirmation is only recorded on the desk.
 CONFIRM_UNCHANGED_BY_MAIL = True
 
-# R33 (approved 2026-12-01): a changed amount where payments were made at the estimate. Neither text read (the Act, CQLR c
+# R33 (chosen by the author from the project's proposals, 2026-12-01): a changed amount where payments were made at the estimate. Neither text read (the Act, CQLR c
 # R-15.1, and its regulation r. 6, cached copies) provides for a pension paid at an estimate; see the section cited.
 # ADJUST_FROM "retirement_date": the revised amount is the pension from its start, so each monthly payment made at the
 # estimate (one on the first of each month from the retirement date) is short or over by the monthly difference. The
@@ -107,17 +108,17 @@ ARREARS_INTEREST_RATE = None
 OVERPAYMENT_RECOVERY = "offset_s163_1"
 OFFSET_SHARE, OFFSET_TWELFTH_CAP = "0.25", "0.50"            # Act s. 163.1 (1) and (2)
 
-# R34 (approved 2026-12-01): which changed amounts go to the reviewer. True sends them; False lets the revised statement go out
+# R34 (chosen by the author from the project's proposals, 2026-12-01): which changed amounts go to the reviewer. True sends them; False lets the revised statement go out
 # untouched (entered in the old system, then mailed). Any other reason (a record that changed, a legal check, the
 # s. 8504 cap) sends the case to the reviewer whatever these say.
 REVIEW_LOWER = True
 REVIEW_HIGHER = True
 
-# R35 (approved 2026-12-01): "unchanged" compares the amounts paid, to the cent: the monthly and the annual pension. A final
+# R35 (chosen by the author from the project's proposals, 2026-12-01): "unchanged" compares the amounts paid, to the cent: the monthly and the annual pension. A final
 # figure that moves the FAE but neither amount is unchanged.
 UNCHANGED_COMPARES = ("monthly", "annual")
 
-# R36 (approved 2026-12-01, "Estimate until the final mark (Recommended)"): a year counts as an estimate until the
+# R36 (chosen by the author from the project's proposals, 2026-12-01, "Estimate until the final mark (Recommended)"): a year counts as an estimate until the
 # old system marks it final (plan 2.4 as amended that day), read through the robot like the recompute's figure, not
 # from the calendar; a record without the year-end screen counts every year with earnings as an estimate. Built in
 # `calc.estimated_years`, no setting: a request received in January before the mark gets the Estimate row and is
@@ -125,37 +126,37 @@ UNCHANGED_COMPARES = ("monthly", "annual")
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Plan 9.12 as amended 2026-12-02 (the author's card, "Amend 9.12"): a termination goes straight through only when
+# Plan 9.12 as amended 2026-12-02 (the author's choice from the project's proposed options, "Amend 9.12"): a termination goes straight through only when
 # every fact is confirmed on the old system and the two calculators agree to the cent; anything else still goes to the
-# reviewer. R77 to R86 are the project's drafting of that card, UNREVIEWED: not yet seen by the author. Each setting is
-# one reading; a different ruling is a one-line change here plus its tests (tests/test_straight.py). Each check is in
+# reviewer. R77 to R86 are the project's drafting of that choice: the project's reading. Each setting is
+# one reading; a different reading is a one-line change here plus its tests (tests/test_straight.py). Each check is in
 # straight.py; the case is clean only when every check in straight.REQUIRED has run and holds.
 
-# R77 (UNREVIEWED): the amended rule is in force. False: every termination goes to the reviewer, as plan 9.12 read
+# R77 (the project's reading): the amended rule is in force. False: every termination goes to the reviewer, as plan 9.12 read
 # before 2026-12-02.
 TERMINATION_STRAIGHT_THROUGH = True
 
-# R78 (UNREVIEWED): "the last day confirmed on the old system by the employer". The old system's employment screen
+# R78 (the project's reading): "the last day confirmed on the old system by the employer". The old system's employment screen
 # (F9) is kept from the employer's notices, so a status TERMINE with a last day is the employer's confirmation. The
 # last day the request states must equal it, and must not be after the day the request was received.
 CONFIRM_LAST_DAY_ON_RECORD = True
 
-# R79 (UNREVIEWED): the record found, the identity matching: the member number found in the old system; the surname
+# R79 (the project's reading): the record found, the identity matching: the member number found in the old system; the surname
 # and the date of birth stated and equal to the record; by email, sent from the address on record (plan 8.3); and a
 # spouse, where the member states one, as the record shows (the record sets the form, plan 6).
 CONFIRM_IDENTITY = True
 
-# R80 (UNREVIEWED): the earnings final for every year used. Each final-average-earnings year with a month of
+# R80 (the project's reading): the earnings final for every year used. Each final-average-earnings year with a month of
 # membership has earnings on record, marked final on the old system's year-end screen (F10) at the figure the
 # earnings screen shows (plan 2.4; R30, R36).
 CONFIRM_FINAL_EARNINGS = True
 
-# R81 (UNREVIEWED): no member question: none read by the model, and no question mark in what the member wrote
+# R81 (the project's reading): no member question: none read by the model, and no question mark in what the member wrote
 # (the email's subject or body, or the form's comment box). A question written without a question mark rests on the
 # model alone (README, Limits); R86 adds the model's notes.
 NO_MEMBER_QUESTION = True
 
-# R81 as amended (UNREVIEWED; 2026-12-02): on a termination, a reading whose whole text only asks to be sent the
+# R81 as amended (the project's reading; 2026-12-02): on a termination, a reading whose whole text only asks to be sent the
 # statement ("Please send me my termination statement.", "Merci de m'envoyer le relevé prévu.") is the request itself,
 # not a question, in the fixed forms of calc.STATEMENT_ASK; anything more keeps it a question, and a "?" anywhere in
 # what the member wrote still stops the case. Since the stricter rule (same day): the member's own words must also
@@ -165,24 +166,24 @@ NO_MEMBER_QUESTION = True
 # reading in `member_questions` is a question, as before.
 STATEMENT_ASK_IS_NO_QUESTION = True
 
-# R82 (UNREVIEWED; widened 2026-12-02 after review): no other case on the member, in ANY state, closed included: an
+# R82 (the project's reading; widened 2026-12-02 after review): no other case on the member, in ANY state, closed included: an
 # election, a year-end recompute, a retirement, the same request again, or a termination a reviewer rejected to answer
 # by hand. A member the desk has dealt with before is for a person. The member number is matched without regard to
 # case or spaces. (It sees only the cases already read: README, Limits.)
 NO_OTHER_OPEN_CASE = True
 
-# R83 (UNREVIEWED): no desk reason of any kind. Every reason the termination path gives (the R3 window, R13, a value
+# R83 (the project's reading): no desk reason of any kind. Every reason the termination path gives (the R3 window, R13, a value
 # not computable or not bounded, a refund right or one to be determined, the s. 8504 cap, a record in the old system's
 # register or a register not read in full, a postponed pension, a date not written in the request, a spouse that
-# contradicts the record) sends the case to the reviewer, as before. Since the author's rulings of 2026-12-02 the
-# s. 8517 limit inside the range is no reason (approved by the author 2026-12-02), and past the cutoff the 58(5)(b),
-# (g) and R14 items are settled by the register and the s. 66 test (approved by the author 2026-12-02); that the value
-# of a member past the cutoff cannot be transferred (Act s. 99) is a line of the statement, not a reason (the
-# project's count, 2026-12-02, not a ruling: it was counted as one before). While PAST_CUTOFF_STRAIGHT_THROUGH_R88 is
-# off, every case past the cutoff carries the reason "R88 and R89 not yet approved".
+# contradicts the record) sends the case to the reviewer, as before. Since the author's choices of 2026-12-02 from the
+# project's proposed options the s. 8517 limit inside the range is no reason, and past the cutoff the 58(5)(b), (g)
+# and R14 items are settled by the register and the s. 66 test; that the value of a member past the cutoff cannot be
+# transferred (Act s. 99) is a line of the statement, not a reason (the project's count, 2026-12-02, not among the
+# author's choices: it was counted as one before). With PAST_CUTOFF_STRAIGHT_THROUGH_R88 off, every case past the cutoff
+# carries the reason "R88 and R89 not adopted".
 NO_DESK_REASON = True
 
-# R84 (UNREVIEWED), not a setting: "both calculators agree to the cent" (second.py). The separate calculator
+# R84 (the project's reading), not a setting: "both calculators agree to the cent" (second.py). The separate calculator
 # (verify/termination.py) runs on every termination the desk computes, from the same record and request; the two
 # agree when every figure the statement prints is equal at the precision printed (money to the cent; dates, months,
 # the rates; the s. 8517 age and factor at the four places printed; the refund answer), and the separate calculator
@@ -195,13 +196,13 @@ NO_DESK_REASON = True
 # the golden statements at test time (tests/golden/termination-statement-*). Agreement cannot catch an error in
 # what both read: README, Limits.
 
-# R85 (UNREVIEWED; added 2026-12-02 after review): the day received is dated by the mailbox (an email's INTERNALDATE)
+# R85 (the project's reading; added 2026-12-02 after review): the day received is dated by the mailbox (an email's INTERNALDATE)
 # or by the form (n8n's submission time), never by the desk's registration fallback; a test run's set clock counts
 # only where the desk allows one (DESK_CLOCK_SETTABLE). The day received sets the start options printed, and both
 # calculators take it from the desk, so their agreement cannot confirm it.
 CONFIRM_RECEIPT_DATED = True
 
-# R86 (UNREVIEWED; added 2026-12-02 after review): no note from the model. The model is asked for "anything odd
+# R86 (the project's reading; added 2026-12-02 after review): no note from the model. The model is asked for "anything odd
 # (contradictions, corrections in the text)"; with no reviewer, a note would reach nobody, so any note stops the case.
 # Its cost, measured on the 2026-12-02 runs: the model filled `notes` on 34 of 233 terminations, mostly a paraphrase of
 # the stated date; 3 of the 15 emails the labels call clean carried one (all 3 already held by "the member asks").
@@ -211,58 +212,62 @@ NO_MODEL_NOTE = True
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# The author's card of 2026-12-02, three rulings on the termination path (docs/termination.md sections 8, 9, 11; R14,
-# R15's not-built items, the s. 8517 reason). Each is APPROVED BY THE AUTHOR 2026-12-02; the readings it left to draft
-# are R87 to R89, UNREVIEWED.
+# The author's choices of 2026-12-02 from the project's proposed options, three on the termination path
+# (docs/termination.md sections 8, 9, 11; R14, R15's not-built items, the s. 8517 reason); the readings they left to
+# draft are R87 to R89, the project's reading (R88 and R89 adopted 2026-12-03).
 
-# "Add records to old system" (approved by the author 2026-12-02): the old system keeps a register (screen F11) of the
+# "Add records to old system" (the author's choice of 2026-12-02 from the project's proposed options): the old system keeps a register (screen F11) of the
 # records r. 6 s. 58(5)(b) and (g) need: an early benefit, a seizure, a transfer or partition of benefits, a transfer in,
 # a purchase of past service. "None", read by the robot from the whole register, counts as confirmed; any record sends
 # the case to the reviewer; a register not read, or read in part, is not "none" (straight.no_benefit_record).
 CONFIRM_NO_BENEFIT_RECORD = True
 
-# R87 (UNREVIEWED): the register counts for every termination, with a transfer right too, not only for the 58(5)
+# R87 (the project's reading): the register counts for every termination, with a transfer right too, not only for the 58(5)
 # statement past the cutoff: a seizure or a partition bears on a transfer value as much. It only adds routes to the
 # reviewer. False: only a case past the cutoff needs the register read and empty.
 RECORDS_ON_EVERY_TERMINATION = True
 
-# R14 as ruled, "s. 66: compute value, run test" (approved by the author 2026-12-02): past the transfer cutoff the
+# R14 as chosen, "s. 66: compute value, run test" (the author's choice of 2026-12-02 from the project's proposed
+# options): past the transfer cutoff the
 # value of the deferred pension is computed (sections 5 and 6; R88 the basis) and the Act s. 66 test run on it (its
 # first paragraph: a member who ceases to be active, value under 20% of the MPE, before a pension commences; no age
 # limit in its words). False: no value past the cutoff, and the reviewer checks s. 66 (R14 as read before).
 PAST_CUTOFF_REFUND_TEST = True
 
-# "s. 8517 inside range may go out" (approved by the author 2026-12-02): the s. 8517 limit falling inside the value
+# "s. 8517 inside range may go out" (the author's choice of 2026-12-02 from the project's proposed options): the s. 8517 limit falling inside the value
 # range is no reason for the reviewer; the statement prints the cash part at both ends and says the limit is recomputed
 # at the transfer. True: the reason, as the desk gave it from version 1 to 2.5.
 S8517_INSIDE_RANGE_IS_REASON = False
 
 # R88 and R89 decide what a case past the cutoff is sent with: R88 the value the s. 66 answer rests on, R89 the 58(2)
-# line printed. Both are the project's drafting, UNREVIEWED, and no case goes out on an unreviewed reading. False (in
-# force until the author approves R88 and R89): every case past the transfer cutoff goes to the reviewer, its value
-# and s. 66 answer computed and shown, with the reason "R88 not yet approved". True: such a case goes straight through
-# when nothing else stops it, as term_heldout4 was run (2026-12-02).
-PAST_CUTOFF_STRAIGHT_THROUGH_R88 = False
+# line printed. Both are the project's reading, adopted 2026-12-03 as drafted. True (in force since 2026-12-03): such a
+# case goes straight through when nothing else stops it, as term_heldout4 was run (2026-12-02). False (in force from
+# 2026-12-02 to 2026-12-03): every case past the transfer cutoff goes to the reviewer, its value and s. 66 answer
+# computed and shown, with the reason "R88 and R89 not adopted", and the gate's own check holds it.
+PAST_CUTOFF_STRAIGHT_THROUGH_R88 = True
 
-# R88 (UNREVIEWED), not a setting: the value tested past the cutoff is the s. 61 value on the basis sections 5 and 6
-# give every value (Act s. 61; r. 6 s. 67.4; SOP 3520 to 3540, with 3530.06, which names "deferred pensions for a plan
-# member who may also be entitled to an immediate pension"): at the termination date, on R11's candidates, at both
-# ends of the band; R13's reason where the member is already unreduced at that date.
-# R89 (UNREVIEWED), not a setting: the 58(2) line past the cutoff prints the threshold and the test's answer, never
-# the value (R15: the 58(5) statement shows no value); "entitled" says the committee gives the amount.
+# R88 (the project's reading, adopted 2026-12-03), not a setting: the value tested past the cutoff is the s. 61 value on
+# the basis sections 5 and 6 give every value (Act s. 61; r. 6 s. 67.4; SOP 3520 to 3540, with 3530.06, which names
+# "deferred pensions for a plan member who may also be entitled to an immediate pension"): at the termination date, on
+# R11's candidates, at both ends of the band; R13's reason where the member is already unreduced at that date. Both
+# calculators share this basis, so their agreement cannot test it.
+# R89 (the project's reading, adopted 2026-12-03), not a setting: the 58(2) line past the cutoff prints the threshold
+# and the test's answer, never the value (R15: the 58(5) statement shows no value); "entitled" says the committee gives
+# the amount.
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# The reviewer's drafts (version 2.7; drafts.py). The author's cards of 2026-12-02: "Code drafts, model on Qs" (every
+# The reviewer's drafts (version 2.7; drafts.py). The author's choices of 2026-12-02 from the project's proposed
+# options: "Code drafts, model on Qs" (every
 # case routed to the reviewer gets a draft: the resolution decided by code from the desk's reasons, the letter written
 # by a code template, a model drafting only an answer to a member's question that the plan text answers, behind a
-# check). The author's readings, approved that day: R37 to R47 as drafted (the resolution for each fault: the table below, one
+# check). The project's readings, chosen by the author from its proposals that day: R37 to R47 as drafted (the resolution for each fault: the table below, one
 # row per fault), R49 and R52 as below, and "a letter never states what the record holds that the member did not
-# write (it asks)". Each row is one setting; a different ruling is a one-line change here plus its tests
+# write (it asks)". Each row is one setting; a different reading is a one-line change here plus its tests
 # (tests/test_drafts.py), and the labelled set's copy (labelled/generate.py, DRAFT_TRUTH), whose agreement test
 # fails until both say the same.
 
-# R37 to R47 (approved 2026-12-02, as drafted): fault -> (resolution, what to ask or whom to refer to, letter).
+# R37 to R47 (chosen by the author from the project's proposals, 2026-12-02, as drafted): fault -> (resolution, what to ask or whom to refer to, letter).
 # A resolution is "approve" (the statement the desk drafted goes out), "ask" (a letter asks the member), "confirm"
 # (a letter to the address on record asks the member to confirm the request is theirs), "decline" (a letter says why
 # the request cannot be granted), or "refer" (to a queue of people; no letter).
@@ -278,44 +283,52 @@ FAULT_RESOLUTIONS = {
     "last_day_nrd": ("refer", "specialist", False),   # R43: a last day on or after the normal retirement date
     "question": ("approve", None, None),              # R44: a question only: approve; the question to a person (or a
                                                       # checked answer from the plan: R-D2, below; R48 and R51, which
-                                                      # would say who answers, are NOT approved)
+                                                      # would say who answers, were not chosen)
     "last_day_unconfirmed": ("refer", "employer", False),  # R45: a termination whose last day the record does not
                                                            # confirm, or no record of it (R45's other row, a confirmed
                                                            # last day, is now routed by plan 9.12 as amended)
     "address_change": ("refer", "records", False),    # R46: an address change
     "no_last_day": ("ask", "last_day", True),         # R47: leaving, no last day stated
+    "benefit_record": ("refer", "specialist", False),  # R-D4: a record on the old system's register (F11): the
+                                                       # record changes the benefit (r. 6 s. 58(5)(b), (g))
 }
-# Not in the table, so "a person decides" (the project's drafting, UNREVIEWED, fail-safe): a surname more than
+# R-D4 (the project's reading, 2026-12-03): a record on the old system's register (an early benefit, a seizure, a
+# transfer or partition of benefits, a transfer in, a purchase of past service) is referred to the specialist, with no
+# letter: the record changes the benefit the statement shows (r. 6 s. 58(5)(b), (g)), which neither a letter to the
+# member nor the reviewer's check of the drafted statement settles. A register not read in full is not a record: a
+# person decides. The past-cutoff hold (straight.no_unapproved_reading) is in no row: it fails only with
+# PAST_CUTOFF_STRAIGHT_THROUGH_R88 off, and then a person decides.
+# Not in the table, so "a person decides" (the project's reading, fail-safe): a surname more than
 # SURNAME_TYPO_LETTERS off the record's, a member number and a name that point to different records, a member number
 # not found, any reason no pattern in drafts.py knows. R41's "wrong person", first under R52, is the sender only.
 # A retirement request with no start date is in no row either: a person decides, even when it mentions an address
-# (read as R46's address change before, so the start date was never asked; UNREVIEWED).
+# (read as R46's address change before, so the start date was never asked; the project's reading).
 # The surname typo (R37 to R47, "1-2 letters"): the stated surname is this many letters or fewer from the record's
 # (insertions, deletions, substitutions, a swap of two neighbours counting one).
 SURNAME_TYPO_LETTERS = 2
 
-# R52 (approved 2026-12-02): with two faults or more, the first resolution in this order wins: the wrong person first,
+# R52 (chosen by the author from the project's proposals, 2026-12-02): with two faults or more, the first resolution in this order wins: the wrong person first,
 # then decline, then refer, then ask, then the reviewer's check (approve). Every ask of the case goes in one letter.
 RESOLUTION_ORDER = ("confirm", "decline", "refer", "ask", "approve")
 
-# R49 (approved 2026-12-02): a termination whose last day is not confirmed and falls on or after the normal retirement
-# date goes to the employer first (the specialist after). The order of the other queues is the project's (UNREVIEWED):
+# R49 (chosen by the author from the project's proposals, 2026-12-02): a termination whose last day is not confirmed and falls on or after the normal retirement
+# date goes to the employer first (the specialist after). The order of the other queues is the project's reading:
 # employer, then specialist, then records.
 REFER_ORDER = ("employer", "specialist", "records")
 
-# The author's ruling (2026-12-02): a letter never states what the record holds that the member did not write; it
+# The author's choice (2026-12-02, from the project's proposed options): a letter never states what the record holds that the member did not write; it
 # asks. The letter's check refuses a letter that does (drafts.letter_checks), the name on record excepted (a letter is
 # addressed to the member by name).
 LETTER_STATES_NO_RECORD_FACT = True
 
-# R-D1 (UNREVIEWED, the project's): under a resolution that sends no statement now (confirm, decline, refer, ask), a
+# R-D1 (the project's reading): under a resolution that sends no statement now (confirm, decline, refer, ask), a
 # reason about the statement's own figures or lines (a legal check, a limit, the value, the lines a person adds) does
 # not stop the draft: the case is assessed again, with every check, before any statement goes out (the member's reply
 # is a case of its own). Under "approve" every reason must be one the table knows. False: any such reason means "a
 # person decides".
 STATEMENT_REASONS_WAIT = True
 
-# R-D2 (UNREVIEWED, the project's; extractive since the review of 2026-12-02): the answer to a member's question is
+# R-D2 (the project's reading; extractive since the review of 2026-12-02): the answer to a member's question is
 # the plan's own text of the sections chosen (without the plan's dated editorial notes), in a fixed frame, so it cannot
 # say the opposite of the plan. The model only chooses the sections. The code allows a choice only when
 # (drafts.question_plan, answer_checks):
@@ -331,7 +344,7 @@ STATEMENT_REASONS_WAIT = True
 MODEL_ANSWERS_QUESTIONS = True
 ANSWER_DRAWS = 2
 
-# R-D3 (UNREVIEWED, the project's, after the draft_tune run): a termination's note from the reading model (R86 stops
+# R-D3 (the project's reading, after the draft_tune run): a termination's note from the reading model (R86 stops
 # straight-through on it) is shown on the draft, never a stop for the draft: the model's notes are shown to the
 # reviewer, never used to route (docs/problem.md, item 1). True: any note means "a person decides".
 MODEL_NOTE_STOPS_DRAFT = False

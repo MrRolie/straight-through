@@ -1,4 +1,4 @@
-"""The member's election (docs/termination.md section 12, approved by the author on 2026-12-01): the hard stops, the
+"""The member's election (docs/termination.md section 12, chosen by the author from the project's proposals on 2026-12-01): the hard stops, the
 checks every path shares, the windows against the separate calculator, the local clock, the reference, and what is
 mailed.
 
@@ -458,7 +458,7 @@ class Grounding(unittest.TestCase):
 
 
 class Settings(unittest.TestCase):
-    """Each reading is one setting in readings.py: a different ruling is a one-line change."""
+    """Each reading is one setting in readings.py: a different reading is a one-line change."""
 
     def setUp(self):
         self.saved = {k: getattr(readings, k) for k in dir(readings) if k.isupper()}

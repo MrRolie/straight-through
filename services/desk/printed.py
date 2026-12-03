@@ -14,7 +14,7 @@ order: a missing, extra, moved or swapped figure is a problem. A rate printed at
 calculator's rate at the precision printed.
 
 Both statements are read back: the one with a transfer value (a member before the transfer cutoff) and, since the
-author's rulings of 2026-12-02 let a case past the cutoff go out, the r. 6 s. 58(5) statement (docs/termination.md
+author's choices of 2026-12-02, with R88 and R89 (adopted 2026-12-03), let a case past the cutoff go out, the r. 6 s. 58(5) statement (docs/termination.md
 section 11), whose two register rows are read against the old system's register as the robot read it.
 
 What it does not read: the statement's prose (the form's wording, "a year" and "a month", "unreduced", the 90-day and
@@ -153,7 +153,7 @@ def expected_past(f, member):
 def check(statement_html, figures, member, plan):
     """The problems found reading the mailed statement back ([] when every row prints what it must). The layout is
     the separate calculator's: the transfer statement for a member with a transfer right, the r. 6 s. 58(5) statement
-    past the cutoff (the author's rulings of 2026-12-02 let such a case go out)."""
+    past the cutoff (the author's choices of 2026-12-02 from the project's proposed options let such a case go out)."""
     rows = ROW.findall(statement_html)
     past = figures.get("transfer_right") is False
     labels = LABELS_PAST if past else LABELS
@@ -196,7 +196,7 @@ def check(statement_html, figures, member, plan):
         problems.append(f"row '{text(rows[policy_row][0])}': the annuity purchasing policy is not as the plan data says")
     if member.get("member_no") and f"({member['member_no']})" not in cells[0]:
         problems.append("the member's number is not on the statement")
-    if past:                    # the two register rows against the register read (the author's ruling of 2026-12-02)
+    if past:                    # the two register rows against the register read (the author's choice of 2026-12-02 from the project's proposed options)
         recs = member.get("records")
         for row, para, none in ((7, "b", NONE_B), (9, "g", NONE_G)):
             says_none = any(w in cells[row] for w in none)

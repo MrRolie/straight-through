@@ -1,9 +1,9 @@
 """Separate calculator for the windows of the member's election in the FICTIONAL plan: docs/termination.md section
-12.2 (approved by the author on 2026-12-01), plan 2.1 and section 4 of that page (the transfer cutoff, R3). Standard
+12.2 (chosen by the author from the project's proposals on 2026-12-01), plan 2.1 and section 4 of that page (the transfer cutoff, R3). Standard
 library only; shares no code with the desk.
 
-Its readings are its own copies of R19, R20, R22 and R23 (verify/README.md, "Election"), approved by the author on
-2026-12-01 as drafted, kept here on purpose: a later ruling is made in services/desk/readings.py and here, and
+Its readings are its own copies of R19, R20, R22 and R23 (verify/README.md, "Election"), kept as drafted by the author's
+choice of 2026-12-01, kept here on purpose: a later change of reading is made in services/desk/readings.py and here, and
 tests/test_election.py's agreement test fails until both say the same. Nothing here is actuarial or legal advice.
 """
 from __future__ import annotations

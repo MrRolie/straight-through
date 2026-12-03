@@ -1,12 +1,12 @@
 """The labelled set for the reviewer's drafts (version 2.7): FICTIONAL requests the desk routes to a person, each with
 the draft it should get, decided HERE from the faults built into it, never from the desk's code.
 
-The truth follows the author's readings of 2026-12-02 through this file's own copy of them (DRAFT_TRUTH, DRAFT_ORDER,
+The truth follows the project's readings, chosen by the author from its proposals on 2026-12-02, through this file's own copy of them (DRAFT_TRUTH, DRAFT_ORDER,
 DRAFT_REFER_ORDER: R37 to R47, R52, R49; tests/test_drafts.py fails if the copy and services/desk/readings.py differ),
 and the project's R-D1 (a statement's own lines wait under a resolution mailing no statement): the members of the
 "approve" kinds are drawn so the separate calculator (verify/oracle.py) gives their statement no referral. The question
-labels (QUESTIONS_*: which section of the plan answers each, or "a person") are the project's, NOT reviewed by the
-author: every row says so.
+labels (QUESTIONS_*: which section of the plan answers each, or "a person") are the project's: every row
+says so.
 
 Splits: `draft_tune` (seed 1919, members 1601-2000) may be used to adjust the drafts' templates, table and prompt;
 `draft_heldout2` (seed 2222, members 2001-2400) is generated after they were frozen (41a1d17), with its own wordings, questions
@@ -17,14 +17,14 @@ from datetime import date
 
 import generate as g
 
-# The approved readings, copied (services/desk/readings.py is the desk's copy; the agreement test compares them).
+# The table's readings, copied (services/desk/readings.py is the desk's copy; the agreement test compares them).
 DRAFT_TRUTH = {
     "surname_typo": ("approve", None), "date_of_birth": ("ask", "date_of_birth"), "spouse": ("ask", "spouse"),
     "not_first": ("ask", "start_first"), "sender": ("confirm", "sender"), "under_55": ("decline", "under_55"),
     "postponed": ("refer", "specialist"), "deferred_start": ("refer", "specialist"),
     "last_day_nrd": ("refer", "specialist"), "question": ("approve", None),
     "last_day_unconfirmed": ("refer", "employer"), "address_change": ("refer", "records"),
-    "no_last_day": ("ask", "last_day"),
+    "no_last_day": ("ask", "last_day"), "benefit_record": ("refer", "specialist"),
 }
 DRAFT_ORDER = ("confirm", "decline", "refer", "ask", "approve")          # R52
 DRAFT_REFER_ORDER = ("employer", "specialist", "records")                # R49, then the project's order
@@ -57,7 +57,7 @@ def truth(faults):
     return out
 
 
-# ---------- the questions (the project's labels, UNREVIEWED) ----------
+# ---------- the questions (the project's labels, the project's reading) ----------
 # (English, French, topic as the label names it, the request kind, "plan" with the sections that answer it and a
 # pattern the answer must hold, or "person").
 QUESTIONS_TUNE = [
@@ -306,7 +306,7 @@ def build_split(members, rng, kinds, words, questions, instructions):
 
 
 # ---------- the held-out split, written after the drafts were frozen (commit e5e532f) ----------
-# New questions (the project's labels, UNREVIEWED, read from plan/plan-text.md), new instructions, new wordings, hard
+# New questions (the project's labels, read from plan/plan-text.md), new instructions, new wordings, hard
 # dates, and more requests with two faults at once.
 QUESTIONS_HELDOUT = [
     ("From what age can I start my pension?", "À partir de quel âge puis-je commencer à toucher ma rente ?",

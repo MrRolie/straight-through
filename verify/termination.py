@@ -264,7 +264,7 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
     out["in_scope"] = in_scope
     out["transfer_right"] = in_scope
     # Past the cutoff (T15 as revised 2026-12-02): no transfer right, an immediate early pension (r. 6 s. 58(5)); the
-    # value is computed all the same, for the Act s. 66 test (the author's ruling of 2026-12-02, "s. 66: compute
+    # value is computed all the same, for the Act s. 66 test (the author's choice of 2026-12-02 from the project's proposed options, "s. 66: compute
     # value, run test"; T16). That the value cannot be transferred is the statement's to say, not a reason here.
 
     # Deferred pension (spec 2).
@@ -312,7 +312,7 @@ def _termination(member: dict, termination_date: str, request: dict, cpm_path: s
                        "monthly_cents": _cents(p * (1 - o["reduction"]) / 12)} for o in stmt]
     out["earliest_start"] = stmt[0]["commencement"].isoformat() if stmt else None
     out["earliest_unreduced"] = u["commencement"].isoformat() if u else None
-    # The earliest unreduced start a statement offers: the later of U and E (R17 as drafted, approved 2026-11-27).
+    # The earliest unreduced start a statement offers: the later of U and E (R17 as drafted, kept as drafted 2026-11-27).
     out["unreduced_offered"] = max(u["commencement"], stmt[0]["commencement"]).isoformat() if u and stmt else None
     if not stmt:
         reasons.append("no start date after both the termination date and the day the request was received, up "

@@ -1,4 +1,4 @@
-"""The year-end recompute of an estimated retirement pension (plan 2.4, R30; readings R31 to R36, approved by the author on 2026-12-01;
+"""The year-end recompute of an estimated retirement pension (plan 2.4, R30; readings R31 to R36, chosen by the author from the project's proposals on 2026-12-01;
 docs/worked-examples.md, "Year-end recompute").
 
 - The generator: members 1 to 500 exactly as before, and the payroll's year-end file (FICTIONAL).
@@ -946,7 +946,7 @@ def assess_request(m, received, ret="2027-03-01"):
 
 
 class EstimateUntilTheFinalMark(unittest.TestCase):
-    """Plan 2.4, R30 as the author ruled R36 on 2026-12-01 ("Estimate until the final mark (Recommended)"): a year
+    """Plan 2.4, R30 as the author chose R36 on 2026-12-01 from the project's proposed options ("Estimate until the final mark (Recommended)"): a year
     counts as an estimate until the old system marks it final, read through the screens like the recompute's figure.
     VB100264 retiring 2027-03-01 (FAE years 2024-2026)."""
     NO = "VB100264"
@@ -1186,7 +1186,7 @@ class OldSystemYearEnd(OldSystem):
 
     def test_years_before_the_payroll_year_are_final(self):
         """Before any posting, F10 shows each year before the payroll file's year (2026) final at the earnings on
-        record, no bonus, no last-pay date; 2026 is not there (plan 2.4 as ruled on R36)."""
+        record, no bonus, no last-pay date; 2026 is not there (plan 2.4 as chosen on R36)."""
         no = self.moved()
         f10, e = self.get(f"/mbr/cloture?MBRNO={no}"), members()[no]["earnings"]
         for y in ("2024", "2025"):
@@ -1292,7 +1292,7 @@ class _Anything:
 
 class RobotReadsTheYearEnd(OldSystem):
     """services/bot/bot.py's read_member, the code the stack runs, against the simulated old system's screens
-    (plan 2.4 as ruled on R36): F10 read before F8, and every unreadable year-end screen fails safe."""
+    (plan 2.4 as chosen on R36): F10 read before F8, and every unreadable year-end screen fails safe."""
 
     def setUp(self):
         super().setUp()

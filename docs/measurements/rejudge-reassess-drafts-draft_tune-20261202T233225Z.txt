@@ -1,0 +1,20 @@
+Re-judge of drafts-draft_tune-20261202T233225Z, offline and IN-SAMPLE, by the drafting code at 87d932c (drafts-2.8); no model call. Each case assessed again by the desk as it stands (--reassess).
+resolutions: {'a person decides': 2, 'right': 50}
+questions (labels the project's): {'person: to a person': 5, 'plan: answered': 6, 'plan: to a person': 2}
+
+0005 resolution: was right, now a person decides (person; ['a reason the table does not know', 'possible duplicate of case #53 (in_review) for the same member'])
+0005 [person []] 'Will my pension be indexed?' -> a person answers (the code, before the model) | the plan does not answer 'indexation' for a retirement
+0012 [plan ['6.1', '6.2']] 'What will my spouse receive if I die?' -> a person answers (the code, before the model) | topic 'survivor', but plan 6.2 does not address: ['die']
+0018 [person []] 'Can I buy back years of service before I retire?' -> a person answers (the code, before the model) | a topic the plan does not answer: buy_back
+0024 [plan ['9.2']] 'Ma rente différée sera-t-elle indexée ?' -> answered with 9.2 | topic 'indexation', plan 9.2
+0023 resolution: was a person decides, now right (refer; ['question: approve', 'last_day_nrd: refer'])
+0021 [plan ['9.11']] 'When will I receive the statement?' -> answered with 9.11 | topic 'statement_when', plan 9.11
+0025 [plan ['3.1']] 'Les participants cotisent-ils au régime ?' -> answered with 3.1 | topic 'contributions', plan 3.1
+0041 [person []] 'Devrais-je transférer ma valeur ou garder ma rente dans le régime ?' -> a person answers (the code, before the model) | a topic the plan does not answer: advice
+0033 resolution: was a person decides, now right (refer; ['last_day_unconfirmed: refer', 'last_day_nrd: refer', 'benefit_record: refer'])
+0034 [plan ['9.6', '9.13']] "Can I transfer my value to my new employer's plan?" -> a person answers (the code, before the model) | topic 'transfer', but plan 9.6, 9.13 does not address: ['employer']
+0038 [person []] 'Ma rente est-elle imposable ?' -> a person answers (the code, before the model) | a question in no topic the plan answers: 'Ma rente est-elle imposable ?'
+0029 [plan ['6.1', '6.2']] 'What will my spouse receive if I die?' -> answered with 6.1 | topic 'survivor', plan 6.1 (6.2 does not apply to this record)
+0043 [person []] 'Devrais-je transférer ma valeur ou garder ma rente dans le régime ?' -> a person answers (the code, before the model) | a topic the plan does not answer: advice
+0042 [plan ['3.1']] 'Do members contribute to the plan?' -> answered with 3.1 | topic 'contributions', plan 3.1
+0052 [plan ['5.2', '5.3']] 'Ma rente sera-t-elle réduite si je pars avant 62 ans ?' -> answered with 5.2, 5.3 | topic 'reduction', plan 5.2, 5.3

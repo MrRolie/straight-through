@@ -1,9 +1,9 @@
 """Termination of active membership: plan section 9 and docs/termination.md.
 
-Written from that page, which the author approved: sections 1 to 10, readings R1 to R10, the Rounding rule and
+Written from that page, the project's, on which the author chose among its proposed options: sections 1 to 10, readings R1 to R10, the Rounding rule and
 four worked examples on 2026-11-26; R16 with the separate calculator's readings on 2026-11-25; section 11 (below in
 immediate()), its four examples and readings R11 to R15 on 2026-11-26, with plan 9.3's start rule (R17) and plan
-2.4's earnings rule (R18) ruled the same day; their drafting and the page's last items on 2026-11-27. Whether a case
+2.4's earnings rule (R18) chosen the same day; their drafting and the page's last items on 2026-11-27. Whether a case
 then goes to the reviewer is decided in calc.assess_termination (plan 9.12 as amended 2026-12-02). For a member with a transfer
 right the desk computes the deferred pension, the commuted value at the two ends of the spread band (SOP
 3540.07-.08 at 0 and 1.5%) with SOP 3530.06, the payment conditions (Act s. 143; plan 9.8), the ITR s. 8517 limit and
@@ -20,7 +20,7 @@ from fractions import Fraction
 import readings
 import statutes
 
-BAND_ENDS = ((Decimal("0"), Decimal("0")), (Decimal("0.015"), Decimal("0.015")))     # the author's ruling
+BAND_ENDS = ((Decimal("0"), Decimal("0")), (Decimal("0.015"), Decimal("0.015")))     # the author's choice from the project's options
 SURVIVOR = 0.6            # plan 6.1
 GUARANTEED = 60           # plan 6.2, months
 REDUCTION = 0.0025        # plan 5.3 a complete month
@@ -65,7 +65,7 @@ def normal_retirement_date(dob):
 
 
 def transfer_cutoff(nrd):
-    """The last termination date with a transfer right: NRD minus 10 years (Act s. 99; R3 as the author approved)."""
+    """The last termination date with a transfer right: NRD minus 10 years (Act s. 99; R3 as the author chose it)."""
     return date(nrd.year - 10, nrd.month, nrd.day)
 
 
@@ -143,7 +143,7 @@ class Valuation:
 
 
 def commuted_value(val, starts, nrd, unreduced):
-    """SOP 3530.06 (the author's ruling that it applies): 50% at the highest-value date, 50% at the earliest
+    """SOP 3530.06 (that it applies is the project's reading, chosen by the author): 50% at the highest-value date, 50% at the earliest
     unreduced date, when some early date is worth more than the normal pension; else the normal pension."""
     values = {d: val.at(d) for d in starts}
     normal = values[nrd][0]
@@ -196,9 +196,9 @@ def assess(member, last_day, received, accrued):
                        "(plan 7.1), for which the desk drafts no statement")
         return k, reasons
     unreduced = next(d for d in starts if reduction_months(dob, accrued["service_months"], d) == 0)
-    # plan 9.3 as ruled 2026-11-26 (R17): a pension starts on the first of a month after the day the committee
+    # plan 9.3 as chosen 2026-11-26 (R17): a pension starts on the first of a month after the day the committee
     # receives the request, so the statement's start options are also strictly after the received day; the value
-    # keeps the candidates above (valued at the termination date, R11: the project's drafting, approved 2026-11-27)
+    # keeps the candidates above (valued at the termination date, R11: the project's drafting, kept as drafted 2026-11-27)
     offered = start_dates(dob, max(last_day, received), nrd)
     k.update({"earliest_unreduced": unreduced.isoformat(), "received": received.isoformat(),
               "fae_months": accrued.get("fae_months")})
@@ -241,7 +241,7 @@ def assess(member, last_day, received, accrued):
               "age_8517": round(age, 4), "factor_8517": round(factor_8517(age), 4), "limit_8517": float(limit),
               "cash_above_limit": [float(max(Decimal(0), low - limit)), float(max(Decimal(0), high - limit))],
               "annuity_purchasing_policy": bool(plan.get("annuity_purchasing_policy"))})
-    # Section 8 as the author ruled on 2026-12-02 ("s. 8517 inside range may go out"): the limit inside the range is no
+    # Section 8 as the author chose it on 2026-12-02 ("s. 8517 inside range may go out"): the limit inside the range is no
     # reason; the statement prints the cash part at both ends and that the limit is recomputed at the transfer.
     if readings.S8517_INSIDE_RANGE_IS_REASON and low < limit < high:
         reasons.append("the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied")
@@ -286,7 +286,7 @@ def refund_right(low, high, threshold):
 
 
 def refund_test(k, reasons, low, high, last_day):
-    """Section 9 (and, past the cutoff, R14 as the author ruled on 2026-12-02): writes the threshold and the answer
+    """Section 9 (and, past the cutoff, R14 as the author chose it on 2026-12-02 from the project's proposed options): writes the threshold and the answer
     into k with its reasons; False when the test cannot run."""
     with open(os.environ.get("FIGURES", "/rules/figures.json")) as f:
         ympe = json.load(f)["ympe"].get(str(last_day.year))
@@ -311,7 +311,7 @@ def age_at_least(dob, d, years):
 def immediate(k, reasons, member, dob, service, annual, offered, starts, nrd, unreduced, last_day):
     """A member past the transfer cutoff (docs/termination.md section 11): the immediate early pension and its
     options, for the r. 6 s. 58(5) statement. That the value cannot be transferred (Act s. 99) is a line of the
-    statement, not a reason (R83's count, 2026-12-02). R14 as the author ruled on 2026-12-02 ("s. 66: compute value,
+    statement, not a reason (R83's count, 2026-12-02). R14 as the author chose it on 2026-12-02 from the project's proposed options ("s. 66: compute value,
     run test"): the value is computed on the basis of sections 5 and 6 (R88) and the s. 66 test run on it (section 9);
     the statement prints the test's answer, not the value (R15, R89)."""
     options = []
@@ -335,7 +335,7 @@ def immediate(k, reasons, member, dob, service, annual, offered, starts, nrd, un
         refund_test(k, reasons, value[0], value[1], last_day)
     if not readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88:
         reasons.append("past the transfer cutoff: the s. 66 answer rests on the value's basis (Reading R88) and the "
-                       "58(2) line on Reading R89, neither yet approved by the author: the reviewer confirms both "
+                       "58(2) line on Reading R89, not adopted: the reviewer confirms both "
                        "(PAST_CUTOFF_STRAIGHT_THROUGH_R88 off)")
     return k, reasons
 
@@ -354,11 +354,11 @@ RECORD_KINDS = {
 
 
 def record_reasons(k, member):
-    """The author's ruling of 2026-12-02 ("Add records to old system"): the register the robot read from screen F11 is
+    """The author's choice of 2026-12-02 from the project's proposed options ("Add records to old system"): the register the robot read from screen F11 is
     kept on the calculation. "None" read in full confirms that no early benefit, seizure, transfer or partition of
     benefits (58(5)(b)) and no transfer in or purchase of past service (58(5)(g)) applies; any record sends the case
     to the reviewer. A register not read, or read only in part (`records` absent or null), is not "none". Past the
-    cutoff the 58(5) statement prints it; with a transfer right the same holds (R87, UNREVIEWED)."""
+    cutoff the 58(5) statement prints it; with a transfer right the same holds (R87, the project's reading)."""
     recs = member.get("records")
     k["records"] = None if recs is None else list(recs)
     if not (readings.RECORDS_ON_EVERY_TERMINATION or not k["transfer_right"]):

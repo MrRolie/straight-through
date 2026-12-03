@@ -1,9 +1,9 @@
 # Worked examples
 
-**Status: approved by the author on 2026-11-25;** the last section (the year-end recompute, readings R31 to R36)
-approved on 2026-12-01. The author's choices: question 1, complete months; question 2, build the s. 72
-and s. 8503 checks now (`docs/legal-checks.md`); question 4, section 8.3 as drafted; questions 5 and 6, accepted
-as drafted. The tables below show B and C under the count-up reading the author did not choose; the amounts that
+**Status: the project's examples, kept as drafted by the author's choice of 2026-11-25 from the project's proposed
+options;** the last section (the year-end recompute, readings R31 to R36) likewise on 2026-12-01. No person checked
+their figures. The author's choices: question 1, complete months; question 2, build the s. 72 and s. 8503 checks now
+(`docs/legal-checks.md`); question 4, section 8.3 as drafted; questions 5 and 6, kept as drafted. The tables below show B and C under the count-up reading the author did not choose; the amounts that
 apply are B 6 months, 5,156.29 and C 31 months, 797.24. Every plan, member and number here is fictional; the YMPE and the defined benefit limit are the
 Canada Revenue Agency's published figures (see `rules/figures.json` and `docs/data-licences.md`).
 
@@ -19,8 +19,8 @@ spike's first two cases; the desk's statements gave the same monthly amounts (5,
    - *count up a part month* (the desk in the spike): B 7 months, 5,143.21; C 32 months, 795.08;
    - *complete months only*, as 5.3 is worded (the separate calculator, `verify/`): B 6 months, 5,156.29;
      C 31 months, 797.24.
-   A and D are unreduced and the same either way. The tables below show the count-up reading. Until this is ruled
-   on, the two implementations disagree on every reduced case whose end date falls mid-month. Which reading?
+   A and D are unreduced and the same either way. The tables below show the count-up reading. Until this is chosen,
+   the two implementations disagree on every reduced case whose end date falls mid-month. Which reading?
 2. **Section 72 of the Act.** 5.4 claims a 0.25%-per-month reduction is smaller than an actuarial reduction, so the
    early pension's value is never below the normal pension's. Accept the claim as plan design, or require a check?
 3. **Income Tax Regulations.** Only the defined benefit limit of s. 8504 is checked (never binding in these
@@ -125,12 +125,13 @@ Member VB100196 (fictional): born 1964-06-27, joined 2007-12-01, no spouse; reti
 
 ## Year-end recompute (plan 2.4, R30): the specification and readings R31 to R36
 
-**Status: approved by the author on 2026-12-01.** Drafted by the project that day from the author's card ("Estimate,
-confirm later", plan 2.4); the author's card on its readings the same day accepted each recommended option: R31
+**Status: the project's, chosen by the author from its proposed options on 2026-12-01.** Drafted by the project that
+day from the author's choice ("Estimate, confirm later", plan 2.4); the author's choice on its readings the same day
+took each recommended option: R31
 "Final mark, alert at 45 days (Recommended)", R32 and R35 "Mail a short confirmation (Recommended)", R33 and R34
 "Accept as drafted (Recommended)" (the s. 163.1 reading of the amount to be recovered and every change to the
 reviewer included), R36 "Estimate until the final mark (Recommended)". R31 to R35 changed no setting; R36 is built
-(below). A later ruling is a one-line change (`services/desk/readings.py`). Every member, figure and case is
+(below). A later change of reading is a one-line change (`services/desk/readings.py`). Every member, figure and case is
 fictional.
 
 ### What it does
@@ -224,14 +225,14 @@ civil law on payments made in error was not read and is not cited):
 
 ### The readings (each one setting in `services/desk/readings.py`)
 
-| R | Reading (approved 2026-12-01) | Setting | Other choice |
+| R | Reading (chosen by the author from the project's proposals, 2026-12-01) | Setting | Other choice |
 |---|---|---|---|
 | R31 | A year counts as closed once the Québec calendar year is over and the old system marks it final (the last pay posted). With no mark 45 days after the year ends, an alert goes to the reviewer and the recompute keeps waiting. | `YEAR_CLOSED_BY = "final_mark"`, `FINAL_FIGURE_OVERDUE_DAYS = 45` | `"fixed_date"`: closed on 31 January (`FIXED_CLOSE`) with the earnings on record that day, mark or not. If the payroll has not posted by then, the rate is taken as final and the estimate "confirmed". |
 | R32 | An unchanged amount is confirmed to the member by mail. | `CONFIRM_UNCHANGED_BY_MAIL = True` | `False`: recorded on the desk only (state `confirmed`). |
 | R33 | A changed amount applies from the retirement date; the payments made at the estimate are counted to the desk's day on the reviewer's page and the unmailed statement, and an approval holds only for the count it saw; arrears paid with the next payment, no interest; an overpayment offset within s. 163.1, its limit set once from the debt when the deductions are set and cut to the cent. | `ADJUST_FROM = "retirement_date"`, `ARREARS_INTEREST_RATE = None`, `OVERPAYMENT_RECOVERY = "offset_s163_1"` | `"next_payment"` (past payments stand); `"reviewer"` (no offset drafted). |
 | R34 | Every changed amount goes to the reviewer, lower and higher. | `REVIEW_LOWER = True`, `REVIEW_HIGHER = True` | `False` for either: that direction is entered and mailed untouched. |
 | R35 | "Unchanged" compares the amounts paid to the cent: monthly and annual. A final figure that moves the FAE but neither amount is unchanged. | `UNCHANGED_COMPARES = ("monthly", "annual")` | add `"fae"`. |
-| R36 | A year counts as an estimate until the old system marks it final (plan 2.4 as amended), read by the robot on the year-end screen, the source the recompute uses, not from the calendar. A record read without that screen counts every year with earnings as an estimate. A mark counts only when it says final as True and shows the figure the earnings screen shows, to the cent; otherwise the year is an estimate and the case goes to the reviewer with both figures (the robot reads the year-end screen first, so a posting between its reads cannot put a mark over an older figure). A request received in January before the mark gets the Estimate row ("as the final payroll figure for 2026 is not yet on record") and is recomputed like the others. Statements for requests received before the mark read as before, byte for byte. | none: `calc.estimated_years` | the calendar (the rule before the ruling). |
+| R36 | A year counts as an estimate until the old system marks it final (plan 2.4 as amended), read by the robot on the year-end screen, the source the recompute uses, not from the calendar. A record read without that screen counts every year with earnings as an estimate. A mark counts only when it says final as True and shows the figure the earnings screen shows, to the cent; otherwise the year is an estimate and the case goes to the reviewer with both figures (the robot reads the year-end screen first, so a posting between its reads cannot put a mark over an older figure). A request received in January before the mark gets the Estimate row ("as the final payroll figure for 2026 is not yet on record") and is recomputed like the others. Statements for requests received before the mark read as before, byte for byte. | none: `calc.estimated_years` | the calendar (the rule before the choice). |
 
 ### Examples (figures from the separate calculator, `verify/year_end.py`)
 

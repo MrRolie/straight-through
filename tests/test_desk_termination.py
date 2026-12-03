@@ -1,4 +1,4 @@
-"""The desk's termination figures against the four worked examples the author accepted (docs/termination-examples.md,
+"""The desk's termination figures against the four worked examples the author chose to keep as drafted (docs/termination-examples.md,
 with the Rounding rule of docs/termination.md). The figures below are copied from that page, not computed here.
 
 Needs the CIA workbook (CPM_WORKBOOK, or data/runtime/sources/cia/cpm2014-tables1.xlsx): without it the value tests
@@ -53,7 +53,7 @@ class Dates(unittest.TestCase):
             termination.published_rates(date(2026, 12, 10))
 
     def test_29_february(self):
-        """Reading R16 (approved 2026-11-25): a 29 February birthday falls on 28 February in a common year, and a
+        """Reading R16 (chosen by the author from the project's proposals, 2026-11-25): a 29 February birthday falls on 28 February in a common year, and a
         month whose start day does not exist ends on the month's last day."""
         dob = date(1972, 2, 29)
         nrd = termination.normal_retirement_date(dob)
@@ -124,7 +124,7 @@ class WorkedExamples(unittest.TestCase):
         self.assertEqual((k["low"], k["high"]), (849730.64, 1046285.21))
 
     def test_the_transfer_statement_starts_after_receipt(self):
-        """Plan 9.3 as ruled 2026-11-26 (R17) on the transfer statement: born 1971-07-15, last day 2026-07-25,
+        """Plan 9.3 as chosen 2026-11-26 (R17) on the transfer statement: born 1971-07-15, last day 2026-07-25,
         received 2026-11-25. The early-start line offers the first of a month after both, 2026-12-01; the value is
         still computed from the termination date's candidates."""
         import desk
@@ -184,7 +184,7 @@ class WithoutTheWorkbook(unittest.TestCase):
                                      "date_of_birth": m["dob"], "termination_date": "2026-11-02", "has_spouse": "yes"},
                                     m, date(2026, 11, 25), "form", None)
         self.assertTrue(k["immediate"])
-        # the record was not read through the old system's register (no `records`): not "none" (the author's ruling
+        # the record was not read through the old system's register (no `records`): not "none" (the author's choice
         # of 2026-12-02), and the s. 99 line is the statement's, not a reason (R83's count)
         self.assertTrue(any("58(5)(b), (g)" in r and "not read in full" in r for r in reasons))
         self.assertFalse(any("Act s. 99" in r for r in reasons))
@@ -204,7 +204,7 @@ class WithoutTheWorkbook(unittest.TestCase):
         self.assertEqual(len(k["options"]), 120)
         self.assertEqual([(o["commencement"], o["reduction_months"], o["annual"]) for o in k["options"][:2]],
                          [("2026-12-01", 82, 25174.81), ("2027-01-01", 81, 25253.97)])
-        # R14 as the author ruled on 2026-12-02: the value is computed and the s. 66 test run past the cutoff; without
+        # R14 as the author chose it on 2026-12-02 from the project's proposed options: the value is computed and the s. 66 test run past the cutoff; without
         # the workbook the value cannot be, and the reviewer gets that reason
         self.assertFalse(any("R14" in r for r in reasons))
         if os.path.exists(os.environ["CPM_WORKBOOK"]):
@@ -229,7 +229,7 @@ class WithoutTheWorkbook(unittest.TestCase):
     def test_born_29_february_past_the_cutoff(self):
         """R16, where the 62nd birthday ends the reduction. VB100401's record with its date of birth moved to
         1968-02-29, last day 2026-09-10, received 2026-11-25 (so the options start 2026-12-01, plan 9.3). The figures
-        are the separate calculator's (verify/termination.py at the rulings of 2026-11-26, run on this member and
+        are the separate calculator's (verify/termination.py at the choices of 2026-11-26, run on this member and
         request), not the desk's."""
         m = dict(self.members["VB100401"], dob="1968-02-29", employment_last_day="2026-09-10")
         _, _, k = calc.assess({"request_type": "termination", "member_no": "VB100401", "surname": m["surname"],
@@ -252,7 +252,7 @@ class WithoutTheWorkbook(unittest.TestCase):
 
     def test_section11_examples(self):
         """The four section 11 examples of docs/termination-examples.md (figures from the separate calculator,
-        approved 2026-11-26 and computed again under the rulings): P, E, the pension at E yearly and monthly, the
+        kept as drafted 2026-11-26 and computed again under the choices): P, E, the pension at E yearly and monthly, the
         earliest unreduced start offered, the number of options."""
         cases = {("VB100480", "2026-08-13", "2026-11-26"): (3289.00, "2026-12-01", 2877.88, 239.82, "2031-02-01", 88),
                  ("VB100139", "2026-11-02", "2026-11-25"): (31666.42, "2026-12-01", 25174.81, 2097.90, "2033-10-01", 120),
@@ -269,7 +269,7 @@ class WithoutTheWorkbook(unittest.TestCase):
                                   k["unreduced_offered"], len(k["options"])), exp)
 
     def test_starts_after_receipt(self):
-        """Plan 9.3 as ruled 2026-11-26 (R17): the drill's case shape (term_heldout2 row 0005), VB100480, last day
+        """Plan 9.3 as chosen 2026-11-26 (R17): the drill's case shape (term_heldout2 row 0005), VB100480, last day
         2026-08-13. Received 2026-11-26, the earliest start is 2026-12-01, not 2026-09-01; received 2026-08-20, it is
         2026-09-01. No past-start note can arise."""
         import desk
@@ -342,8 +342,8 @@ def separate_calculator():
 
 
 class EarningsWhileAMember(unittest.TestCase):
-    """Plan 2.4 (R18, the author's ruling of 2026-11-26: only salary paid while a member counts), as the project
-    drafted it, approved by the author on 2026-11-27: salary taken as paid evenly over the year, so each FAE year weighs its months
+    """Plan 2.4 (R18, the author's choice of 2026-11-26: only salary paid while a member counts), as the project
+    drafted it, kept as drafted by the author's choice of 2026-11-27: salary taken as paid evenly over the year, so each FAE year weighs its months
     of membership; YMPE takes the same weights. Retirement and termination."""
     @classmethod
     def setUpClass(cls):
@@ -440,7 +440,7 @@ class RetirementStatementLanguage(unittest.TestCase):
 
 
 class RetirementStatementContents(unittest.TestCase):
-    """r. 6 s. 58(4)(c.2), (10), (11) and Act ss. 88.1, 113, 114 on the retirement statement (the author's card,
+    """r. 6 s. 58(4)(c.2), (10), (11) and Act ss. 88.1, 113, 114 on the retirement statement (the author's choice,
     2026-11-30): the survivor amount is 60% of the annual pension (plan 6.1), the waiver line only where there is a
     spouse, and the information used, the policy and the rights lines on every statement."""
 
@@ -472,7 +472,7 @@ class RetirementStatementContents(unittest.TestCase):
 
 
 class OpenYearIsAnEstimate(unittest.TestCase):
-    """Plan 2.4, R30 (the author's card 2026-12-01, "Estimate, confirm later"; R36 ruled the same day, "Estimate until
+    """Plan 2.4, R30 (the author's choice of 2026-12-01, "Estimate, confirm later"; R36 chosen the same day, "Estimate until
     the final mark (Recommended)"): a final-average-earnings year counts at the salary on record, and the statement
     says the pension is an estimate, until the old system marks it final (its year-end screen, read by the robot).
     VB100264 retiring 2027-03-01: 2026 not marked, an estimate; marked, none is. Tests/test_recompute.py,

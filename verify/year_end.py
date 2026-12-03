@@ -1,6 +1,6 @@
 """The year-end recompute of an estimated retirement pension, computed again apart from the desk (FICTIONAL plan).
 
-Written from docs/worked-examples.md, "Year-end recompute" (plan 2.3, 2.4 and readings R31 to R36, approved by the author on 2026-12-01), with
+Written from docs/worked-examples.md, "Year-end recompute" (plan 2.3, 2.4 and readings R31 to R36, chosen by the author from the project's proposals on 2026-12-01), with
 this directory's own pension arithmetic (oracle.py). It shares no code with the desk. What that is worth is in
 verify/README.md, "Year-end recompute": the same agent session wrote this file, the desk's recompute.py and the
 specification, having read the desk's calc.py and this directory's oracle.py.
@@ -14,7 +14,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 import oracle
 
-# Its own copies of the readings, kept apart on purpose: a ruling changed in one place only makes the agreement test
+# Its own copies of the readings, kept apart on purpose: a reading changed in one place only makes the agreement test
 # (tests/test_recompute.py) fail until both say the same.
 V33_FROM_RETIREMENT_DATE = True              # R33: each payment from the retirement date to the count day differs
 V35_COMPARE = ("monthly", "annual")         # R35: the two amounts paid, to the cent
@@ -64,7 +64,7 @@ def offset(owed: Decimal, payment: Decimal):
 
 
 def open_years(member: dict, retirement_date: str, screen) -> list:
-    """Plan 2.4 as the author ruled R36 on 2026-12-01: which of the three final-average-earnings years are still an
+    """Plan 2.4 as the author chose R36 on 2026-12-01 from the project's proposed options: which of the three final-average-earnings years are still an
     estimate. `screen` is what the old system's year-end screen showed for the member, {"YYYY": {"final": ...}}, or
     None when it could not be read. A year is an estimate while that screen does not show it final, as True, at the
     same figure, to the cent, as the earnings on record for that year; a screen not read shows nothing final. Only a year with earnings on record can be an estimate (nothing else is confirmed).

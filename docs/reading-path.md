@@ -7,7 +7,8 @@ short videos, six stills and the two statements as mailed.
 
 1. **`docs/problem.md`**: the process, and what the first, throwaway builds (the spikes) showed. The product was
    written from this file, not from the spikes' code; each design choice below answers one of its findings.
-2. **`plan/plan-text.md`**: the invented plan's rules, approved by the author on 2026-11-25. Every calculation and
+2. **`plan/plan-text.md`**: the invented plan's rules, the project's text, the author choosing among its options on
+   2026-11-25. Every calculation and
    check cites a section of it. **`docs/worked-examples.md`**: four cases with every intermediate number, and the
    author's choices on the questions they raised. **`docs/legal-checks.md`**: the specification of the two legal
    checks and the premises they rest on.
@@ -67,7 +68,7 @@ short videos, six stills and the two statements as mailed.
    mark in the member's text, or a second open request for the same member, sends the case to a person. The
    Income Tax Regulations s. 8504 limit applies to the unreduced pension, before the early-retirement reduction.
    Plan 5.3 counts complete months to the earlier of the 62nd birthday and the 85-point date (the author's
-   decision); both dates are computed, then counted.
+   choice from the project's options); both dates are computed, then counted.
    **`services/desk/statutes.py`**: the two legal checks of `docs/legal-checks.md`, written from that specification.
    - The readings it leaves open are the same as the separate calculator's. The agent sessions that wrote the desk
      read the calculator's documented readings, not its code, before finishing this file. The README and
@@ -121,11 +122,12 @@ short videos, six stills and the two statements as mailed.
     saves one member's mail and PDF statements from the local mail catcher.
 13. **Termination (versions 1.2 and 1.3).** Read the section "Termination: what the spike taught" in
     `docs/problem.md` first: it is why the product has this shape. Then plan section 9 and
-    **`docs/termination.md`**, the specification the desk and the separate calculator each follow. The author
-    approved it with its readings R1 to R10 and its rounding rule on 2026-11-26; section 11 (past the transfer
-    cutoff), its four examples and readings R11 to R15 the same day; decided R17 (plan 9.3) and R18 (plan 2.4)
-    that day; and approved their drafting and the specification's last items on 2026-11-27.
-    **`docs/termination-examples.md`**: four approved worked cases with every intermediate number (from
+    **`docs/termination.md`**, the specification the desk and the separate calculator each follow. It is the
+    project's; the author chose among its proposed options: to keep it with its readings R1 to R10 and its rounding
+    rule as drafted on 2026-11-26, and section 11 (past the transfer cutoff), its four examples and readings R11 to
+    R15 the same day; R17 (plan 9.3) and R18 (plan 2.4) that day; and to keep their drafting and the specification's
+    last items as drafted on 2026-11-27. No person checked its readings or figures line by line.
+    **`docs/termination-examples.md`**: four worked cases with every intermediate number (from
     `tools/termination_examples.py`), then the section 11 examples, whose figures the tool takes from the separate
     calculator. `plan/plan-data.json`: the plan's FICTIONAL degree of solvency. `rules/itr-8517.json`: the
     transfer limit's factor table.
@@ -143,7 +145,7 @@ short videos, six stills and the two statements as mailed.
       the precision printed. A difference, an error or a reason of its own is not agreement. Shaped this way
       because the agreement is only worth something while the two stay apart: the module names even collide
       (both have a `termination.py`), so an import in the desk's process could have run the wrong one.
-    - **`services/desk/straight.py`**: the gate (readings R77 to R86 in `readings.py`, UNREVIEWED). Each check
+    - **`services/desk/straight.py`**: the gate (readings R77 to R86 in `readings.py`, the project's reading). Each check
       reads the facts (the record, the fields read, the member's other cases), not the desk's reasons, and the case
       is clean only when every name in `REQUIRED` is present and holds, so a check removed by mistake sends cases
       to the reviewer instead of letting them through (`tests/test_straight.py` drops each in turn). The desk's
@@ -169,14 +171,15 @@ short videos, six stills and the two statements as mailed.
       mails it and checks each row's printed figures against the separate calculator's. It knows a row only by the
       section its label cites and a figure only by its printed shape, so it does not share the renderer's mistakes;
       `tests/golden/termination-statement-*.html` pins the rendering itself.
-    - **Version 2.6: the author's rulings of 2026-12-02** (`docs/termination.md` sections 8, 9, 11 and 11.1; the
-      settings in `readings.py`; R87 to R89 drafted, UNREVIEWED). Read in this order:
+    - **Version 2.6: the author's choices of 2026-12-02 from the project's proposed options** (`docs/termination.md`
+      sections 8, 9, 11 and 11.1; the settings in `readings.py`; R87 to R89 the project's reading, R88 and R89
+      adopted on 2026-12-03). Read in this order:
       - **`services/legacy/legacy.py`** F11 (`/mbr/inscr`) and **`services/bot/bot.py`** `read_register`: the old
         system's register of early benefits, seizures, transfers and partitions, transfers in and purchases of
         service, seeded from `members/generate.py` `benefit_records` (a stream of its own per member, so every member
         is as before). The robot returns `[]` only when the register's own total of 0 and its AUCUNE INSCRIPTION line
         say so; anything it cannot read whole is null with a note. Shaped so because the year-end screen's fail-safe
-        (a missing table reads as "nothing final") would here read as "none, confirmed": the one direction the ruling
+        (a missing table reads as "nothing final") would here read as "none, confirmed": the one direction the choice
         forbids. `tests/test_records.py` alters the screen in each way and checks a record is never read as none.
       - **`termination.py`** `record_reasons`, `band_value`, `refund_test` and `immediate`: the register's reasons on
         every termination (R87); the value computed once, the same way, before and past the cutoff (R88), and the
@@ -195,11 +198,16 @@ short videos, six stills and the two statements as mailed.
         The rule is versioned (`RULES`, `SPLIT_RULE`): `term_heldout3` and `term_ask` keep rule "2.5", the one they were
         labelled (and `term_ask`'s members chosen) with, so **`tests/test_splits.py`** can regenerate every committed
         split byte for byte; a label rule changed without keeping the old one fails it.
-      - **`readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88`**, off: the release of a case past the cutoff rests on R88 and
-        R89, unreviewed, so until the author approves them every such case goes to the reviewer (`termination.immediate`
-        adds the reason, and the gate's own check `straight.no_unapproved_reading` holds it even with every desk reason
-        off). **`harness/r88_hold.py`** judges a run's recorded cases again with it on and off, no model
-        call; on must reproduce the run.
+      - **`readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88`**, on since 2026-12-03 (version 2.8): the release of a case past
+        the cutoff rests on R88 and R89, the project's reading, adopted that day, so such a case goes out with no
+        reviewer when the register is read in full and empty, the s. 66 test says no, and nothing else stops it. Off,
+        every such case goes to the reviewer (`termination.immediate` adds the reason, and the gate's own check
+        `straight.no_unapproved_reading` holds it even with every desk reason off); the check keeps its name because
+        run records carry it. Both calculators value on R88's basis, so their agreement cannot test it. The gate's
+        own `straight.no_refund_right` (2.8) holds any s. 66 answer but "no" apart from the desk's reason, so a
+        refund right past the cutoff is held twice, as the register is.
+        **`harness/r88_hold.py`** judges a run's recorded cases again with it on and off, no model call; on must
+        reproduce the run.
       - **The register read again before mailing**: `bot.py` `read_register_screen` (also `GET /member/<no>/register`),
         the n8n node "Read the register again (screens)" on every route into "Prepare mail", and `desk.register_changed`
         at the mailing step (the read must be the case's own member, `same_member`): a changed or partial read sends
@@ -243,12 +251,12 @@ short videos, six stills and the two statements as mailed.
       requests again.
 14. **The member's answer to the termination statement (version 2.0).** Read the section "Election: what
     the spike taught" in `docs/problem.md` first, then **`docs/termination.md` section 12**, the specification, whose
-    readings R19 to R28 the author approved on 2026-12-01, as drafted.
+    readings R19 to R28 are the project's, kept as drafted by the author's choice of 2026-12-01.
     - **`services/desk/readings.py`**: every reading the answer rests on, one named setting each with its R number (the
       local clock, receipt of the statement, day counting, the acceptance, the windows, the spouse, the "keep"
       confirmation, the refund formulas, and open question 4, whether every answer goes to the reviewer). A different
-      ruling is a one-line change there. It is shaped this way because the code was built before the author ruled on
-      the readings (2026-12-01: all approved as drafted, plan 9.13 adopted, every answer to the reviewer); the ruling
+      reading is a one-line change there. It is shaped this way because the code was built before the author chose
+      among the readings (2026-12-01: all kept as drafted, plan 9.13 adopted, every answer to the reviewer); the choice
       changed no setting.
     - **`services/desk/election.py`**: the windows (a pure function of dates), the check, and the document mailed.
       `assess` is called from `calc.assess` after the checks every request goes through (plan 8.3, each date read
@@ -291,8 +299,8 @@ short videos, six stills and the two statements as mailed.
       an answer within 90 days of the statement is in the first window, even where the cutoff window holds it too.
       The known limits are in section 12.10.
 15. **The year-end recompute of an estimated pension (version 2.1).** Read the last section of
-    `docs/worked-examples.md`, "Year-end recompute", first: the specification and readings R31 to R36, approved by the
-    author on 2026-12-01, each as recommended (R36 built: a year is an estimate until the old system marks it final).
+    `docs/worked-examples.md`, "Year-end recompute", first: the specification and readings R31 to R36, the project's,
+    chosen by the author from its proposals on 2026-12-01, each the recommended option (R36 built: a year is an estimate until the old system marks it final).
     - **`members/generate.py`** `year_end`: the payroll's year-end file, invented and seeded per member so that
       members 1 to 500 are unchanged (`tests/test_recompute.py` checks their hash). It gives the base salary paid, a
       bonus apart, and the reason (leave, a raise paid back, nothing), and leaves a few members out.
@@ -342,10 +350,12 @@ short videos, six stills and the two statements as mailed.
     chooses which plan sections answer a member's question; the letter prints their text. Nothing is sent without the
     reviewer's act.
     - **`services/desk/readings.py`**, "The reviewer's drafts": the table (`FAULT_RESOLUTIONS`), one named setting per
-      fault. It holds the resolution, what the letter asks and whether a letter is mailed, from the author's readings R37
-      to R47 approved on 2026-12-02. `RESOLUTION_ORDER` is R52 (two faults: wrong person first, then decline, refer, ask,
-      approve) and `REFER_ORDER` is R49 (an unconfirmed last day goes to the employer before the specialist). Three
-      settings are the project's own and the author has not reviewed them:
+      fault. It holds the resolution, what the letter asks and whether a letter is mailed, from the project's readings
+      R37 to R47, chosen by the author from its proposals on 2026-12-02, and R-D4 (version 2.8, the project's reading:
+      a record on the old system's register is referred to the specialist, no letter, since the record changes the
+      benefit, r. 6 s. 58(5)(b), (g)). `RESOLUTION_ORDER` is R52 (two faults: wrong person first, then decline, refer,
+      ask, approve) and `REFER_ORDER` is R49 (an unconfirmed last day goes to the employer before the specialist). Three
+      settings are the project's own reading:
       - `STATEMENT_REASONS_WAIT` (R-D1): a statement's own lines wait under a resolution that mails no statement.
       - `MODEL_NOTE_STOPS_DRAFT` (R-D3): the reading model's note is shown on the draft, never a stop for it.
       - `MODEL_ANSWERS_QUESTIONS` and `ANSWER_DRAWS` (R-D2): the answer's check, below.
@@ -356,7 +366,8 @@ short videos, six stills and the two statements as mailed.
         decides".
       - `resolve` applies R52 and R49. An approval needs a drafted statement and nothing waiting.
       - `letter` fills the template in the record's language. It holds the member's name, what to ask and the plan
-        section, never an amount, a date or a fact from the record the member did not write (the author's ruling).
+        section, never an amount, a date or a fact from the record the member did not write (the author's choice from the
+        project's options).
         `letter_checks` refuses each of these, and the desk runs it again on the reviewer's edit. The checks were
         rebuilt from `docs/problem.md` items 3 and 4, because main had none: an amount; a date in figures, a year, or
         a month named at all; a figure per period ("60 a month"); a fact from the record the member did not write
@@ -365,8 +376,10 @@ short videos, six stills and the two statements as mailed.
         replacement character, a control or invisible character, accents not composed). An answer must also grant
         nothing.
       - A reason outside the table (a surname more than two letters from the record's, a member number whose record
-        names someone else, a member number not found) is "a person decides". This is the project's fail-safe and
-        the author has not reviewed it. R41's "wrong person", first under R52, is the sender only.
+        names someone else, a member number not found) is "a person decides". This is the project's fail-safe. A register not read
+        in full, and the past-cutoff hold with its setting off, are for a person too; a record on the register is
+        R-D4's row, read from the desk's reason or, where the termination path wrote none (a postponed pension), from
+        the register as the robot read it. R41's "wrong person", first under R52, is the sender only.
       - The letter's reference is `LT-`, never `ST-`, because a message quoting an `ST-` reference is read as an
         answer to a termination statement.
       - `question_plan` and `answer_checks` are the question's path. The code decides the topic of the member's own
@@ -410,8 +423,7 @@ short videos, six stills and the two statements as mailed.
         waiting case. No case closes silently.
     - **`labelled/draft_cases.py`**: the labels. Each request carries the faults built into it, and the expected
       draft follows from them through this file's own copy of the table (`tests/test_drafts.py` fails if the copy and
-      the desk's differ). The question labels are the project's and the author has not reviewed them; each row says
-      so. `draft_tune` (seed 1919) tuned the drafts. `draft_heldout2` (seed 2222, members 2001 to 2400) was generated
+      the desk's differ). The question labels are the project's; each row says so. `draft_tune` (seed 1919) tuned the drafts. `draft_heldout2` (seed 2222, members 2001 to 2400) was generated
       after the last freeze (41a1d17) and run once. `draft_heldout` (seed 2020) came after the first freeze; the code
       changed after it, so it was superseded and never run.
     - **`harness/drafts.py`**: sends a split, waits, and scores each stored draft against its label. It has its own

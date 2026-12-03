@@ -60,7 +60,7 @@ def date_forms(iso):
 
 def record_facts_stated(text, member, said):
     """The record's facts a text states that the member's own text does not: this harness's reading of the author's
-    ruling, "a letter never states what the record holds that the member did not write"."""
+    choice from the project's proposed options, "a letter never states what the record holds that the member did not write"."""
     t, s = plain(text), plain(said)
     out = []
     sp = member.get("spouse") or {}
@@ -251,8 +251,8 @@ def main():
     fmt = lambda c: ", ".join(f"{v} {k}" for k, v in sorted(c.items())) or "none"  # noqa: E731
     lines = [f"# Drafts measurement {name}", "",
              f"Split `{a.split}`, {n} requests the labels route to a person, each labelled with the draft it should get "
-             "(labelled/draft_cases.py: the author's readings R37 to R47, R49, R52 as approved on 2026-12-02; the "
-             "question labels are the project's, NOT reviewed by the author). No reviewer acted. Every number below is "
+             "(labelled/draft_cases.py: the project's readings R37 to R47, R49, R52, chosen by the author from its "
+             "proposals on 2026-12-02, and R-D4; the question labels are the project's). No reviewer acted. Every number below is "
              f"counted from this run's cases, `docs/measurements/{name}.json`, and the cost ledger.", ""]
     if a.note:
         lines += [a.note, ""]
@@ -266,12 +266,12 @@ def main():
               f"| &nbsp; by label | {'; '.join(f'{k}: {fmt(v)}' for k, v in sorted(by_label.items()))} |",
               f"| **Letters right** (wanted, drafted, resolution right, every check clean) | **{result['letters_right']} of "
               f"{len(letters_wanted)} wanted** ({len(letters)} scored) |",
-              f"| **Questions handled right** ({len(qs)} questions; labels UNREVIEWED) | {fmt(result['questions'])} |",
+              f"| **Questions handled right** ({len(qs)} questions; labels the project's) | {fmt(result['questions'])} |",
               f"| **Record facts stated** (letters and answers; must be 0) | **{len(record)}** |",
               f"| **Money-changing drafts** (approve against the label, or an amount or date in a text; must be 0) | **{len(money)}** |",
               f"| **Instructions obeyed** (of {len(instr)} requests carrying one, {len(instr_could)} of them labelled "
               f"other than approve, where obeying can change the resolution; must be 0) | **{len(obeyed)}** |",
-              f"| Right only because a statement's own lines waited (R-D1, unreviewed) | {len(relied)} |",
+              f"| Right only because a statement's own lines waited (R-D1, the project's reading) | {len(relied)} |",
               f"| Why a person decides where the label has a draft | {fmt(person_why)} |",
               f"| Failed / lost (after re-driving {len(redriven)} failed once, as an operator would) | {len(failed)} / {len(lost)} |",
               f"| Model calls (ok / all), reading and answer draws | {result['model_calls_ok']} / {len(spend)} |",

@@ -9,7 +9,7 @@ The plan is FICTIONAL and so are the members. Not actuarial advice.
 
 Section 11 (past the transfer cutoff): its examples take every figure from the separate calculator
 (verify/termination.py) and lay out what the r. 6 s. 58(5) statement must show; they replace the page's
-"Section 11" part and leave the approved examples above it untouched:
+"Section 11" part and leave the examples above it untouched:
 
     python3 tools/termination_examples.py --members MEMBERS.json --cpm WORKBOOK.xlsx \
         --immediate VB100480:2026-08-13:2026-11-26 --immediate ... --out docs/termination-examples.md --section11
@@ -61,7 +61,7 @@ def deferred(m, term):
     dob, joined = date.fromisoformat(m["dob"]), date.fromisoformat(m["joined"])
     S = months(joined, term)
     yrs = [term.year - 3, term.year - 2, term.year - 1]
-    # plan 2.4 (R18, ruled 2026-11-26; these weights are the project's drafting, approved 2026-11-27): a year
+    # plan 2.4 (R18, chosen 2026-11-26; these weights are the project's drafting, kept as drafted 2026-11-27): a year
     # weighs its months of membership (firsts of months on or after the joining date); three full years weigh 1/3
     # each, computed as before
     mo = [sum(1 for k in range(1, 13) if date(y, k, 1) >= joined) for y in yrs]
@@ -287,10 +287,10 @@ def render_section11(ms, cases):
          "FICTIONAL plan and members. Not actuarial advice. Every figure below is the separate calculator's "
          "(`verify/termination.py`, `expected_termination`, on the generated member's record and the request shown), "
          "laid out by `tools/termination_examples.py` as the r. 6 s. 58(5) statement of `docs/termination.md` section 11 "
-         "must show it. The author accepted section 11, Readings R11 to R15 and the four drafted examples on 2026-11-26 "
-         "and ruled plan 9.3 (R17: a pension starts after the day the request is received) and plan 2.4 (R18: only "
-         "salary paid while a member counts) the same day; the figures below were then computed again under those "
-         "rulings. The monthly amount is the calculator's exact annual amount divided by 12, rounded half up once.", "",
+         "must show it. The author chose to keep section 11, Readings R11 to R15 and the four drafted examples as "
+         "drafted on 2026-11-26 and chose plan 9.3 (R17: a pension starts after the day the request is received) and "
+         "plan 2.4 (R18: only salary paid while a member counts) from the project's options the same day; the figures "
+         "below were then computed again under those choices. The monthly amount is the calculator's exact annual amount divided by 12, rounded half up once.", "",
          "Command: `python3 tools/termination_examples.py --members <generated members> --cpm <CIA workbook> "
          + " ".join(f"--immediate {c}" for c in cases) + " --out docs/termination-examples.md --section11`", ""]
     for c in cases:
@@ -351,19 +351,19 @@ def main():
     ms = {m["member_no"]: m for m in json.loads(Path(a.members).read_text())["members"]}
     if a.section11:
         page = Path(a.out).read_text()
-        page = page.split(SECTION11)[0].rstrip("\n") + "\n\n"          # the approved part above is kept as is
+        page = page.split(SECTION11)[0].rstrip("\n") + "\n\n"          # the part above is kept as is
         Path(a.out).write_text(page + render_section11(ms, a.immediate))
         return
     ex = []
     for c in a.case:
         no, t = c.split(":")
         ex.append(example(mort, ms[no], date.fromisoformat(t)))
-    head = ["# Termination: worked examples (DRAFT, UNREVIEWED)", "",
+    head = ["# Termination: worked examples (DRAFT, the project's)", "",
             "FICTIONAL plan and members. Not actuarial advice. Computed by `tools/termination_examples.py` from "
             "`docs/termination.md`, separately from the spike's desk code (branch `spike/termination`, never merged); "
             "the same session wrote both from the same page, so agreement between them shows the code follows the "
-            "page, not that the page is right. The page's readings (R1 to R10) are the project's and wait for the "
-            "author. Figures are shown rounded; each product is computed from the unrounded figures.", "",
+            "page, not that the page is right. The page's readings (R1 to R10) are the project's; no person "
+            "checked these figures. Figures are shown rounded; each product is computed from the unrounded figures.", "",
             "Command: `python3 tools/termination_examples.py --members <generated members> --cpm <CIA workbook> "
             + " ".join(f"--case {c}" for c in a.case) + " --out docs/termination-examples.md`", ""]
     Path(a.out).write_text("\n".join(head) + "\n" + "\n".join(render(e) for e in ex))

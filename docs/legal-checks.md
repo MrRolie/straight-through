@@ -1,9 +1,9 @@
 # Legal checks on a retirement pension: s. 8503 and s. 72
 
-Decided by the author on 2026-11-25: both checks are built now. This page is the specification. The desk
+The author's choice of 2026-11-25 from the project's proposed options: both checks are built now. This page is the specification. The desk
 (`services/desk`) and the separate calculator (`verify/`) each implement it on their own; neither reads the
 other's code. A case that fails either check goes to the reviewer with the rule cited. The separate calculator's
-readings 12 to 27 for these checks (`verify/README.md`) were accepted as drafted and approved by the author on 2026-11-27; its reading
+readings 12 to 27 for these checks (`verify/README.md`) are the project's, kept as drafted by the author's choice of 2026-11-27; its reading
 23, survival to the normal retirement date (below), stays the project's bounding reading.
 
 ## 1. Income Tax Regulations, s. 8503(3)(c)(ii): early retirement
@@ -16,7 +16,8 @@ The annualized lifetime pension may not exceed `X × (1 − 0.0025 × Y)`, where
   (A) reaches age 60, (B) has 30 years of early retirement eligibility service, (C) has age plus service equal to
   80 (age in years including any fraction), each counted as if the member stayed employed;
 - early retirement eligibility service is the plan's credited service, from the date of joining.
-- Reading taken: `Y` counts complete months, as the author ruled for plan section 5.3 (2026-11-25).
+- Reading taken: `Y` counts complete months, as the author chose for plan section 5.3 from the project's options
+  (2026-11-25).
 
 Expected: never binding for this plan, whose own reduction runs to the earlier of age 62 and 85 points, both later than the dates this rule names. The check
 exists so that a change to the plan that breaks the rule is caught.
@@ -59,7 +60,8 @@ Expected: passes with a wide margin for this plan, whose reduction (3% a year) i
   notice has not been read.
 - **SOP 3530.06 is not applied.** It sets how to value a deferred pension that carries a right to retire early (50%
   at the highest-value age). Section 72 compares, at the start date, an early pension the member has elected with the
-  normal pension; no retirement age is being assumed. The author ruled so on 2026-11-26. It applies to the
+  normal pension; no retirement age is being assumed. The project's reading, which the author chose to keep on
+  2026-11-26. It applies to the
   termination work, where deferred pensions are valued.
 - **The four corners suffice (an argument, not a run).** Let D be the early pension's value minus the normal
   pension's, both at the start date. Every term of D before the normal retirement date is at least 0 and every term
@@ -72,5 +74,4 @@ Expected: passes with a wide margin for this plan, whose reduction (3% a year) i
 - **Survival to the normal retirement date (the project's reading, bounding).** The normal pension is valued with
   the member and the spouse surviving to the normal retirement date with certainty: before that date the only
   discount is interest. This value is at least as large as under any reading that values a pre-retirement death
-  benefit (SOP 3520.05), so a pass under it holds under all of them. It stays the project's bounding reading, not a
-  ruling of the author's on how such a benefit is valued; the author accepted it as drafted on 2026-11-27.
+  benefit (SOP 3520.05), so a pass under it holds under all of them. It stays the project's bounding reading.

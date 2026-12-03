@@ -1,4 +1,4 @@
-"""R81 as amended (UNREVIEWED): on a termination, a "question" the reading model filled that only asks to be sent the
+"""R81 as amended (the project's reading): on a termination, a "question" the reading model filled that only asks to be sent the
 statement the desk drafts anyway is not a question (`calc.statement_ask`, `calc.asks_a_question`).
 
 The table holds texts the rule must clear (the whole text is such a request, in one of the fixed forms) and texts it
@@ -15,6 +15,8 @@ from unittest import mock
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 os.environ.setdefault("FIGURES", os.path.join(ROOT, "rules", "figures.json"))
+os.environ.setdefault("RULES", os.path.join(ROOT, "rules"))
+os.environ.setdefault("PLAN_DATA", os.path.join(ROOT, "plan", "plan-data.json"))
 sys.path.insert(0, os.path.join(ROOT, "services", "desk"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import calc  # noqa: E402

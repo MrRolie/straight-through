@@ -1,8 +1,8 @@
-"""The reviewer's drafts (version 2.7): for every case routed to the reviewer, a draft of what to do with it.
+"""The reviewer's drafts (version 2.7; the register row R-D4 in 2.8): for every case routed to the reviewer, a draft of what to do with it.
 
-The author's card (2026-12-02), "Code drafts, model on Qs":
-- the RESOLUTION is decided by code from the desk's own reasons (`resolve`), by the table the author approved
-  (readings.FAULT_RESOLUTIONS, R37 to R47; R49; R52). A reason the table does not know: no draft, a person decides.
+The author's choice (2026-12-02) from the project's proposed options, "Code drafts, model on Qs":
+- the RESOLUTION is decided by code from the desk's own reasons (`resolve`), by the table of the project's readings,
+  chosen by the author from its proposals (readings.FAULT_RESOLUTIONS, R37 to R47; R49; R52; R-D4, the project's). A reason the table does not know: no draft, a person decides.
 - the LETTER is written by a code template (`letter`), French or English as on the record, from the case: the name,
   the facts to ask, the plan's sections. Never an amount, never a date, never what the record holds that the member
   did not write. `letter_checks` refuses a letter that breaks one of these, the reviewer's edited letter included.
@@ -23,7 +23,7 @@ import unicodedata
 import calc
 import readings
 
-VERSION = "drafts-2.7.1"                         # the templates, the table and the checks, frozen together
+VERSION = "drafts-2.8"                           # the templates, the table and the checks, frozen together
 PLAN_TEXT = os.environ.get("PLAN_TEXT", "/plan/plan-text.md")
 
 
@@ -96,6 +96,9 @@ FAULT_PATTERNS = [
     (r"the stated last day \S+ differs from the plan's record \(\S+\)$", "last_day_unconfirmed"),
     (r"neither a retirement nor a termination request \(read as 'other'\)$", "other_request"),
     (r"no valid last day of employment stated \(r\. 6 s\. 58\(1\)\)$", "no_last_day"),
+    # R-D4: a record on the old system's register (termination.record_reasons). A register not read in full writes
+    # another line ("... was not read in full"), which no pattern knows: a person decides
+    (r"r\. 6 s\. 58\(5\)\((b|g|b, g)\): the old system records ", "benefit_record"),
     # a request read as "other" has no retirement date: the line follows from it, and says nothing more
     (r"no valid retirement date stated \(plan 8\.1\)$", "no_start_date"),
     # the statement's own figures and lines
@@ -124,8 +127,15 @@ GATE_EXPLAINED_BY = {
     "last_day": {"last_day_unconfirmed", "no_last_day", "last_day_nrd"},
     "identity": {"surname_typo", "date_of_birth", "sender", "spouse"},
     "no_question": {"question"},
+    # R-D4: the register check is explained by a record the desk named; a register not read in full is not, so a
+    # person decides
+    "no_benefit_record": {"benefit_record"},
+    # "no_unapproved_reading" (the past-cutoff hold) is in no row: it fails only with PAST_CUTOFF_STRAIGHT_THROUGH_R88
+    # off, and a case held on a reading the project has not adopted is for a person (no draft)
     "final_earnings": "statement", "receipt_dated": "statement", "statement_as_mailed": "statement",
-    # R-D3 (UNREVIEWED, after draft_tune): the reading model's note is shown on the draft, never a stop for it (the
+    # the s. 66 answer is a statement line (the desk's own reason for it is one too: R-D1)
+    "no_refund_right": "statement",
+    # R-D3 (the project's reading, after draft_tune): the reading model's note is shown on the draft, never a stop for it (the
     # model's notes are shown to the reviewer, never used to route: docs/problem.md, item 1)
     "no_note": "shown",
     "no_reason": "skip", "calculators_agree": "skip",
@@ -206,6 +216,13 @@ def faults(c):
             continue
         found.setdefault(name, []).append(r)
     gate = ((c.get("calc") or {}).get("straight_through") or {})
+    recs = m.get("records")
+    if "no_benefit_record" in (gate.get("missing") or []) and isinstance(recs, list) and recs \
+            and "benefit_record" not in found:
+        # R-D4 from the register as the robot read it in full, where the desk's termination path stopped before writing
+        # its record lines (a postponed pension drafts no statement): the gate's register check names the same records
+        found["benefit_record"] = ["the old system's register (F11) holds " + ", ".join(
+            f"{x.get('code')} of {x.get('date')}" for x in recs)]
     for n in gate.get("missing") or []:
         why = GATE_EXPLAINED_BY.get(n)
         if why == "skip":
@@ -479,7 +496,7 @@ SECTIONS_FOR_LETTER = ("8.3", "6", "6.1", "6.2", "8.2", "9.1", "5.1", "71")
 
 # ---------- the member's question (R-D2) ----------
 # The plan answers a question only in one of these topics, for the case's kind, by these sections (the project's
-# table, UNREVIEWED). A question in a topic the plan does not answer, in two topics, in none, or in a "silent" topic
+# table, the project's reading). A question in a topic the plan does not answer, in two topics, in none, or in a "silent" topic
 # goes to a person; the model is not even asked. Patterns read the member's own sentence, accents set aside.
 
 QUESTION_TOPICS = {
@@ -627,7 +644,7 @@ def answer_packet(c, plan):
             + "\n".join(mask(s, c) for s in plan["sentences"]))
 
 
-# ---------- whether the sections address the question: every word of it accounted for (R-D2, UNREVIEWED) ----------
+# ---------- whether the sections address the question: every word of it accounted for (R-D2, the project's reading) ----------
 # The answer printed is the plan's own text (extractive), so it cannot contradict the plan; what remains is whether
 # the provision addresses what was asked. Every word of the member's question must be a function word (FRAME_WORDS)
 # or be found in the chosen sections' own text, itself or through a listed equivalent (EQUIVALENTS: the French and

@@ -196,7 +196,7 @@ docker compose run --rm tools python -I tools/fetch_mail.py alain.leblanc.34@mem
 A retirement statement whose final-average-earnings year was not yet marked final in the old system when the request
 was assessed says the pension is an estimate (plan 2.4; R36). The workflow *Desk: recompute* asks the desk every morning at 06:00 (Québec time) which of those
 statements are due, and hands each case to *Process case* (`docs/worked-examples.md`, "Year-end recompute"; its
-readings R31 to R36, approved by the author on 2026-12-01). It can also be started on the webhook `recompute-scan` on the n8n port, with the
+readings R31 to R36, the project's, chosen by the author from its proposals on 2026-12-01). It can also be started on the webhook `recompute-scan` on the n8n port, with the
 header `X-Desk-Token` carrying the token in `${ST_CONFIG}/webhook_token`. Scanning twice opens nothing new.
 
 - **The final figures.** A year counts as closed only once the old system marks it final. Post the payroll's

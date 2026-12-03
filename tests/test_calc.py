@@ -1,6 +1,6 @@
 """Unit checks of the desk's grounding rule (dates read must be written in the request) and of the
 question-mark rule (a question the model did not read still sends the case to a person), and of plan 5.3 on
-the worked examples B and C (docs/worked-examples.md): complete months of reduction, as the author ruled."""
+the worked examples B and C (docs/worked-examples.md): complete months of reduction, as the author chose."""
 import os
 import sys
 import unittest

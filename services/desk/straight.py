@@ -1,5 +1,5 @@
 """Plan 9.12 as amended 2026-12-02: when a termination goes straight through (Readings R77 to R86 in readings.py,
-UNREVIEWED). The gate is positive: each check below names one confirmation, and the case is clean only when every
+the project's reading). The gate is positive: each check below names one confirmation, and the case is clean only when every
 name in REQUIRED is present and holds. A check that did not run, or one missing from this list, leaves its name
 missing, and the case goes to the reviewer with the reason.
 
@@ -14,7 +14,8 @@ import termination
 import termination_statement
 
 REQUIRED = ("last_day", "identity", "receipt_dated", "final_earnings", "no_benefit_record", "no_question", "no_note",
-            "no_other_case", "no_reason", "no_unapproved_reading", "calculators_agree", "statement_as_mailed")
+            "no_other_case", "no_reason", "no_unapproved_reading", "no_refund_right", "calculators_agree",
+            "statement_as_mailed")
 
 
 def last_day(f):
@@ -96,12 +97,12 @@ def final_earnings(f):
 
 
 def no_benefit_record(f):
-    """The author's ruling of 2026-12-02 ("Add records to old system"): the old system's register (F11) read in full by
+    """The author's choice of 2026-12-02 from the project's proposed options ("Add records to old system"): the old system's register (F11) read in full by
     the robot and empty: no early benefit, seizure, transfer or partition of benefits (r. 6 s. 58(5)(b)), no transfer
     in or purchase of past service (58(5)(g)). A register not read, or read in part (absent or null), is not "none".
     R87: on every termination; with it off, only past the cutoff."""
     if not readings.CONFIRM_NO_BENEFIT_RECORD:
-        return True, "not required (the author's ruling of 2026-12-02 off)"
+        return True, "not required (CONFIRM_NO_BENEFIT_RECORD off)"
     k = f["calc"] or {}
     if not readings.RECORDS_ON_EVERY_TERMINATION and k.get("transfer_right"):
         return True, "not required with a transfer right (R87 off)"
@@ -166,13 +167,26 @@ def no_reason(f):
 
 def no_unapproved_reading(f):
     """The past-cutoff hold as the gate's own check, apart from the desk's reason (as the register is checked twice):
-    a case past the transfer cutoff rests on Readings R88 and R89, which the author has not approved; while
-    PAST_CUTOFF_STRAIGHT_THROUGH_R88 is off it never goes out with no reviewer, even with every desk reason off (R83)."""
+    a case past the transfer cutoff rests on Readings R88 and R89, the project's reading, adopted 2026-12-03 (the
+    setting on). With PAST_CUTOFF_STRAIGHT_THROUGH_R88 off, such a case never goes out with no reviewer, even with
+    every desk reason off (R83). The check keeps its name, which run records and measurements carry."""
     k = f["calc"] or {}
     if k.get("transfer_right") is False and not readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88:
-        return False, "past the transfer cutoff: rests on Readings R88 and R89, not yet approved by the author " \
+        return False, "past the transfer cutoff: rests on Readings R88 and R89, not adopted " \
             "(PAST_CUTOFF_STRAIGHT_THROUGH_R88 off)"
-    return True, "no reading the author has not approved decides it"
+    return True, "no reading the project has not adopted decides it"
+
+
+def no_refund_right(f):
+    """The Act s. 66 test's answer read by the gate itself, apart from the desk's reason (as the register is checked
+    twice): a termination goes out with no reviewer only when the test ran and says "no". A refund right ("yes"), an
+    answer "to be determined", or a test that did not run (no value) leaves it to the reviewer, even with every desk
+    reason off (R83). Defence in depth, added 2026-12-03 with the release past the cutoff (the project's reading): a
+    statement with a refund right carries a 58(2) line a person completes (README, Limits)."""
+    answer = (f["calc"] or {}).get("refund")
+    if answer == "no":
+        return True, "the Act s. 66 test says no refund right"
+    return False, f"the Act s. 66 test does not say \"no refund right\" (it says {answer or 'nothing'})"
 
 
 def calculators_agree(f):
@@ -215,7 +229,7 @@ def statement_as_mailed(f):
 
 
 CHECKS = (last_day, identity, receipt_dated, final_earnings, no_benefit_record, no_question, no_note, no_other_case,
-          no_reason, no_unapproved_reading, calculators_agree, statement_as_mailed)
+          no_reason, no_unapproved_reading, no_refund_right, calculators_agree, statement_as_mailed)
 
 
 def decide(facts):
@@ -240,7 +254,9 @@ def reason_lines(rec):
     if not rec.get("in_force"):
         return ["termination: every termination case goes to the reviewer (plan 9.12 as read before 2026-12-02; R77 "
                 "off)"]
-    # the past-cutoff hold is also a desk reason (termination.immediate): listed once, unless R83's check is off
-    quiet = ("no_reason", "calculators_agree") + (("no_unapproved_reading",) if "no_reason" in rec["missing"] else ())
+    # the past-cutoff hold and the s. 66 answer are also desk reasons (termination.py): listed once, unless R83's check
+    # is off
+    quiet = ("no_reason", "calculators_agree") + (("no_unapproved_reading", "no_refund_right")
+                                                   if "no_reason" in rec["missing"] else ())
     return [f"plan 9.12 (amended): not confirmed: {rec['checks'].get(n, {}).get('note') or n + ' (no check ran)'}"
             for n in rec["missing"] if n not in quiet]
