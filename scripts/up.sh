@@ -212,6 +212,21 @@ docker compose exec -T n8n n8n import:workflow --separate --input=/import/workfl
 for id in StDeskErrors0001 StProcessCase001 StDeskIntake0001 StDeskRecompute1; do
   docker compose exec -T n8n n8n publish:workflow --id="$id" >/dev/null 2>&1
 done
+# n8n registers a published workflow's forms some seconds after publish:workflow returns; a form submitted before
+# then gets 404 (seen on a fresh stack, the harness's first request). Wait until each form answers 200 on GET,
+# every 2 s for at most 90 s, so up.sh returns only once the forms take requests.
+fa=$(envget BIND_ADDR); fn=$(envget N8N_PORT)
+case "$fa" in *:*) [ "${fa#[}" != "$fa" ] || fa="[$fa]" ;; esac     # a bare IPv6 address goes in brackets
+deadline=$((SECONDS + 90))
+for form in retirement-request termination-request election-reply; do
+  until [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://$fa:$fn/form/$form" || true)" = 200 ]; do
+    if [ "$SECONDS" -ge "$deadline" ]; then
+      echo "up.sh: the form $form (http://$fa:$fn/form/$form) does not answer 200 after 90 s: not ready" >&2
+      exit 1
+    fi
+    sleep 2
+  done
+done
 
 scripts/check-listeners.sh
 scripts/check-egress.sh
