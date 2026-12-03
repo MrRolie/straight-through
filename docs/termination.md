@@ -823,7 +823,9 @@ Ouellet) was read "Ouillet", and the reviewer's line quoted the model's spelling
 
   The first held ordinary words near short surnames ("Date" for Côté in 17 requests, "born" or "marié" for Morin in
   6); the chosen threshold holds 2 ("juillet" for Ouellet, "Boucher" for Bouchard), and other ordinary words hold a
-  clean request the same way ("Note" or "code" for Côté, "Troy" for Roy). The generator's typos are all one letter,
+  clean request the same way, near short surnames and longer ones ("Note" or "code" for Côté, "Troy" for Roy,
+  "Quelles" or "ou elle" for Ouellet, "voie" or "la voie" for Lavoie, "le blanc" for Leblanc, "gagne" for Gagnon,
+  "fort" for Fortin; pinned as known over-holds). The generator's typos are all one letter,
   so the typo column cannot tell the variants apart. Besides each word and each compound (whole and by its parts),
   two neighbouring pieces of a line, split by up to three characters that are not letters or figures, are read
   joined by a space ("Ouel let", "Ouel.let", "Gagné Roi"), and a figure inside a word is dropped ("Ouel1et" reads
@@ -832,7 +834,10 @@ Ouellet) was read "Ouillet", and the reviewer's line quoted the model's spelling
   spelling also stands elsewhere in the member's lines: a typo of 2 letters in a surname of 5 letters or fewer
   ("Mroni" for Morin, pinned as a known limit in `tests/test_identity_written.py`), a typo of 3 letters or more, a
   misspelling of 3 letters or fewer once its figures are dropped ("Rio" for Roy), and a name broken into three pieces
-  or more, by more than three characters, or across lines ("Ou el let", pinned). False: R91 alone.
+  or more, by more than three characters, or across lines ("Ou el let", pinned), a figure added to the record's
+  spelling ("Ouell1et", pinned: the figure dropped leaves the record's spelling), and a misspelling glued by a hyphen to
+  the record's spelling ("Ouelet-Ouellet", pinned: the compound holds the surname, so it is skipped). False: R91
+  alone.
 
 ## Rounding (chosen by the author from the project's proposals on 2026-11-26; the exact arithmetic kept as drafted, the author's choice of 2026-11-27)
 

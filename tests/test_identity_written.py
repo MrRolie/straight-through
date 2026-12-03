@@ -327,6 +327,17 @@ NEAR = [
     # known limits (README, Limits): a figure leaves 3 letters; a name broken into three pieces
     ("Regards,\nJean C0té", "Côté", []),
     ("My spouse is Isabelle Ouellet.\nRegards,\nKevin Ou el let", "Ouellet", []),
+    ("Regards,\nKevin Ouell1et", "Ouellet", []),                      # a figure added: dropped, the record's spelling
+    ("Regards,\nKevin Ouelet-Ouellet", "Ouellet", []),                # glued to the surname: the compound is skipped
+    # L2: a gap of three characters still joins; a misspelt part of a compound with another surname is near
+    ("Regards,\nKevin Ouel - let", "Ouellet", ["Ouel - let"]),
+    ("Regards,\nAnne Ouelet-Tremblay", "Ouellet", ["Ouelet"]),
+    # known over-holds: ordinary French words near longer surnames (README, Limits)
+    ("Je prends la voie rapide.\nAnne Lavoie", "Lavoie", ["voie", "la voie"]),
+    ("Le blanc du formulaire.\nAlain Leblanc", "Leblanc", ["blanc", "Le blanc"]),
+    ("On gagne du temps.\nMarc Gagnon", "Gagnon", ["gagne"]),
+    ("Un fort désir.\nLuc Fortin", "Fortin", ["fort"]),
+    ("Je ne sais pas ou elle viendra.\nKevin Ouellet", "Ouellet", ["ou elle"]),
 ]
 
 # R2-1: a signature broken by a space, a mark, a figure or a zero-width space, the record's spelling written elsewhere

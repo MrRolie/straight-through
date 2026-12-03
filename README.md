@@ -920,12 +920,17 @@ its regulation: the termination statement item by item, the retirement statement
   word like "côté"). Not caught, when the record's spelling also stands elsewhere in the member's lines: a typo of 2
   letters in a surname of 5 letters or fewer ("Mroni" for Morin); a typo of 3 letters or more; a misspelling of 3
   letters or fewer once its figures are dropped ("Rio" for Roy, "C0té" for Côté); and a name broken into three pieces
-  or more, by more than three characters, or across lines ("Ou el let"). An address written out in words
+  or more, by more than three characters, or across lines ("Ou el let"); a figure added to the record's spelling
+  ("Ouell1et": the figure is dropped, and what is left is the record's spelling); and a misspelling glued by a hyphen
+  to the record's spelling ("Ouelet-Ouellet": a compound one part of which is the surname is skipped). An address
+  written out in words
   ("kevin.ouellet at example dot test") counts as the member writing the name. The threshold was chosen on the
   generator's splits (in-sample): within 2 letters for every surname held 26 of its 291 clean email requests for
   ordinary words ("Date" for Côté); the chosen one holds 2 ("juillet" for Ouellet, "Boucher" for Bouchard;
-  [identity-check-labels](docs/measurements/identity-check-labels.md)). Other ordinary words near a short surname
-  hold a clean request in the same way: "Note" or "code" for Côté, "Troy" for Roy, "Quelles" for Ouellet. A word
+  [identity-check-labels](docs/measurements/identity-check-labels.md)). Other ordinary words hold a clean request
+  in the same way, near short surnames and longer ones: "Note" or "code" for Côté, "Troy" for Roy, "Quelles" or "ou
+  elle" for Ouellet, "voie" or "la voie" for Lavoie, "le blanc" for Leblanc, "gagne" for Gagnon, "fort" for Fortin.
+  None of them holds a clean request of the generator's, so none is in its count. A word
   that only adds to the record's spelling ("Ouellet's", "d'Ouellet", "M. Ouellet") is not held. Also sent to a person
   for nothing: a member number written "VB-100270" or without its letters, and a surname spelt "ONeil" for "O'Neil"
   or with a soft hyphen in it.
