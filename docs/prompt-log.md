@@ -352,3 +352,19 @@ were tuned on the same runs, and each run is in `docs/measurements/`.
   records team (09ea1ab). After review, also on paths the runs did not reach: a case with no reviewer's decision that
   does not hold at mailing goes to the reviewer judged again instead of being refused, and a termination's gate reads
   the register whatever R87 and `CONFIRM_NO_BENEFIT_RECORD` say while R90 is on.
+- **2026-12-03 (version 2.10), a desk change, not a prompt change.** R91 (the project's reading, adopted that day):
+  on an email, the surname and the member number the model read must be written in the member's own lines, after a
+  filmed take whose reviewer's line quoted the model's spelling of a surname, not the member's. No run: the stored
+  readings of `heldout8` and `heldout7` (run on version 2.9) were judged again offline, in-sample, no model call
+  ([heldout8](measurements/identity-check-eval-heldout8-20261203T040328Z.md),
+  [heldout7](measurements/identity-check-eval-heldout7-20261203T040221Z.md)): of 104 email cases, R91 adds a line to
+  none and holds none of the 42 label-clean; the 5 surnames read otherwise than the record would all be held had the
+  model read them as the record's spelling. After review, R91b (adopted the same day): a word near the record's
+  surname in the member's own lines holds the case whatever the model read; on the two runs it adds a line to 6 emails
+  already going to a person and holds none of the 42 label-clean. On the generator's own requests (labels, not model
+  readings; [identity-check-labels](measurements/identity-check-labels.md)): R91 finds every surname and number of the
+  1,011 email requests in 20 splits that carry them in `expect_fields`; the 172 of the 3 draft splits carry none and
+  are judged on the record's surname and the request's number, with 12 expected misses (9 typo kinds, 3 with no
+  number written). R91b's threshold was chosen on these splits (in-sample): within 2 letters of every surname held 26
+  of the 291 clean ones for an ordinary word, 1 letter for a surname of 5 letters or fewer (chosen) holds 2, with the
+  same typos caught. The prompt is unchanged; no split was spent.

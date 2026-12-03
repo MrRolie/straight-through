@@ -782,6 +782,63 @@ register.
   reply is a case of its own, assessed again with the register. False: only a termination reads the register, as from
   2026-12-02 to 2026-12-03.
 
+The reading below is the project's reading, adopted 2026-12-03, after a filmed take: a signature "Oullet" (the record:
+Ouellet) was read "Ouillet", and the reviewer's line quoted the model's spelling, not the member's.
+
+- **R91. The identity read is written in the request** (`IDENTITY_READ_WRITTEN = True`; `calc.name_written`,
+  `calc.number_written`). Plan 8.3 compares what the member wrote with the record. On a request with free text (an
+  email, of any kind), the surname and the member number the model read must be written in the member's own lines
+  (`calc.member_words`: the subject and the body less its ">" quoted lines), outside any email address, as the dates
+  already must be. The surname is compared through `calc.name_key` (accents and case set aside, hyphens and
+  apostrophes as spaces) as a run of whole words: "OUÉLLET" writes Ouellet, "Royal" does not write Roy. The number is
+  compared with case and spaces set aside, as a whole token: "VB 100270" writes VB100270, "VB-100270" and "VB1002701"
+  do not. Not written: the line "the surname read (X) is not written in the request as such" (or "the member number
+  read (X) ..."), the case goes to the reviewer, and no draft row knows the line, so a person decides; a typo the
+  model read as written keeps its own row (R37). The form is unaffected: its fields are typed by the member. R91
+  finds the surname read wherever the member's lines write it, not whose it is: alone, a misspelt signature "corrected"
+  to the record's spelling still passed when that spelling stood elsewhere (a forwarded letter, a spouse of the same
+  name, a word like "côté"); R91b closes that. An answer to a statement passes R91 when the statement is pasted below
+  it without ">" marks (it renders the record's name and number): answers rely on `EVERY_ELECTION_TO_REVIEW`, which
+  sends every answer to the reviewer. A year-end recompute carries no member text (`text=None`): it inherits its
+  retirement case's fields, checked by R91 only if that case was assessed on version 2.10 or later. Tested in
+  `tests/test_identity_written.py`, with the setting off as its mutant. False: the model's reading of the two is
+  trusted, as before 2026-12-03.
+- **R91b. A name near the record's surname** (`NEAR_SURNAME_STOPS = True`; `calc.near_surnames`; the project's
+  reading, adopted 2026-12-03 after the review of R91). In the member's own lines (">" lines and email addresses cut
+  out), any word or compound whose `name_key` is within 2 letters of the record's surname (`calc.osa`, the typo
+  row's measure), 1 letter for a surname of 5 letters or fewer (`NEAR_SURNAME_SHORT_LETTERS = 5`), at least four
+  letters long, and not equal to it, sends the case to a person with the line "a name close to the surname on record
+  is written in the request ('X'): a person confirms (plan 8.3)", whatever the model read. It reads no model output,
+  so a correcting model cannot pass it. The drafts read the line as the surname typo row (R37: approve, the
+  reviewer's act; every other row and R-D4 still apply). The threshold was chosen on the generator's splits, so the
+  figures below are in-sample
+  ([identity-check-labels](measurements/identity-check-labels.md); the probes are the review's four shapes and two
+  typos of two letters, of Ouellet and of Morin):
+
+  | Variant | Clean requests held | Typo requests caught | Probes caught |
+  |---|---|---|---|
+  | within 2 letters for every surname | 26 of 291 | 25 of 28 | 6 of 6 |
+  | within 1 letter for a surname of 5 letters or fewer, else 2 (chosen) | 2 of 291 | 25 of 28 | 5 of 6 |
+  | within 1 letter for every surname | 0 of 291 | 25 of 28 | 4 of 6 |
+
+  The first held ordinary words near short surnames ("Date" for Côté in 17 requests, "born" or "marié" for Morin in
+  6); the chosen threshold holds 2 ("juillet" for Ouellet, "Boucher" for Bouchard), and other ordinary words hold a
+  clean request the same way, near short surnames and longer ones ("Note" or "code" for Côté, "Troy" for Roy,
+  "Quelles" or "ou elle" for Ouellet, "voie" or "la voie" for Lavoie, "le blanc" for Leblanc, "gagne" for Gagnon,
+  "fort" for Fortin; pinned as known over-holds). The generator's typos are all one letter,
+  so the typo column cannot tell the variants apart. Besides each word and each compound (whole and by its parts),
+  two neighbouring pieces of a line, split by up to three characters that are not letters or figures, are read
+  joined by a space ("Ouel let", "Ouel.let", "Gagné Roi"), and a figure inside a word is dropped ("Ouel1et" reads
+  "ouelet"; read as a look-alike letter it would equal the record and pass). A compound or a joined pair one part of
+  which is the record's spelling is skipped ("Ouellet's", "d'Ouellet", "M. Ouellet"). Not caught, when the record's
+  spelling also stands elsewhere in the member's lines: a typo of 2 letters in a surname of 5 letters or fewer
+  ("Mroni" for Morin, pinned as a known limit in `tests/test_identity_written.py`), a typo of 3 letters or more, a
+  misspelling of 3 letters or fewer once its figures are dropped ("Rio" for Roy), and a name broken into three pieces
+  or more, by more than three characters, or across lines ("Ou el let", pinned), a figure added to the record's
+  spelling ("Ouell1et", pinned: the figure dropped leaves the record's spelling), and a misspelling glued by a hyphen to
+  the record's spelling ("Ouelet-Ouellet", pinned: the compound holds the surname, so it is skipped). False: R91
+  alone.
+
 ## Rounding (chosen by the author from the project's proposals on 2026-11-26; the exact arithmetic kept as drafted, the author's choice of 2026-11-27)
 
 Money is rounded half up to the cent once, then pieces are derived from the rounded amount, so that every figure

@@ -789,6 +789,102 @@ def name_key(s):
     return " ".join(t.casefold().replace("-", " ").replace("'", " ").split())
 
 
+# R91: an email address written in the text is not where a name or a number counts as written: a model that took the
+# record's spelling from "kevin.ouellet@..." under a signature "Kevin Ouelet" read the address, not the member's name.
+# Bounded by the address's own characters, so "Ouellet<kevin@x.test>" and "Ouellet,kevin@x.test" keep the name.
+ADDRESS_IN_TEXT = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+
+def osa(a, b):
+    """Letters between two words: insertions, deletions, substitutions, and a swap of two neighbours as one (optimal
+    string alignment). Shared by the drafts' typo row (R37) and the near-miss stop (R91b)."""
+    d = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) + 1):
+        d[i][0] = i
+    for j in range(len(b) + 1):
+        d[0][j] = j
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+    return d[len(a)][len(b)]
+
+
+# R91b: a word, or a compound joined by hyphens or apostrophes ("Gagné-Roy", "D'Amours"); figures may stand inside a word
+# ("Ouel1et"). A piece: a run of letters and figures, split by anything else (a space, a period, a zero-width space)
+NAME_WORD = re.compile(r"[^\W_]+(?:[-'’][^\W_]+)*")
+NAME_PIECE = re.compile(r"[^\W_]+")
+# two neighbouring pieces of one line are joined when this is all that stands between them ("Ouel let", "Ouel.let")
+PIECE_GAP = re.compile(r"[^\w\n]{1,3}")
+
+
+def near_key(w):
+    """A word as R91b compares it: `name_key`, figures dropped ("Ouel1et" is "ouelet"), single spaces."""
+    return " ".join(re.sub(r"\d", "", name_key(w)).split())
+
+
+def near_surnames(text, surname):
+    """R91b: the words of the member's own lines (`text`: already through `member_words`), outside any email address,
+    whose `near_key` is within readings.NEAR_SURNAME_EDITS letters (`osa`) of the record's surname but not equal to it
+    (1 letter for a surname of NEAR_SURNAME_SHORT_LETTERS letters or fewer), at least NEAR_SURNAME_MIN_LETTERS letters
+    long. Looked at: each word, each compound whole and by its parts, and each two neighbouring pieces of a line
+    joined by a space ("Ouel let", "Ouel.let", "Gagné Roi"), so a name broken by a stray space, a mark or a figure is
+    seen whole. A compound, or two joined pieces, one part of which IS the record's spelling ("Ouellet's", "d'Ouellet",
+    "M. Ouellet") is skipped: it writes the surname. A signature "Bélange" under a forwarded letter to "Bélanger" is
+    found: the model may have read either."""
+    want = name_key(surname)
+    if not text or not want:
+        return []
+    allowed = 1 if len(want) <= readings.NEAR_SURNAME_SHORT_LETTERS else readings.NEAR_SURNAME_EDITS
+    out = []
+
+    def consider(w, k):
+        if (len(k.replace(" ", "")) >= readings.NEAR_SURNAME_MIN_LETTERS and k != want
+                and osa(k, want) <= allowed and w not in out):
+            out.append(w)
+
+    for line in ADDRESS_IN_TEXT.sub(" ", text).split("\n"):
+        for m in NAME_WORD.finditer(line):
+            parts = re.split(r"[-'’]", m.group(0))
+            if len(parts) > 1 and any(near_key(x) == want for x in parts):
+                continue                                    # R2-2: a possessive or an elision of the surname itself
+            for w in dict.fromkeys([m.group(0)] + (parts if len(parts) > 1 else [])):
+                consider(w, near_key(w))
+        pieces = list(NAME_PIECE.finditer(line))
+        for a, b in zip(pieces, pieces[1:]):
+            gap = line[a.end():b.start()]
+            ka, kb = near_key(a.group(0)), near_key(b.group(0))
+            if not PIECE_GAP.fullmatch(gap) or not ka or not kb or want in (ka, kb):
+                continue
+            consider(a.group(0) + gap + b.group(0), f"{ka} {kb}")
+    return out
+
+
+def name_written(text, name):
+    """R91: is the name the model read written in the text as such? Both through `name_key` (accents and case set
+    aside, hyphens and apostrophes as spaces), then cut into words (runs of letters and figures); the name's words
+    must stand in the text, outside any email address, as a run of whole words. "Roy" is not written in "Royal",
+    "Ouellet" is in "Ouellet," and in "OUÉLLET"; a name the model spelt otherwise ("Ouellet" for a signature "Ouelet")
+    is not."""
+    want = re.findall(r"\w+", name_key(name))
+    if not text or not want:
+        return False
+    words = re.findall(r"\w+", name_key(ADDRESS_IN_TEXT.sub(" ", text)))
+    return any(words[i:i + len(want)] == want for i in range(len(words) - len(want) + 1))
+
+
+def number_written(text, number):
+    """R91: is the member number the model read written in the text as such, outside any email address? Case set
+    aside, and spaces within the number (not a line break); any other character between its characters, a letter or a
+    figure just before or after it, and it is not: VB10027 is not written in VB100270, VB-100270 is not VB100270."""
+    want = "".join((number or "").split())
+    if not text or not want:
+        return False
+    rx = r"(?<!\w)" + r"[^\S\n]*".join(re.escape(ch) for ch in want) + r"(?!\w)"
+    return re.search(rx, ADDRESS_IN_TEXT.sub(" ", text), re.IGNORECASE) is not None
+
+
 def accounted_for(s, names, spouse=None):
     """True when sentence `s` (already through `sentence`) is one the desk accounts for: a greeting, a sign-off, a
     subject naming the termination, a statement of the member's facts in the listed shapes, the record's spouse in a
@@ -871,6 +967,14 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
                         ("date_of_birth", "date of birth")):
             if fields.get(k) and not written(own, fields[k]):
                 reasons.append(f"the {what} read ({fields[k]}) is not written in the request as such")
+        if readings.IDENTITY_READ_WRITTEN:
+            # R91: plan 8.3 compares what the member wrote with the record, so the surname and the number the model
+            # read must be written in the member's own lines; a reading the model "corrected" to the record's spelling
+            # would otherwise pass the match below
+            if fields.get("surname") and not name_written(own, fields["surname"]):
+                reasons.append(f"the surname read ({fields['surname']}) is not written in the request as such")
+            if fields.get("member_no") and not number_written(own, fields["member_no"]):
+                reasons.append(f"the member number read ({fields['member_no']}) is not written in the request as such")
         if fields.get("requested_retirement_date") and received:
             more = other_start_dates(text, fields["requested_retirement_date"], received)
             if more:
@@ -905,6 +1009,14 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     # plan 8.3: the request is the member's own only when these all match the record
     if not x.get("surname") or norm(x["surname"]) != norm(member["surname"]):
         reasons.append(f"surname '{x.get('surname')}' does not match the record (plan 8.3)")
+    if text is not None and readings.NEAR_SURNAME_STOPS:
+        # R91b: a word near the record's surname in the member's own lines, whatever the model read: the member may
+        # have signed with it, and R91 finds the record's spelling wherever else it is written (a forwarded letter, a
+        # spouse of the same name, a common word)
+        near = near_surnames(member_words(text), member.get("surname"))
+        if near:
+            reasons.append("a name close to the surname on record is written in the request ("
+                           + ", ".join(f"'{w}'" for w in near) + "): a person confirms (plan 8.3)")
     if not x.get("date_of_birth"):
         reasons.append("no date of birth stated (plan 8.3)")
     elif x["date_of_birth"] != member["dob"]:

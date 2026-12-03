@@ -389,3 +389,24 @@ on the kind it was built for, and a stop that matters is held in three places th
 the draft, the desk's own check), each tested with a mutant that narrows it back. A register not read in full is no
 answer, on any kind. R90 is the project's reading of it, adopted 2026-12-03; the held-out `heldout8` (README, Results)
 labels the register, and in the spent `heldout7` those 4 now reach a person.
+
+## The identity read: what a filmed take taught (2026-12-03)
+
+A filmed take (invented member, record Ouellet, email signed "Oullet") went to a person, rightly, but the reviewer's
+line read "surname 'Ouillet' does not match the record": the model's spelling, which the email does not hold. The dates
+the model reads were grounded in the text since version 2.3; the surname and the member number, the two facts plan
+8.3 matches the record on, were not. So the identity check trusted the model's reading, and a model that "corrected" a
+misspelt signature to the record's spelling would have made the match pass and sent the request with no person. What
+it taught: every fact the desk matches against the record must be found in what the member wrote, not only those the
+model was seen to get wrong. R91 is the project's reading of it, adopted 2026-12-03. Re-judged offline on the stored
+readings of `heldout8` and `heldout7` (in-sample, no model call), it holds no label-clean request and adds a line to
+none of the 104 email cases; had the model read each of the 5 surnames that differ from the record as the record's
+spelling, it would have held all 5 ([heldout8](measurements/identity-check-eval-heldout8-20261203T040328Z.md),
+[heldout7](measurements/identity-check-eval-heldout7-20261203T040221Z.md)). The review of R91 showed that a check on the
+model's reading finds a name, not whose name it is: the record's spelling in a forwarded letter, a spouse's name or a
+word like "côté" let a corrected signature pass. So R91b reads no model output at all: a word near the record's surname
+in the member's own lines holds the case. Its cost is measured, not assumed, and its threshold was chosen on that
+measure (in-sample): within 2 letters of every surname held 26 of the generator's 291 clean email requests for ordinary
+words ("Date" is 2 letters from Côté); 1 letter for a surname of 5 letters or fewer holds 2, and misses a 2-letter typo
+of a short surname ([identity-check-labels](measurements/identity-check-labels.md)). It holds none of the 42 clean
+emails of the two runs. No run contains a model that corrects a spelling, so only the unit tests show the stop.
