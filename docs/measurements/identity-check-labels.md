@@ -1,6 +1,6 @@
 # R91 and R91b on the generator's own requests
 
-IN-SAMPLE (the checks were written after these splits). `harness/identity_check.py --splits`: R91 on the label's surname and member number (`expect_fields`, the generator's truth, NOT a model's reading) against each email request's own text, and R91b on the record's surname (members/generate.py's output, sha256 53e5340f5e9f); calc.py sha256 400ae4552990. A line on a request whose label is clean is an over-hold: a model reading it right would send it to a person. R91b settings: within 2 letters, words of 4+ letters, 1 letter for a surname of 5 letters or fewer (0: none).
+IN-SAMPLE (the checks were written after these splits). `harness/identity_check.py --splits`: R91 on the label's surname and member number (`expect_fields`, the generator's truth, NOT a model's reading) against each email request's own text, and R91b on the record's surname (members/generate.py's output, sha256 53e5340f5e9f); calc.py sha256 aeb60fb9d371. A line on a request whose label is clean is an over-hold: a model reading it right would send it to a person. R91b settings: within 2 letters, words of 4+ letters, 1 letter for a surname of 5 letters or fewer (0: none).
 
 | Measure | Labelled splits | Draft splits (no `expect_fields`) |
 |---|---|---|

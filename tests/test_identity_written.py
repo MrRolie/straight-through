@@ -311,9 +311,32 @@ NEAR = [
     ("De mon côté tout est prêt.\nJean Cotté", "Côté", ["Cotté"]),
     ("Je suis marié(e) à Robert Bélanger.\nJosée Bléanger", "Bélanger", ["Bléanger"]),
     ("Thanks,\nAnne Gagné-Roi", "Gagné-Roy", ["Gagné-Roi"]),           # a compound, whole
+    ("Thanks,\nAnne Gagné-Roi-Lee", "Gagné-Roy-Lee", ["Gagné-Roi-Lee"]),   # three parts: only the whole is near
     ("Thanks,\nAnne Roi", "Roy", []),                                  # under 4 letters: never near
     ("Hello.\n> Regards,\n> Kevin Ouelet", "Ouellet", []),             # only in a quoted line
     ("Write to ouelet@elsewhere.example.test.", "Ouellet", []),        # only inside an address
+    # R2-2: a compound or two joined pieces, one part of which IS the record's spelling, writes the surname
+    ("Regards,\nKevin Ouellet's wife", "Ouellet", []),                 # a possessive
+    ("Le dossier d'Ouellet est complet.", "Ouellet", []),             # an elision
+    ("Regards,\nM. Ouellet", "Ouellet", []),                          # an initial before it
+    # ordinary words near a short surname, held for nothing (README, Limits)
+    ("Note: my address is unchanged.\nJean Côté", "Côté", ["Note"]),
+    ("Postal code H2X 1Y4.\nJean Côté", "Côté", ["code"]),
+    ("I live in Troy.\nAnne Roy", "Roy", ["Troy"]),
+    ("Quelles sont les étapes?\nKevin Ouellet", "Ouellet", ["Quelles"]),
+    # known limits (README, Limits): a figure leaves 3 letters; a name broken into three pieces
+    ("Regards,\nJean C0té", "Côté", []),
+    ("My spouse is Isabelle Ouellet.\nRegards,\nKevin Ou el let", "Ouellet", []),
+]
+
+# R2-1: a signature broken by a space, a mark, a figure or a zero-width space, the record's spelling written elsewhere
+# (the spouse). Each is found by joining two neighbouring pieces, or by a figure inside a word (dropped).
+BROKEN = [
+    ("My spouse is Isabelle Ouellet.\nRegards,\nKevin Ouel let", "Ouellet", "Ouel let"),
+    ("My spouse is Isabelle Ouellet.\nRegards,\nKevin Ouel1et", "Ouellet", "Ouel1et"),
+    ("My spouse is Isabelle Ouellet.\nRegards,\nKevin Ouel.let", "Ouellet", "Ouel.let"),
+    ("My spouse is Isabelle Ouellet.\nRegards,\nKevin Ouel\u200blet", "Ouellet", "Ouel\u200blet"),
+    ("My spouse is Paul Gagné-Roy.\nThanks,\nAnne Gagné Roi", "Gagné-Roy", "Gagné Roi"),
 ]
 
 
@@ -322,6 +345,17 @@ class NearMatcher(unittest.TestCase):
     def test_the_table(self):
         for text, record, want in NEAR:
             self.assertEqual(calc.near_surnames(calc.member_words(text), record), want, (text, record))
+
+    def test_a_broken_signature_is_seen_whole(self):
+        for text, record, found in BROKEN:
+            with self.subTest(found=found):
+                self.assertIn(found, calc.near_surnames(calc.member_words(text), record))
+
+    def test_figures_are_dropped_inside_a_word(self):
+        """The choice pinned: a figure inside a word is dropped, not read as its look-alike letter ("Ouel1et" is
+        "ouelet", 1 letter from Ouellet; read as "Ouellet" it would equal the record and pass)."""
+        self.assertEqual(calc.near_key("Ouel1et"), "ouelet")
+        self.assertEqual(calc.near_key("0uellet"), "uellet")
 
     def test_nothing_on_record_or_no_text_finds_nothing(self):
         self.assertEqual(calc.near_surnames("Kevin Ouelet", ""), [])
@@ -385,6 +419,13 @@ class NearMissProbes(unittest.TestCase):
             m = retiree(surname)
             c = assess_email(m, retirement(m), retirement_email(m))
             self.assertEqual((c["route"], c["reasons"]), ("clean", []), surname)
+
+    def test_a_signature_broken_by_a_stray_space_reaches_a_person(self):
+        """Probe N: signed "Ouel let", the spouse "Isabelle Ouellet" in the body, read as the record's spelling."""
+        m = retiree()
+        text = (retirement_email(m, signed="Ouel let")
+                .replace("Regards,", "My spouse is Isabelle Ouellet.\nRegards,"))
+        self.both_ways(m, retirement(m), text, "'Ouel let'")
 
     def test_a_near_spelling_only_in_a_quoted_line_is_not_the_members(self):
         """A signature with the record's spelling, a misspelling only in a ">" line someone else wrote: clean."""

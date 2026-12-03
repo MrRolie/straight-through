@@ -913,21 +913,25 @@ its regulation: the termination statement item by item, the retirement statement
 - **The identity check finds a name, not whose name it is (R91, R91b).** The surname and the member number the
   model read must be written in the member's own lines (the subject and the body less its ">" lines and any email
   address), and a word within 2 letters of the record's surname written there (1 letter for a surname of 5 letters
-  or fewer) holds the case whatever the model read. So a misspelt signature reaches a person even when the model
-  "corrects" it and the record's spelling stands elsewhere (a forwarded letter, a spouse of the same name, a word
-  like "côté"). Not caught, when the record's
-  spelling also stands elsewhere in the member's lines: a typo of 2 letters in a surname of 5 letters or fewer
-  ("Mroni" for Morin), a typo of 3 letters or more, and a misspelling of 3 letters or fewer, so a surname of 3
-  letters misspelt by a swap or a substitution ("Rio" for Roy, "Roy" in a forwarded letter). An address written out
-  in words ("kevin.ouellet at example dot test") counts as the member writing the name. The threshold was chosen on
-  the generator's splits (in-sample): within 2 letters for every surname held 26 of its 291 clean email requests for
+  or fewer) holds the case whatever the model read. Two neighbouring pieces of a line are also read as one name, so a
+  signature broken by a space, a mark or a zero-width space ("Ouel let", "Ouel.let", "Gagné Roi") is seen, and a
+  figure inside a word is dropped ("Ouel1et" reads "ouelet"). So a misspelt signature reaches a person even when the
+  model "corrects" it and the record's spelling stands elsewhere (a forwarded letter, a spouse of the same name, a
+  word like "côté"). Not caught, when the record's spelling also stands elsewhere in the member's lines: a typo of 2
+  letters in a surname of 5 letters or fewer ("Mroni" for Morin); a typo of 3 letters or more; a misspelling of 3
+  letters or fewer once its figures are dropped ("Rio" for Roy, "C0té" for Côté); and a name broken into three pieces
+  or more, by more than three characters, or across lines ("Ou el let"). An address written out in words
+  ("kevin.ouellet at example dot test") counts as the member writing the name. The threshold was chosen on the
+  generator's splits (in-sample): within 2 letters for every surname held 26 of its 291 clean email requests for
   ordinary words ("Date" for Côté); the chosen one holds 2 ("juillet" for Ouellet, "Boucher" for Bouchard;
-  [identity-check-labels](docs/measurements/identity-check-labels.md)). Also sent to a person for nothing: a member
-  number written "VB-100270" or without its letters, and a surname spelt "ONeil" for "O'Neil" or with a soft hyphen
-  in it. The
-  form is not checked (its fields are typed by the member). An answer to a statement is covered because every answer
-  goes to the reviewer (`EVERY_ELECTION_TO_REVIEW`), and a year-end recompute carries no member text: it rests on
-  its retirement case's check.
+  [identity-check-labels](docs/measurements/identity-check-labels.md)). Other ordinary words near a short surname
+  hold a clean request in the same way: "Note" or "code" for Côté, "Troy" for Roy, "Quelles" for Ouellet. A word
+  that only adds to the record's spelling ("Ouellet's", "d'Ouellet", "M. Ouellet") is not held. Also sent to a person
+  for nothing: a member number written "VB-100270" or without its letters, and a surname spelt "ONeil" for "O'Neil"
+  or with a soft hyphen in it.
+  The form is not checked (its fields are typed by the member). An answer to a statement is covered because every
+  answer goes to the reviewer (`EVERY_ELECTION_TO_REVIEW`), and a year-end recompute carries no member text: it rests
+  on its retirement case's check.
 - **A retirement request with a second possible start goes to a person** (the project's rule, from plan 8.1). It fires on any date after the request's day other than the one read, collected more
   loosely than the date check accepts a date ("1 July 2027 or December 2027"), quoted lines and signatures included;
   on any day and month with no year; on a month named in the member's own lines with no day or year, other than

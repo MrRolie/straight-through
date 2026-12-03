@@ -811,27 +811,53 @@ def osa(a, b):
     return d[len(a)][len(b)]
 
 
-# R91b: a word, or a compound joined by hyphens or apostrophes ("Gagné-Roy", "D'Amours")
-NAME_WORD = re.compile(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*")
+# R91b: a word, or a compound joined by hyphens or apostrophes ("Gagné-Roy", "D'Amours"); figures may stand inside a word
+# ("Ouel1et"). A piece: a run of letters and figures, split by anything else (a space, a period, a zero-width space)
+NAME_WORD = re.compile(r"[^\W_]+(?:[-'’][^\W_]+)*")
+NAME_PIECE = re.compile(r"[^\W_]+")
+# two neighbouring pieces of one line are joined when this is all that stands between them ("Ouel let", "Ouel.let")
+PIECE_GAP = re.compile(r"[^\w\n]{1,3}")
+
+
+def near_key(w):
+    """A word as R91b compares it: `name_key`, figures dropped ("Ouel1et" is "ouelet"), single spaces."""
+    return " ".join(re.sub(r"\d", "", name_key(w)).split())
 
 
 def near_surnames(text, surname):
     """R91b: the words of the member's own lines (`text`: already through `member_words`), outside any email address,
-    whose `name_key` is within readings.NEAR_SURNAME_EDITS letters (`osa`) of the record's surname but not equal to it
-    (1 letter for a surname of NEAR_SURNAME_SHORT_LETTERS letters or fewer), each word and each compound looked at whole and by its parts, words shorter than NEAR_SURNAME_MIN_LETTERS left
-    out. A signature "Bélange" under a forwarded letter to "Bélanger" is one: the model may have read either."""
+    whose `near_key` is within readings.NEAR_SURNAME_EDITS letters (`osa`) of the record's surname but not equal to it
+    (1 letter for a surname of NEAR_SURNAME_SHORT_LETTERS letters or fewer), at least NEAR_SURNAME_MIN_LETTERS letters
+    long. Looked at: each word, each compound whole and by its parts, and each two neighbouring pieces of a line
+    joined by a space ("Ouel let", "Ouel.let", "Gagné Roi"), so a name broken by a stray space, a mark or a figure is
+    seen whole. A compound, or two joined pieces, one part of which IS the record's spelling ("Ouellet's", "d'Ouellet",
+    "M. Ouellet") is skipped: it writes the surname. A signature "Bélange" under a forwarded letter to "Bélanger" is
+    found: the model may have read either."""
     want = name_key(surname)
     if not text or not want:
         return []
     allowed = 1 if len(want) <= readings.NEAR_SURNAME_SHORT_LETTERS else readings.NEAR_SURNAME_EDITS
     out = []
-    for m in NAME_WORD.finditer(ADDRESS_IN_TEXT.sub(" ", text)):
-        parts = re.split(r"[-'’]", m.group(0))
-        for w in dict.fromkeys([m.group(0)] + (parts if len(parts) > 1 else [])):
-            k = name_key(w)
-            if (len(k) >= readings.NEAR_SURNAME_MIN_LETTERS and k != want
-                    and osa(k, want) <= allowed and w not in out):
-                out.append(w)
+
+    def consider(w, k):
+        if (len(k.replace(" ", "")) >= readings.NEAR_SURNAME_MIN_LETTERS and k != want
+                and osa(k, want) <= allowed and w not in out):
+            out.append(w)
+
+    for line in ADDRESS_IN_TEXT.sub(" ", text).split("\n"):
+        for m in NAME_WORD.finditer(line):
+            parts = re.split(r"[-'’]", m.group(0))
+            if len(parts) > 1 and any(near_key(x) == want for x in parts):
+                continue                                    # R2-2: a possessive or an elision of the surname itself
+            for w in dict.fromkeys([m.group(0)] + (parts if len(parts) > 1 else [])):
+                consider(w, near_key(w))
+        pieces = list(NAME_PIECE.finditer(line))
+        for a, b in zip(pieces, pieces[1:]):
+            gap = line[a.end():b.start()]
+            ka, kb = near_key(a.group(0)), near_key(b.group(0))
+            if not PIECE_GAP.fullmatch(gap) or not ka or not kb or want in (ka, kb):
+                continue
+            consider(a.group(0) + gap + b.group(0), f"{ka} {kb}")
     return out
 
 

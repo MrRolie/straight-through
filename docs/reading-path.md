@@ -473,7 +473,9 @@ short videos, six stills and the two statements as mailed.
       email and the form unchanged, each with the setting off as its mutant.
     - **`calc.near_surnames`** (R91b, after review): a word near the record's surname in the member's own lines holds
       the case whatever the model read, because R91 finds a name, not whose name it is (a forwarded letter, a spouse,
-      "côté"). Shares `calc.osa` with the drafts' typo row, which reads its line. The threshold is three settings in
+      "côté"); two neighbouring pieces of a line are read joined, so a broken signature ("Ouel let") is seen whole, and a
+      compound that only adds to the record's spelling ("Ouellet's") is skipped. Shares `calc.osa` with the drafts' typo
+      row, which reads its line. The threshold is three settings in
       `readings.py`, and its over-hold is measured on the generator's requests.
     - **`harness/identity_check.py`**: R91 and R91b on a past run's stored readings, offline and in-sample (no model
       call), and on the generator's own requests for every split, counting only the fields a label carries.

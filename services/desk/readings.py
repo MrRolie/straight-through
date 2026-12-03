@@ -261,11 +261,13 @@ IDENTITY_READ_WRITTEN = True
 # written in the member's lines, not whose it is, so a signature misspelt "Bélange" read as the record's "Bélanger"
 # still passed when "Bélanger" stood in a forwarded letter, a spouse's name or a common word ("côté" for Côté). A stop
 # that reads no model output: any word or compound in the member's own lines (calc.member_words, email addresses cut
-# out) whose calc.name_key is within NEAR_SURNAME_EDITS letters (calc.osa, the typo row's measure) of the record's
-# surname, at least NEAR_SURNAME_MIN_LETTERS long, and not equal to it, sends the case to a person with the line "a name
-# close to the surname on record is written in the request ('X'): a person confirms (plan 8.3)". The drafts read that
-# line as the surname typo row (R37: approve, the reviewer's act; every other row and R-D4 still apply). A correcting
-# model with no near spelling in the text, and a typo of more than NEAR_SURNAME_EDITS letters, are not caught by it.
+# out), and any two neighbouring pieces of a line read joined ("Ouel let", "Ouel.let"), whose calc.near_key (name_key,
+# figures dropped) is within NEAR_SURNAME_EDITS letters (calc.osa, the typo row's measure) of the record's surname, at
+# least NEAR_SURNAME_MIN_LETTERS long, and not equal to it, sends the case to a person with the line "a name close to
+# the surname on record is written in the request ('X'): a person confirms (plan 8.3)"; a compound or pair one part of
+# which is the record's spelling ("Ouellet's") is skipped. The drafts read that line as the surname typo row (R37:
+# approve, the reviewer's act; every other row and R-D4 still apply). Not caught by it: a correcting model with no near
+# spelling in the text (docs/termination.md, R91b, lists the shapes).
 # False: R91 alone.
 NEAR_SURNAME_STOPS = True
 NEAR_SURNAME_EDITS = 2

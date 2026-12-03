@@ -1,6 +1,6 @@
 # R91 and R91b on a recorded run, re-judged: eval-heldout7-20261203T040221Z
 
-IN-SAMPLE, RE-JUDGED, no model call. The run's stored readings (split `heldout7`, 50 email cases) judged by `harness/identity_check.py`: R91, the surname and the member number the model read against the member's own lines of the text it read (`calc.name_written`, `calc.number_written`), and R91b, a word near the record's surname in those lines whatever was read (`calc.near_surnames`); calc.py sha256 400ae4552990. Each case is routed again from its recorded reasons plus the new lines. The form's cases are not judged: neither applies to them. R91b settings: within 2 letters, words of 4+ letters, 1 letter for a surname of 5 letters or fewer (0: none).
+IN-SAMPLE, RE-JUDGED, no model call. The run's stored readings (split `heldout7`, 50 email cases) judged by `harness/identity_check.py`: R91, the surname and the member number the model read against the member's own lines of the text it read (`calc.name_written`, `calc.number_written`), and R91b, a word near the record's surname in those lines whatever was read (`calc.near_surnames`); calc.py sha256 aeb60fb9d371. Each case is routed again from its recorded reasons plus the new lines. The form's cases are not judged: neither applies to them. R91b settings: within 2 letters, words of 4+ letters, 1 letter for a surname of 5 letters or fewer (0: none).
 
 | Measure | Count |
 |---|---|
