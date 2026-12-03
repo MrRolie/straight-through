@@ -868,11 +868,10 @@ def register_gate_holds(c):
     return straight.register_read(c.get("member"))[0]
 
 
-def mails_statement(c):
-    """The case's mailing carries a statement (or a recompute's confirmation, or an answer's notice), not a reviewer's
-    letter: the register is read again before it (R90; a termination only with R90 off)."""
-    if letter_mode(c):
-        return False
+def register_read_at_mailing(c):
+    """The register is read again before the case's mailing: every mailing of every kind (R90), a statement, a
+    recompute's confirmation, an answer's notice or a reviewer's letter, as a termination's always was; a termination
+    only with R90 off, its letters included, as before 2026-12-03."""
     return readings.REGISTER_ON_EVERY_CASE or (c.get("calc") or {}).get("kind") == "termination"
 
 
@@ -896,7 +895,7 @@ def register_now(c, reg):
 
 
 def register_changed(c, reg):
-    """A case's register (F11) read again just before its statement is mailed (R90: every case that mails a statement;
+    """A case's register (F11) read again just before its statement or letter is mailed (R90: every mailing of every kind;
     a termination only with R90 off) (`reg`: the robot's status and
     body, as n8n passes them): None when the read is whole, is of the case's own member, and is the same as the one
     the case was decided on; otherwise the reviewer's reason. A register not read again, read in part, or read for
@@ -1550,11 +1549,11 @@ class H(BaseHTTPRequestHandler):
             return self.close(cid, b)
         early = None
         if step == "mailing":
-            # a case whose register changed before its statement is mailed is judged again (R90: every case that
-            # mails a statement): outside the lock, as "assess"
+            # a case whose register changed before its mailing is judged again (R90: every case that mails):
+            # outside the lock, as "assess"
             pre = get(cid)
             if pre and pre["state"] in expected(pre, step) and not pre["failed"] and \
-                    mails_statement(pre) and register_changed(pre, b.get("register")):
+                    register_read_at_mailing(pre) and register_changed(pre, b.get("register")):
                 early = (staleness(pre), judged_again(pre, b.get("register")))
         if step == "assess":
             # The rule check runs the separate calculator in a process of its own (up to its timeout): outside the
@@ -1666,7 +1665,7 @@ class H(BaseHTTPRequestHandler):
                     # read in full and empty on every kind), whatever route was recorded
                     return self.out(409, {"error": "state", "detail": "a case without its confirmations is mailed "
                                           "only after approval"})
-                if mails_statement(c):
+                if register_read_at_mailing(c):
                     why = register_changed(c, b.get("register"))
                     if why:
                         # nothing is mailed: back to the reviewer, judged again on the register as read now (new
@@ -1674,7 +1673,7 @@ class H(BaseHTTPRequestHandler):
                         # error path hands the case to the reviewer's queue
                         member, route, reasons, k = early[1] if early and early[0] == staleness(c) else \
                             judged_again(c, b.get("register"))
-                        k = dict(k, entered_as=c.get("legacy_no") or c["calc"].get("entered_as"),
+                        k = dict(k, entered_as=c.get("legacy_no") or (c.get("calc") or {}).get("entered_as"),
                                  sent_back_by=c.get("execution_id"))
                         con = update(cid, state="assessed", route=route, calc=k, member=member, lease_exec=None,
                                      reasons=reasons + [why])

@@ -251,6 +251,28 @@ class Backstop(unittest.TestCase):
         with mock.patch.object(self.desk.H, "mail", lambda h, c: {"case_id": c["id"]}, create=True):
             self.assertEqual(self.post(f"/cases/{cid}/mailing", whole)[0], 200)
 
+    def test_a_letter_is_held_by_a_changed_register(self):
+        """Every mailing reads the register again (R90), a reviewer's letter included, as a termination's letter always
+        was: a record since the decision sends it back to the reviewer, judged again; the same read mails it. With R90
+        off, a retirement's letter is mailed with no read, and a termination's is still read (as before 2026-12-03)."""
+        letter = {"decision": "letter", "resolution": "ask", "letter": {"subject": "s", "text": "t"}}
+        whole = lambda records: {"register": {"status": 200, "body": {  # noqa: E731
+            "member_no": TAKE, "records": records, "records_note": None}}}
+        with mock.patch.object(self.desk.H, "mail", lambda h, c: {"case_id": c["id"]}, create=True):
+            cid = self.add("letter", [], route="review", decision=letter)
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", whole([]))[0], 200)
+            cid = self.add("letter", [], route="review", decision=letter)
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", whole(PA))[0], 409)
+            c = self.desk.get(cid)
+            self.assertEqual((c["state"], c["route"], c["next_step"]), ("assessed", "review", "queue"))
+            self.assertIn("records an early benefit on 2025-05-10", " ".join(c["reasons"]))
+            with mock.patch.object(readings, "REGISTER_ON_EVERY_CASE", False):
+                cid = self.add("letter", [], route="review", decision=letter)
+                self.assertEqual(self.post(f"/cases/{cid}/mailing", {})[0], 200)
+                cid = self.add("letter", [], route="review", decision=letter)
+                self.desk.update(cid, calc={"kind": "termination"}).commit()
+                self.assertEqual(self.post(f"/cases/{cid}/mailing", {})[0], 409)
+
     def test_the_reconciliation_lists_a_retirement_routed_clean_with_a_record(self):
         good = self.add("sent", [])
         ok, rep = self.desk.reconcile_straight_through()

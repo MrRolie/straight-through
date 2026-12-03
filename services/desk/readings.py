@@ -234,7 +234,8 @@ RECORDS_ON_EVERY_TERMINATION = True
 # for a termination is r. 6 s. 58(5)(b) and (g), as before; for a retirement the fail-safe needs no reading of the
 # record's effect (a partition or a seizure reduces the pension, an early benefit is set off: a specialist computes
 # that), only that the desk does not compute what it cannot read. The register read again just before mailing
-# (desk.register_changed) applies to every case that mails a statement, not to a reviewer's letter. Found on a filmed
+# (desk.register_changed) applies to every mailing of every kind, a reviewer's letter included, as it did to a
+# termination's. Found on a filmed
 # retirement (2026-12-03): a surname typo drafted "approve" and mailed with an early benefit on the register that no
 # one read. False: only a termination reads the register, as from 2026-12-02 to 2026-12-03.
 REGISTER_ON_EVERY_CASE = True
