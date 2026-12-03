@@ -306,8 +306,8 @@ against the separate calculator and its s. 66 answer was "no" (the straight-thro
 none without the gate). Each reached "sent" only through the mailing step, which for a termination requires the
 register read again in full and unchanged (`desk.register_changed`); no case was sent back at mailing. Its 6 clean
 cases held went to the reviewer on the model's reading: 5 on a note it wrote (R86, 2 of them past the cutoff), 1 on a
-date of birth it read that the request does not write as such. That reading varies from run to run, which is also why
-7 of 9 past the cutoff went out here where 194333Z sent 6. 47 model calls, 0.003325 USD.
+date of birth it read that the request does not write as such. That reading varies from run to run: both runs held
+clean cases past the cutoff only on a model note (R86), 3 in 194333Z and 2 here, so 7 of 9 went out here and 6 there. 47 model calls, 0.003325 USD.
 
 The held run again (204215Z) differs from the re-judge only where the model wrote a note this time (R86) and not
 before. It also exercised the register's second read: each of the 10 statements was mailed
@@ -317,7 +317,7 @@ step, on an n8n expression closed early: fixed, and `tests/test_workflows.py` no
 failure drill then held on every step, the reviewer's approval of a case past the cutoff passing through the second
 read to the mail ([drill-20261202T204352Z](docs/measurements/drill-20261202T204352Z.md)).
 
-The run, as made:
+The first run (194333Z, the desk of d0adf0f), as made:
 
 | Result | Count |
 |---|---|
