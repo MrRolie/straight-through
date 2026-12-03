@@ -83,7 +83,13 @@ short videos, six stills and the two statements as mailed.
 9. **`services/legacy/legacy.py`** and **`services/bot/bot.py`**: the simulated old system (ENCLUME, an invented
    name), which has screens and no API, and the robot that reads and writes through those screens. The robot
    searches by the case's reference before entering a case, so a rerun finds the dossier it already entered, and
-   refuses a dossier under that reference whose member, amount, type or date differ.
+   refuses a dossier under that reference whose member, amount, type or date differ. A "system busy" screen
+   (SYS-503) on a screen it only reads (a GET) is loaded again after a back-off of 0.5, 1 and 2 s, up to four loads
+   (`goto`); then the whole read or entry is started again, up to four times (`retrying`), before the robot answers
+   "old system busy after 4 tries", an outage. A busy answer to the entry's confirm (a POST) is never sent again in
+   place: the entry starts again from its search by reference. Shaped so because restarting the whole read on any
+   busy screen gave up on 55 of 20,000 lookups at the shipped 5% busy rate, and 0 of 20,000 now
+   (`harness/robot_busy.py`, `docs/measurements/robot-busy-20261203.md`); `tests/test_records.py` `TheOldSystemBusy`.
 10. **`verify/`**: the separate calculator that gives the expected amounts and its own legal checks. Separate agent
     sessions of the same model family wrote it from the same specification, without reading the desk's code. It
     shares no code with the desk, and refuses a CIA workbook whose sha256 differs from `rules/sources.json`.
