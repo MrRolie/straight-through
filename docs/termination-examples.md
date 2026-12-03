@@ -1,19 +1,20 @@
 # Termination: worked examples
 
-Approved by the author on 2026-11-26 (the author's choices): R2, deferred members keep the section 5 reduction (plan 9.3);
-R3, the transfer cutoff is the normal retirement date minus 10 years; R10, the stated termination date is the last
-day of active membership, and a stated date the plan's record does not confirm goes to review; R1 and R4 to R9
-and the four worked examples accepted as drafted. Four figures were then corrected by one cent each when the rounding
+The project's examples; the author chose among the project's proposed options on 2026-11-26: R2, deferred members
+keep the section 5 reduction (plan 9.3); R3, the transfer cutoff is the normal retirement date minus 10 years; R10,
+the stated termination date is the last day of active membership, and a stated date the plan's record does not
+confirm goes to review; for R1 and R4 to R9 and the four worked examples, the option to keep them as drafted. No
+person checked their figures. Four figures were then corrected by one cent each when the rounding
 rule below was fixed (2026-11-26): see `docs/termination.md`, Rounding. Section 11 and its four examples (at the end)
-were accepted as drafted on 2026-11-26; the author's rulings of the same day on plan 9.3 (R17, a pension starts after
+were kept as drafted by the author's choice of 2026-11-26; the author's choices of the same day on plan 9.3 (R17, a pension starts after
 the day the request is received) and plan 2.4 (R18, only salary paid while a member counts) then moved the figures
 of one of them, VB100480, and the start dates of none of the others (the weights by months of membership, and the
-average YMPE on the same weights, are the project's drafting of R18, accepted as drafted and approved by the author on 2026-11-27:
+average YMPE on the same weights, are the project's drafting of R18, kept as drafted by the author's choice of 2026-11-27:
 `docs/termination.md`, Status). The four transfer examples below do not move:
 their members have three full years of membership, and their values, the dates searched and the best date are
 computed at the termination date (R11), which no received day enters.
 
-FICTIONAL plan and members. Not actuarial advice. Computed by `tools/termination_examples.py` from `docs/termination.md`, separately from the spike's desk code (branch `spike/termination`, never merged); the same session wrote both from the same page, so agreement between them shows the code follows the page, not that the page is right. The page's readings R1 to R10 were then approved (above). Figures are shown rounded; each product is computed from the unrounded figures.
+FICTIONAL plan and members. Not actuarial advice. Computed by `tools/termination_examples.py` from `docs/termination.md`, separately from the spike's desk code (branch `spike/termination`, never merged); the same session wrote both from the same page, so agreement between them shows the code follows the page, not that the page is right. The author then chose to keep the page's readings R1 to R10 as drafted (above). Figures are shown rounded; each product is computed from the unrounded figures.
 
 Command: `python3 tools/termination_examples.py --members <generated members> --cpm <CIA workbook> --case VB100003:2026-11-01 --case VB100018:2026-10-15 --case VB100020:2026-09-30 --case VB100129:2026-08-21 --out docs/termination-examples.md`
 
@@ -203,13 +204,13 @@ Record: sex M, born 1976-12-01, joined 2005-04-01, no spouse on record.
 
 ## Section 11: past the transfer cutoff
 
-FICTIONAL plan and members. Not actuarial advice. Every figure below is the separate calculator's (`verify/termination.py`, `expected_termination`, on the generated member's record and the request shown), laid out by `tools/termination_examples.py` as the r. 6 s. 58(5) statement of `docs/termination.md` section 11 must show it. The author accepted section 11, Readings R11 to R15 and the four drafted examples on 2026-11-26 and ruled plan 9.3 (R17: a pension starts after the day the request is received) and plan 2.4 (R18: only salary paid while a member counts) the same day; the figures below were then computed again under those rulings. The monthly amount is the calculator's exact annual amount divided by 12, rounded half up once.
+FICTIONAL plan and members. Not actuarial advice. Every figure below is the separate calculator's (`verify/termination.py`, `expected_termination`, on the generated member's record and the request shown), laid out by `tools/termination_examples.py` as the r. 6 s. 58(5) statement of `docs/termination.md` section 11 must show it. The author chose to keep section 11, Readings R11 to R15 and the four drafted examples as drafted on 2026-11-26 and chose plan 9.3 (R17: a pension starts after the day the request is received) and plan 2.4 (R18: only salary paid while a member counts) from the project's options the same day; the figures below were then computed again under those choices. The monthly amount is the calculator's exact annual amount divided by 12, rounded half up once.
 
 Command: `python3 tools/termination_examples.py --members <generated members> --cpm <CIA workbook> --immediate VB100480:2026-08-13:2026-11-26 --immediate VB100139:2026-11-02:2026-11-25 --immediate VB100477:2026-11-16:2026-11-20 --immediate VB100074:2026-11-13:2026-11-20 --out docs/termination-examples.md --section11`
 
-**Superseded in two rows (2026-12-02).** The author's rulings of 2026-12-02 changed two rows these examples show
+**Superseded in two rows (2026-12-02).** The author's choices of 2026-12-02 changed two rows these examples show
 as read before them: the 58(2) refund row (the value is now computed and the Act s. 66 test run past the cutoff;
-the statement prints the threshold and the answer: `docs/termination.md` section 11, R14 as ruled, R89) and the
+the statement prints the threshold and the answer: `docs/termination.md` section 11, R14 as chosen, R89) and the
 58(5)(b) and (g) rows (now read from the old system's register, section 11.1). The other figures are unchanged. The
 examples were not regenerated: `tools/termination_examples.py` still lays out the rows as before.
 

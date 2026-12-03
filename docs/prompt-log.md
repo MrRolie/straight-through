@@ -41,15 +41,15 @@ split; the `heldout` split is never used to change it.
   (`tests/test_calc.py`). The prompt was not changed. `heldout3` is spent.
 - 2026-11-25, `eval-heldout4-20261125T213843Z` (seed 505, generated after that change, never used before, 51
   emails and 9 forms, on a stack reset from empty): the run the README cites.
-- 2026-11-25, the author's rulings (not a split's results): plan 5.3 counts complete months, and the
+- 2026-11-25, the author's choices from the project's proposed options (not a split's results): plan 5.3 counts complete months, and the
   s. 8503 and s. 72 checks of `docs/legal-checks.md` are built. Recomputing the 32 compared amounts of
   `eval-heldout4-20261125T213843Z` with the changed desk, offline from the label's member and start date: the 10
   amounts that differed by one month of reduction now match; 0 differ. The harness no longer has an "open
   question" category.
-- 2026-11-25, `eval-heldout5-20261125T215536Z` (seed 606, 52 emails and 8 forms): the desk with both rulings;
+- 2026-11-25, `eval-heldout5-20261125T215536Z` (seed 606, 52 emails and 8 forms): the desk with both choices;
   the separate calculator did not yet give legal checks, so none were compared. The calculator then gained them
   with the project's bounding reading of the value of the normal pension (both lives reach the normal retirement
-  date; first recorded as the author's ruling, which it was not). Aligning the desk to that reading, and comparing the two on the members of `heldout5` and earlier splits
+  date; first recorded as the author's choice, which it was not). Aligning the desk to that reading, and comparing the two on the members of `heldout5` and earlier splits
   offline, found a rounding fault in that unmeasured change (an unreduced pension failed s. 8503 by a fraction
   of a cent); it was fixed before any run (`tests/test_statutes.py`). `heldout5` is spent by that comparison.
 - 2026-11-25, `eval-heldout6-20261125T220228Z` (seed 707, never used before, 53 emails and 7 forms, on a stack
@@ -101,7 +101,7 @@ split; the `heldout` split is never used to change it.
   only, and it was not scored.
 - 2026-11-26, version 1.3, not from a split's results: a 29 February birthday now falls on 28 February in a common
   year in both the retirement and the termination paths, with a month complete on its last day when its start day
-  does not exist (R16), the reading the author approved for the separate calculator on 2026-11-25. The labelled
+  does not exist (R16), the separate calculator's reading, kept as drafted by the author's choice of 2026-11-25. The labelled
   sets hold no such birthday, so no run changes.
 - 2026-11-26, version 1.3: main's separate calculator, now exact (half up once, with `deferred_annual_cents` and
   `annual_cents`), merged in; the harness compares against those cents fields. No run and no model call.
@@ -109,9 +109,9 @@ split; the `heldout` split is never used to change it.
   58(5) statement flags an earliest start already past at receipt (R17, pending); plan 4.1 computed once, exactly,
   for both paths, so the retirement annual rounds half up exactly; section 11 worked examples drafted from the
   separate calculator; the restored as-run report marks itself restored.
-- 2026-11-27 (UTC), after the author's rulings of 2026-11-26 (plan 9.3, R17; plan 2.4, R18), no prompt change:
+- 2026-11-27 (UTC), after the author's choices of 2026-11-26 (plan 9.3, R17; plan 2.4, R18), no prompt change:
   `eval-term_heldout2-20261127T022332Z` and `eval-heldout7-20261127T022435Z`, reruns after a rules change on a
-  stack started from empty, so that no stored case predates the rulings. Not new held-out measurements: both
+  stack started from empty, so that no stored case predates the choices. Not new held-out measurements: both
   splits had been run before. Of heldout7's three "end of the month" messages, two got an invented last day of
   2026-11-30; the date grounding check flagged both.
 - 2026-11-27 (UTC), no prompt change: `eval-term_heldout2-20261127T190408Z`, `eval-heldout7-20261127T190508Z` and
@@ -208,7 +208,7 @@ split; the `heldout` split is never used to change it.
 
 - 2026-12-02 (version 2.5), a desk change, not a prompt change: on a termination, a reading whose whole text only
   asks for the statement ("Please send me my termination statement.") is not a member's question (R81 as amended,
-  UNREVIEWED; `calc.statement_ask`, fixed forms, whole text only; a "?" in what the member wrote still stops the case).
+  the project's reading; `calc.statement_ask`, fixed forms, whole text only; a "?" in what the member wrote still stops the case).
   The model read that request as a question on many terminations, which alone held back clean ones from plan 9.12's
   gate. Tuned on spent splits only (term_tune, term_heldout, term_heldout2, heldout7):
   - offline, on the 2026-12-02 runs' recorded reasons (no model call): 38 of 39 such readings cleared (the one kept,
@@ -325,3 +325,11 @@ were tuned on the same runs, and each run is in `docs/measurements/`.
   `{answerable, sections}`. The prompt's version is a hash of the prompt and schema (`ANSWER_PROMPT_VERSION`), kept
   on every draft. This version was judged offline on the stored draws of the tune and held-out runs (each draw's cited
   sections taken as its choice), which is in-sample; no model call was made with it in a measured run.
+- **2026-12-03 (version 2.8), a desk change, not a prompt change.** R88 and R89 adopted as the project's reading
+  (`PAST_CUTOFF_STRAIGHT_THROUGH_R88` on): a termination past the transfer cutoff goes out with no reviewer when the
+  register is read in full and empty, the s. 66 test says no, and nothing else stops it, as `term_heldout4` was run
+  (0 of 35 needing a person sent; 20 of 25 clean sent). The drafts gain R-D4 (a record on the register: refer to the
+  specialist). No run: the tune run `drafts-draft_tune-20261202T233225Z` was judged again offline, each case assessed
+  again by the desk as it stands, in-sample
+  ([rejudge-reassess-drafts-draft_tune-20261202T233225Z](measurements/rejudge-reassess-drafts-draft_tune-20261202T233225Z.txt)):
+  50 of 52 resolutions right against 49 as run. No model call.

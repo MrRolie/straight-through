@@ -160,7 +160,7 @@ TERM_FIELDS = COMMON_FIELDS + [
     ("cash_above_limit_high", "s8517_cash_excess_high", "cents"), ("refund_threshold", "s66_threshold", "cents"),
     ("refund", "s66_right", "refund")]
 # Past the cutoff (README T15, T16): the deferred pension, U, the NRD and every start option; since the author's
-# ruling of 2026-12-02 also the value at both ends, its rates month and the s. 66 threshold and answer.
+# choice of 2026-12-02 from the project's proposed options also the value at both ends, its rates month and the s. 66 threshold and answer.
 PAST_FIELDS = COMMON_FIELDS + [("rates_month", "rates_month", "exact"), ("low", "low", "cents"),
                                ("high", "high", "cents"), ("refund_threshold", "s66_threshold", "cents"),
                                ("refund", "s66_right", "refund")]
@@ -401,7 +401,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
                         ("term_form" if kind.endswith("_form") else "term_confirmed")
                 row["truth_route"], row["truth_why"] = labels.term_route(kind, members[r["member_no"]], r["request"],
                                                                          rule=labels.CURRENT_RULE)
-                row["truth_from"] = ("plan 9.12 as amended with the author's rulings of 2026-12-02, at scoring, from "
+                row["truth_from"] = ("plan 9.12 as amended with the author's choices of 2026-12-02 from the project's proposed options, at scoring, from "
                                      "the label's truth fields (--truth-now)")
             else:                                    # an older split, labelled "review" by plan 9.12 before 2026-12-02:
                 import generate as labels           # scored by the amended rule from its truth fields (tune)

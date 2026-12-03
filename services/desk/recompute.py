@@ -1,5 +1,5 @@
-"""The year-end recompute of an estimated retirement pension: plan 2.4 (R30) and readings R31 to R36 (approved by the
-author on 2026-12-01, in readings.py), specified in docs/worked-examples.md, "Year-end recompute".
+"""The year-end recompute of an estimated retirement pension: plan 2.4 (R30) and readings R31 to R36 (the project's, chosen by
+the author from its proposals on 2026-12-01, in readings.py), specified in docs/worked-examples.md, "Year-end recompute".
 
 A retirement statement mailed while a final-average-earnings year was not yet final in the old system carries
 `estimated_years` (calc.estimated_years, R36): that year counted at the annual base salary on record. Once the year closes (R31), the desk opens a case of its own for the

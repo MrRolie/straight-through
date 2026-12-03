@@ -107,7 +107,7 @@ def pairs(k, o):
             # no start date to offer on either side (a request received on or after the NRD: a postponed pension,
             # plan 7.1): no statement is drafted, so there is no value, form or s. 66 answer to compare
             return out
-        # The value and the s. 66 test past the cutoff (the author's ruling of 2026-12-02): the statement prints the
+        # The value and the s. 66 test past the cutoff (the author's choice of 2026-12-02 from the project's proposed options): the statement prints the
         # threshold and the answer, not the value (R89), but the answer rests on the value, so both ends are compared.
         out += valued(k, o) + [("refund_threshold", k.get("refund_threshold"), s66.get("threshold"), cents),
                                ("refund", k.get("refund"), REFUND.get(s66.get("right"), s66.get("right")), same)]

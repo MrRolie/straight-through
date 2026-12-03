@@ -74,7 +74,7 @@ def init():
             con.execute("INSERT INTO paie_fichier VALUES (?,?,?,?,?,?)",
                         (no, int(p["year"]), r["base_paid"], r["bonus"], ddmmyyyy(p["last_pay"]), r["why"]))
     # The years before the payroll file's year were closed before this record begins: each member's earnings for them
-    # are final (F10, plan 2.4 as ruled on R36), with no bonus and no last-pay date on record (FICTIONAL).
+    # are final (F10, plan 2.4 as chosen on R36), with no bonus and no last-pay date on record (FICTIONAL).
     if con.execute("SELECT COUNT(*) FROM cloture WHERE dcloture IS NULL").fetchone()[0] == 0:
         first_open = con.execute("SELECT MIN(annee) FROM paie_fichier").fetchone()[0]
         if first_open:

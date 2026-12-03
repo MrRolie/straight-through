@@ -9,7 +9,7 @@ IN-SAMPLE by construction: it is used after the code changed on what that run sh
 With `--reassess`, each case is first assessed again by the desk as it stands (desk.assess_case, from what the run
 stored: the model's reading, the robot's record and register, the day received), so a changed rule check or setting is
 seen too; give it a COPY of the database. Another case of the same member kept in that database (a later pass) counts
-as one the desk has seen (R82), so a case can differ from the run for that reason alone: such a line says so.
+as one the desk has seen (R82), so a case can differ from the run for that reason alone: its line names that case.
 
 Usage: python -I harness/drafts_rejudge.py DESK_SQLITE MEASUREMENT_JSON OUT_TXT [--reassess]
 """
@@ -94,7 +94,7 @@ def main(db_path, meas_path, out_path, mode=None):
            f"({drafts.VERSION}); no model call."
            + (" Each case assessed again by the desk as it stands (--reassess)." if mode == "--reassess" else ""),
            f"resolutions: {dict(sorted(res.items()))}",
-           f"questions (labels UNREVIEWED): {dict(sorted(qs.items()))}", ""] + lines
+           f"questions (labels the project's): {dict(sorted(qs.items()))}", ""] + lines
     open(out_path, "w", encoding="utf-8").write("\n".join(out) + "\n")
     print("\n".join(out[:3]))
 

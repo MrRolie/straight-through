@@ -87,13 +87,15 @@ The gates are checked in the order of this table; the first that applies returns
 
 ## Ambiguities and the readings chosen
 
-Readings 1 to 11 below were the oracle's own; the author approved them on 2026-11-25 ("the rest as drafted",
-which covers reading 1, the 29 February birthday), after ruling reading 3 (complete months) the same day.
-Readings 12 to 27 (legal checks) and 28 and 29 (R17, R18) were approved by the author on 2026-11-27 ("accept as
-drafted"), except reading 23, which stays the project's bounding reading. The termination readings T1 to T15 are
-all approved by the author (marked one by one in that section); T15 as revised and T16 follow the author's ruling
-of 2026-12-02, and T16's basis (the spec's R88) is the project's drafting, UNREVIEWED. Reading 23 is the only other
-one not approved by the author; a disagreement with the automation on it is a reading difference to be ruled on, not a bug on either
+Every reading below is the project's; no person reviewed them line by line. Readings 1 to 11 were the oracle's own;
+the author chose the option to keep them as drafted on 2026-11-25 ("the rest as drafted", which covers reading 1, the
+29 February birthday), after choosing reading 3 (complete months) from the project's options the same day. Readings
+12 to 27 (legal checks) and 28 and 29 (R17, R18) were kept as drafted by the author's choice of 2026-11-27 ("accept
+as drafted"), except reading 23, which stays the project's bounding reading. The termination readings T1 to T15
+restate the specification or were kept as drafted by the author's choices (marked one by one in that section); T15
+as revised and T16 follow the author's choice of 2026-12-02 from the project's proposed options, and T16's basis (the
+spec's R88) is the project's reading, adopted on 2026-12-03. Reading 23 is the only other one outside the author's
+choices; a disagreement with the automation on it is a reading difference to be settled, not a bug on either
 side.
 
 1. **Month arithmetic at month ends (29 February births, joins on the 29th to 31st).** The plan counts
@@ -106,7 +108,8 @@ side.
 2. **"First day of the month following the member's 65th birthday" for a birthday on the 1st.** Read
    literally: born 1 March, the normal retirement date is 1 April, not 1 March.
 3. **The date 85 points is reached falling mid-month.** Points change on the birth and joining anniversary
-   days, which may be mid-month. Reading (ruled by the author on 2026-11-25: complete months): the "date the
+   days, which may be mid-month. Reading (the author's choice of 2026-11-25 from the project's options: complete
+   months): the "date the
    member would reach 85 points" is that exact calendar day, and 5.3 counts complete months from the
    retirement date to it. Example: points 1019 on 1 March, 1020
    on 15 March: 0 complete months, no reduction. The other reading (the first 1st of a month on which points
@@ -159,8 +162,8 @@ in this repository.
 
 ### Readings taken for the legal checks
 
-Approved by the author on 2026-11-27 (accepted as drafted), except reading 23, which stays the project's
-bounding reading. None of these has been checked by an actuary; the ones marked *unverified* rest on no text
+Kept as drafted by the author's choice of 2026-11-27 from the project's proposals, except reading 23, which stays the
+project's bounding reading. None of these has been checked by an actuary; the ones marked *unverified* rest on no text
 at all.
 
 12. **Y of s. 8503 counts complete months** from the start date to the earliest of A, B and C (the
@@ -195,7 +198,7 @@ at all.
 22. **Values compared.** Early: the annual pension as calculated (after cap and reduction, unrounded) / 12,
     monthly in advance from the start date. Normal: the capped section-4 pension, unreduced, / 12, monthly in
     advance from the normal retirement date.
-23. **Survival to the normal retirement date: the bounding reading** (the project's reading, not a ruling of the author's). The normal pension's
+23. **Survival to the normal retirement date: the bounding reading** (the project's reading, outside the author's choices). The normal pension's
     value takes the member, and the spouse, to survive to the normal retirement date with certainty: before
     that date the only discount is interest; mortality applies from that date on. This value is at least as
     large as under any reading that values a pre-retirement death benefit, so the early pension passing
@@ -236,7 +239,8 @@ calculator's own exact values, by the session that built the desk's side (so les
 U and E, which the statement prints). `disclosures` holds the SOP 3550.02 line (T12). Consequence for the labelled
 sets: a termination now goes out only when the desk and this calculator agree on the desk's inputs, so the harness's
 comparison of the two (on the label's member and request) tests the inputs and the routing more than the arithmetic,
-whose outside anchors remain the four approved examples and `tools/termination_examples.py`.
+whose other anchors remain the four worked examples and `tools/termination_examples.py` (the project's own tool, from
+the specification; no person checked their figures).
 
 **Computable window:** termination dates from 2026-06-01 to 2026-11-30. The rates month (the month before) must be
 published (2026-05 to 2026-10 are held), the three FAE years need a YMPE and the termination year a defined benefit
@@ -254,11 +258,11 @@ offered, the later of U and E (`unreduced_offered`). The reasons it does not che
 
 ### Readings taken for termination
 
-All of `docs/termination.md` is approved by the author: R1 to R16 and most of the text on 2026-11-26, and on
-2026-11-27 the rest, with the R17 and R18 drafting. A reading that restates the spec is marked **approved** with
-the section and line it restates (line numbers as of main 3e1d0dc) or its R number; where only part of it does,
-only that part is marked. The parts that went beyond the spec text were accepted as drafted by the author on
-2026-11-27:
+All of `docs/termination.md` is the project's; the author chose among its proposed options: R1 to R16 and most of
+the text on 2026-11-26, and on 2026-11-27 the rest, with the R17 and R18 drafting. A reading that restates the spec is
+marked **from the spec** with the section and line it restates (line numbers as of main 3e1d0dc) or its R number;
+where only part of it does, only that part is marked. The parts that went beyond the spec text were kept as drafted
+by the author's choice of 2026-11-27 from the project's proposals:
 - T4: the larger form is chosen separately at each commencement date and each spread corner.
 - T5: on a tie for the largest value, the earliest date is reported as `max_at` (the value is the same).
 - T7: the fraction of the year of age is counted in days (days since the last birthday / days to the next).
@@ -268,40 +272,40 @@ only that part is marked. The parts that went beyond the spec text were accepted
 - T13: an inner spread corner outside the two ends adds a review reason.
 - T14: a missing earnings record for a year with months of membership stops the calculation with a review reason
   (it is not read as zero).
-Pending: T16's basis (the spec's R88), drafted 2026-12-02.
+T16's basis (the spec's R88), drafted 2026-12-02: the project's reading, adopted on 2026-12-03.
 
 T1. **Credited service** = complete months from the date of joining to the termination date itself (plan 9.1, "as
     if it were a retirement date", and spec section 2, "to the termination date"), the termination date being the
     member's last day (R10). The alternative, counting through the end of that last day (to the next day), adds a
     month whenever the next day is the joining day of the month (for example joined on the 1st, last day the 30th
-    of June). *Approved: the stated date is the last day (R10, 2026-11-26; section 1, line 32), and S counts
+    of June). *From the spec: the stated date is the last day (R10, 2026-11-26; section 1, line 32), and S counts
     complete months "from the date of joining to the termination date" (section 2, line 47).*
-T2. **Valuation date, FAE years, age for s. 8517** are all taken at the termination date. *Approved: section 1,
+T2. **Valuation date, FAE years, age for s. 8517** are all taken at the termination date. *From the spec: section 1,
     line 36 (valuation date); section 2, line 48 (the three years before the termination year); section 8,
     line 155 (the age at the valuation date).*
 T3. *(For the value only since R17, 2026-11-26; the statement's start options follow R17, below.)*
     **Commencement candidates** start at the first of a month on or after the 55th birthday AND after the
-    termination date (a member active on that date cannot have started a pension), and run to the NRD. *Approved
-    (the spec's R11, accepted as drafted with R12 to R15 on 2026-11-26).*
+    termination date (a member active on that date cannot have started a pension), and run to the NRD. *From the spec
+    (the spec's R11, kept as drafted with R12 to R15 by the author's choice of 2026-11-26).*
 T4. **Form with a spouse**: the larger of the 60% joint and survivor and the guaranteed form, chosen separately at
     each commencement date and each spread corner (SOP 3520.10). Without a spouse: the guaranteed form.
-    *Approved: the larger of the two forms (section 5.5, lines 113 to 116; R12, 2026-11-26). Choosing it at each
-    date and each corner: approved by the author on 2026-11-27.*
+    *From the spec: the larger of the two forms (section 5.5, lines 113 to 116; R12, 2026-11-26). Choosing it at each
+    date and each corner: kept as drafted, the author's choice of 2026-11-27 from the project's proposals.*
 T5. **SOP 3530.06** fires when any date before NRD has a value strictly above N = V(NRD). The maximum is over all
-    candidates; on a tie the earliest date. U is the first candidate whose reduction is zero. *Approved: "V(C) >
+    candidates; on a tie the earliest date. U is the first candidate whose reduction is zero. *From the spec: "V(C) >
     N" and "0.5 x max_C V(C) + 0.5 x V(U)" over every candidate at each corner (section 5.7, lines 120 to 123);
-    U (section 3, line 65). The earliest date on a tie: approved by the author on
-    2026-11-27.*
+    U (section 3, line 65). The earliest date on a tie: kept as drafted by the author's
+    choice of 2026-11-27.*
 T6. **Lives at C**: the member and the spouse are alive at C with certainty (interest only before C, spec 5.3).
     Survival from C is the month-by-month product from C (computed once from the first candidate and taken as a
-    ratio, which is the same product). *Approved (R1, 2026-11-26).*
+    ratio, which is the same product). *From the spec (R1, 2026-11-26).*
 T7. **s. 8517 age with its fraction** = completed years + days since the last birthday / days in that year of age
     (as reading 13). A = P (capped). The factor interpolates only where the next age's factor is higher.
-    *Approved: A = P (R5); interpolation "by the age in years with its fraction" where the next factor is
-    higher, and from 49 to 50 (R6; section 8, lines 150 to 154). The fraction counted in days: approved by the author on
-    2026-11-27.*
+    *From the spec: A = P (R5); interpolation "by the age in years with its fraction" where the next factor is
+    higher, and from 49 to 50 (R6; section 8, lines 150 to 154). The fraction counted in days: kept as drafted by the author's
+    choice of 2026-11-27.*
 T8. **Cash excess** is measured on the full value at each end (not on the s. 143 first payment), against the
-    prescribed amount rounded to cents. *Approved: "the cash excess over the s. 8517 limit is the rounded value
+    prescribed amount rounded to cents. *From the spec: "the cash excess over the s. 8517 limit is the rounded value
     minus the rounded limit" (Rounding, lines 301 to 302; section 8, line 158).*
 T9. **Rounding** (adopted as the specification, docs/termination.md "Rounding", 2026-11-26). The pension, the
     options, the s. 8517 factor and limit, the s. 66 threshold and s. 143 are exact (fractions) and rounded half
@@ -309,31 +313,31 @@ T9. **Rounding** (adopted as the specification, docs/termination.md "Rounding", 
     point and rounded half up to cents from their decimal text; the s. 66 test, the s. 8517
     excess and s. 143 use the rounded ends. s. 143: first payment = value x min(1, degree) rounded half-up to
     cents; balance = value - first payment, so the two add up to the value shown. The alternative, rounding each
-    piece from the unrounded value, can differ by a cent and need not add up. *Approved: Rounding, lines 299 to
-    304, the exact arithmetic approved on 2026-11-27.*
+    piece from the unrounded value, can differ by a cent and need not add up. *From the spec: Rounding, lines 299 to
+    304, the exact arithmetic kept as drafted by the author's choice of 2026-11-27.*
 T10. **s. 66 threshold** = 20% of the termination year's YMPE (R8); "under" is strict. *The YMPE as the
-    Maximum Pensionable Earnings: approved (R8, 2026-11-26); strictness: approved, "under 20%" and "at or above
+    Maximum Pensionable Earnings: from the spec (R8, 2026-11-26); strictness: from the spec, "under 20%" and "at or above
     at the low end -> it does not" (section 9, lines 163 to 166).*
 T11. **Member sex absent**: the value is not computed and the case says why (no fallback to both tables: there is
-    no pass to bound). *Approved by the author on 2026-11-27 (the spec's "the member's own sex",
+    no pass to bound). *Kept as drafted by the author's choice of 2026-11-27 from the project's proposals (the spec's "the member's own sex",
     section 5.4, line 111, says nothing about a record without one).*
 T12. **The request** (contract set 2026-11-26): `received` is taken as the day the committee learned of the
     termination, so the s. 113 statement is due 60 days after it. The R10 reason (confirm the date with the
     employer) is added only when `record_last_day` is null or differs from the stated date. Until 2026-12-02 every
-    case also carried the plan 9.12 reason; plan 9.12 as amended that day (the author's card) refers no case by
+    case also carried the plan 9.12 reason; plan 9.12 as amended that day (the author's choice from the project's proposed options) refers no case by
     itself, so the line was removed, and the SOP 3550.02 line, which every value carries, moved from
-    `review_reasons` to `disclosures` (a statement line, not a referral). *Approved: the R10 review rule (R10;
+    `review_reasons` to `disclosures` (a statement line, not a referral). *From the spec: the R10 review rule (R10;
     section 1, lines 32 to 35), and the 60 days (section 10). The request keys and their checks, and taking
-    `received` as the day the committee learned of the termination: approved by the author on 2026-11-27. The
-    removal of the 9.12 line follows the amended 9.12, whose wording waits for the author's review.*
-T13. **Inner corners** outside the two ends add a review reason; nothing is clamped. *Approved: the inner
+    `received` as the day the committee learned of the termination: kept as drafted, the author's choice of 2026-11-27 from the project's proposals. The
+    removal of the 9.12 line follows the amended 9.12, whose wording is the project's.*
+T13. **Inner corners** outside the two ends add a review reason; nothing is clamped. *From the spec: the inner
     corners are computed and checked to fall inside (section 6, line 130). The review reason when one does not:
-    approved by the author on 2026-11-27. Not implemented here: section 6's two guards (lines 134 to 136: 3530.06 applying at one end only,
+    kept as drafted by the author's choice of 2026-11-27. Not implemented here: section 6's two guards (lines 134 to 136: 3530.06 applying at one end only,
     or the high end above the zero-spread value, gives no range).*
 T14. **An FAE year without earnings** stops the calculation with a review reason. *(Since R18, 2026-11-26: only
     a year with at least one month of membership; with no month in all three years there is no FAE and no amount,
-    with a review reason; approved by the author on 2026-11-27 as part of the R18 drafting. A missing earnings
-    record for a year with months of membership: stop and review, approved by the author on 2026-11-27.)* *Approved: no month of membership, no amount, review
+    with a review reason; kept as drafted by the author's choice of 2026-11-27 as part of the R18 drafting. A missing earnings
+    record for a year with months of membership: stop and review, kept as drafted by the author's choice of 2026-11-27.)* *From the spec: no month of membership, no amount, review
     (section 2, line 52).*
 T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `in_scope` and `transfer_right` are
     false; the deferred pension (service and FAE frozen at the last day), the options (every first of a month
@@ -342,36 +346,37 @@ T15. **Past the transfer cutoff** (termination date after NRD minus 10 years): `
     the review reason "s. 66 past the cutoff: open for the author". A last day on or after the last start before
     NRD leaves no option: postponed retirement is not built (plan 7.1), a review reason. No rates are needed: the
     figures in `rules/figures.json` alone allow termination years 2026 and 2027; the labelled set uses
-    2026-06-01 to 2026-11-30. *Approved: the cutoff (R3; section 4, line 77); the start options (section 11,
+    2026-06-01 to 2026-11-30. *From the spec: the cutoff (R3; section 4, line 77); the start options (section 11,
     lines 192 to 196; R17); no value, so sections 5 to 9 do not apply (section 11, line 191); the s. 66 test
-    not computed, open for the author (R14, lines 265 to 266; section 11, line 214); none on or after NRD,
-    postponed, to the reviewer (section 11, lines 197 to 199).* **Revised 2026-12-02 (the author's ruling "s. 66:
-    compute value, run test"):** past the cutoff `value`, the corners, `rates_month` and `s66` are computed as within
+    not computed, left open (R14, lines 265 to 266; section 11, line 214); none on or after NRD,
+    postponed, to the reviewer (section 11, lines 197 to 199).* **Revised 2026-12-02 (the author's choice from the project's
+    proposed options, "s. 66: compute value, run test"):** past the cutoff `value`, the corners, `rates_month` and `s66` are computed as within
     the cutoff (T16); `s8517` and `s143` stay null (no transfer); "s. 66 past the cutoff: open for the author" is no
-    longer a review reason (the ruling settles it). "Act s. 99" is not one either, but that is not the author's: it
-    is the project's count of 2026-12-02 (the spec's R83, UNREVIEWED), a line of the statement rather than a reason.
+    longer a review reason (the choice settles it). "Act s. 99" is not one either, but that is not among the author's
+    choices: it is the project's count of 2026-12-02 (the spec's R83, the project's reading), a line of the statement
+    rather than a reason.
     With no start option (postponed), no value either: `s66.right` stays "not computed", with the postponed reason.
-T16. **The value past the cutoff** (added 2026-12-02, the author's ruling of that day; the spec's R88, drafted by the
-    project, UNREVIEWED): the same commuted value as within the cutoff (spec 5 and 6: valuation date the termination
+T16. **The value past the cutoff** (added 2026-12-02, the author's choice of that day from the project's proposed
+    options; the spec's R88, the project's reading, adopted on 2026-12-03): the same commuted value as within the cutoff (spec 5 and 6: valuation date the termination
     date, candidates every first of a month strictly after it from the 55th birthday to NRD, SOP 3530.06 at each
     corner, all four corners with the inner ones checked inside), used only for the s. 66 test (spec 9: "under" is
     strict, at both ends). Written in this calculator by the session that built the desk's side (less independent
     than T1 to T15); its outside anchor is the in-scope machinery it reuses unchanged.
 
-## R17 and R18: the author's rulings of 2026-11-26 and the project's drafting
+## R17 and R18: the author's choices of 2026-11-26 and the project's drafting
 
-**R18 (plan 2.4).** The author's decision of 2026-11-26: the author chose this option, as worded on the decision put to
+**R18 (plan 2.4).** The author's choice of 2026-11-26 from the project's proposed options: the author chose this option, as worded on the decision put to
 the author: "only salary paid while a member, averaged over the membership time in the three years". The project's
-drafting around it, approved by the author on 2026-11-27 (accepted as drafted): each of the three FAE years enters plan
+drafting around it, kept as drafted by the author's choice of 2026-11-27: each of the three FAE years enters plan
 4.1's average with weight m_y / sum(m), where m_y is the number of months of year y on or after the date of joining
 (salary taken as paid evenly over the year); the Average YMPE takes the same weights; with full membership in all three
 years this equals the plain average; if sum(m) = 0 there is no FAE and no amount, with a review reason. Both paths
 (`oracle.py`, `termination.py`); exact arithmetic, half up once. It changes the plain three-year average of reading 9's
 context and of T2 (the FAE years are still those before the termination year) and narrows T14.
 
-**R17 (plan 9.3).** The author's decision of 2026-11-26: the author chose this option, as worded on the decision put to
+**R17 (plan 9.3).** The author's choice of 2026-11-26 from the project's proposed options: the author chose this option, as worded on the decision put to
 the author: "start on the first of a month after the request is received, written into plan 9.3". The project's drafting
-around it, approved by the author on 2026-11-27 (accepted as drafted): every termination statement's start options (the
+around it, kept as drafted by the author's choice of 2026-11-27: every termination statement's start options (the
 transfer statement's early-start options and the s. 58(5) options past the cutoff) are the firsts of months strictly
 after both the termination date and the day the request was received, from the 55th birthday up to and including the
 NRD; E (`earliest_start`) is the first; no arrears; a request received on or after the NRD leaves no option (postponed
@@ -381,10 +386,10 @@ the options past the cutoff, and T3 for the statement's options.
 
 28. **A month of membership (R18 drafting)** counts when its first day is on or after the date of joining, so a member
     who joins on the 15th earns no weight for that month. Every generated member joins on the 1st, where this is
-    exact. *Approved by the author on 2026-11-27.*
+    exact. *Kept as drafted by the author's choice of 2026-11-27 from the project's proposals.*
 29. **U and E (R17 drafting).** U stays the first of the value's candidates (R11) with no reduction, so it can fall before
-    E when the request arrives late; the options list shows each start's own reduction. *Approved by the author
-    on 2026-11-27.*
+    E when the request arrives late; the options list shows each start's own reduction. *Kept as drafted by the
+    author's choice of 2026-11-27 from the project's proposals.*
 
 ## Election (`election.py`): the windows of the member's answer
 
@@ -398,18 +403,19 @@ retirement date and the transfer cutoff from the date of birth itself. Run its h
 **What it is worth.** The same agent session wrote this file, the desk's `services/desk/election.py` and section 12,
 after reading the election spike's window code. Agreement (`tests/test_election.py`,
 `AgreesWithTheSeparateCalculator`, on the generated members 301 to 500 with a last day, at every window edge) shows
-the desk's code follows the page. It does not show the page is right; that rests on the author's approval of the page
-(2026-12-01). The same test shows the comparison can fail: with the desk's day 90 moved to 91, it reports
+the desk's code follows the page. It does not show the page is right; that rests on the page's reading of the Act, drafted by
+the project and checked by agent reviews and its hand-worked cases; the author chose its readings from the project's
+proposals (2026-12-01), which is not a check of them. The same test shows the comparison can fail: with the desk's day 90 moved to 91, it reports
 differences. Agreement missed one error both sides shared: where the cutoff window and the first window overlap,
 both put an answer in the cutoff window, which started earlier, instead of the first (a review found it). Both now
 prefer the first window, and `test_the_first_window_wins` checks each side against section 12.2 directly, not
 against the other, on generated cases that include the overlap.
 
-Its readings are its own copies, kept apart on purpose so that a ruling changed in one place only makes the
+Its readings are its own copies, kept apart on purpose so that a reading changed in one place only makes the
 agreement test fail: E19 (R19, the statement is received the day it is mailed), E20 (R20, the start day is day 0,
 day 90 the last inside), E22 (R22, transfer anniversaries not after the cutoff, refund anniversaries before the
-normal retirement date), E23 (R23, the cutoff window opens on the cutoff). All approved by the author on 2026-12-01,
-as drafted.
+normal retirement date), E23 (R23, the cutoff window opens on the cutoff). All kept as drafted by the author's choice of 2026-12-01
+from the project's proposals.
 
 ## Year-end recompute (`year_end.py`): the estimate against the final figure
 
@@ -433,8 +439,9 @@ file at two retirement dates and three recompute days through 2028; on groups of
 counted late, two estimated years, pensions that started in 2026, a base salary a few cents off the rate, and R31's
 fixed date; each case counted again 1 to 75 days later) shows the desk's code follows the page: the
 agreement test found the desk's rounding of the number of offset payments wrong (a Decimal floor division
-truncates) before the first commit of this code. It does not show the page is right: readings R31 to R36 rest on
-the author's approval of 2026-12-01. The same test shows the comparison can fail: a desk that keeps the estimate, counts the bonus, drops the
+truncates) before the first commit of this code. It does not show the page is right: readings R31 to R36 are the
+project's, checked by agent review and the hand-worked cases below; the author chose them from the project's
+proposals on 2026-12-01, which is not a check of them. The same test shows the comparison can fail: a desk that keeps the estimate, counts the bonus, drops the
 50% cap, drops the 1/12 of the debt, rounds the limit up, or never counts the payments again, and a calculator that
 counts payments from the month after the retirement date, each report differences. A separate review found the
 1/12 and 50% branches never generated, the limit rounded up past the Act's ceiling, and this file's offset sharing
@@ -444,9 +451,9 @@ be recovered" (the debt when the deductions are set) and of the rounding (never 
 (`test_year_end.py`, example R of the section, and one case for each branch of the limit) are checked against the
 page, not against the desk.
 
-Its readings are its own copies, kept apart on purpose so that a ruling changed in one place only makes the
+Its readings are its own copies, kept apart on purpose so that a reading changed in one place only makes the
 agreement test fail: V33 (R33, payments from the retirement date; s. 163.1 in `offset`'s own words) and V35 (R35,
-"unchanged" compares the monthly and the annual amount to the cent). Both approved by the author on 2026-12-01.
+"unchanged" compares the monthly and the annual amount to the cent). Both kept as drafted by the author's choice of 2026-12-01 from the project's proposals.
 `open_years(member, retirement_date, screen)` says which FAE years are still an estimate (plan 2.4 as amended on
 R36: until the old system's year-end screen shows the year final, as True, at the earnings on record to the
 cent; a screen not read shows nothing final);

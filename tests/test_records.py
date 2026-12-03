@@ -1,5 +1,5 @@
-"""The old system's register of benefit records (screen F11) and the robot's reading of it: the author's ruling of
-2026-12-02, "Add records to old system" (docs/termination.md section 11).
+"""The old system's register of benefit records (screen F11) and the robot's reading of it: the author's choice of
+2026-12-02 from the project's proposed options, "Add records to old system" (docs/termination.md section 11).
 
 "None" read by the robot counts as confirmed only when the whole register was read: the register's own total of 0
 with its AUCUNE INSCRIPTION line. A register not loaded, a missing table, a total that does not count the rows, or a
@@ -108,7 +108,7 @@ class TheRegister(Register):
         self.assertEqual(self.read("VB100006")["records"], [])
 
     def test_a_record_present_is_never_read_as_none(self):
-        """The mutant the ruling forbids: a register with a record, shown in any way the robot does not fully read,
+        """The mutant the choice forbids: a register with a record, shown in any way the robot does not fully read,
         never comes back as [] (none, confirmed); each comes back null, with the reason."""
         for what, alter in (
                 ("rows dropped, total kept", lambda p, h: re.sub(r"<tr><td>(SA|RS)</td>.*?</tr>", "", h)

@@ -3,8 +3,9 @@ run's own recorded cases, with no model call. Runs on the host:
 
     python3 -I harness/r88_hold.py --db <copy of the run's desk.sqlite> --run <run id> [--out-dir <folder>]
 
-The setting (services/desk/readings.py) holds every case past the transfer cutoff for the reviewer until the author
-approves Readings R88 and R89 (the value the s. 66 answer rests on, and the 58(2) line printed). term_heldout4 was run
+The setting (services/desk/readings.py), off, holds every case past the transfer cutoff for the reviewer; on (in force
+since 2026-12-03, Readings R88 and R89 adopted as the project's reading: the value the s. 66 answer rests on, and the
+58(2) line printed) releases it when nothing else stops it. term_heldout4 was run
 with the release on, before the setting existed. Each case of the run is assessed again from what the desk stored for
 it (the model's reading, the robot's record and register, the day received): **on**, which must give the route the
 run recorded (the check that the re-judge reproduces the run; a case that does not is listed and the page says
@@ -104,7 +105,7 @@ def page(rep):
         "|---|---|---|",
         line("as run (recorded)", rep["as_run"]),
         line("setting on, judged again", rep["on"]),
-        line("setting off (in force until the author approves R88 and R89), judged again", rep["off"]),
+        line("setting off (the hold, in force 2026-12-02 to 2026-12-03), judged again", rep["off"]),
         "",
         f"Clean past the transfer cutoff: {rep['past_cutoff_clean']}; sent as run "
         f"{rep['past_cutoff_clean_sent']['as_run']}, on {rep['past_cutoff_clean_sent']['on']}, off "

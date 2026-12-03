@@ -75,7 +75,7 @@ def read_member(no):
     if "ERR 004" in page.content():
         return None
     f = {k: v for k, v in screen_table("#mbr")}
-    # F10: the years whose earnings are final (plan 2.4, R30 as ruled on R36: a year is an estimate until this mark;
+    # F10: the years whose earnings are final (plan 2.4, R30 as chosen on R36: a year is an estimate until this mark;
     # the payroll's year-end file posted, or a year closed before the record begins, with no last-pay date: "-"). A
     # bonus is shown apart: it is not base salary (plan 2.3), so it is carried, never added. Read BEFORE the earnings
     # screen: a year posted between the two reads then shows its final figure on F8 without a mark (an estimate the
@@ -120,7 +120,7 @@ def read_register_screen(no):
 
 
 def read_register(rows, content, no):
-    """F11, the register of benefit records (the author's ruling of 2026-12-02): (records, None) when the whole
+    """F11, the register of benefit records (the author's choice of 2026-12-02 from the project's proposed options): (records, None) when the whole
     register was read, [] meaning none; (None, why) otherwise. "None" is only ever the register's own total of 0 with
     its AUCUNE INSCRIPTION line, on the screen of the member asked for: a screen not loaded, another member's screen,
     a table missing, a total that does not count the rows read, or a row the robot cannot read is not "none".

@@ -36,13 +36,13 @@ form, in French or in English. This project handles two kinds of request.
   a statement.
 - **Termination of employment.** The desk works out what the member is entitled to: either a transfer of the
   value of the deferred pension, given as a range, or, close to retirement, a pension with its start options. It
-  drafts the statement. Since plan 9.12 was amended (2026-12-02, the author's card), the statement goes out with no
+  drafts the statement. Since plan 9.12 was amended (2026-12-02, the author's choice from the project's proposed options), the statement goes out with no
   reviewer only when every fact is confirmed on the old system and a separate calculator, run on the same record and
   request, agrees to the cent; every other termination goes to a reviewer (`docs/termination.md` section 13).
 
 Anything the desk cannot settle goes to a person, with the reasons. **Straight-through** means a request that goes
-from arrival to statement sent with no human touch. The author decided that a clean retirement's statement goes out
-untouched; only flagged cases reach the reviewer.
+from arrival to statement sent with no human touch. The author chose, from the project's proposed options, that a clean retirement's
+statement goes out untouched; only flagged cases reach the reviewer.
 
 The administration system is old: screens, no API. A clerk signs in, reads field codes, types dates as DDMMYYYY,
 confirms, and sometimes meets a "system busy" screen. Here that system (called ENCLUME) is a simulation this project
@@ -124,7 +124,7 @@ unit-tested and compared with a separate calculator. n8n holds no model credenti
 
 **Why it is this size.** Sixty requests do not need it. n8n runs here in queue mode: a main process takes the
 triggers and a separate worker runs the executions, joined by Redis, with PostgreSQL for n8n's own data. An agent
-proposed that arrangement for the product and the author approved it (`docs/problem.md`), so that the prototype has
+proposed that arrangement for the product and the author chose it (`docs/problem.md`), so that the prototype has
 a deployment's shape. Only one worker was ever run, and the guard against two passes over one case is incomplete
 (section 4), which is where more workers would matter. The code that n8n runs for its nodes (task runners) runs in
 separate containers because n8n's documentation says the internal mode "isn't recommended for production"
@@ -145,14 +145,14 @@ and the design does not depend on it being right:
   beside it are its meaning only when joined to it by a linking word ("(", ",", "i.e.", "soit le", "that is") on the
   same line. A month with a year is its 1st only with no other day near it. Dates are looked for in the lines the
   member did not quote, and a retirement request naming a second possible start date, offering an alternative to
-  it ("or a month later") or naming another month alone, quoted lines included, goes to a person (the project's rule from plan 8.1, not yet the
-  author's; its reach and its cost are in the README's Limits);
+  it ("or a month later") or naming another month alone, quoted lines included, goes to a person (the project's rule from plan 8.1; its reach and its cost are in the README's Limits);
 - a question mark in the member's text sends the case to review, whatever the model read;
 - its reading of the message's language is not used: statements use the language on the member's record.
 
 ## 3. Rules and sources
 
-**Who read what.** Agent sessions read the public sources and drafted from them; the author decided. Each source's
+**Who read what.** Agent sessions read the public sources and drafted from them; the author chose among the options they
+proposed. Each source's
 reuse terms were read by an agent before anything from it was committed (`docs/data-licences.md`). A source whose
 terms were not found, or do not allow copying, is cited and never copied: the Québec act (its copyright page did not
 answer) and the Canadian Institute of Actuaries' (CIA) standards. The CIA's mortality workbook is fetched at run time
@@ -175,18 +175,20 @@ choice, an agent wrote the options, usually with one recommended, and the author
   2026-11-26);
 - an agent put the options for which salary counts in final average earnings; the author chose this option, as worded on
   the decision put to the author: "only salary paid while a member, averaged over the membership time in the three
-  years" (plan 2.4, 2026-11-26). An agent drafted how to apply it, and the author approved that drafting the next day.
+  years" (plan 2.4, 2026-11-26). An agent drafted how to apply it, and the author chose to keep that drafting the next day.
 
 Agents drafted the plan text, worked the examples out step by step and wrote the termination specification's
-readings; the author approved them the same way, by choosing among stated options, over the three days. That is a
-decision record: it says what the author chose, not that the author checked the arithmetic.
+readings; the author chose among the options stated for them, over the three days, and set the direction. That is a
+decision record: it says what the author chose, not that any person reviewed the rules, the arithmetic or the code
+line by line.
 
 **The specifications.**
 
 - `docs/legal-checks.md`: the two legal checks on a retirement.
 - `docs/termination.md`: the termination rules, with the project's numbered readings (R1 to R18) of what the plan
-  or the law leaves open. Each says whether the author approved it.
-- `docs/worked-examples.md` and `docs/termination-examples.md`: worked examples the author approved.
+  or the law leaves open. Each says whether the author chose it from the project's proposals.
+- `docs/worked-examples.md` and `docs/termination-examples.md`: worked examples computed by the project, kept as
+  drafted by the author's choice; no person checked their figures.
 - `verify/README.md`: the separate calculator's own readings (T1 to T14 for termination, and its numbered retirement
   readings), each mapped to the specification.
 
@@ -228,7 +230,7 @@ opinion.
   (s. 66), applied to the rounded value under the specification's rounding rule.
 - **The statements.** A member with a transfer right gets a statement modelled on s. 113 of the Act and r. 6 s. 58.
   A member past the cutoff gets one modelled on r. 6 s. 58(5): every start date from the first month allowed to the
-  normal retirement date, each with its reduction and amount; since the author's rulings of 2026-12-02 also the
+  normal retirement date, each with its reduction and amount; since the author's choices of 2026-12-02 from the project's proposed options also the
   58(5)(b) and (g) lines from the old system's register of early benefits, seizures, transfers, partitions, transfers
   in and purchases of service, and the s. 66 refund answer on a value computed for it (`docs/termination.md`,
   sections 9 and 11).
@@ -419,7 +421,7 @@ question. The figures and the reasons are in the README's results; the gate is `
 
 **A request for the statement is not a question (version 2.5, 2026-12-02).** On a termination, a reading whose whole
 text only asks for the statement, in fixed forms, no longer counts as the member's question (R81 as amended,
-UNREVIEWED); the prompt is unchanged. A new held-out set, `term_ask` (60 terminations on members 801 to 1600, each
+the project's reading); the prompt is unchanged. A new held-out set, `term_ask` (60 terminations on members 801 to 1600, each
 clean when confirmed, 28 with a real question, 22 of those without a "?"), generated after the freeze and run once
 ([eval-term_ask-20261202T083338Z](measurements/eval-term_ask-20261202T083338Z.md)): 0 of 28 questions went out; clean
 requests sent went from 17 (the desk before the rule, from the same readings) to 22 of 32. After the run the rule was
@@ -613,12 +615,12 @@ The lessons:
 On 2026-11-26 the author asked for termination requests. With no public source for the spreads, an agent put the
 options: value at both ends of the standard's 0 to 1.5% band and send every case with a value to the reviewer, use a
 public proxy, or license the paid data. The author chose the first. An agent also read SOP 3530.06 as applying to
-termination values, and the author agreed. Agent sessions read the Act's termination
+termination values, and the author chose to keep that reading. Agent sessions read the Act's termination
 sections, r. 6 ss. 58 and 67.4, CIA standards 3520 to 3550 and ITR s. 8517 from cached public text, drafted plan section
 9 and `docs/termination.md`, and ran five invented requests end to end on a spike. Three lessons shaped the product:
 
 - **SOP 3530.06 sets the size of every transfer.** With the plan's subsidised reduction kept for deferred members,
-  the value is 1.3 to 1.8 times the value of the pension at the normal retirement date. The author kept it (R2).
+  the value is 1.3 to 1.8 times the value of the pension at the normal retirement date. The author chose to keep it (R2), from the project's options.
 - **The last day of employment had one source,** the request. The product gives the old system an employment record
   and flags a stated last day the record does not confirm (R10).
 - **The exported workflow is what runs.** The spike's first entries failed because the generator changed and the
@@ -633,8 +635,8 @@ sections, r. 6 ss. 58 and 67.4, CIA standards 3520 to 3550 and ITR s. 8517 from 
   nothing drafted.
 - **1.3 (2026-11-26 and 27): past the cutoff.** Every start option and the s. 58(5) statement; exact arithmetic for
   money after an offline comparison found the desk rounding a true half cent down where floating point put it a hair
-  below; then the author's decisions on plan 9.3 and 2.4, and the reruns cited in section 6.
-- **1.4 to 1.7 (2026-11-27): running it.** The author's approvals recorded; then a fresh clone, started by an agent
+  below; then the author's choices on plan 9.3 and 2.4, and the reruns cited in section 6.
+- **1.4 to 1.7 (2026-11-27): running it.** The author's choices recorded; then a fresh clone, started by an agent
   following the README, showed what the README did not say; then `scripts/up.sh` learned to check every setting
   before writing anything.
 - **The public text (2026-11-27).** The documents rewritten for an outside reader, the cost ledger's folder made a
@@ -663,8 +665,8 @@ same model family, its context carried from round to round; each round was follo
   driver, the project name from `.env`.
 - **Round 2.** The README overstated the independence of the two legal-check implementations, and the paragraph
   was rewritten to say what agreement can and cannot show. The legal comparison had never seen a failure, which led
-  to the broken-plan run. The reviewer's screens had no sign-in. The premises of the value basis were listed for
-  the author.
+  to the broken-plan run. The reviewer's screens had no sign-in. The premises of the value basis were listed as
+  options for the author to choose among.
 - **Round 3 (version 1.1).**
   - The table premise had been stated as a fact; it is now the project's premise.
   - The bounding reading had been called the author's decision; it is the project's reading.
@@ -678,8 +680,8 @@ same model family, its context carried from round to round; each round was follo
 - **Round 5 (version 1.3).** The statements told most members past the cutoff that their pension "may start" on a
   date already past when the request arrived. That went to the author as a choice and became plan 9.3.
 - **Round 6 (version 1.3, after the decisions).**
-  - Text the author had not seen, the project's drafting of how plan 2.4 applies, was labelled as approved; it was
-    relabelled, and the author approved it on 2026-11-27.
+  - Text the author had not seen, the project's drafting of how plan 2.4 applies, was labelled as the author's; it was
+    relabelled, and the author chose to keep it as drafted on 2026-11-27.
   - On a salary record that starts at joining, the desk referred a case the calculator computed; fixed.
 - **Round 7 (versions 1.5 to 1.7, the start script).** Five settings inputs broke `scripts/up.sh`, three of them by
   putting a secret where it must not be: a quoted path wrote the generated secrets inside the checkout, a folder

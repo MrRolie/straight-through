@@ -8,7 +8,7 @@ approves: a confirmation, or for a refund the committee's s. 66 notice.
 
 A stop (section 12.4) makes approval impossible: the calculation then carries the stop reasons and no figure from
 the statement it names, `desk.drafted()` is false, and the desk refuses an approval. Every reading this rests on is
-a named setting in readings.py (R19 to R28), approved by the author on 2026-12-01.
+a named setting in readings.py (R19 to R28), chosen by the author from the project's proposals on 2026-12-01.
 """
 import html
 import re
@@ -241,7 +241,7 @@ def assess(x, member, received, reasons, ctx, text=None):
     got = readings.statement_received(ctx["mailed"])                            # R19
     flags, wins, hit, later = [], [], None, []
     if readings.EVERY_ELECTION_TO_REVIEW:
-        flags.append("election: every election goes to the reviewer (open question 4, the author's)")
+        flags.append("election: every election goes to the reviewer (open question 4, the author's choice)")
     for e in ctx.get("elections") or []:
         if e.get("state") in ("approved", "entered", "mailing", "sent") and e.get("choice") in ("transfer", "refund"):
             stops.append(f"election #{e['id']} on the statement {ref} ({e['choice']}) is already approved: the value "
@@ -277,7 +277,7 @@ def assess(x, member, received, reasons, ctx, text=None):
                              f"({'Act s. 98' if field == 'destination' else 'R21, plan 9.13'})")
         if member.get("spouse"):
             if readings.SPOUSE_CONSENT_REQUIRED:
-                stops.append("a spouse is on record and the spouse's consent is required (R24 as ruled)")
+                stops.append("a spouse is on record and the spouse's consent is required (R24 as chosen)")
             else:
                 flags.append("a spouse is on record: no text asks the spouse's consent to a transfer; the spouse's death "
                              f"benefit follows into the vehicle ({SPOUSE_FOLLOWS.get(dest, 'per its contract')}) (R24)")
@@ -295,7 +295,7 @@ def assess(x, member, received, reasons, ctx, text=None):
                          "(R28)")
     else:                                                                        # keep the deferred pension
         if not readings.CONFIRM_KEEP:
-            stops.append("a 'keep' answer is answered by hand (R26 as ruled)")
+            stops.append("a 'keep' answer is answered by hand (R26 as chosen)")
         if cutoff:
             wins = windows("transfer", term, got, cutoff, nrd, b55)
     if choice in ("transfer", "refund") and wins:

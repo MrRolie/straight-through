@@ -1,5 +1,5 @@
 """Plan 9.12 as amended 2026-12-02: when a termination goes straight through (Readings R77 to R86 in readings.py,
-UNREVIEWED). The gate is positive: each check below names one confirmation, and the case is clean only when every
+the project's reading). The gate is positive: each check below names one confirmation, and the case is clean only when every
 name in REQUIRED is present and holds. A check that did not run, or one missing from this list, leaves its name
 missing, and the case goes to the reviewer with the reason.
 
@@ -96,12 +96,12 @@ def final_earnings(f):
 
 
 def no_benefit_record(f):
-    """The author's ruling of 2026-12-02 ("Add records to old system"): the old system's register (F11) read in full by
+    """The author's choice of 2026-12-02 from the project's proposed options ("Add records to old system"): the old system's register (F11) read in full by
     the robot and empty: no early benefit, seizure, transfer or partition of benefits (r. 6 s. 58(5)(b)), no transfer
     in or purchase of past service (58(5)(g)). A register not read, or read in part (absent or null), is not "none".
     R87: on every termination; with it off, only past the cutoff."""
     if not readings.CONFIRM_NO_BENEFIT_RECORD:
-        return True, "not required (the author's ruling of 2026-12-02 off)"
+        return True, "not required (CONFIRM_NO_BENEFIT_RECORD off)"
     k = f["calc"] or {}
     if not readings.RECORDS_ON_EVERY_TERMINATION and k.get("transfer_right"):
         return True, "not required with a transfer right (R87 off)"

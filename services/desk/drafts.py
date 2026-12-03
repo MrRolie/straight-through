@@ -1,8 +1,8 @@
 """The reviewer's drafts (version 2.7): for every case routed to the reviewer, a draft of what to do with it.
 
-The author's card (2026-12-02), "Code drafts, model on Qs":
-- the RESOLUTION is decided by code from the desk's own reasons (`resolve`), by the table the author approved
-  (readings.FAULT_RESOLUTIONS, R37 to R47; R49; R52). A reason the table does not know: no draft, a person decides.
+The author's choice (2026-12-02) from the project's proposed options, "Code drafts, model on Qs":
+- the RESOLUTION is decided by code from the desk's own reasons (`resolve`), by the table of the project's readings,
+  chosen by the author from its proposals (readings.FAULT_RESOLUTIONS, R37 to R47; R49; R52; R-D4, the project's). A reason the table does not know: no draft, a person decides.
 - the LETTER is written by a code template (`letter`), French or English as on the record, from the case: the name,
   the facts to ask, the plan's sections. Never an amount, never a date, never what the record holds that the member
   did not write. `letter_checks` refuses a letter that breaks one of these, the reviewer's edited letter included.
@@ -133,7 +133,7 @@ GATE_EXPLAINED_BY = {
     # "no_unapproved_reading" (the past-cutoff hold) is in no row: it fails only with PAST_CUTOFF_STRAIGHT_THROUGH_R88
     # off, and a case held on a reading the project has not adopted is for a person (no draft)
     "final_earnings": "statement", "receipt_dated": "statement", "statement_as_mailed": "statement",
-    # R-D3 (UNREVIEWED, after draft_tune): the reading model's note is shown on the draft, never a stop for it (the
+    # R-D3 (the project's reading, after draft_tune): the reading model's note is shown on the draft, never a stop for it (the
     # model's notes are shown to the reviewer, never used to route: docs/problem.md, item 1)
     "no_note": "shown",
     "no_reason": "skip", "calculators_agree": "skip",
@@ -494,7 +494,7 @@ SECTIONS_FOR_LETTER = ("8.3", "6", "6.1", "6.2", "8.2", "9.1", "5.1", "71")
 
 # ---------- the member's question (R-D2) ----------
 # The plan answers a question only in one of these topics, for the case's kind, by these sections (the project's
-# table, UNREVIEWED). A question in a topic the plan does not answer, in two topics, in none, or in a "silent" topic
+# table, the project's reading). A question in a topic the plan does not answer, in two topics, in none, or in a "silent" topic
 # goes to a person; the model is not even asked. Patterns read the member's own sentence, accents set aside.
 
 QUESTION_TOPICS = {
@@ -642,7 +642,7 @@ def answer_packet(c, plan):
             + "\n".join(mask(s, c) for s in plan["sentences"]))
 
 
-# ---------- whether the sections address the question: every word of it accounted for (R-D2, UNREVIEWED) ----------
+# ---------- whether the sections address the question: every word of it accounted for (R-D2, the project's reading) ----------
 # The answer printed is the plan's own text (extractive), so it cannot contradict the plan; what remains is whether
 # the provision addresses what was asked. Every word of the member's question must be a function word (FRAME_WORDS)
 # or be found in the chosen sections' own text, itself or through a listed equivalent (EQUIVALENTS: the French and

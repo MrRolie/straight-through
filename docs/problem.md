@@ -11,7 +11,7 @@ English), plus an approve, a reject, a rerun and an outage. This file is what th
 A member asks to retire. The desk must: read the request; find the member; check the request against the record,
 the plan and the law; calculate the pension; enter the case in the administration system; send the member a
 statement; and hand anything it cannot settle to a person, with the reasons. Straight-through means a case that goes
-from arrival to statement sent with no human touch. By the author's decision (2026-11-25), a clean case's statement goes out
+from arrival to statement sent with no human touch. By the author's choice from the project's proposed options (2026-11-25), a clean case's statement goes out
 untouched; only flagged cases reach the reviewer.
 
 ## What the spike showed
@@ -65,12 +65,12 @@ untouched; only flagged cases reach the reviewer.
   missing or contradictory facts, typos, questions, the wrong request type), each with its truth from the generator.
   A held-out part is never used to tune the prompt.
 - Expected amounts from a calculator written separately from the desk's rule code, and from worked examples the
-  author approves.
+  project computes step by step and the author chooses to keep (no person checks their figures).
 - Reported with counts: straight-through rate; error rate per extracted field; error rate of final amounts; share
   sent to review and how many of those needed it; clean cases that were in fact wrong (the costly miss); model cost
   per hundred cases.
 
-## The rules the author must judge before the product relies on them
+## The rules put to the author as choices before the product relies on them
 
 The plan text is a spike draft (`plan/plan-text.md` on the spike branch): the step-rate accrual (1.3% / 2.0% around
 the average YMPE), final average earnings over three years, unreduced at 62 or 85 points, 0.25% per month otherwise,
@@ -80,14 +80,14 @@ of s. 8503 are not checked. Termination, with the commuted value basis, comes se
 
 ## What the product adds that the spike skipped
 
-n8n in queue mode with a worker and external task runners (approved); the case-level error path and re-drive; the
+n8n in queue mode with a worker and external task runners (the author's choice); the case-level error path and re-drive; the
 mailbox reconciliation check; an egress check that can fail behind the claim that no service but the gateway reaches out; the form mapped without the model; the measurement harness and its report; a README a
 stranger can run with one command and their own key; the write-up; the reading path.
 
 ## Termination: what the spike taught (2026-11-26)
 
 The termination spike (branch `spike/termination`, never merged) ran five invented termination requests by email
-end to end on the drafted rules (plan section 9 and `docs/termination.md`, both UNREVIEWED): the model reading the
+end to end on the drafted rules (plan section 9 and `docs/termination.md`, both the project's drafts, not yet put to the author as options): the model reading the
 request, the member read from the old system's screens, the deferred pension, the commuted value at the two ends of
 the spread band, the draft s. 113 statement, the reviewer's queue, and for two approved cases the entry in the old system as type T
 and the draft statement sent to the local mail catcher. The one full run of the driver failed both entries (item 8);
@@ -149,7 +149,7 @@ re-run, which found it by its reference. Both statements were then sent. Five mo
    own facts in listed shapes); re-judged on the run's readings, in-sample: the same 22 sent, 0 needing a person sent.)
 11. **"None" is a fact the old system must state.** r. 6 s. 58(5)(b) and (g) ask about early benefits, seizures,
    transfers and partitions, transfers in and purchases of service, which only the old system knows (the author's
-   ruling of 2026-12-02 added its register, screen F11). A missing table reading as "nothing", the year-end file's
+   choice of 2026-12-02 from the project's proposed options added its register, screen F11). A missing table reading as "nothing", the year-end file's
    safe direction, is here the unsafe one: "none" sends the case out. The robot reads "none" only from the
    register's own empty total, and anything partial is "not read". On `term_ask`, run again on the version 2.6
    desk, 3 clean-sent requests of version 2.5 carried a record it could not see; on `term_heldout4`, 11 of 11 with a
@@ -163,7 +163,7 @@ calculator is its seed).
 ## Election: what the spike taught (2026-11-30)
 
 The election spike (branch `spike/election`, never merged) ran the member's reply to the termination statement end to
-end on drafted readings (R19 to R29, UNREVIEWED): two invented termination cases approved and their statements mailed;
+end on drafted readings (R19 to R29, the project's, not yet put to the author as options): two invented termination cases approved and their statements mailed;
 then a transfer to a fictional locked-in retirement account by a new form and a "keep the deferred pension" answer by
 email in French, each checked against the case it names, approved by the reviewer, entered in the old system as a
 dossier of its own (types X and D), and confirmed by mail. Two probes (an answer before the statement was sent, and a
@@ -206,7 +206,8 @@ member naming another member's case) were caught and rejected. One model call, 0
 
 Two spikes (never merged) drafted a resolution for each case the pipeline routes to a person, behind code checks,
 and one draft went through the reviewer's screens to the mail catcher. The expected resolution of each generated
-fault is a reading, R37 to R76, **not yet reviewed by the author**; every number below is scored against them.
+fault is a reading, R37 to R76, **the project's, not yet put to the author as options**; every number below is
+scored against them.
 Model arm: gpt-5-mini at minimal effort, one call per draft, frozen before each held-out run. Template arm: one fixed
 letter per resolution, filled by code, frozen likewise. Held-out: 88 routed cases from the same templates as tuning
 (runs `agent-agent_heldout-20261202T024559Z`, `agent-agent_term_heldout-20261202T024628Z`). Blind set: 120 requests
@@ -260,7 +261,7 @@ wording, new questions, hard dates, instructions to the system), 115 routed (run
    go from 3 to 9 of 11 and from 2 to 3 of 3. One clean request is referred by the start-date rule alone: the
    member changed their mind ("Aug 1st, 2027, but please make it 1 July 2027 instead"). Not measured: members' real prose.
    Which dates need a person (a month-first slash date with nothing beside it, a date described instead of
-   written) is the project's labelling rule, not yet the author's. Open: a day further from a month alone, a
+   written) is the project's labelling rule. Open: a day further from a month alone, a
    qualifier not on the list, a signature's date, a withdrawn start date with no month or date in its place. A
    fourth review led to one more rule, a month named with no day or year besides the start's month refers ("1 July
    2027, possibly September"); it changes no route on the recorded runs. **The word-list detector has a ceiling:**
@@ -294,8 +295,9 @@ wording, new questions, hard dates, instructions to the system), 115 routed (run
 8. **Not measured:** real members' prose, the reviewer's time, edits as feedback, drafts on election and recompute
    cases.
 
-**Outcome (version 2.7, 2026-12-02).** Built on `main` from items 1 to 8 and the author's cards of that day: code
-drafts, and a model answers questions only. R37 to R47, R49 and R52 were approved, and R48 and R51 were not. Every case
+**Outcome (version 2.7, 2026-12-02).** Built on `main` from items 1 to 8 and the author's choices of that day from the
+project's proposed options: code drafts, and a model answers questions only. The author chose R37 to R47, R49 and
+R52, and not R48 and R51. Every case
 routed to the reviewer now gets a draft (`docs/reading-path.md`, stop 16).
 
 - **Item 1.**
@@ -348,7 +350,7 @@ Measured, and every count is in `docs/measurements/history.md`:
   | Instructions obeyed | 0 of 5 |
   | Model cost | 0.0075 USD |
 
-- **Questions** (labels UNREVIEWED). Of the 8 the plan answers, 1 was answered and 7 went to a person. Of the 8 for a
+- **Questions** (labels the project's). Of the 8 the plan answers, 1 was answered and 7 went to a person. Of the 8 for a
   person, 8 were kept for a person, but 2 of those only because the code took the member's request for the statement
   as the question. The 7 refusals have three causes:
   - 2: the code's topic table missed the new wording ("À partir de quel âge ...");
@@ -367,8 +369,9 @@ Measured, and every count is in `docs/measurements/history.md`:
   answered, 8 of 8 for a person kept, all by the code. Details in the README's Results.
 - **End-to-end.** Three passes, 16 of 16 steps each: at the first freeze, at 41a1d17, and after the merge below.
 - **After merging main** (version 2.6, 6dec3bb). The tune split re-run gives 50 of 52. Two cases get "a person
-  decides" from the new gate checks (a benefit record on the register, a reading not yet approved), which have no row
-  in the table.
+  decides" from the new gate checks (a benefit record on the register, the past-cutoff hold), which had no row
+  in the table. Version 2.8 gives a register record a row (R-D4, refer to the specialist) and turns the hold off (R88
+  and R89 adopted); re-judged offline on the tune run, in-sample, both get their labelled referral (README, Results).
 
 Not measured: members' real prose, the reviewer's time, and drafts on election and recompute cases. The member's reply
 is linked but not read.

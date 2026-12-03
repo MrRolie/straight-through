@@ -1,7 +1,7 @@
 """Retirement pension calculation and rule checks for the FICTIONAL plan.
 
-Each rule cites its source: the plan text (plan/plan-text.md, fictional, approved by the
-author), the Supplemental Pension Plans Act (CQLR c R-15.1), or the Income Tax
+Each rule cites its source: the plan text (plan/plan-text.md, fictional, the project's
+text, the author choosing among its options), the Supplemental Pension Plans Act (CQLR c R-15.1), or the Income Tax
 Regulations. Public figures come from rules/figures.json (CRA, cited there).
 
 `assess` returns the route and every reason. The model's own view of the request
@@ -41,7 +41,7 @@ def months_between(a, b):
 
 
 def birthday(dob, years):
-    """The day the member reaches `years` of age (29 February: 28 February in a common year, approved 2026-11-25)."""
+    """The day the member reaches `years` of age (29 February: 28 February in a common year, kept as drafted by the author's choice of 2026-11-25)."""
     return statutes.anniversary(dob, years)
 
 
@@ -612,7 +612,7 @@ def yearless_days(toks, months):
 def fae_months(joined, years):
     """Plan 2.4 (R18): the months of each FAE year on or after the date of joining, complete months counted from the
     later of the joining date and 1 January to the next 1 January (0 to 12). The project's drafting of the author's
-    ruling of 2026-11-26, approved by the author on 2026-11-27 (docs/termination.md, Status)."""
+    choice of 2026-11-26, kept as drafted by the author's choice of 2026-11-27 (docs/termination.md, Status)."""
     return [max(0, min(12, months_between(max(joined, date(y, 1, 1)), date(y + 1, 1, 1)))) for y in years]
 
 
@@ -622,7 +622,7 @@ def accrual(member, ret, service_m):
     true half cent as one (binary floats do not). Plan 2.4 (R18): on 2026-11-26 the author chose this option, as
     worded on the decision put to the author: "only salary paid while a member, averaged over the membership time
     in the three years". The project's drafting of it,
-    approved by the author on 2026-11-27: salary taken as paid evenly over the year, so each FAE year enters with weight
+    chosen by the author from the project's proposals on 2026-11-27: salary taken as paid evenly over the year, so each FAE year enters with weight
     m_y / sum(m) (m_y its months of membership), earnings and YMPE alike, and None when no FAE year has a month of
     membership. With full membership in all three years each weight is 1/3."""
     years = [ret.year - 3, ret.year - 2, ret.year - 1]
@@ -667,7 +667,7 @@ def calculate(member, ret):
     unreduced = age_m >= 62 * 12 or points_m >= 85 * 12                          # plan 5.2
     b62 = birthday(dob, 62)
     d85 = ret if unreduced else points_date(dob, joined, ret)
-    # plan 5.3: complete months from the retirement date to the earlier end date (the author's ruling, 2026-11-25)
+    # plan 5.3: complete months from the retirement date to the earlier end date (the author's choice from the project's options, 2026-11-25)
     red_m = 0 if unreduced else months_between(ret, min(b62, d85))
     capped, cap = x["capped"], x["cap"]                                          # the cap applies to the 4.1 pension,
     annual = capped * (1 - Fraction(str(REDUCTION_PER_MONTH)) * red_m)          # then the 5.3 reduction
@@ -692,7 +692,7 @@ def calculate(member, ret):
     }, []
 
 
-# ---------- a termination's "question" that only asks for the statement (R81 as amended 2026-12-02, UNREVIEWED) ----------
+# ---------- a termination's "question" that only asks for the statement (R81 as amended 2026-12-02, the project's reading) ----------
 # The reading model fills `member_questions` when a member leaving the plan only asks to be sent the statement the desk
 # drafts for every termination anyway ("Please send me my termination statement."), and that alone held back clean
 # terminations from plan 9.12's gate. The model's text is cleared only when the WHOLE of it is such a request, in one
@@ -984,7 +984,7 @@ def legal_checks(member, ret, nrd, calc):
 
 
 def estimated_years(member, fae_years):
-    """Plan 2.4, R30 as the author ruled R36 on 2026-12-01 ("Estimate until the final mark (Recommended)"): a year of
+    """Plan 2.4, R30 as the author chose R36 on 2026-12-01 from the project's proposed options ("Estimate until the final mark (Recommended)"): a year of
     the final average earnings counts at the salary on record, and the pension is an estimate, until the old system
     marks that year's earnings final (its year-end screen, F10, read by the robot through the screens: `year_end`,
     the same source the recompute uses). A record read without that screen cannot show the mark: every year with
@@ -1037,7 +1037,7 @@ def assess_termination(x, member, received, reasons, source=None, sender=None, f
         reasons.append("no valid last day of employment stated (r. 6 s. 58(1))")
         return "review", reasons, None
     record = member.get("employment_last_day")
-    if not record:                                                            # R10 as the author approved
+    if not record:                                                            # R10 as the author chose it
         reasons.append(f"the plan's record shows no end of employment; the stated last day {last} is not confirmed")
     elif record != last.isoformat():
         reasons.append(f"the stated last day {last} differs from the plan's record ({record})")

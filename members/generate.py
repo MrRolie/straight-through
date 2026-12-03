@@ -110,8 +110,8 @@ def year_end(seed, m):
 # The old system's register of benefit records (screen F11, FICTIONAL): what r. 6 s. 58(5)(b) and (g) ask a statement
 # to mention. Codes: PA an early benefit, SA a seizure, CE a transfer of benefits between spouses, PT a partition of
 # benefits, TR a transfer received by the plan, RS a purchase of past service. Each member's entries come from a random
-# stream of their own, so every member above, drawn from the main stream, is exactly as before (the author's ruling of
-# 2026-12-02, "Add records to old system": some members carry a record so the routing is exercised).
+# stream of their own, so every member above, drawn from the main stream, is exactly as before (the author's choice of
+# 2026-12-02 from the project's proposed options, "Add records to old system": some members carry a record so the routing is exercised).
 RECORD_CODES = ("PA", "SA", "SA", "CE", "CE", "PT", "PT", "PT", "TR", "TR", "RS", "RS")
 RECORDS_BEFORE = date(2026, 6, 1)
 
@@ -143,7 +143,7 @@ def main():
     # unseen by every earlier split, and large enough to hold about 60 members with a transfer right (1-500 unchanged).
     # 801-1600: a fourth termination pool, drawn the same way, for term_ask (version 2.5): of 501-800, only 11 unseen
     # members were left whose confirmed termination is clean under plan 9.12 as amended (1-800 unchanged).
-    # 1601-2400: a fifth pool, drawn the same way, for term_heldout4 (version 2.6, the author's rulings of
+    # 1601-2400: a fifth pool, drawn the same way, for term_heldout4 (version 2.6, the author's choices of
     # 2026-12-02) and the reviewer's drafts (version 2.7: draft_tune draws from 1601-2000, draft_heldout and
     # draft_heldout2 from 2001-2400); each split is run on a stack of its own (1-1600 unchanged).
     ap.add_argument("--members", type=int, default=2400)

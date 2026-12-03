@@ -140,8 +140,8 @@ def cents(x) -> str:
 
 
 def fae_months(joined: date, years: list) -> dict:
-    """R18: the author ruled "salary paid while a member, averaged over the membership time in the three years"
-    (2026-11-26). The project's drafting, approved by the author on 2026-11-27: the months of each FAE year on or
+    """R18: the author chose "salary paid while a member, averaged over the membership time in the three years"
+    (2026-11-26). The project's drafting, kept as drafted by the author's choice of 2026-11-27: the months of each FAE year on or
     after the date of joining; a month counts when its first day is on or after that date (README reading 28)."""
     return {y: sum(1 for mo in range(1, 13) if date(y, mo, 1) >= joined) for y in years}
 

@@ -90,7 +90,7 @@ class ExampleR(unittest.TestCase):
 
 
 class OpenYears(unittest.TestCase):
-    """Plan 2.4 as ruled on R36 (2026-12-01): a year is an estimate until the old system's year-end screen shows it
+    """Plan 2.4 as chosen on R36 (2026-12-01): a year is an estimate until the old system's year-end screen shows it
     final at the figure on record. Example R's member retiring 2027-01-01: FAE years 2024, 2025, 2026."""
     M = ExampleR.M
 

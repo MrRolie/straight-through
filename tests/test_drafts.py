@@ -2,8 +2,8 @@
 the letter by template and its checks, and the check on the model's answer to a member's question.
 
 The reasons come from calc.assess on invented requests where the desk can produce them here, else are written as the
-desk writes them (termination.py, second.py). The readings are the author's (R37 to R47, R49, R52, approved
-2026-12-02) and the project's R-D1 and R-D2 (UNREVIEWED). Each check is also shown to fail: a row it must refuse, and
+desk writes them (termination.py, second.py). The readings are the project's: R37 to R47, R49, R52, chosen by the
+author from its proposals on 2026-12-02, and R-D1 to R-D4. Each check is also shown to fail: a row it must refuse, and
 a loosened copy of it that lets the row through.
 
 Needs the CIA workbook for the retirement cases (calc.assess runs the s. 72 check): without it they are SKIPPED."""
@@ -553,8 +553,8 @@ class Questions(unittest.TestCase):
 
 class Agreement(unittest.TestCase):
     def test_the_labels_carry_the_same_readings(self):
-        """labelled/generate.py writes the labelled set's truth from its own copy of the approved table: the two must
-        say the same, or the labels measure another ruling."""
+        """labelled/generate.py writes the labelled set's truth from its own copy of the table: the two must
+        say the same, or the labels measure another reading."""
         import draft_cases
         self.assertEqual(draft_cases.DRAFT_TRUTH, {k: (v[0], v[1]) for k, v in readings.FAULT_RESOLUTIONS.items()})
         self.assertEqual(draft_cases.DRAFT_ORDER, readings.RESOLUTION_ORDER)

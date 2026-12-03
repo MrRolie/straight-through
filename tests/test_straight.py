@@ -1,5 +1,5 @@
 """Plan 9.12 as amended 2026-12-02: a termination goes straight through only when every fact is confirmed on the old
-system and the two calculators agree to the cent (readings R77 to R84, UNREVIEWED; services/desk/straight.py and
+system and the two calculators agree to the cent (readings R77 to R84, the project's reading; services/desk/straight.py and
 second.py).
 
 Each reading's check alone, on facts made here; then whole cases through calc.assess, which run the separate
@@ -204,7 +204,7 @@ class EachReading(unittest.TestCase):
         self.check(straight.no_other_case, False, history=None)          # not looked up: not confirmed
 
     def test_no_benefit_record(self):
-        """The author's ruling of 2026-12-02: the register read in full and empty confirms; a record, or a register not
+        """The author's choice of 2026-12-02: the register read in full and empty confirms; a record, or a register not
         read or read in part (absent, null, not a list), does not; R87: with a transfer right too."""
         f = facts()
         self.check(straight.no_benefit_record, True)
@@ -542,7 +542,7 @@ class WholeCases(unittest.TestCase):
         self.assertTrue(any("#9" in r for r in reasons))
 
     def test_the_8517_limit_inside_the_range_goes_out(self):
-        """The author's ruling of 2026-12-02 ("s. 8517 inside range may go out"): VB100315's limit lies inside its
+        """The author's choice of 2026-12-02 ("s. 8517 inside range may go out"): VB100315's limit lies inside its
         value range and nothing else refers it; the statement prints the cash part at both ends and that the limit is
         recomputed at the transfer. With the old reading back on, the same case goes to the reviewer."""
         m = record("VB100315")
@@ -1151,7 +1151,7 @@ def bump(k, name):
 
 @unittest.skipUnless(WORKBOOK, "the CIA workbook is absent: the past-cutoff agreement and mutants not run")
 class PastCutoffAgreementAndMutants(unittest.TestCase):
-    """Past the transfer cutoff (the author's rulings of 2026-12-02): every figure the 58(5) statement prints, the value
+    """Past the transfer cutoff (the author's choices of 2026-12-02 from the project's proposed options): every figure the 58(5) statement prints, the value
     at both ends and the s. 66 answer compared; a cent on either side, the s. 66 boundary, a record, and the statement
     as mailed each send the case to the reviewer. VB100306 goes straight through before each mutant."""
 

@@ -3,11 +3,12 @@
 **FICTIONAL.** This plan, its sponsor and its members are invented for a software demonstration. They resemble no
 real plan or employer. Nothing here is actuarial or legal advice.
 
-Approved by the author on 2026-11-25 (see `docs/worked-examples.md` for the choices made). In 5.3, "each complete month" counts whole months only.
+The plan's text is the project's; the author chose among the options it proposed on 2026-11-25 (see
+`docs/worked-examples.md` for the choices made). In 5.3, "each complete month" counts whole months only.
 
-Section 9 was approved by the author on 2026-11-26 (see `docs/termination.md`, readings); 9.13 was adopted on
-2026-12-01 (Reading R21, approved by the author that day). 9.12 was amended on 2026-12-02 by the author's card; its
-wording is the project's and waits for the author's review.
+Section 9 was chosen by the author from the project's proposals on 2026-11-26 (see `docs/termination.md`,
+readings); 9.13 was adopted on 2026-12-01 (Reading R21, kept as drafted by the author's choice that day). 9.12 was
+amended on 2026-12-02, the author's choice from the project's proposed options; its wording is the project's.
 
 ## 1. Registration and governing law
 1.1 The plan is a defined benefit plan registered in Québec under the Supplemental Pension Plans Act (CQLR c
@@ -24,12 +25,12 @@ averaged over the membership time in the three years. *(Added 2026-11-26: the pr
 author chose, "only salary paid while a member, averaged over the membership time in the three years".)* Salary is
 taken as paid evenly over the year: each of the three years enters the average in proportion to its months of
 membership, and the Average YMPE (2.5) takes the same weights. If none of the three years has a month of membership,
-the request is referred to a reviewer. *(The project's drafting of the approved sentence, accepted as drafted and
-approved by the author on 2026-11-27.)* A year counts as an estimate until the old system marks it final: until
+the request is referred to a reviewer. *(The project's drafting of the chosen sentence, kept as drafted by the
+author's choice of 2026-11-27.)* A year counts as an estimate until the old system marks it final: until
 then it counts at the member's annual base salary on record for that year, the pension is an estimate, and it is
 recomputed once the year's final figure is known. *(Added 2026-12-01: the project's wording of the option the author
 chose, "Estimate, confirm later", as worded on the decision put to the author. Changed the same day by the author's
-ruling on R36, "Estimate until the final mark (Recommended)", as worded on the decision put to the author: the
+choice on R36, "Estimate until the final mark (Recommended)", as worded on the decision put to the author: the
 sentence read "A year not yet complete when the request is received counts at ...".)*
 2.5 **Average YMPE**: the average of the Year's Maximum Pensionable Earnings for the same three calendar years.
 2.6 **Points**: the member's age plus credited service, both in complete months, at the retirement date.
@@ -99,10 +100,10 @@ refund of it instead (s. 66 of the Act).
 (the last day of employment, as the employer reported it; the member's identity; final earnings for every year used),
 the day the request was received is dated by the channel it came by, and nothing in it calls for a person, and a second calculation, made separately from the same record and request,
 agrees with the first to the cent on every figure the statement gives. Every other termination case is referred to a
-reviewer. *(Amended 2026-12-02: the author's card; the project's wording, not yet reviewed by the author. It read:
+reviewer. *(Amended 2026-12-02: the author's choice from the project's proposed options; the project's wording. It read:
 "Every termination case is referred to a reviewer.")*
 9.13 An application to transfer the value of the deferred pension is complete when it names the destination and comes
 with the receiving institution's written acceptance, naming the type of contract or account that receives the value.
 Without it the application waits, and the reviewer sees why. Once the value is paid, the deferred pension ends, except
 the balance owed under 9.8. *(Adopted 2026-12-01: the project's wording of Reading R21 of `docs/termination.md`
-section 12, which the author approved as drafted on 2026-12-01.)*
+section 12, kept as drafted by the author's choice of 2026-12-01.)*

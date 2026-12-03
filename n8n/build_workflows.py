@@ -272,7 +272,7 @@ proc_nodes = [
          "form: $json.calc.form, monthly: $json.calc.monthly, ref: $json.ref}) }}", timeout=180000),
     http("Save entry", [3340, 300], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/entered",
          "={{ JSON.stringify({legacy_no: $json.legacy_no, created: $json.created}) }}"),
-    # send: the old system's register (F11) read again just before mailing (the author's ruling of 2026-12-02); the
+    # send: the old system's register (F11) read again just before mailing (the author's choice of 2026-12-02 from the project's proposed options); the
     # desk compares it with the read the case was decided on, and a termination whose register changed, or could not
     # be read again in full, is not mailed but goes back to the reviewer
     http("Read the register again (screens)", [3450, 120], "GET",

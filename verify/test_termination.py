@@ -142,7 +142,7 @@ class PastCutoff(unittest.TestCase):
         before_u = r["options"][[o["commencement"] for o in r["options"]].index("2028-03-01") - 1]
         self.assertEqual(before_u["reduction_months"], 1)
         self.assertEqual(r["options"][-1]["commencement"], "2031-04-01")
-        # T16 (the author's ruling of 2026-12-02): no blanket referral past the cutoff; the s. 99 line is the
+        # T16 (the author's choice of 2026-12-02 from the project's proposed options): no blanket referral past the cutoff; the s. 99 line is the
         # statement's, the s. 66 test is run on the value (below, with the workbook)
         self.assertFalse(any("s. 99" in x or "open for the author" in x for x in r["review_reasons"]))
         self.assertIsNone(r["s8517"])
@@ -201,10 +201,10 @@ class PastCutoff(unittest.TestCase):
 
 
 class Rulings20261126(unittest.TestCase):
-    """R17 and R18. The author ruled (2026-11-26) "the first of a month after the day the request is received"
+    """R17 and R18. The author chose (2026-11-26) "the first of a month after the day the request is received"
     and "salary paid while a member, averaged over the membership time in the three years"; the details tested
     here (month weights on the YMPE too, no amount when no month, the value on the R11 candidates) are the
-    project's drafting, approved by the author on 2026-11-27."""
+    project's drafting, chosen by the author from the project's proposals on 2026-11-27."""
     VB100480 = {"sex": "M", "dob": "1969-02-09", "joined": "2024-12-01", "spouse": {"dob": "1972-01-19"},
                 "earnings": {"2023": 121093.68, "2024": 123168.77, "2025": 123581.46}}
 

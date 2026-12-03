@@ -1,4 +1,4 @@
-"""R81 as amended (UNREVIEWED): on a termination, a "question" the reading model filled that only asks to be sent the
+"""R81 as amended (the project's reading): on a termination, a "question" the reading model filled that only asks to be sent the
 statement the desk drafts anyway is not a question (`calc.statement_ask`, `calc.asks_a_question`).
 
 The table holds texts the rule must clear (the whole text is such a request, in one of the fixed forms) and texts it

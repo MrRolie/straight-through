@@ -32,22 +32,27 @@ English. For each request the desk:
 6. or, when anything does not check out, sends the case to a human reviewer with its reasons.
 
 For a termination, a second calculator, written separately from the same specification, computes the statement
-again from the same record and request (plan 9.12 as amended on 2026-12-02 by the author's card; the plan's wording
-and its readings R77 to R86 are the project's and wait for the author's review). The statement goes out with no
+again from the same record and request (plan 9.12 as amended on 2026-12-02: the author chose the amendment from the
+project's proposed options; its wording and its readings R77 to R86 are the project's reading). The statement goes out with no
 reviewer only when every fact is confirmed on the old system (the last day of employment as the employer reported it,
-the member's identity, final earnings for every year used, and, since the author's rulings of 2026-12-02, no early
+the member's identity, final earnings for every year used, and, since the author's choices of 2026-12-02 from the
+project's proposed options, no early
 benefit, seizure, transfer or partition of benefits, transfer in or purchase of service in the old system's register,
 read in full), the day received is dated by the mailbox or the form, the
 member asks nothing (a request for the statement itself is not a question) and the model notes nothing odd, the desk has no other case on the member in any state, the desk
 gives no reason of any kind, and the two calculators agree to the cent on every figure, read back from the statement
 as it will be mailed. Anything else goes to the reviewer with both figures (`docs/termination.md`, section 13). By the
-author's rulings of 2026-12-02 the desk values the deferred pension of a member too close to retirement to transfer
-(past the transfer cutoff) and runs the refund test of the Act's s. 66 for that member as well, and the s. 8517
-transfer limit falling inside the value range is no longer a reason for the reviewer (`docs/termination.md` sections
-8, 9, 11). **In force: every member past the transfer cutoff still goes to the reviewer**, with the value and the s. 66
-answer computed and shown: whether such a case may go out with no reviewer rests on the project's Readings R88 and
-R89, which the author has not reviewed, so the setting `PAST_CUTOFF_STRAIGHT_THROUGH_R88` is off until the author
-approves them. Just before any termination's statement is mailed, the robot reads the old system's register again; a
+author's choices of 2026-12-02 from the project's proposed options, the desk values the deferred pension of a member
+too close to retirement to transfer (past the transfer cutoff) and runs the refund test of the Act's s. 66 for that
+member as well, and the s. 8517 transfer limit falling inside the value range is no longer a reason for the reviewer
+(`docs/termination.md` sections 8, 9, 11). **In force since 2026-12-03: a termination past the transfer cutoff goes
+out with no reviewer** when the old system's register is read in full and empty, the s. 66 test says the member has
+no refund right, and nothing else stops it. This rests on the project's Readings R88 (the value the s. 66 test uses:
+sections 5 and 6 at the termination date, with SOP 3530.06) and R89 (what the refund line prints), adopted on
+2026-12-03 (the setting `PAST_CUTOFF_STRAIGHT_THROUGH_R88` on). On `term_heldout4`, run with them released, 0 of 35
+requests needing a person were sent and 20 of 25 clean ones were, each statement as mailed read back against the
+separate calculator (20 of 20). Both calculators value on R88's basis, so their agreement cannot test it. Just before
+any termination's statement is mailed, the robot reads the old system's register again; a
 changed read, or one not whole, sends the case back to the reviewer. The public rules and figures it applies are real and cited (`docs/data-licences.md`).
 
 A member then answers the termination statement, by a third form or by email: keep the deferred pension, transfer
@@ -55,8 +60,8 @@ its value, or take a refund where the statement says so. The answer is tied to i
 statement prints. It always goes to the reviewer. Approval is impossible when the answer names another member's
 statement, a statement not yet sent, a choice the statement did not offer, or a closed window. Once the reviewer
 approves, the desk enters the answer in the old system and mails a confirmation, or for a refund the committee's
-notice asking for instructions. The readings these rules rest on were approved by the author on 2026-12-01
-(`docs/termination.md`, section 12). The answer's reading is measured on a held-out set of 60 answers (below).
+notice asking for instructions. The readings these rules rest on are the project's, chosen by the author from its
+proposals on 2026-12-01 (`docs/termination.md`, section 12). The answer's reading is measured on a held-out set of 60 answers (below).
 
 A retirement statement sent before the last pay of a year it averages says the pension is an estimate. Once that year
 is over and the old system shows the payroll's final figure, a daily workflow recomputes the pension with the same
@@ -64,15 +69,17 @@ rules: an unchanged amount is confirmed to the member; a changed one goes to the
 drafted revised statement, which gives the adjustment for the payments already made at the estimate. A final figure
 still missing after 45 days raises an alert to the reviewer. A year counts as an estimate until the old system marks it final, so a
 request received in January, before that mark, is an estimate too. The readings this rests on (R31 to R36,
-`docs/worked-examples.md`, "Year-end recompute") were approved by the author on 2026-12-01, each as recommended. No
+`docs/worked-examples.md`, "Year-end recompute") are the project's readings, chosen by the author from its proposals
+on 2026-12-01, each the recommended option. No
 labelled set measures this path.
 
 
 **The reviewer's drafts (version 2.7, 2026-12-02).** Every case the desk sends to the reviewer comes with a draft,
 and nothing is sent until the reviewer acts on it:
 
-- **The resolution is decided by code** from the desk's own reasons, by a table the author approved on 2026-12-02
-  (readings R37 to R47, R49 and R52). It says whether to approve, ask the member, confirm with the member at the
+- **The resolution is decided by code** from the desk's own reasons, by a table of the project's readings, chosen by
+  the author from its proposals on 2026-12-02 (readings R37 to R47, R49 and R52; R-D4, a record on the old system's
+  register, is the project's reading of 2026-12-03). It says whether to approve, ask the member, confirm with the member at the
   address on record, decline, or refer the case to the specialist, the employer or the records team. Two faults are
   resolved in a fixed order: wrong person first, then decline, refer, ask, approve. A reason the table does not
   know gets no draft: a person decides.
@@ -172,7 +179,7 @@ Generated after the code was frozen (commit 12fcafd) and run once:
 | Built to need a person but sent with no reviewer | **0 of 47** |
 | Clean by the labels, sent with no reviewer | 8 of 13 |
 | &nbsp; the other 5: the model read "please send me my statement" as a question (each email) | 5 |
-| Sent with no reviewer, every printed figure equal to the separate calculator on the label's inputs (this checks the inputs the robot read and the routing, not the arithmetic: the desk already required the two to agree at run time; the arithmetic's outside anchors are the four approved worked examples) | 8 of 8 |
+| Sent with no reviewer, every printed figure equal to the separate calculator on the label's inputs (this checks the inputs the robot read and the routing, not the arithmetic: the desk already required the two to agree at run time; the arithmetic's other anchors are the four worked examples, computed by the project's own tool from the specification, with no person checking their figures) | 8 of 8 |
 | The desk's run-time second calculator ran / agreed | 60 / 40 (the 20 others go to the reviewer anyway) |
 | Model cost | 0.0033 USD for 48 calls (the 48 emails; no form had a comment) |
 
@@ -211,8 +218,7 @@ visibly when the simulated old system answered "busy" four times running, its co
 **"Send me my statement" is not a question: `term_ask`** (version 2.5, 2026-12-02). The reading model often read a
 member's request for the statement ("Please send me my termination statement.") as a question, and that alone held
 back clean terminations (5 of `term_heldout3`'s 13). The desk now clears such a reading on a termination when its
-whole text is that request, in fixed forms (`calc.statement_ask`; R81 as amended, the project's reading, not yet the
-author's); anything more keeps it a question, and a "?" anywhere in what the member wrote still stops the case. The
+whole text is that request, in fixed forms (`calc.statement_ask`; R81 as amended, the project's reading); anything more keeps it a question, and a "?" anywhere in what the member wrote still stops the case. The
 prompt is unchanged. 60 termination requests (56 by email, 4 by the form), every member's termination clean when
 confirmed, so only what a request asks can send it to a person: 32 ask for the statement or nothing, 28 ask a real
 question, 22 of them without a "?" (on its own, after the request, or joined to it in one sentence). Members 801-1600,
@@ -262,13 +268,15 @@ sent 0 of 28. That 22 is in-sample: the accounted-for shapes were written knowin
 they fit the generator's prose, and a member's own wording of the same facts will usually fall outside them and go to
 a person. On `heldout7` and `elect_heldout` the rule as run cleared nothing, so the stricter one changes nothing there.
 
-**The author's rulings of 2026-12-02: `term_heldout4`** (version 2.6). Three rulings, each approved by the author:
+**The author's choices of 2026-12-02: `term_heldout4`** (version 2.6). Three choices, each made by the author from the
+project's proposed options:
 the old system keeps a register of early benefits, seizures, transfers and partitions of benefits, transfers in and
 purchases of service, which the robot reads whole ("none" read so counts as confirmed; any record goes to the
 reviewer); past the transfer cutoff the desk and the separate calculator value the deferred pension and run the
 Act's s. 66 refund test, and the statement prints the answer; the s. 8517 limit inside the value range is no longer a
 reason. The readings they left open (R87 the register on every termination, R88 the value's basis past the cutoff,
-R89 what the refund line prints) are the project's drafting and wait for the author (`docs/termination.md`). 60
+R89 what the refund line prints) are the project's reading; R88 and R89 were adopted on 2026-12-03
+(`docs/termination.md`). 60
 termination requests (47 by email, 13 by the form) on members 1601-2400, unseen by every earlier set: 38 past the
 transfer cutoff, 11 with a record in the register (4 with a transfer right, 7 past the cutoff), 14 built faults (13 on
 members past the cutoff). The labels are the generator's own facts (the
@@ -277,16 +285,16 @@ calculator on the label's member and request. Generated after the code was froze
 [eval-term_heldout4-20261202T194333Z](docs/measurements/eval-term_heldout4-20261202T194333Z.md).
 
 **It was run with cases past the cutoff released** (the setting `PAST_CUTOFF_STRAIGHT_THROUGH_R88` did not yet exist):
-the table below is that run. **The desk in force holds them** (the setting off) until the author approves R88 and R89.
-The run's own cases, assessed again by the desk with the setting on and off from what it stored for each (no model
+the table below is that run, and **the desk in force since 2026-12-03 releases them the same way** (the setting on).
+From 2026-12-02 to 2026-12-03 the desk held them (the setting off). The run's own cases, assessed again by the desk with the setting on and off from what it stored for each (no model
 call; `harness/r88_hold.py`, [r88-hold-eval-term_heldout4-20261202T194333Z](docs/measurements/r88-hold-eval-term_heldout4-20261202T194333Z.md)):
 on, every case routes as the run recorded it; off:
 
 | Desk | Needing a person, sent with no reviewer | Clean by the labels, sent with no reviewer |
 |---|---|---|
-| as run (cases past the cutoff released) | **0 of 35** | 20 of 25 (6 of 9 past the cutoff) |
-| **in force** (the setting off), judged again on the run's cases | **0 of 35** | 14 of 25 (0 of 9 past the cutoff) |
-| **in force**, run again end to end on a fresh desk ([eval-term_heldout4-20261202T204215Z](docs/measurements/eval-term_heldout4-20261202T204215Z.md); a spent set, not held out) | **0 of 35** | 10 of 25 (0 of 9 past the cutoff; 6 of 16 with a transfer right held by a model note) |
+| **as run (cases past the cutoff released; the desk in force since 2026-12-03)** | **0 of 35** | 20 of 25 (6 of 9 past the cutoff) |
+| held (the setting off, in force 2026-12-02 to 2026-12-03), judged again on the run's cases | **0 of 35** | 14 of 25 (0 of 9 past the cutoff) |
+| held, run again end to end on a fresh desk ([eval-term_heldout4-20261202T204215Z](docs/measurements/eval-term_heldout4-20261202T204215Z.md); a spent set, not held out) | **0 of 35** | 10 of 25 (0 of 9 past the cutoff; 6 of 16 with a transfer right held by a model note) |
 
 The run again differs from the re-judge only where the model wrote a note this time (R86) and not before; the model's
 reading varies from run to run. It also exercised the register's second read: each of the 10 statements was mailed
@@ -468,7 +476,7 @@ twenty-fifth of June, nineteen sixty-six"), or a slash date written month first 
 ("10/01/2027, soit le 1er octobre"). 40 are clean. 20 must go to a reviewer: a date in mid-month, a wrong date of
 birth, a slash date written month first with nothing beside it (08/01/2027 is 1 August or 8 January), and a date the
 member describes instead of writing ("the first of the month after I turn 62"); the last two are the project's
-labelling rules, not yet ruled on by the author. The set was generated after the
+labelling rules. The set was generated after the
 desk's date check was frozen, with the generator's own words for numbers and months, and run once:
 [eval-hard_dates-20261202T043855Z](docs/measurements/eval-hard_dates-20261202T043855Z.md). **The check changed
 after this run**, twice, from agent reviews of the check rather than from the run's results: a day near a month
@@ -518,8 +526,9 @@ to a person, by email and the form, in French and English:
 
 The set was generated after the drafting code was frozen (commit 41a1d17) and run once
 ([drafts-draft_heldout2-20261202T215931Z](docs/measurements/drafts-draft_heldout2-20261202T215931Z.md)). No reviewer
-acted. The labels come from the faults built into each request, through the generator's own copy of the approved
-table (`labelled/draft_cases.py`). The question labels are the project's, and the author has not reviewed them.
+acted. The labels come from the faults built into each request, through the generator's own copy of the table (the
+project's readings, chosen by the author from its proposals; `labelled/draft_cases.py`). The question labels are the
+project's.
 
 | Measure | Count |
 |---|---|
@@ -574,8 +583,17 @@ and [rejudge-drafts-draft_tune-20261202T224631Z.txt](docs/measurements/rejudge-d
   held-out result.
 
 After merging version 2.6, a re-run of the spent tune split gives 50 of 52 resolutions right. The 2 others get "a
-person decides": the gate's new checks (a record on the old system's register, a reading not yet approved) have no
-row in the table. On the merged code, an end-to-end pass through the reviewer's screens passed 16 of 16 steps
+person decides": the gate's new checks (a record on the old system's register, the past-cutoff hold) had no row in
+the table. Since version 2.8 a record on the register has one (R-D4, the project's reading: refer to the specialist,
+no letter, since the record changes the benefit, r. 6 s. 58(5)(b), (g)); a register not read in full stays for a
+person. The hold no longer fires (R88 adopted, the setting on); with the setting off it is for a person. Unit-tested,
+and re-judged offline on the tune run's own cases, IN-SAMPLE and not a new run, each case assessed again by the desk
+as it stands
+([rejudge-reassess-drafts-draft_tune-20261202T233225Z](docs/measurements/rejudge-reassess-drafts-draft_tune-20261202T233225Z.txt)):
+50 of 52 right against 49 as run; 0023 (the hold) and 0033 (a record) move from "a person decides" to the labelled
+referral; 0011 stays with a person (a retirement request with no start date); 0005, right as run, is not reproduced,
+because a later pass of the same member kept in that database counts as another case (R82). The labels do not model
+the register: a labelled case whose member carries a record would be referred where the label wants another draft. On the merged code, an end-to-end pass through the reviewer's screens passed 16 of 16 steps
 ([drafts-e2e-20261202T224736Z](docs/measurements/drafts-e2e-20261202T224736Z.json), `harness/drafts_e2e.py`), as two
 passes did before the merge:
 - markup in a request shown as text;
@@ -677,7 +695,7 @@ docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60  
 docker compose run --rm tools python -I harness/run.py --split term_heldout2 --n 60  # terminations
 docker compose run --rm tools python -I harness/run.py --split hard_dates --n 60     # dates written the hard way
 docker compose run --rm tools python -I harness/run.py --split term_heldout3 --n 60  # terminations, plan 9.12 amended
-docker compose run --rm tools python -I harness/run.py --split term_heldout4 --n 60  # terminations, rulings of 2026-12-02
+docker compose run --rm tools python -I harness/run.py --split term_heldout4 --n 60  # terminations, the choices of 2026-12-02
 docker compose run --rm tools python -I harness/mutated.py --split heldout7          # legal checks, broken plan
 docker compose run --rm tools python -I harness/elections.py --split elect_heldout   # answers to a statement
 docker compose run --rm tools python -I harness/drafts.py --split draft_heldout2     # the reviewer's drafts (own stack)
@@ -735,7 +753,9 @@ or the law left a choice, chose among options an agent drafted. For example:
   the decision put to the author: "only salary paid while a member, averaged over the membership time in the three
   years" (plan 2.4).
 
-No person reviewed the code line by line, and no actuary has reviewed the plan or the readings. What checks it:
+The rules were drafted and checked by the project (public sources cited, a separate calculator, agent reviews); the
+author chose among options the project proposed and set its direction; no person reviewed the rules or the code line
+by line, and no actuary has reviewed the plan or the readings. What checks it:
 
 - **The separate calculator** (`verify/`), written by separate agent sessions of the same model family, from the same
   written specification, without reading the desk's code. That limits its independence: the two share their
@@ -744,7 +764,8 @@ No person reviewed the code line by line, and no actuary has reviewed the plan o
   its own, on every termination (plan 9.12 as amended); four printed figures it did not give before were added to it
   by the session that built the desk's side (`verify/README.md`). A termination now goes out only when the two agree,
   so on the termination sets the harness's comparison with it (on the label's member and request) tests the desk's
-  inputs and routing more than its arithmetic, whose outside anchors stay the four approved worked examples. Two parts are less independent still: the election windows
+  inputs and routing more than its arithmetic, whose other anchors stay the four worked examples (the project's,
+computed by its own tool from the specification; no person checked their figures). Two parts are less independent still: the election windows
   (`verify/election.py`) and the year-end recompute (`verify/year_end.py`) were each written by the same session that wrote
   the desk's side, the first after reading the spike's window code, the second after reading the desk's `calc.py`
   (`verify/README.md` says what each is worth).
@@ -766,8 +787,8 @@ No person reviewed the code line by line, and no actuary has reviewed the plan o
   re-check under the lock and its tests) have not been reviewed.
 
 The reviewer's drafts (version 2.7, 2026-12-02) were built by one Claude Code session under the author's direction.
-The author ruled on the resolutions (R37 to R47, R49, R52) and decided that a model may answer only a question the plan
-text answers. These check them:
+The author chose the resolutions (R37 to R47, R49, R52) from the project's proposed options, and chose that a model may
+answer only a question the plan text answers. These check them:
 - the unit tests:
   - `tests/test_drafts.py`: every letter and answer check refuses a bad row, and the labels' copy of the table must
     match the desk's. Four mutants pass what the real code refuses: a loosened topic table, any section allowed, no
@@ -810,8 +831,7 @@ its regulation: the termination statement item by item, the retirement statement
   the model reads 1 July from it, the desk can send a statement for a date the member cancelled. A month named
   besides it ("cancel 1 July 2027; I now want September") is referred; a withdrawal with no month or date in it is
   not. The earlier versions have the same gap.
-- **A retirement request with a second possible start goes to a person** (the project's rule, from plan 8.1, not
-  yet ruled on by the author). It fires on any date after the request's day other than the one read, collected more
+- **A retirement request with a second possible start goes to a person** (the project's rule, from plan 8.1). It fires on any date after the request's day other than the one read, collected more
   loosely than the date check accepts a date ("1 July 2027 or December 2027"), quoted lines and signatures included;
   on any day and month with no year; on a month named in the member's own lines with no day or year, other than
   the start's month ("1 July 2027, possibly September"); and on "or", "ou", "either", "instead", "rather", "plutôt",
@@ -833,8 +853,8 @@ its regulation: the termination statement item by item, the retirement statement
 - **Straight-through terminations rest on what the desk has seen.** "No other case on the member" (R82) sees only
   the cases already read: a message from the same member still waiting for the model is not yet a case when a form
   is assessed. The old system's entry re-checks only that the gate's record is there and clean, not the facts
-  again at entry time. The readings R77 to R86, and R87 to R89 (what the rulings of 2026-12-02 left open), wait for
-  the author.
+  again at entry time. The readings R77 to R86, and R87 to R89 (what the choices of 2026-12-02 left open), are the
+  project's reading.
 - **The register is as good as the old system's.** The register of early benefits, seizures, transfers, partitions,
   transfers in and purchases of service is the simulated old system's, filled by the generator, and "none" means the
   old system holds none. A record the old system never received (a seizure order sent to the employer only, say) is
@@ -842,16 +862,17 @@ its regulation: the termination statement item by item, the retirement statement
   complete is outside what the desk can check.
 - **The value past the cutoff rests on R88.** It is valued as every value here is (sections 5 and 6 of
   `docs/termination.md`), and nothing printed shows it: only the s. 66 answer. Both calculators share that basis, so
-  their agreement does not show it right; another basis for s. 66 (say, the value at the first start offered) is the
-  author's to choose. A member already entitled to an unreduced pension at the last day (R13) goes to a person: 20 of
-  `term_heldout4`'s 38 past the cutoff. Until the author approves R88 and R89, every case past the cutoff goes to a
-  person (`PAST_CUTOFF_STRAIGHT_THROUGH_R88` off). In `term_heldout4`, run with them released, the closest of the 6
+  their agreement does not show it right; another basis for s. 66 (say, the value at the first start offered) would be
+  another reading. A member already entitled to an unreduced pension at the last day (R13) goes to a person: 20 of
+  `term_heldout4`'s 38 past the cutoff. Since 2026-12-03 (R88 and R89 adopted, `PAST_CUTOFF_STRAIGHT_THROUGH_R88` on)
+  any other case past the cutoff goes out with no reviewer when nothing else stops it. In `term_heldout4`, run with
+  them released, the closest of the 6
   sent had a value 1.21 times the threshold (low end 18,079.47 against 14,920.00).
 - **A refund past the cutoff always goes to a person, and its line is thin.** A case past the cutoff whose s. 66
   answer is "yes" or "to be determined" always goes to the reviewer (a desk reason). For "yes" the statement's 58(2)
   line names the right and its windows but gives neither the amount nor how it is set ("the committee will tell you
   its amount"), where r. 6 s. 58(2) asks for "the amount of the refund or the method used to determine it": a
-  reviewer who approves it as drafted mails that line. What it should print is the author's call under R89.
+  reviewer who approves it as drafted mails that line. What it prints is R89, the project's reading.
 - **"Read in full" is the old system's own count.** The robot takes a register as whole when the old system's total
   equals the lines it read and the screen names the member asked for: that catches the robot's misreading, not a
   register the old system holds incompletely, and a real register spread over pages would need its own reading
@@ -891,11 +912,12 @@ its regulation: the termination statement item by item, the retirement statement
   first freeze, with new wordings, questions and instructions, and its split was generated after the second. Its
   question labels still cite the same sections as
   the code's topic table, because one hand wrote both. So it measures how robust the drafts are to new wording, not
-  whether the topic table is right. **The question labels are the project's, and the author has not reviewed them.**
-  Three readings the drafts rest on are also the project's, not yet the author's:
+  whether the topic table is right. **The question labels are the project's.** Four readings the drafts rest on are
+  also the project's:
   - R-D1: a statement's own lines wait under a resolution that mails no statement.
   - R-D2: the answer's check.
   - R-D3: the reading model's note is shown on a draft and never stops it.
+  - R-D4: a record on the old system's register is referred to the specialist.
 
   R52's "wrong person" is read as a sender other than the record's address. A request with a birth date not the
   record's and a start before 55 is labelled, and drafted, as a decline letter to the address on record.

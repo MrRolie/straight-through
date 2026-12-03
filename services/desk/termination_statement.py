@@ -163,7 +163,7 @@ def recorded(k, para, t):
 
 
 def adjustments(k, t):
-    """58(5)(b)'s other adjustments, from the old system's register (the author's ruling of 2026-12-02): none when
+    """58(5)(b)'s other adjustments, from the old system's register (the author's choice of 2026-12-02 from the project's proposed options): none when
     the register was read in full and is empty; what it holds, for the committee to state; or that it was not read."""
     tail = t(" ; aucun ajustement d'intégration (4.1) ou d'ajournement", "; no integration (4.1) or postponement "
              "adjustment")
@@ -183,7 +183,7 @@ def adjustments(k, t):
 
 
 def transfers_in(k, t):
-    """58(5)(g), from the old system's register (the author's ruling of 2026-12-02)."""
+    """58(5)(g), from the old system's register (the author's choice of 2026-12-02 from the project's proposed options)."""
     if k.get("records") is None:
         return t("un transfert reçu ou un rachat de service, s'il y en a, sera confirmé par le comité (le registre du "
                  "régime n'a pas pu être lu en entier)", "a transfer in or a purchase of service, if any, will be "
@@ -198,7 +198,7 @@ def transfers_in(k, t):
 
 
 def refund_past_cutoff(k, t, money):
-    """58(2) past the cutoff (R14 as the author ruled on 2026-12-02; R89): the threshold and the Act s. 66 test's
+    """58(2) past the cutoff (R14 as the author chose it on 2026-12-02 from the project's proposed options; R89): the threshold and the Act s. 66 test's
     answer, never the value (R15)."""
     if k.get("refund") not in ("yes", "no", "to be determined") or k.get("refund_threshold") is None:
         return t("le comité vous indiquera si la valeur de votre rente est inférieure à 20 % du MGA de l'année de votre "

@@ -12,7 +12,7 @@ never is. `heldout` (seed 202) was measured once and its errors then changed the
 statement language), so it is spent; `heldout2` (seed 303) measured the changed desk. `heldout3` (seed 404)
 was run after the review fixes; its one miss changed the desk, so it is spent too; `heldout4` (seed 505)
 measured the desk after that change, on a reset stack. `heldout5` (seed 606) measures the desk after the
-author's two rulings (complete months in plan 5.3; the s. 8503 and s. 72 checks), which came from the author,
+author's two choices among the project's options (complete months in plan 5.3; the s. 8503 and s. 72 checks), which came from the author,
 not from a split's results. Comparing the desk's legal checks with the separate calculator's on the members
 of `heldout5` (and of earlier splits) found a rounding fault in an unmeasured change to the desk's s. 8503
 check, so `heldout5` is spent;
@@ -34,10 +34,10 @@ carry other reasons too. It was generated after the code that runs it was frozen
 wordings, for nothing, or a real question with or without a "?" (`build_ask`). Generated after the rule was frozen
 (commit b9be2fb), and run once.
 
-`term_heldout4` (seed 1919, version 2.6) measures the author's rulings of 2026-12-02 (the old system's register of
+`term_heldout4` (seed 1919, version 2.6) measures the author's choices of 2026-12-02 from the project's proposed options (the old system's register of
 benefit records, the value and the s. 66 test past the transfer cutoff, the s. 8517 limit inside the range no reason):
 60 terminations on members 1601-2400, unseen by every earlier split, labelled by `term_route` as revised for those
-rulings, with members past the cutoff and members carrying a record among them (`TERM4_COUNTS`, `term4_fits`).
+choices, with members past the cutoff and members carrying a record among them (`TERM4_COUNTS`, `term4_fits`).
 Generated after the code that runs it was frozen, and run once.
 
 `draft_tune` (seed 1919) and `draft_heldout2` (seed 2222; `draft_heldout`, seed 2020, superseded unrun), version 2.7: requests the desk routes to a person, each with
@@ -331,7 +331,7 @@ def build_term(m, kind, rng, n):
         message = {"channel": "email", "from": m["email"], "subject": subject,
                    "body": greet + "\n\n" + " ".join(parts) + "\n\n" + sign}
     dob = date.fromisoformat(m["dob"])
-    cutoff = nrd(dob).replace(year=nrd(dob).year - 10)                 # plan 9.6; s. 99 (R3 as approved)
+    cutoff = nrd(dob).replace(year=nrd(dob).year - 10)                 # plan 9.6; s. 99 (R3 as chosen)
     expect = {"request_type": "termination", "member_no": m["member_no"], "surname": m["surname"],
               "date_of_birth": m["dob"], "requested_retirement_date": None, "termination_date": iso(stated),
               "has_spouse": None, "has_question": True, "language": lang}
@@ -369,7 +369,7 @@ def separate_calculator():
 
 
 def term_route_v26(kind, m, request):
-    """Rule "2.6": (route, why) for a termination request under plan 9.12 as amended, with the author's rulings of
+    """Rule "2.6": (route, why) for a termination request under plan 9.12 as amended, with the author's choices of
     2026-12-02 (version 2.6): the old system's register (`m["records"]`, the generator's own: members/generate.py) refers any case
     that carries a record; past the cutoff the value is computed and the s. 66 test run, so a case past the cutoff is
     clean when nothing refers it; the s. 8517 limit inside the range refers nothing. `why` lists every referral found.
@@ -382,7 +382,7 @@ def term_route_v26(kind, m, request):
     dob, stated = date.fromisoformat(m["dob"]), date.fromisoformat(request["termination_date"])
     joined = date.fromisoformat(m["joined"])
     cutoff = nrd(dob).replace(year=nrd(dob).year - 10)
-    if m["records"]:        # the author's ruling of 2026-12-02 (R87: with a transfer right too)
+    if m["records"]:        # the author's choice of 2026-12-02 from the project's proposed options (R87: with a transfer right too)
         why.append("the old system's register holds " + ", ".join(f"{r['code']} of {r['date']}" for r in m["records"]))
     age = age_months(dob, stated)
     service = age_months(joined, stated)              # complete months from joining (plan 2.2)
@@ -405,7 +405,7 @@ def term_route_v26(kind, m, request):
 
 
 def term_route_v25(kind, m, request):
-    """Rule "2.5": (route, why) under plan 9.12 as amended, before the author's rulings of 2026-12-02, exactly as
+    """Rule "2.5": (route, why) under plan 9.12 as amended, before the author's choices of 2026-12-02 from the project's proposed options, exactly as
     versions 2.4 and 2.5 labelled term_heldout3 and term_ask with it (and chose term_ask's members by it, `ask_fits`):
     kept so that those committed splits regenerate byte for byte. `why` lists every referral found."""
     if kind not in FAULT_KINDS + CONFIRMED_KINDS:
@@ -576,7 +576,7 @@ def term4_fits(m, kind):
     """term_heldout4's members: "no record" on any member with no last day and no register entry; a record kind on a
     member carrying one, with a transfer right (term_record) or past the cutoff (term_record_past*); the confirmed
     kinds with a transfer right (term_confirmed, term_form) or past the cutoff, carrying no record; every other built
-    fault on a member past the cutoff carrying no record (the path the rulings opened). Not otherwise screened."""
+    fault on a member past the cutoff carrying no record (the path the choices opened). Not otherwise screened."""
     record, has = m.get("employment_last_day"), bool(m["records"])
     if kind == "term_no_record":
         return not record and not has

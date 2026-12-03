@@ -886,7 +886,7 @@ def register_changed(c, reg):
         why = ((reg or {}).get("body") or {}).get("records_note") or ((reg or {}).get("body") or {}).get("error") \
             or f"status {(reg or {}).get('status')}" if reg else "no second read was made"
         return f"the old system's register (F11) could not be read again in full just before mailing ({why}): the " \
-            "statement waits for the reviewer (the author's ruling of 2026-12-02)"
+            "statement waits for the reviewer (the project's reading)"
     want, got = (c.get("member") or {}).get("member_no"), reg["body"].get("member_no")
     if not same_member(want, got):
         return f"the old system's register (F11) read again just before mailing is another member's " \
@@ -897,7 +897,7 @@ def register_changed(c, reg):
     said = ", ".join(f"{r.get('code')} of {r.get('date')}" for r in now) or "none"
     return f"the old system's register (F11), read again just before mailing, differs from the read the case was " \
         f"decided on ({'not read in full' if before is None else len(before)} then, now: {said}): the statement waits " \
-        "for the reviewer (the author's ruling of 2026-12-02)"
+        "for the reviewer (the project's reading)"
 
 
 def judged_again(c, reg):
@@ -1105,7 +1105,7 @@ def retirement_rows(m, k, extra=(), waiver=True, member_row=True):
         (t("Rente mensuelle", "Monthly pension"), f"<b>{cur(k['monthly'])}</b>"),
         (t("Forme (6)", "Form (6)"), form),
     ][0 if member_row else 1:] + list(extra)
-    if k.get("estimated_years"):                      # plan 2.4, R30 (the author's cards 2026-12-01, R36 included)
+    if k.get("estimated_years"):                      # plan 2.4, R30 (the author's choices of 2026-12-01, R36 included)
         after = k.get("estimated_after_year_end") or []
         open_ys = ", ".join(str(y) for y in k["estimated_years"] if y not in after)
         over_ys = ", ".join(map(str, after))
