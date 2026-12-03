@@ -49,9 +49,11 @@ member as well, and the s. 8517 transfer limit falling inside the value range is
 out with no reviewer** when the old system's register is read in full and empty, the s. 66 test says the member has
 no refund right, and nothing else stops it. This rests on the project's Readings R88 (the value the s. 66 test uses:
 sections 5 and 6 at the termination date, with SOP 3530.06) and R89 (what the refund line prints), adopted on
-2026-12-03 (the setting `PAST_CUTOFF_STRAIGHT_THROUGH_R88` on). On `term_heldout4`, run with them released, 0 of 35
-requests needing a person were sent and 20 of 25 clean ones were, each statement as mailed read back against the
-separate calculator (20 of 20). Both calculators value on R88's basis, so their agreement cannot test it. Just before
+2026-12-03 (the setting `PAST_CUTOFF_STRAIGHT_THROUGH_R88` on). The desk in force (version 2.8) was run end to end
+once on `term_heldout4`, a spent set (a regression, not held out): 0 of 35 requests needing a person were sent and 19
+of 25 clean ones were (7 of 9 past the cutoff), each statement as mailed read back against the separate calculator and
+mailed only after the register, read again, was found unchanged (19 of 19)
+([eval-term_heldout4-20261203T015045Z](docs/measurements/eval-term_heldout4-20261203T015045Z.md)). Both calculators value on R88's basis, so their agreement cannot test it. Just before
 any termination's statement is mailed, the robot reads the old system's register again; a
 changed read, or one not whole, sends the case back to the reviewer. The public rules and figures it applies are real and cited (`docs/data-licences.md`).
 
@@ -284,20 +286,31 @@ register it wrote, the member's age and service, the built fault) and, for what 
 calculator on the label's member and request. Generated after the code was frozen (commit d0adf0f) and run once:
 [eval-term_heldout4-20261202T194333Z](docs/measurements/eval-term_heldout4-20261202T194333Z.md).
 
-**It was run with cases past the cutoff released** (the setting `PAST_CUTOFF_STRAIGHT_THROUGH_R88` did not yet exist):
-the table below is that run, and **the desk in force since 2026-12-03 releases them the same way** (the setting on).
-From 2026-12-02 to 2026-12-03 the desk held them (the setting off). The run's own cases, assessed again by the desk with the setting on and off from what it stored for each (no model
+**It was run on the desk of d0adf0f, with cases past the cutoff released** (the setting
+`PAST_CUTOFF_STRAIGHT_THROUGH_R88` did not yet exist): before the register was read again before mailing, and before
+version 2.7 changed the desk's mailing. The first row below measures that desk only. From 2026-12-02 to 2026-12-03 the
+desk held cases past the cutoff (the setting off); the desk in force since 2026-12-03 releases them again (the setting
+on), and was run end to end once on this spent set (the last row). The run's own cases, assessed again by the desk with the setting on and off from what it stored for each (no model
 call; `harness/r88_hold.py`, [r88-hold-eval-term_heldout4-20261202T194333Z](docs/measurements/r88-hold-eval-term_heldout4-20261202T194333Z.md)):
 on, every case routes as the run recorded it; off:
 
 | Desk | Needing a person, sent with no reviewer | Clean by the labels, sent with no reviewer |
 |---|---|---|
-| **as run (cases past the cutoff released; the desk in force since 2026-12-03)** | **0 of 35** | 20 of 25 (6 of 9 past the cutoff) |
+| as run (the desk of d0adf0f, cases past the cutoff released) | **0 of 35** | 20 of 25 (6 of 9 past the cutoff) |
 | held (the setting off, in force 2026-12-02 to 2026-12-03), judged again on the run's cases | **0 of 35** | 14 of 25 (0 of 9 past the cutoff) |
 | held, run again end to end on a fresh desk ([eval-term_heldout4-20261202T204215Z](docs/measurements/eval-term_heldout4-20261202T204215Z.md); a spent set, not held out) | **0 of 35** | 10 of 25 (0 of 9 past the cutoff; 6 of 16 with a transfer right held by a model note) |
+| **in force (version 2.8, cases past the cutoff released), run again end to end on a fresh desk ([eval-term_heldout4-20261203T015045Z](docs/measurements/eval-term_heldout4-20261203T015045Z.md); a spent set: a regression, not held out)** | **0 of 35** | 19 of 25 (7 of 9 past the cutoff) |
 
-The run again differs from the re-judge only where the model wrote a note this time (R86) and not before; the model's
-reading varies from run to run. It also exercised the register's second read: each of the 10 statements was mailed
+The in-force run (015045Z) sent 19 statements. Each passed the gate whole, so its statement as mailed was read back
+against the separate calculator and its s. 66 answer was "no" (the straight-through reconciliation: 19 routed clean,
+none without the gate). Each reached "sent" only through the mailing step, which for a termination requires the
+register read again in full and unchanged (`desk.register_changed`); no case was sent back at mailing. Its 6 clean
+cases held went to the reviewer on the model's reading: 5 on a note it wrote (R86, 2 of them past the cutoff), 1 on a
+date of birth it read that the request does not write as such. That reading varies from run to run, which is also why
+7 of 9 past the cutoff went out here where 194333Z sent 6. 47 model calls, 0.003325 USD.
+
+The held run again (204215Z) differs from the re-judge only where the model wrote a note this time (R86) and not
+before. It also exercised the register's second read: each of the 10 statements was mailed
 only after the robot read the register again and the desk found it unchanged. A run before it on the same desk code
 ([203915Z](docs/measurements/eval-term_heldout4-20261202T203915Z.md), not trusted) failed all 14 mailings at the new
 step, on an n8n expression closed early: fixed, and `tests/test_workflows.py` now checks every expression for it. The

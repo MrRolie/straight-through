@@ -235,7 +235,7 @@ chosen). That such a case may then go out with no reviewer, under plan 9.12 as a
 wording), rests on Readings R88 (the value the s. 66 answer rests on) and R89 (the 58(2) line printed), the project's
 reading, adopted on 2026-12-03. **In force since 2026-12-03 (the setting `PAST_CUTOFF_STRAIGHT_THROUGH_R88` on):** such
 a case goes straight through when the register is read in full and empty, the s. 66 test says no, and nothing below
-refers it, as `term_heldout4` was run (README). With the setting off (in force from 2026-12-02 to 2026-12-03) every case
+refers it (run end to end once on `term_heldout4`, a spent set, as a regression: README). With the setting off (in force from 2026-12-02 to 2026-12-03) every case
 past the cutoff goes to the reviewer, its value and s. 66 answer computed, compared with the separate calculator and
 shown, with the reason "R88 and R89 not adopted", and the gate holds it by a check of its own
 (`no_unapproved_reading`, section 13), so even with every desk reason off (R83) it does not go out. That the value

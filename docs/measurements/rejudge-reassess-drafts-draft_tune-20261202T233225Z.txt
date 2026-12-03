@@ -1,6 +1,6 @@
-Re-judge of drafts-draft_tune-20261202T233225Z, offline and IN-SAMPLE, by the drafting code at e14a3dc (drafts-2.8); no model call. Each case assessed again by the desk as it stands (--reassess).
+Re-judge of drafts-draft_tune-20261202T233225Z, offline and IN-SAMPLE, by the drafting code at 87d932c (drafts-2.8); no model call. Each case assessed again by the desk as it stands (--reassess).
 resolutions: {'a person decides': 2, 'right': 50}
-questions (labels UNREVIEWED): {'person: to a person': 5, 'plan: answered': 6, 'plan: to a person': 2}
+questions (labels the project's): {'person: to a person': 5, 'plan: answered': 6, 'plan: to a person': 2}
 
 0005 resolution: was right, now a person decides (person; ['a reason the table does not know', 'possible duplicate of case #53 (in_review) for the same member'])
 0005 [person []] 'Will my pension be indexed?' -> a person answers (the code, before the model) | the plan does not answer 'indexation' for a retirement

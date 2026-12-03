@@ -327,9 +327,13 @@ were tuned on the same runs, and each run is in `docs/measurements/`.
   sections taken as its choice), which is in-sample; no model call was made with it in a measured run.
 - **2026-12-03 (version 2.8), a desk change, not a prompt change.** R88 and R89 adopted as the project's reading
   (`PAST_CUTOFF_STRAIGHT_THROUGH_R88` on): a termination past the transfer cutoff goes out with no reviewer when the
-  register is read in full and empty, the s. 66 test says no, and nothing else stops it, as `term_heldout4` was run
-  (0 of 35 needing a person sent; 20 of 25 clean sent). The drafts gain R-D4 (a record on the register: refer to the
-  specialist). No run: the tune run `drafts-draft_tune-20261202T233225Z` was judged again offline, each case assessed
+  register is read in full and empty, the s. 66 test says no, and nothing else stops it. `term_heldout4` 194333Z
+  measured the desk of d0adf0f (no second register read, none of 2.7's mailing changes), not this one. This desk was
+  run end to end once on that spent set, as a regression
+  ([eval-term_heldout4-20261203T015045Z](measurements/eval-term_heldout4-20261203T015045Z.md)): 0 of 35 needing a
+  person sent; 19 of 25 clean sent (7 of 9 past the cutoff), each read back and mailed after the register, read again,
+  was found unchanged; 47 model calls, 0.003325 USD. The drafts gain R-D4 (a record on the register: refer to the
+  specialist). For the drafts, no run: the tune run `drafts-draft_tune-20261202T233225Z` was judged again offline, each case assessed
   again by the desk as it stands, in-sample
   ([rejudge-reassess-drafts-draft_tune-20261202T233225Z](measurements/rejudge-reassess-drafts-draft_tune-20261202T233225Z.txt)):
   50 of 52 resolutions right against 49 as run. No model call.
