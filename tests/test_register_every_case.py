@@ -175,6 +175,18 @@ class Drafts(unittest.TestCase):
                 r = drafts.resolve(self.old_desk_case(m))
                 self.assertEqual((r["kind"], list(r["faults"])), ("approve", ["surname_typo"]))
 
+    def test_an_address_change_keeps_its_row(self):
+        """A request of a kind that does not read the register (an address change, never drafted "approve") keeps
+        R46's referral to the records team, a record on file or not."""
+        m = member()
+        x = request(m, request_type="other", requested_retirement_date=None)
+        c = {"id": 10, "ref": "ST-0000000000000R91", "source": "email", "sender": m["email"], "subject": "Address",
+             "text": "Please update my address to 12 Harbour Street, Saint-Héron QC.", "extracted": x, "member": m,
+             "route": "review", "reasons": ["neither a retirement nor a termination request (read as 'other')"],
+             "calc": None}
+        r = drafts.resolve(c)
+        self.assertEqual((r["kind"], r["queue"], list(r["faults"])), ("refer", "records", ["address_change"]))
+
     def test_every_approve_row_is_held_by_a_record(self):
         """R44 (a question only) is the other "approve" row: a record refers it too."""
         m = member()

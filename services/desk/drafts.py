@@ -220,11 +220,13 @@ def faults(c):
         found.setdefault(name, []).append(r)
     gate = ((c.get("calc") or {}).get("straight_through") or {})
     recs = m.get("records")
+    reads = x.get("request_type") == "termination" or x.get("request_type") in calc.REGISTER_KINDS
     if isinstance(recs, list) and recs and "benefit_record" not in found and (
-            readings.REGISTER_ON_EVERY_CASE or "no_benefit_record" in (gate.get("missing") or [])):
+            (readings.REGISTER_ON_EVERY_CASE and reads) or "no_benefit_record" in (gate.get("missing") or [])):
         # R-D4 from the register as the robot read it in full, whatever the desk's reasons say: where a termination's
-        # path stopped before writing its record lines (a postponed pension drafts no statement), and on every other
-        # kind (R90), so no row drafts "approve" with a record on file
+        # path stopped before writing its record lines (a postponed pension drafts no statement), and on every kind
+        # that reads the register (R90), so no row drafts "approve" with a record on file. A request of another kind
+        # (an address change) is never drafted "approve" and keeps its own row
         found["benefit_record"] = ["the old system's register (F11) holds " + ", ".join(
             f"{x.get('code')} of {x.get('date')}" for x in recs)]
     for n in gate.get("missing") or []:
