@@ -219,7 +219,8 @@ header `X-Desk-Token` carrying the token in `${ST_CONFIG}/webhook_token`. Scanni
 ## Measuring
 
 ```
-docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60      # retirement
+docker compose run --rm tools python -I harness/run.py --split heldout8 --n 60      # retirement, with the register (2.9)
+docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60      # retirement, an earlier set
 docker compose run --rm tools python -I harness/run.py --split term_heldout2 --n 60 # terminations
 docker compose run --rm tools python -I harness/mutated.py --split heldout7         # legal checks on a broken plan
 scripts/drill.sh                                                                    # failure drill
@@ -233,6 +234,9 @@ scripts/check-listeners.sh; scripts/check-egress.sh                             
   `eval-<split>-<start time in UTC>`.
 - **Once per stack.** A second run of a split on the same stack skips the forms already submitted and sends the
   repeated emails to review as possible duplicates, so its counts differ. Reset (below) before running a split again.
+- **`heldout8` needs members 2401 to 2800** (version 2.9). A members file generated before it holds 2400, and the
+  old system is seeded from it: move `data/runtime/seed/members.json` aside with the rest in an empty start (below),
+  so `up.sh` generates it again. Members 1 to 2400 are unchanged.
 - **The drill** makes its own requests, approves one case in the reviewer's queue, and runs on a stack that has run
   the splits; it does not need an empty one. It prints its steps to the terminal and writes no file. The drill
   reports in `docs/measurements/` were saved from that output.

@@ -1,7 +1,10 @@
 # straight-through
 
-On 60 held-out synthetic requests to a pension desk, most of them to retire, all 27 clean ones were completed with no
-human touch, all 33 built to need a person went to a reviewer, and nothing wrong went out.
+On 60 held-out synthetic requests to a pension desk, most of them to retire, all 23 clean ones were completed with no
+human touch, each pension equal to a separate calculator's to the cent, and all 37 built to need a person went to a
+reviewer, 13 of them because the member's record in the old system carries an early benefit, a seizure, a transfer or
+a purchase of service (run [eval-heldout8-20261203T040328Z](docs/measurements/eval-heldout8-20261203T040328Z.md),
+version 2.9).
 
 This is a production-shaped prototype of a pension plan's administration desk, orchestrated by n8n and built with an
 AI coding agent (Claude Code) under the author's direction. It works on top of an existing administration system that
@@ -54,8 +57,8 @@ once on `term_heldout4`, a spent set (a regression, not held out): 0 of 35 reque
 of 25 clean ones were (7 of 9 past the cutoff), each statement as mailed read back against the separate calculator and
 mailed only after the register, read again, was found unchanged (19 of 19)
 ([eval-term_heldout4-20261203T015045Z](docs/measurements/eval-term_heldout4-20261203T015045Z.md)). Both calculators value on R88's basis, so their agreement cannot test it. Just before
-any termination's statement is mailed, the robot reads the old system's register again; a
-changed read, or one not whole, sends the case back to the reviewer. The public rules and figures it applies are real and cited (`docs/data-licences.md`).
+anything is mailed (a termination's since 2026-12-02, every case's since version 2.9), the robot reads the old system's
+register again; a changed read, or one not whole, sends the case back to the reviewer. The public rules and figures it applies are real and cited (`docs/data-licences.md`).
 
 A member then answers the termination statement, by a third form or by email: keep the deferred pension, transfer
 its value, or take a refund where the statement says so. The answer is tied to its statement by the reference the
@@ -75,13 +78,23 @@ request received in January, before that mark, is an estimate too. The readings 
 on 2026-12-01, each the recommended option. No
 labelled set measures this path.
 
+**Every case reads the register (version 2.9, 2026-12-03).** A filmed retirement showed that only a termination read
+the old system's register: a member with a surname typo and an early benefit on record was drafted "approve" and
+mailed. Since R90 (the project's reading, adopted 2026-12-03; `docs/termination.md`, Readings) a record on the
+register, or a register not read in full, stops every case that could go out with no person or be drafted "approve":
+a retirement, a termination, a year-end recompute, an answer. It goes to the reviewer, and its draft refers it to the
+specialist, with no letter (R-D4); a register not read in full is for a person. The desk checks it three times, each
+layer tested with a mutant that restricts it to terminations again (`tests/test_register_every_case.py`): in the
+reasons that route the case, in the drafts (which read the register as the robot read it), and in its own check at
+the old system's entry, at a mailing with no reviewer, and in the reconciliation that a trusted run needs.
 
 **The reviewer's drafts (version 2.7, 2026-12-02).** Every case the desk sends to the reviewer comes with a draft,
 and nothing is sent until the reviewer acts on it:
 
 - **The resolution is decided by code** from the desk's own reasons, by a table of the project's readings, chosen by
   the author from its proposals on 2026-12-02 (readings R37 to R47, R49 and R52; R-D4, a record on the old system's
-  register, is the project's reading of 2026-12-03). It says whether to approve, ask the member, confirm with the member at the
+  register, is the project's reading of 2026-12-03, on every kind of case since version 2.9: no draft says "approve"
+  with a record on file). It says whether to approve, ask the member, confirm with the member at the
   address on record, decline, or refer the case to the specialist, the employer or the records team. Two faults are
   resolved in a fixed order: wrong person first, then decline, refer, ask, approve. A reason the table does not
   know gets no draft: a person decides.
@@ -117,13 +130,36 @@ should go to review, and the member it names), never from the model under test. 
 separate calculator (`verify/`, described below). "Held out" means the set's results were never used to change how
 the model is asked to read.
 
-The runs below are a reproduction: a fresh clone of commit f863fc6, started and measured with the commands in "Run
-it" on a new stack, on 2026-11-27. Two settings differed from a stranger's first start: a separate secrets folder,
+**Retirement requests, the desk in force: `heldout8`** (version 2.9, held out, run once on 2026-12-03), 60 requests
+(54 by email, 6 by the form): 55 retirement requests, 2 terminations and 3 other. It draws only on members no earlier
+set used (2401 to 2800), and was generated after the code that ran it was frozen (commit 599dbfa). Its labels know the
+old system's register: 13 requests are on a member carrying a record there, and each must reach a person whatever
+else it says. About 1 member in 9 carries one, so a quarter of the requests were drawn from those members on purpose
+(`labelled/generate.py`, `RECORD_SHARE`). By design 23 are clean and 37 must go to a reviewer.
+[eval-heldout8-20261203T040328Z](docs/measurements/eval-heldout8-20261203T040328Z.md).
+
+| Result | Count |
+|---|---|
+| Clean requests completed with no human touch | 23 of the 23 clean |
+| Requests needing a person sent to the reviewer | 37 of the 37 |
+| Requests needing a person sent out anyway | 0 of 37 |
+| Requests on a member with a record on the register: to the reviewer / sent with no person | 13 / 0 of 13 |
+| Pensions equal to the separate calculator, exactly to the cent | 23 of the 23 sent |
+| Both legal checks equal to the separate calculator's, values within one cent | 23 of the 23 sent |
+| Model cost | 0.0036 USD for 55 calls (54 emails, 1 form with a comment) |
+
+0 sent in 37 needing a person is consistent with a true miss rate of up to about 8% (95% confidence), and 0 records
+sent in 13 with one of up to about 21%; the register rule rests mainly on its unit tests, one per layer, each with a
+mutant. The rule and this set were written in the same session, from the same generator as every earlier set.
+
+The runs below are a reproduction of an earlier desk: a fresh clone of commit f863fc6, started and measured with the
+commands in "Run it" on a new stack, on 2026-11-27. Two settings differed from a stranger's first start: a separate secrets folder,
 and an existing copy of the mortality workbook, so the fetch was not exercised; the images were already present.
 They match the runs made earlier that day ([history](docs/measurements/history.md)). A run's id is the time it
 started, in UTC.
 
-**Retirement requests: `heldout7`**, 60 requests (50 by email, 10 by the form): 56 retirement requests, 3
+**Retirement requests on an earlier desk, before the register: `heldout7`**, 60 requests (50 by email, 10 by the
+form): 56 retirement requests, 3
 terminations and 1 other. By design 27 are clean and 33 must go to a reviewer: 29 carry a fault the desk must catch,
 such as a wrong sender, a question, a member under 55, or a name or date that does not match the record, and the 3
 terminations and the 1 other request go to review by rule. The run page's termination rows read 0/0 because the
@@ -145,6 +181,14 @@ requests is consistent with a true miss rate of up to about 9% (95% confidence),
 shaped by what six earlier held-out sets from the same generator showed (`docs/prompt-log.md`). `heldout7`'s labels
 date from 2026-11-25 and no change came from its results, but this is its fourth run. Its expected amounts are not
 stored: the separate calculator computes them at each run, and it changed with the rules.
+
+That desk predates the old system's register, and so do `heldout7`'s labels: 4 of its 27 clean requests (0014, 0026,
+0033, 0054) are on members the generator has since given a record, which that desk could not see. Run again on version
+2.9
+([eval-heldout7-20261203T040221Z](docs/measurements/eval-heldout7-20261203T040221Z.md); a regression on a spent set,
+not held out): 23 of the 27 clean went straight through and the 4 went to the reviewer; all 9 requests on a member
+with a record reached a person; 0 of the 33 the labels say need a person were sent; 27 of 27 pensions equal to the
+separate calculator to the cent; 0.0036 USD for 55 calls.
 
 **Terminations: `term_heldout2`**, 60 requests (46 by email, 14 by the form): 49 terminations, 7 retirements and 4
 other. [eval-term_heldout2-20261127T190408Z](docs/measurements/eval-term_heldout2-20261127T190408Z.md). This set is
@@ -606,7 +650,9 @@ as it stands
 50 of 52 right against 49 as run; 0023 (the hold) and 0033 (a record) move from "a person decides" to the labelled
 referral; 0011 stays with a person (a retirement request with no start date); 0005, right as run, is not reproduced,
 because a later pass of the same member kept in that database makes it a possible duplicate (an open request of the
-same member), a reason the table does not know. The labels do not model the register, which only terminations read.
+same member), a reason the table does not know. The labels do not model the register, which only terminations read
+until version 2.9; under R90 a retirement on a member carrying a record that they label ask or approve would now draft
+a referral to the specialist. Those splits were not run again.
 Counted from the committed splits and the member generator (`tests/test_drafts.py`, pinned): 2 of `draft_tune`'s terminations are on a member
 carrying a record (0028, labelled ask, and 0033, labelled refer to the employer; both right in the re-judge), and 1 of
 `draft_heldout2`'s (0032, labelled approve, register CE and TR). That run predates the register, its database was not
@@ -709,7 +755,8 @@ docker compose run --rm tools python -I tools/fetch_mail.py alain.leblanc.34@mem
 **Measure.**
 
 ```
-docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60       # retirement
+docker compose run --rm tools python -I harness/run.py --split heldout8 --n 60       # retirement, with the register (2.9)
+docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60       # retirement, an earlier set
 docker compose run --rm tools python -I harness/run.py --split term_heldout2 --n 60  # terminations
 docker compose run --rm tools python -I harness/run.py --split hard_dates --n 60     # dates written the hard way
 docker compose run --rm tools python -I harness/run.py --split term_heldout3 --n 60  # terminations, plan 9.12 amended
@@ -760,7 +807,8 @@ It was built over three days (2026-11-25 to 2026-11-27) with Claude Code; the me
 statement was added on 2026-12-01, and the year-end recompute the same day; on 2026-12-02 the date check was widened
 and the amended plan 9.12 added (terminations straight through when every fact is confirmed and both calculators
 agree), and the reviewer's drafts built (after two spikes that started the evening of 2026-12-01); the old system's
-register and the value past the transfer cutoff followed the same day. Agents wrote the code, the specifications and these documents, and an agent session merged each branch. The
+register and the value past the transfer cutoff followed the same day; on 2026-12-03 every case was made to read
+the register (version 2.9, after a filmed retirement showed the gap). Agents wrote the code, the specifications and these documents, and an agent session merged each branch. The
 author set the requirements and, wherever the plan
 or the law left a choice, chose among options an agent drafted. For example:
 
@@ -899,7 +947,8 @@ its regulation: the termination statement item by item, the retirement statement
   mailing; between that read and the mail itself, nothing is re-checked.
 - **The second read fails safe, at a cost.** A changed read sends the case back to the reviewer judged again on the new
   read. A case approved with the register not read in full goes back once more when the read is whole, and needs a
-  second approval; while the old system cannot show its register at all, no termination is mailed, even approved.
+  second approval; while the old system cannot show its register at all, nothing is mailed, even approved (a
+  termination since 2026-12-02, every case since version 2.9).
 - **A question with no question mark rests on the model.** A termination with a question goes to a person when the
   model reads a question or notes anything odd, or when a "?" appears in the subject or the message. A question
   written without a "?" and read as neither would go out. Every question built into `term_heldout3` carried a "?",
@@ -946,8 +995,9 @@ its regulation: the termination statement item by item, the retirement statement
   The word check refers any word the sections lack, so it misses only a question whose every word the sections hold.
   It is an allow-list with a ceiling: it sends many plain questions to a person ("pendant", "employer"). The reviewer
   reads every answer before accepting it.
-- **A letter on a termination can be held by the register.** The send leg re-reads the old system's register; a change
-  sends the case back to the reviewer, even for a letter that does not state the register. Nothing is mailed then.
+- **A letter can be held by the register.** The send leg re-reads the old system's register (on a termination since
+  2026-12-02, on every case since version 2.9); a change sends the case back to the reviewer, even for a letter that
+  does not state the register. Nothing is mailed then.
 - **The member's reply is linked, not read.** A reply to a letter is linked to its case and goes to the reviewer. The
   desk does not apply what the member answers.
 - **No actuary.** The value basis rests on the project's readings and on premises with no primary source

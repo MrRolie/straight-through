@@ -38,6 +38,8 @@ The README shows only the current runs. The project was built and measured over 
 | [hard_dates 043855Z](eval-hard_dates-20261202T043855Z.md), version 2.3, a new set of hard-written dates, run once, after heldout7 and term_heldout2 on the same stack; not trusted: one legal check could not run (below) | 60, email | 37 | 23 (20) | 0 | 37 match | 0.003977 |
 | [heldout7 051631Z](eval-heldout7-20261202T051631Z.md), version 2.4 (plan 9.12 as amended), a regression | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003661 |
 | [heldout7 083602Z](eval-heldout7-20261202T083602Z.md), version 2.5 (R81 as amended: a request for the statement alone is not a question), a regression, after term_ask on the same stack (disjoint members); the prompt unchanged, the rule cleared no reading here: same route and question reasons as 051631Z on 60 of 60 | 60: 50 email, 10 form | 27 | 33 (33) | 0 | 27 match | 0.003664 |
+| [heldout7 040221Z](eval-heldout7-20261203T040221Z.md), version 2.9 (R90: every case reads the register), a regression on a fresh stack; its labels predate the register: the 4 clean ones on a member with a record (0014, 0026, 0033, 0054) went to the reviewer, 9 of 9 such requests reached a person | 60: 50 email, 10 form | 23 | 37 (33) | 0 | 27 match | 0.003630 |
+| [heldout8 040328Z](eval-heldout8-20261203T040328Z.md), version 2.9, a new set (seed 2929, members 2401-2800) labelled with the register, generated after the freeze (599dbfa), run once, after heldout7 040221Z on the same stack (disjoint members); 13 of 13 requests on a member with a record to the reviewer | 60: 54 email, 6 form | 23 | 37 (37) | 0 | 23 match | 0.003626 |
 
 How to read the table:
 
