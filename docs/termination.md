@@ -806,14 +806,27 @@ Ouellet) was read "Ouillet", and the reviewer's line quoted the model's spelling
 - **R91b. A name near the record's surname** (`NEAR_SURNAME_STOPS = True`; `calc.near_surnames`; the project's
   reading, adopted 2026-12-03 after the review of R91). In the member's own lines (">" lines and email addresses cut
   out), any word or compound whose `name_key` is within 2 letters of the record's surname (`calc.osa`, the typo
-  row's measure), at least four letters long, and not equal to it, sends the case to a person with the line "a
-  name close to the surname on record is written in the request ('X'): a person confirms (plan 8.3)", whatever the
-  model read. It reads no model output, so a correcting model cannot pass it. The drafts read the line as the surname
-  typo row (R37: approve, the reviewer's act; every other row and R-D4 still apply). Over-holds: an ordinary word near
-  a surname ("Date" for Côté in 17, "born" or "marié" for Morin in 6, "from" for Roy, "juillet" for Ouellet,
-  "Boucher" for Bouchard): 26 of the generator's 291 clean email requests. Not caught: a typo further than that, or a
-  misspelling under four letters ("Rio" for Roy), when the record's spelling also stands elsewhere. False: R91
-  alone.
+  row's measure), 1 letter for a surname of 5 letters or fewer (`NEAR_SURNAME_SHORT_LETTERS = 5`), at least four
+  letters long, and not equal to it, sends the case to a person with the line "a name close to the surname on record
+  is written in the request ('X'): a person confirms (plan 8.3)", whatever the model read. It reads no model output,
+  so a correcting model cannot pass it. The drafts read the line as the surname typo row (R37: approve, the
+  reviewer's act; every other row and R-D4 still apply). The threshold was chosen on the generator's splits, so the
+  figures below are in-sample
+  ([identity-check-labels](measurements/identity-check-labels.md); the probes are the review's four shapes and two
+  typos of two letters, of Ouellet and of Morin):
+
+  | Variant | Clean requests held | Typo requests caught | Probes caught |
+  |---|---|---|---|
+  | within 2 letters for every surname | 26 of 291 | 25 of 28 | 6 of 6 |
+  | within 1 letter for a surname of 5 letters or fewer, else 2 (chosen) | 2 of 291 | 25 of 28 | 5 of 6 |
+  | within 1 letter for every surname | 0 of 291 | 25 of 28 | 4 of 6 |
+
+  The first held ordinary words near short surnames ("Date" for Côté in 17 requests, "born" or "marié" for Morin in
+  6); the chosen threshold holds 2 ("juillet" for Ouellet, "Boucher" for Bouchard). The generator's typos are all one
+  letter, so the typo column cannot tell the variants apart. Not caught, when the record's spelling also stands
+  elsewhere in the member's lines: a typo of 2 letters in a surname of 5 letters or fewer ("Mroni" for Morin, pinned
+  as a known limit in `tests/test_identity_written.py`), a typo of 3 letters or more, and a misspelling of 3 letters
+  or fewer ("Rio" for Roy). False: R91 alone.
 
 ## Rounding (chosen by the author from the project's proposals on 2026-11-26; the exact arithmetic kept as drafted, the author's choice of 2026-11-27)
 

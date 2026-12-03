@@ -12,9 +12,7 @@
  "label_clean_recorded_clean": 20,
  "label_clean_newly_held": [],
  "cases_with_a_new_line": [
-  "0032",
   "0021",
-  "0013",
   "0038"
  ],
  "surname_read_differs_from_record": [
@@ -233,9 +231,7 @@
    "surname_read": "Morin",
    "member_no_read": "VB102465",
    "r91": [],
-   "r91b": [
-    "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-   ],
+   "r91b": [],
    "record_surname_if_differs": null,
    "held_if_corrected": null
   },
@@ -435,9 +431,7 @@
    "surname_read": "Côté",
    "member_no_read": "VB102523",
    "r91": [],
-   "r91b": [
-    "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-   ],
+   "r91b": [],
    "record_surname_if_differs": null,
    "held_if_corrected": null
   },

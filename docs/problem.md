@@ -405,6 +405,8 @@ spelling, it would have held all 5 ([heldout8](measurements/identity-check-eval-
 [heldout7](measurements/identity-check-eval-heldout7-20261203T040221Z.md)). The review of R91 showed that a check on the
 model's reading finds a name, not whose name it is: the record's spelling in a forwarded letter, a spouse's name or a
 word like "côté" let a corrected signature pass. So R91b reads no model output at all: a word near the record's surname
-in the member's own lines holds the case. Its cost is measured, not assumed: 26 of the generator's 291 clean email
-requests are held for an ordinary word ([identity-check-labels](measurements/identity-check-labels.md)), and none of the
-42 clean emails of the two runs. No run contains a model that corrects a spelling, so only the unit tests show the stop.
+in the member's own lines holds the case. Its cost is measured, not assumed, and its threshold was chosen on that
+measure (in-sample): within 2 letters of every surname held 26 of the generator's 291 clean email requests for ordinary
+words ("Date" is 2 letters from Côté); 1 letter for a surname of 5 letters or fewer holds 2, and misses a 2-letter typo
+of a short surname ([identity-check-labels](measurements/identity-check-labels.md)). It holds none of the 42 clean
+emails of the two runs. No run contains a model that corrects a spelling, so only the unit tests show the stop.

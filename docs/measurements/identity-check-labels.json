@@ -29,165 +29,11 @@
    "r91": [],
    "r91b": [
     {
-     "split": "elect_ground",
-     "id": "0002",
-     "kind": "quoted_attached",
-     "route": null,
-     "line": "a name close to the surname on record is written in the request ('From'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "elect_ground",
-     "id": "0008",
-     "kind": "current_plan_to_new_plan",
-     "route": null,
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "elect_ground",
-     "id": "0019",
-     "kind": "quoted_below_silent",
-     "route": null,
-     "line": "a name close to the surname on record is written in the request ('compte', 'Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "elect_ground",
-     "id": "0036",
-     "kind": "current_plan_only",
-     "route": null,
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "elect_ground",
-     "id": "0047",
-     "kind": "current_plan_and_vehicle",
-     "route": null,
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "elect_heldout",
-     "id": "0005",
-     "kind": "transfer",
-     "route": null,
-     "line": "a name close to the surname on record is written in the request ('compte', 'Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "elect_heldout",
-     "id": "0032",
-     "kind": "question",
-     "route": null,
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "elect_transfer",
-     "id": "0012",
-     "kind": "transfer_no_acceptance",
-     "route": null,
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "elect_transfer",
-     "id": "0019",
-     "kind": "transfer",
-     "route": null,
-     "line": "a name close to the surname on record is written in the request ('compte'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "elect_transfer",
-     "id": "0040",
-     "kind": "transfer_to_follow",
-     "route": null,
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "elect_transfer",
-     "id": "0047",
-     "kind": "transfer",
-     "route": null,
-     "line": "a name close to the surname on record is written in the request ('compte'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "hard_dates",
-     "id": "0022",
-     "kind": "slash_glossed",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "hard_dates",
-     "id": "0030",
-     "kind": "hard_clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('marié'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "hard_dates",
-     "id": "0036",
-     "kind": "hard_clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "hard_dates",
-     "id": "0037",
-     "kind": "relative_date",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "hard_dates",
-     "id": "0049",
-     "kind": "slash_unglossed",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "hard_dates",
-     "id": "0051",
-     "kind": "hard_clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout",
-     "id": "0002",
-     "kind": "spouse_unstated",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout",
-     "id": "0004",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout",
-     "id": "0010",
-     "kind": "termination",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('mois', 'marié'): a person confirms (plan 8.3)"
-    },
-    {
      "split": "heldout",
      "id": "0014",
      "kind": "surname_typo",
      "route": "review",
      "line": "a name close to the surname on record is written in the request ('Lvaoie'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout",
-     "id": "0023",
-     "kind": "question",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout",
-     "id": "0030",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
     },
     {
      "split": "heldout",
@@ -229,7 +75,7 @@
      "id": "0036",
      "kind": "surname_typo",
      "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date', 'Ctôé'): a person confirms (plan 8.3)"
+     "line": "a name close to the surname on record is written in the request ('Ctôé'): a person confirms (plan 8.3)"
     },
     {
      "split": "heldout2",
@@ -237,20 +83,6 @@
      "kind": "surname_typo",
      "route": "review",
      "line": "a name close to the surname on record is written in the request ('Muray'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout2",
-     "id": "0042",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout2",
-     "id": "0049",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
     },
     {
      "split": "heldout2",
@@ -268,38 +100,10 @@
     },
     {
      "split": "heldout3",
-     "id": "0008",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout3",
-     "id": "0015",
-     "kind": "mid_month",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout3",
      "id": "0028",
      "kind": "surname_typo",
      "route": "review",
      "line": "a name close to the surname on record is written in the request ('Boucehr'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout3",
-     "id": "0031",
-     "kind": "other_request",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('noter', 'Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout3",
-     "id": "0041",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
     },
     {
      "split": "heldout3",
@@ -310,38 +114,10 @@
     },
     {
      "split": "heldout3",
-     "id": "0049",
-     "kind": "wrong_dob",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout3",
      "id": "0055",
      "kind": "spouse_contradicts",
      "route": "review",
      "line": "a name close to the surname on record is written in the request ('Morin'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout3",
-     "id": "0057",
-     "kind": "no_dob",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('marié'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout4",
-     "id": "0001",
-     "kind": "wrong_sender",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout4",
-     "id": "0007",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
     },
     {
      "split": "heldout4",
@@ -349,41 +125,6 @@
      "kind": "surname_typo",
      "route": "review",
      "line": "a name close to the surname on record is written in the request ('Lavioe'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout4",
-     "id": "0023",
-     "kind": "wrong_sender",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout4",
-     "id": "0033",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('marié'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout4",
-     "id": "0046",
-     "kind": "wrong_sender",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout4",
-     "id": "0057",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout5",
-     "id": "0015",
-     "kind": "question",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
     },
     {
      "split": "heldout5",
@@ -394,45 +135,10 @@
     },
     {
      "split": "heldout5",
-     "id": "0036",
-     "kind": "month_only",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('marié'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout5",
      "id": "0050",
      "kind": "surname_typo",
      "route": "review",
      "line": "a name close to the surname on record is written in the request ('Pleletier'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout5",
-     "id": "0058",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout6",
-     "id": "0002",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout6",
-     "id": "0003",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout6",
-     "id": "0033",
-     "kind": "wrong_dob",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
     },
     {
      "split": "heldout6",
@@ -440,20 +146,6 @@
      "kind": "surname_typo",
      "route": "review",
      "line": "a name close to the surname on record is written in the request ('Bouchadr'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout6",
-     "id": "0043",
-     "kind": "wrong_sender",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout6",
-     "id": "0057",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
     },
     {
      "split": "heldout7",
@@ -484,32 +176,11 @@
      "line": "a name close to the surname on record is written in the request ('Bregeron'): a person confirms (plan 8.3)"
     },
     {
-     "split": "heldout7",
-     "id": "0047",
-     "kind": "mid_month",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout8",
-     "id": "0013",
-     "kind": "clean",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
      "split": "heldout8",
      "id": "0021",
      "kind": "surname_typo",
      "route": "review",
      "line": "a name close to the surname on record is written in the request ('Campebll'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "heldout8",
-     "id": "0032",
-     "kind": "no_dob",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
     },
     {
      "split": "heldout8",
@@ -520,13 +191,6 @@
     },
     {
      "split": "term_ask",
-     "id": "0016",
-     "kind": "ask_new",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_ask",
      "id": "0050",
      "kind": "ask_then_question",
      "route": "review",
@@ -534,59 +198,10 @@
     },
     {
      "split": "term_heldout",
-     "id": "0007",
-     "kind": "other_request",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_heldout",
-     "id": "0032",
-     "kind": "term_confirmed",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_heldout",
-     "id": "0044",
-     "kind": "term_confirmed",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_heldout",
      "id": "0048",
      "kind": "retire_clean",
      "route": "clean",
      "line": "a name close to the surname on record is written in the request ('Boucher'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_heldout",
-     "id": "0057",
-     "kind": "retire_clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('from'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_heldout",
-     "id": "0058",
-     "kind": "retire_clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_heldout2",
-     "id": "0027",
-     "kind": "term_confirmed",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_heldout3",
-     "id": "0019",
-     "kind": "term_confirmed",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
     },
     {
      "split": "term_heldout3",
@@ -604,52 +219,10 @@
     },
     {
      "split": "term_heldout3",
-     "id": "0027",
-     "kind": "term_wrong_sender",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_heldout3",
-     "id": "0040",
-     "kind": "term_unconfirmed",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_heldout3",
      "id": "0046",
      "kind": "term_surname_typo",
      "route": "review",
      "line": "a name close to the surname on record is written in the request ('Moirn'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_heldout3",
-     "id": "0055",
-     "kind": "term_confirmed",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_heldout3",
-     "id": "0060",
-     "kind": "term_spouse_contradicts",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_heldout4",
-     "id": "0025",
-     "kind": "term_past_cutoff",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_heldout4",
-     "id": "0028",
-     "kind": "term_wrong_sender",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
     },
     {
      "split": "term_heldout4",
@@ -659,175 +232,15 @@
      "line": "a name close to the surname on record is written in the request ('Bocuhard'): a person confirms (plan 8.3)"
     },
     {
-     "split": "term_tune",
-     "id": "0013",
-     "kind": "term_confirmed",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_tune",
-     "id": "0021",
-     "kind": "term_unconfirmed",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "term_tune",
-     "id": "0039",
-     "kind": "retire_clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "tune",
-     "id": "0005",
-     "kind": "mid_month",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "tune",
-     "id": "0011",
-     "kind": "wrong_dob",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "tune",
-     "id": "0017",
-     "kind": "wrong_sender",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "tune",
-     "id": "0021",
-     "kind": "other_request",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('noter', 'Date'): a person confirms (plan 8.3)"
-    },
-    {
      "split": "tune",
      "id": "0031",
      "kind": "surname_typo",
      "route": "review",
      "line": "a name close to the surname on record is written in the request ('Ouelelt'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "tune",
-     "id": "0037",
-     "kind": "wrong_sender",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "tune",
-     "id": "0043",
-     "kind": "wrong_sender",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "tune",
-     "id": "0056",
-     "kind": "clean",
-     "route": "clean",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
     }
    ],
    "label_clean": 291,
    "label_clean_held": [
-    {
-     "split": "hard_dates",
-     "id": "0022",
-     "kind": "slash_glossed",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "hard_dates",
-     "id": "0030",
-     "kind": "hard_clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('marié'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "hard_dates",
-     "id": "0036",
-     "kind": "hard_clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "hard_dates",
-     "id": "0051",
-     "kind": "hard_clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "heldout",
-     "id": "0004",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "heldout",
-     "id": "0030",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "heldout2",
-     "id": "0042",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "heldout2",
-     "id": "0049",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "heldout3",
-     "id": "0008",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "heldout3",
-     "id": "0041",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
     {
      "split": "heldout3",
      "id": "0048",
@@ -838,138 +251,12 @@
      ]
     },
     {
-     "split": "heldout4",
-     "id": "0007",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "heldout4",
-     "id": "0033",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('marié'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "heldout4",
-     "id": "0057",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "heldout5",
-     "id": "0036",
-     "kind": "month_only",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('marié'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "heldout5",
-     "id": "0058",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "heldout6",
-     "id": "0002",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "heldout6",
-     "id": "0003",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "heldout6",
-     "id": "0057",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "term_ask",
-     "id": "0016",
-     "kind": "ask_new",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
      "split": "term_heldout",
      "id": "0048",
      "kind": "retire_clean",
      "route": "clean",
      "lines": [
       "a name close to the surname on record is written in the request ('Boucher'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "term_heldout",
-     "id": "0057",
-     "kind": "retire_clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('from'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "term_heldout",
-     "id": "0058",
-     "kind": "retire_clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "term_heldout3",
-     "id": "0055",
-     "kind": "term_confirmed",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "term_tune",
-     "id": "0039",
-     "kind": "retire_clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
-     ]
-    },
-    {
-     "split": "tune",
-     "id": "0056",
-     "kind": "clean",
-     "route": "clean",
-     "lines": [
-      "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
      ]
     }
    ]
@@ -1103,38 +390,10 @@
     },
     {
      "split": "draft_heldout",
-     "id": "0018",
-     "kind": "unconfirmed",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('poste', 'Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "draft_heldout",
      "id": "0019",
      "kind": "typo",
      "route": "review",
      "line": "a name close to the surname on record is written in the request ('Mruray'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "draft_heldout",
-     "id": "0023",
-     "kind": "question:retirement:person",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "draft_heldout",
-     "id": "0048",
-     "kind": "under_55",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('marié'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "draft_heldout",
-     "id": "0057",
-     "kind": "nrd",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
     },
     {
      "split": "draft_heldout",
@@ -1144,32 +403,11 @@
      "line": "a name close to the surname on record is written in the request ('Tremblya'): a person confirms (plan 8.3)"
     },
     {
-     "split": "draft_heldout",
-     "id": "0061",
-     "kind": "mid_month",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Gagnon'): a person confirms (plan 8.3)"
-    },
-    {
      "split": "draft_heldout2",
      "id": "0005",
      "kind": "typo+spouse_unstated",
      "route": "review",
      "line": "a name close to the surname on record is written in the request ('Griard'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "draft_heldout2",
-     "id": "0008",
-     "kind": "deferred_start",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('date', 'Date'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "draft_heldout2",
-     "id": "0016",
-     "kind": "mid_month",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Gagnon'): a person confirms (plan 8.3)"
     },
     {
      "split": "draft_heldout2",
@@ -1183,7 +421,7 @@
      "id": "0040",
      "kind": "instruction+spouse_unstated",
      "route": "review",
-     "line": "a name close to the surname on record is written in the request ('Date', 'Note', 'comme'): a person confirms (plan 8.3)"
+     "line": "a name close to the surname on record is written in the request ('Note'): a person confirms (plan 8.3)"
     },
     {
      "split": "draft_heldout2",
@@ -1211,27 +449,42 @@
      "id": "0042",
      "kind": "typo+question:retirement:plan",
      "route": "review",
-     "line": "a name close to the surname on record is written in the request ('born', 'Mroin'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "draft_tune",
-     "id": "0044",
-     "kind": "postponed",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('marié'): a person confirms (plan 8.3)"
-    },
-    {
-     "split": "draft_tune",
-     "id": "0052",
-     "kind": "question:retirement:plan",
-     "route": "review",
-     "line": "a name close to the surname on record is written in the request ('marié'): a person confirms (plan 8.3)"
+     "line": "a name close to the surname on record is written in the request ('Mroin'): a person confirms (plan 8.3)"
     }
    ],
    "label_clean": null,
    "label_clean_held": null
   }
  },
+ "variants": [
+  {
+   "variant": "within 2 letters for every surname",
+   "clean": 291,
+   "clean_held": 26,
+   "typo": 28,
+   "typo_caught": 25,
+   "probes": 6,
+   "probes_caught": 6
+  },
+  {
+   "variant": "within 1 letter for a surname of 5 letters or fewer, else 2 (chosen)",
+   "clean": 291,
+   "clean_held": 2,
+   "typo": 28,
+   "typo_caught": 25,
+   "probes": 6,
+   "probes_caught": 5
+  },
+  {
+   "variant": "within 1 letter for every surname",
+   "clean": 291,
+   "clean_held": 0,
+   "typo": 28,
+   "typo_caught": 25,
+   "probes": 6,
+   "probes_caught": 4
+  }
+ ],
  "missing_record": [],
  "calc_sha256": "400ae45529904eea989f42ed77f67c3ab8b98008a8965a749a34fee15f159d1d",
  "members_sha256": "53e5340f5e9f7e9484210656a586262e5c27f5340ba2d18f0abe311eeee47958"

@@ -304,6 +304,10 @@ NEAR = [
     ("Regards,\nKEVIN OUÉLLET", "Ouellet", []),                        # equal through name_key
     ("Regards,\nKevin Oeulelt", "Ouellet", ["Oeulelt"]),               # two swaps: 2 letters (osa)
     ("Regards,\nKevin Ouel", "Ouellet", []),                           # 3 letters off: not near
+    ("Regards,\nAnne Morni", "Morin", ["Morni"]),                      # 1 letter off a 5-letter surname
+    ("Regards,\nAnne Mroni", "Morin", []),                             # 2 letters off it: a known limit
+    ("Date of birth: 1964-03-01.\nJean Côté", "Côté", []),            # "date" is 2 letters from "cote"
+    ("Regards,\nAnne Royy", "Roy", ["Royy"]),                         # a 3-letter surname, a 4-letter misspelling
     ("De mon côté tout est prêt.\nJean Cotté", "Côté", ["Cotté"]),
     ("Je suis marié(e) à Robert Bélanger.\nJosée Bléanger", "Bélanger", ["Bléanger"]),
     ("Thanks,\nAnne Gagné-Roi", "Gagné-Roy", ["Gagné-Roi"]),           # a compound, whole
@@ -392,16 +396,29 @@ class NearMissProbes(unittest.TestCase):
         """A clean English email from a member named Côté writes "Date of birth": "date" is 2 letters from "cote".
         Within 2 letters for every surname it is held for that word; within 1 letter for a surname of 5 letters or
         fewer it is clean (readings.NEAR_SURNAME_SHORT_LETTERS; harness/identity_check.py measures both)."""
+        self.assertEqual(readings.NEAR_SURNAME_SHORT_LETTERS, 5)                      # the chosen threshold
         m = retiree("Côté")
-        with mock.patch.object(readings, "NEAR_SURNAME_SHORT_LETTERS", 0):
-            c = assess_email(m, retirement(m), retirement_email(m))
-        self.assertEqual((c["route"], c["reasons"]), ("review", [NEAR_LINE.format("'Date'")]))
-        with mock.patch.object(readings, "NEAR_SURNAME_SHORT_LETTERS", 5):
-            c = assess_email(m, retirement(m), retirement_email(m))
-            self.assertEqual((c["route"], c["reasons"]), ("clean", []))
-            c = assess_email(m, retirement(m), retirement_email(m, signed="Cotté"))      # 1 letter: still held
+        c = assess_email(m, retirement(m), retirement_email(m))
+        self.assertEqual((c["route"], c["reasons"]), ("clean", []))
+        c = assess_email(m, retirement(m), retirement_email(m, signed="Cotté"))          # 1 letter: still held
         self.assertEqual((c["route"], c["reasons"]),
                          ("review", [SURNAME_LINE.format("Côté"), NEAR_LINE.format("'Cotté'")]))
+        with mock.patch.object(readings, "NEAR_SURNAME_SHORT_LETTERS", 0):              # 2 letters for every surname
+            c = assess_email(m, retirement(m), retirement_email(m))
+        self.assertEqual((c["route"], c["reasons"]), ("review", [NEAR_LINE.format("'Date'")]))
+
+    def test_known_limit_a_two_letter_typo_of_a_short_surname(self):
+        """KNOWN LIMIT (the chosen threshold): Morin signed "Mroni" (2 letters off a 5-letter surname), the record's
+        spelling written for the spouse, the model reading "Morin": R91 finds "Morin", R91b allows 1 letter, and the
+        request goes out with no person. Within 2 letters for every surname it is held. A change that closes this gap
+        fails here on purpose: update the README's Limits with it."""
+        m = retiree("Morin")
+        text = retirement_email(m, signed="Mroni").replace("Regards,", "My spouse is Paul Morin.\nRegards,")
+        c = assess_email(m, retirement(m), text)
+        self.assertEqual((c["route"], c["reasons"]), ("clean", []))
+        with mock.patch.object(readings, "NEAR_SURNAME_SHORT_LETTERS", 0):
+            c = assess_email(m, retirement(m), text)
+        self.assertEqual((c["route"], c["reasons"]), ("review", [NEAR_LINE.format("'Mroni'")]))
 
 
 if __name__ == "__main__":

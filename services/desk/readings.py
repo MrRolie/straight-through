@@ -271,7 +271,10 @@ NEAR_SURNAME_STOPS = True
 NEAR_SURNAME_EDITS = 2
 NEAR_SURNAME_MIN_LETTERS = 4
 # A surname of this many letters or fewer is near within 1 letter only (0: every surname within NEAR_SURNAME_EDITS).
-NEAR_SURNAME_SHORT_LETTERS = 0
+# Chosen on the generator's splits, in-sample (docs/measurements/identity-check-labels.md, the variants table): within
+# 2 letters for every surname held 26 of 291 clean requests for ordinary words ("Date" for Côté, "born" for Morin);
+# this holds 2, catches the same typos, and misses a 2-letter typo of a short surname ("Mroni" for Morin).
+NEAR_SURNAME_SHORT_LETTERS = 5
 
 # R14 as chosen, "s. 66: compute value, run test" (the author's choice of 2026-12-02 from the project's proposed
 # options): past the transfer cutoff the

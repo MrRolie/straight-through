@@ -160,7 +160,7 @@ termination whatever R87 and `CONFIRM_NO_BENEFIT_RECORD` say: no case in the run
 settings are on in the desk in force. Last, version 2.10 (R91 and R91b, the project's readings, adopted 2026-12-03):
 on an email, the surname and the member number the model read must be written in the member's own lines, and a word
 near the record's surname written there sends the case to a person whatever was read. Judged again offline on this
-run's stored readings (in-sample, no model call), they hold none of its 20 clean emails and add a line to 4 emails
+run's stored readings (in-sample, no model call), they hold none of its 20 clean emails and add a line to 2 emails
 already going to a person
 ([identity-check-eval-heldout8-20261203T040328Z](docs/measurements/identity-check-eval-heldout8-20261203T040328Z.md)).
 
@@ -912,16 +912,19 @@ its regulation: the termination statement item by item, the retirement statement
   not. The earlier versions have the same gap.
 - **The identity check finds a name, not whose name it is (R91, R91b).** The surname and the member number the
   model read must be written in the member's own lines (the subject and the body less its ">" lines and any email
-  address), and a word within 2 letters of the record's surname written there holds the case whatever the model
-  read. So a misspelt signature reaches a person even when the model "corrects" it and the record's spelling stands
-  elsewhere (a forwarded letter, a spouse of the same name, a word like "côté"). Not caught, when the record's
-  spelling also stands elsewhere in the member's lines: a signature further from the record than that, or a
-  misspelling under four letters ("Rio" for Roy, "Roy" in a forwarded letter). An address written out in words
-  ("kevin.ouellet at example dot test") counts as the member writing the name. Held for nothing: 26 of the
-  generator's 291 clean email requests carry an ordinary word near the record's surname ("Date" for Côté in 17,
-  "born" or "marié" for Morin in 6, "from" for Roy, "juillet" for Ouellet, "Boucher" for Bouchard;
-  [identity-check-labels](docs/measurements/identity-check-labels.md)), and a member number written "VB-100270" or
-  without its letters, or a surname spelt "ONeil" for "O'Neil" or with a soft hyphen in it, goes to a person. The
+  address), and a word within 2 letters of the record's surname written there (1 letter for a surname of 5 letters
+  or fewer) holds the case whatever the model read. So a misspelt signature reaches a person even when the model
+  "corrects" it and the record's spelling stands elsewhere (a forwarded letter, a spouse of the same name, a word
+  like "côté"). Not caught, when the record's
+  spelling also stands elsewhere in the member's lines: a typo of 2 letters in a surname of 5 letters or fewer
+  ("Mroni" for Morin), a typo of 3 letters or more, and a misspelling of 3 letters or fewer, so a surname of 3
+  letters misspelt by a swap or a substitution ("Rio" for Roy, "Roy" in a forwarded letter). An address written out
+  in words ("kevin.ouellet at example dot test") counts as the member writing the name. The threshold was chosen on
+  the generator's splits (in-sample): within 2 letters for every surname held 26 of its 291 clean email requests for
+  ordinary words ("Date" for Côté); the chosen one holds 2 ("juillet" for Ouellet, "Boucher" for Bouchard;
+  [identity-check-labels](docs/measurements/identity-check-labels.md)). Also sent to a person for nothing: a member
+  number written "VB-100270" or without its letters, and a surname spelt "ONeil" for "O'Neil" or with a soft hyphen
+  in it. The
   form is not checked (its fields are typed by the member). An answer to a statement is covered because every answer
   goes to the reviewer (`EVERY_ELECTION_TO_REVIEW`), and a year-end recompute carries no member text: it rests on
   its retirement case's check.

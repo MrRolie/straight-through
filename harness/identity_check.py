@@ -163,6 +163,39 @@ def run_page(a):
     print("\n".join(lines))
 
 
+# R91b's threshold, chosen on the generator's splits (in-sample): each row is (label, NEAR_SURNAME_EDITS,
+# NEAR_SURNAME_SHORT_LETTERS). The probes: the review's four shapes and two typos of two letters.
+VARIANTS = [("within 2 letters for every surname", 2, 0),
+            ("within 1 letter for a surname of 5 letters or fewer, else 2 (chosen)", 2, 5),
+            ("within 1 letter for every surname", 1, 0)]
+PROBES = [("Regards,\nKevin Ouelet\nMy spouse is Isabelle Ouellet.", "Ouellet"),
+          ("De mon côté tout est prêt.\nJean Cotté", "Côté"),
+          ("Je suis marié(e) à Robert Bélanger.\nJosée Bléanger", "Bélanger"),
+          ("Regards,\nAnne Bélange\n---------- Forwarded message ---------\nDear Anne Bélanger,", "Bélanger"),
+          ("Regards,\nKevin Oeulelt", "Ouellet"),
+          ("Regards,\nAnne Mroni", "Morin")]
+
+
+def variants(rows):
+    """rows: (text, record surname, label route, kind) of the labelled email requests. Per variant: clean held, typo
+    kinds with a near word, probes caught."""
+    out = []
+    keep = (readings.NEAR_SURNAME_EDITS, readings.NEAR_SURNAME_SHORT_LETTERS)
+    try:
+        for label, edits, short in VARIANTS:
+            readings.NEAR_SURNAME_EDITS, readings.NEAR_SURNAME_SHORT_LETTERS = edits, short
+            near = [(bool(calc.near_surnames(calc.member_words(t), s)), route, kind) for t, s, route, kind in rows]
+            out.append({"variant": label, "clean": sum(1 for _, r, _ in near if r == "clean"),
+                        "clean_held": sum(1 for n, r, _ in near if n and r == "clean"),
+                        "typo": sum(1 for _, _, k in near if "typo" in (k or "")),
+                        "typo_caught": sum(1 for n, _, k in near if n and "typo" in (k or "")),
+                        "probes": len(PROBES),
+                        "probes_caught": sum(bool(calc.near_surnames(calc.member_words(t), s)) for t, s in PROBES)})
+    finally:
+        readings.NEAR_SURNAME_EDITS, readings.NEAR_SURNAME_SHORT_LETTERS = keep
+    return out
+
+
 def labels_page(a):
     """The generator's fields against its own texts: no reading, no route."""
     with open(a.members, encoding="utf-8") as f:
@@ -172,6 +205,7 @@ def labels_page(a):
               "draft": {"splits": {}, "requests": 0, "surname_judged": 0, "number_judged": 0, "r91": [],
                         "r91b": [], "label_clean": None, "label_clean_held": None}}
     missing_record = []
+    var_rows = []
     for path in sorted(p for g in a.splits for p in glob.glob(g)):
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
@@ -184,6 +218,8 @@ def labels_page(a):
             rec = records.get(r.get("member_no"))
             if rec is None:
                 missing_record.append(f"{split} {r.get('id')}")
+            if "expect_fields" in r and rec:
+                var_rows.append((text, rec["surname"], r.get("expect_route"), r.get("kind")))
             if "expect_fields" in r:
                 g, want = groups["labelled"], r["expect_fields"] or {}
             else:
@@ -204,7 +240,8 @@ def labels_page(a):
                 g["label_clean"] += 1
                 if got or near:
                     g["label_clean_held"].append(dict(row, lines=got + ([near] if near else [])))
-    out = {"groups": groups, "missing_record": missing_record, "calc_sha256": sha(calc.__file__),
+    table = variants(var_rows)
+    out = {"groups": groups, "variants": table, "missing_record": missing_record, "calc_sha256": sha(calc.__file__),
            "members_sha256": sha(a.members)}
     base = os.path.join(a.out_dir or os.path.join(HERE, "..", "docs", "measurements"), "identity-check-labels")
     with open(base + ".json", "w", encoding="utf-8") as f:
@@ -229,7 +266,13 @@ def labels_page(a):
              f"| Clean by the label / held by R91 or R91b | {lab['label_clean']} / {len(lab['label_clean_held'])} | "
              "no route label |", "",
              f"Requests whose member is not in the members file: {', '.join(missing_record) or 'none'}.", "",
-             "## Labelled splits: clean requests held (over-holds)", ""]
+             "## R91b's threshold: the variants measured (in-sample, labelled splits)", "",
+             "| Variant | Clean held | Typo requests with a near word | Probes caught |", "|---|---|---|---|"]
+    lines += [f"| {v['variant']} | {v['clean_held']} of {v['clean']} | {v['typo_caught']} of {v['typo']} | "
+              f"{v['probes_caught']} of {v['probes']} |" for v in table]
+    lines += ["", "The generator's typos are always one letter, so the typo column cannot tell the variants apart; the "
+              "probes (`PROBES`: the review's four shapes, then two typos of two letters, of Ouellet and of Morin) can.",
+              "", "## Labelled splits: clean requests held (over-holds)", ""]
     lines += [f"- {x['split']} {x['id']} ({x['kind']}): " + "; ".join(x["lines"]) for x in lab["label_clean_held"]] \
         or ["None."]
     lines += ["", "## Labelled splits: every R91b line", ""]

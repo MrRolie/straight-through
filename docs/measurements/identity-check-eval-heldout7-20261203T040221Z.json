@@ -15,7 +15,6 @@
   "0001",
   "0013",
   "0017",
-  "0047",
   "0045"
  ],
  "surname_read_differs_from_record": [
@@ -548,9 +547,7 @@
    "surname_read": "Côté",
    "member_no_read": "VB100247",
    "r91": [],
-   "r91b": [
-    "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
-   ],
+   "r91b": [],
    "record_surname_if_differs": null,
    "held_if_corrected": null
   },
