@@ -560,6 +560,24 @@ class Agreement(unittest.TestCase):
         self.assertEqual(draft_cases.DRAFT_ORDER, readings.RESOLUTION_ORDER)
         self.assertEqual(draft_cases.DRAFT_REFER_ORDER, readings.REFER_ORDER)
 
+    def test_the_labelled_terminations_on_a_member_with_a_record(self):
+        """The labels do not model the register (only terminations read it; R-D4 refers a record to the specialist):
+        the README counts the labelled terminations whose member carries a record, from the committed splits and the
+        member generator. draft_tune: 0028 (ask) and 0033 (refer, employer); draft_heldout2: 0032 (approve)."""
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "m.json")
+            subprocess.run([sys.executable, "-I", os.path.join(ROOT, "members", "generate.py"), "--out", out],
+                           check=True)
+            register = json.load(open(out, encoding="utf-8"))["benefit_records"]["members"]
+        got = {}
+        for split in ("draft_tune", "draft_heldout2"):
+            with open(os.path.join(ROOT, "labelled", f"{split}.json"), encoding="utf-8") as f:
+                reqs = json.load(f)["requests"]
+            got[split] = [(r["id"], r["expect_draft"]["kind"]) for r in reqs
+                          if r.get("request") and register.get(r["member_no"])]
+        self.assertEqual(got, {"draft_tune": [("0028", "ask"), ("0033", "refer")],
+                               "draft_heldout2": [("0032", "approve")]})
+
 
 if __name__ == "__main__":
     unittest.main()

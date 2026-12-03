@@ -9,7 +9,7 @@ since 2026-12-03, Readings R88 and R89 adopted as the project's reading: the val
 with the release on, before the setting existed. Each case of the run is assessed again from what the desk stored for
 it (the model's reading, the robot's record and register, the day received): **on**, which must give the route the
 run recorded (the check that the re-judge reproduces the run; a case that does not is listed and the page says
-"NOT REPRODUCED"), and **off**, the desk in force. Counted against the run's labels (`truth_route` in the run's JSON):
+"NOT REPRODUCED"), and **off**, the hold (the desk in force from 2026-12-02 to 2026-12-03; on since). Counted against the run's labels (`truth_route` in the run's JSON):
 needing a person sent with no reviewer, and clean requests sent. A re-judge, not a run.
 
 Writes docs/measurements/r88-hold-<run id>.md and .json.

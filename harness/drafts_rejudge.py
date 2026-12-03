@@ -8,8 +8,8 @@ IN-SAMPLE by construction: it is used after the code changed on what that run sh
 
 With `--reassess`, each case is first assessed again by the desk as it stands (desk.assess_case, from what the run
 stored: the model's reading, the robot's record and register, the day received), so a changed rule check or setting is
-seen too; give it a COPY of the database. Another case of the same member kept in that database (a later pass) counts
-as one the desk has seen (R82), so a case can differ from the run for that reason alone: its line names that case.
+seen too; give it a COPY of the database. Another case of the same member kept in that database (a later pass) can
+make a case a possible duplicate, so a case can differ from the run for that reason alone: its line names that case.
 
 Usage: python -I harness/drafts_rejudge.py DESK_SQLITE MEASUREMENT_JSON OUT_TXT [--reassess]
 """

@@ -94,8 +94,8 @@ the author chose the option to keep them as drafted on 2026-11-25 ("the rest as 
 as drafted"), except reading 23, which stays the project's bounding reading. The termination readings T1 to T15
 restate the specification or were kept as drafted by the author's choices (marked one by one in that section); T15
 as revised and T16 follow the author's choice of 2026-12-02 from the project's proposed options, and T16's basis (the
-spec's R88) is the project's reading, adopted on 2026-12-03. Reading 23 is the only other one outside the author's
-choices; a disagreement with the automation on it is a reading difference to be settled, not a bug on either
+spec's R88) is the project's reading, adopted on 2026-12-03. Reading 23 is the project's
+bounding reading; a disagreement with the automation on it is a reading difference to be settled, not a bug on either
 side.
 
 1. **Month arithmetic at month ends (29 February births, joins on the 29th to 31st).** The plan counts
@@ -198,7 +198,7 @@ at all.
 22. **Values compared.** Early: the annual pension as calculated (after cap and reduction, unrounded) / 12,
     monthly in advance from the start date. Normal: the capped section-4 pension, unreduced, / 12, monthly in
     advance from the normal retirement date.
-23. **Survival to the normal retirement date: the bounding reading** (the project's reading, outside the author's choices). The normal pension's
+23. **Survival to the normal retirement date: the bounding reading** (the project's reading). The normal pension's
     value takes the member, and the spouse, to survive to the normal retirement date with certainty: before
     that date the only discount is interest; mortality applies from that date on. This value is at least as
     large as under any reading that values a pre-retirement death benefit, so the early pension passing

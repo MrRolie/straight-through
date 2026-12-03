@@ -74,5 +74,4 @@ Expected: passes with a wide margin for this plan, whose reduction (3% a year) i
 - **Survival to the normal retirement date (the project's reading, bounding).** The normal pension is valued with
   the member and the spouse surviving to the normal retirement date with certainty: before that date the only
   discount is interest. This value is at least as large as under any reading that values a pre-retirement death
-  benefit (SOP 3520.05), so a pass under it holds under all of them. It stays the project's bounding reading, not a
-  choice of how such a benefit is valued; the author chose to keep it as drafted on 2026-11-27.
+  benefit (SOP 3520.05), so a pass under it holds under all of them. It stays the project's bounding reading.

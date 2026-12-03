@@ -592,8 +592,13 @@ as it stands
 ([rejudge-reassess-drafts-draft_tune-20261202T233225Z](docs/measurements/rejudge-reassess-drafts-draft_tune-20261202T233225Z.txt)):
 50 of 52 right against 49 as run; 0023 (the hold) and 0033 (a record) move from "a person decides" to the labelled
 referral; 0011 stays with a person (a retirement request with no start date); 0005, right as run, is not reproduced,
-because a later pass of the same member kept in that database counts as another case (R82). The labels do not model
-the register: a labelled case whose member carries a record would be referred where the label wants another draft. On the merged code, an end-to-end pass through the reviewer's screens passed 16 of 16 steps
+because a later pass of the same member kept in that database makes it a possible duplicate (an open request of the
+same member), a reason the table does not know. The labels do not model the register, which only terminations read.
+Counted from the committed splits and the member generator (`tests/test_drafts.py`, pinned): 2 of `draft_tune`'s terminations are on a member
+carrying a record (0028, labelled ask, and 0033, labelled refer to the employer; both right in the re-judge), and 1 of
+`draft_heldout2`'s (0032, labelled approve, register CE and TR). That run predates the register, its database was not
+kept, and it was not re-judged: under R-D4 0032's draft would be refer to the specialist, which the scorer would count
+as wrong against a label that does not know the record. On the merged code, an end-to-end pass through the reviewer's screens passed 16 of 16 steps
 ([drafts-e2e-20261202T224736Z](docs/measurements/drafts-e2e-20261202T224736Z.json), `harness/drafts_e2e.py`), as two
 passes did before the merge:
 - markup in a request shown as text;

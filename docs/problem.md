@@ -87,7 +87,7 @@ stranger can run with one command and their own key; the write-up; the reading p
 ## Termination: what the spike taught (2026-11-26)
 
 The termination spike (branch `spike/termination`, never merged) ran five invented termination requests by email
-end to end on the drafted rules (plan section 9 and `docs/termination.md`, both the project's drafts, not yet put to the author as options): the model reading the
+end to end on the drafted rules (plan section 9 and `docs/termination.md`, both the project's drafts): the model reading the
 request, the member read from the old system's screens, the deferred pension, the commuted value at the two ends of
 the spread band, the draft s. 113 statement, the reviewer's queue, and for two approved cases the entry in the old system as type T
 and the draft statement sent to the local mail catcher. The one full run of the driver failed both entries (item 8);
@@ -163,7 +163,7 @@ calculator is its seed).
 ## Election: what the spike taught (2026-11-30)
 
 The election spike (branch `spike/election`, never merged) ran the member's reply to the termination statement end to
-end on drafted readings (R19 to R29, the project's, not yet put to the author as options): two invented termination cases approved and their statements mailed;
+end on drafted readings (R19 to R29, the project's): two invented termination cases approved and their statements mailed;
 then a transfer to a fictional locked-in retirement account by a new form and a "keep the deferred pension" answer by
 email in French, each checked against the case it names, approved by the reviewer, entered in the old system as a
 dossier of its own (types X and D), and confirmed by mail. Two probes (an answer before the statement was sent, and a
@@ -206,7 +206,7 @@ member naming another member's case) were caught and rejected. One model call, 0
 
 Two spikes (never merged) drafted a resolution for each case the pipeline routes to a person, behind code checks,
 and one draft went through the reviewer's screens to the mail catcher. The expected resolution of each generated
-fault is a reading, R37 to R76, **the project's, not yet put to the author as options**; every number below is
+fault is a reading, R37 to R76, **the project's**; every number below is
 scored against them.
 Model arm: gpt-5-mini at minimal effort, one call per draft, frozen before each held-out run. Template arm: one fixed
 letter per resolution, filled by code, frozen likewise. Held-out: 88 routed cases from the same templates as tuning
