@@ -152,11 +152,12 @@ else it says. Few members carry one (49 of the pool's 400, pinned by `tests/test
 sent in 13 with one of up to about 21%; the register rule rests mainly on its unit tests, one per layer, each with a
 mutant. The rule and this set were written in the same session, from the same generator as every earlier set. 9 of
 the 13 were otherwise built clean; the other 4 also carry a built fault. The run measured the code frozen at 599dbfa.
-The code changes after it change no outcome the run produced: the register read again before a reviewer's letter
-(08554a5) and an address change's draft (09ea1ab), since no reviewer acted, no letter was mailed and no address change
-was on a member with a record; and, after review, a case with no reviewer's decision that does not hold at mailing
-sent to the reviewer rather than refused, and R90 held on a termination whatever R87 and `CONFIRM_NO_BENEFIT_RECORD`
-say, since no case reached that refusal and both settings are on in force.
+Four code changes came after it, and none changes an outcome the run produced. The register is read again before a
+reviewer's letter (08554a5), and an address change's draft changed (09ea1ab): no reviewer acted in the run, so no
+letter was mailed, and no address change was on a member with a record. Then, after the code review, a case with no
+reviewer's decision that does not hold at mailing goes to the reviewer instead of being refused, and R90 holds on a
+termination whatever R87 and `CONFIRM_NO_BENEFIT_RECORD` say: no case in the run reached that refusal, and both
+settings are on in the desk in force.
 
 The runs below are a reproduction of an earlier desk: a fresh clone of commit f863fc6, started and measured with the
 commands in "Run it" on a new stack, on 2026-11-27. Two settings differed from a stranger's first start: a separate secrets folder,
