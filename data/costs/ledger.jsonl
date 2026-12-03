@@ -4441,3 +4441,7 @@
 {"ts": "2026-12-03T04:04:30Z", "run_id": "eval-heldout8-20261203T040328Z", "case_id": 118, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.905e-05, "in": 493, "out": 111, "seconds": 1.0}
 {"ts": "2026-12-03T04:04:30Z", "run_id": "eval-heldout8-20261203T040328Z", "case_id": 119, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.395e-05, "in": 479, "out": 100, "seconds": 1.15}
 {"ts": "2026-12-03T04:04:31Z", "run_id": "eval-heldout8-20261203T040328Z", "case_id": 120, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.41e-05, "in": 482, "out": 100, "seconds": 1.09}
+{"ts": "2026-12-03T05:50:29Z", "run_id": "intake-2026-12-03", "case_id": 1, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.45e-05, "in": 482, "out": 101, "seconds": 2.07}
+{"ts": "2026-12-03T05:51:08Z", "run_id": "intake-2026-12-03", "case_id": 2, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.305e-05, "in": 477, "out": 98, "seconds": 0.87}
+{"ts": "2026-12-03T05:54:40Z", "run_id": "intake-2026-12-03", "case_id": 1, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.45e-05, "in": 482, "out": 101, "seconds": 1.4}
+{"ts": "2026-12-03T05:55:04Z", "run_id": "intake-2026-12-03", "case_id": 2, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.35e-05, "in": 478, "out": 99, "seconds": 1.6}
