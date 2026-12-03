@@ -203,6 +203,85 @@ class Table(unittest.TestCase):
         r = drafts.resolve(synthetic([unconf], x=t, k=k, missing=["last_day", "statement_as_mailed"]))
         self.assertEqual((r["kind"], r["waiting"]), ("refer", ["plan 9.12 (amended): not confirmed: statement_as_mailed"]))
 
+    def test_a_register_record_refers_to_the_specialist(self):
+        """R-D4: a record on the old system's register, as termination.record_reasons writes it, with the gate's
+        register check failing: refer to the specialist, no letter (the record changes the benefit, r. 6 s. 58(5)(b),
+        (g)). Before R-D4 the same case had no row: a person decided."""
+        t = fields(request_type="termination")
+        k = {"kind": "termination", "low": 1.0}
+        for rec in ("r. 6 s. 58(5)(b): the old system records a seizure of benefits on 2026-04-03 (2,500.00): the "
+                    "reviewer sets its effect on the statement",
+                    "r. 6 s. 58(5)(g): the old system records a purchase of past service on 2019-03-01: the reviewer "
+                    "sets its effect on the statement",
+                    "r. 6 s. 58(5)(b, g): the old system records a record of unknown code 'ZZ' on 2020-01-01: the "
+                    "reviewer sets its effect on the statement"):
+            r = drafts.resolve(synthetic([rec, "plan 9.12 (amended): not confirmed: the old system's register (F11) "
+                                               "holds SA of 2026-04-03"], x=t, k=k,
+                                         missing=["no_benefit_record", "no_reason"]))
+            self.assertEqual((r["kind"], r["queue"], r["letter"], r["unknown"]), ("refer", "specialist", False, []),
+                             rec)
+            # the pattern removed (as before R-D4): the case is for a person again, so the test can fail
+            without = [(rx, n) for rx, n in drafts._FAULT_RE if n != "benefit_record"]
+            with mock.patch.object(drafts, "_FAULT_RE", without):
+                self.assertEqual(drafts.resolve(synthetic([rec], x=t, k=k,
+                                                          missing=["no_benefit_record", "no_reason"]))["kind"],
+                                 "person", rec)
+        # with another fault: R52's order (refer before ask), R49's queues (employer before specialist)
+        unconf = "the plan's record shows no end of employment; the stated last day 2026-08-14 is not confirmed"
+        rec = ("r. 6 s. 58(5)(b): the old system records a seizure of benefits on 2026-04-03 (2,500.00): the "
+               "reviewer sets its effect on the statement")
+        r = drafts.resolve(synthetic([rec, "no date of birth stated (plan 8.3)"], x=t, k=k,
+                                     missing=["identity", "no_benefit_record", "no_reason"]))
+        self.assertEqual((r["kind"], r["queue"]), ("refer", "specialist"))
+        r = drafts.resolve(synthetic([rec, unconf], x=t, k=k, missing=["last_day", "no_benefit_record", "no_reason"]))
+        self.assertEqual((r["kind"], r["queue"]), ("refer", "employer"))
+
+    def test_a_register_record_with_no_record_line_still_refers(self):
+        """R-D4 where the desk's termination path stopped before writing its record lines (a postponed pension drafts
+        no statement; draft_tune 0033): the gate's register check and the register as read name the record, so the
+        row applies; R49 puts the employer first. The same case with the register not read in full: a person."""
+        t = fields(request_type="termination")
+        unconf = "the stated last day 2026-11-12 differs from the plan's record (2026-11-05)"
+        post = ("the last day 2026-11-12 is on or after the normal retirement date 2025-03-01: a postponed pension (plan "
+                "7.1), for which the desk drafts no statement")
+        rs = [{"code": "RS", "label": "RACHAT DE SERVICE PASSE", "date": "2024-08-30", "amount": 37800}]
+        miss = ["last_day", "no_benefit_record", "no_reason"]
+        r = drafts.resolve(synthetic([post], x=t, k={"kind": "termination"}, missing=miss, member=dict(ALAIN, records=rs)))
+        self.assertEqual((r["kind"], r["queue"], sorted(r["faults"])), ("refer", "specialist",
+                                                                        ["benefit_record", "last_day_nrd"]))
+        r = drafts.resolve(synthetic([unconf, post], x=t, k={"kind": "termination"}, missing=miss,
+                                     member=dict(ALAIN, records=rs)))
+        self.assertEqual((r["kind"], r["queue"]), ("refer", "employer"))
+        for recs in (None, []):
+            r = drafts.resolve(synthetic([post], x=t, k={"kind": "termination"}, missing=miss,
+                                         member=dict(ALAIN, records=recs)))
+            self.assertEqual(r["kind"], "person", recs)
+
+    def test_a_register_not_read_in_full_is_for_a_person(self):
+        """R-D4 covers a record named, not a register the robot could not read in full: no row, a person decides."""
+        t = fields(request_type="termination")
+        nr = ("r. 6 s. 58(5)(b), (g): the old system's register of early benefits, seizures, transfers, partitions, "
+              "transfers in and purchases of service (F11) was not read in full (not read): the reviewer confirms "
+              "none applies")
+        r = drafts.resolve(synthetic([nr], x=t, k={"kind": "termination", "low": 1.0},
+                                     missing=["no_benefit_record", "no_reason"]))
+        self.assertEqual(r["kind"], "person")
+        self.assertIn(nr, r["unknown"])
+
+    def test_the_past_cutoff_hold_is_for_a_person(self):
+        """With PAST_CUTOFF_STRAIGHT_THROUGH_R88 off, the hold's reason and the gate's own check are in no row: a person
+        decides. In force (on) neither is written, so a case past the cutoff gets the draft its other faults give."""
+        t = fields(request_type="termination")
+        k = {"kind": "termination", "low": 1.0}
+        hold = ("past the transfer cutoff: the s. 66 answer rests on the value's basis (Reading R88) and the 58(2) "
+                "line on Reading R89, not adopted: the reviewer confirms both (PAST_CUTOFF_STRAIGHT_THROUGH_R88 off)")
+        nrd = ("the last day 2026-08-14 is on or after the normal retirement date 2025-11-01: a postponed pension (plan "
+               "7.1), for which the desk drafts no statement")
+        r = drafts.resolve(synthetic([nrd, hold], x=t, k=k, missing=["last_day", "no_reason", "no_unapproved_reading"]))
+        self.assertEqual(r["kind"], "person")
+        r = drafts.resolve(synthetic([nrd], x=t, k=k, missing=["last_day", "no_reason"]))
+        self.assertEqual((r["kind"], r["queue"]), ("refer", "specialist"))
+
     def test_a_retirement_with_no_start_date_is_for_a_person_even_with_an_address(self):
         """No row of R37 to R47 is a retirement request with no start date; mentioning a new
         address does not make it an address change (the start date would never be asked)."""

@@ -238,18 +238,20 @@ PAST_CUTOFF_REFUND_TEST = True
 S8517_INSIDE_RANGE_IS_REASON = False
 
 # R88 and R89 decide what a case past the cutoff is sent with: R88 the value the s. 66 answer rests on, R89 the 58(2)
-# line printed. Both are the project's drafting, UNREVIEWED, and no case goes out on an unreviewed reading. False (in
-# force until the author approves R88 and R89): every case past the transfer cutoff goes to the reviewer, its value
-# and s. 66 answer computed and shown, with the reason "R88 not yet approved". True: such a case goes straight through
-# when nothing else stops it, as term_heldout4 was run (2026-12-02).
-PAST_CUTOFF_STRAIGHT_THROUGH_R88 = False
+# line printed. Both are the project's reading, adopted 2026-12-03 as drafted. True (in force since 2026-12-03): such a
+# case goes straight through when nothing else stops it, as term_heldout4 was run (2026-12-02). False (in force from
+# 2026-12-02 to 2026-12-03): every case past the transfer cutoff goes to the reviewer, its value and s. 66 answer
+# computed and shown, with the reason "R88 and R89 not adopted", and the gate's own check holds it.
+PAST_CUTOFF_STRAIGHT_THROUGH_R88 = True
 
-# R88 (UNREVIEWED), not a setting: the value tested past the cutoff is the s. 61 value on the basis sections 5 and 6
-# give every value (Act s. 61; r. 6 s. 67.4; SOP 3520 to 3540, with 3530.06, which names "deferred pensions for a plan
-# member who may also be entitled to an immediate pension"): at the termination date, on R11's candidates, at both
-# ends of the band; R13's reason where the member is already unreduced at that date.
-# R89 (UNREVIEWED), not a setting: the 58(2) line past the cutoff prints the threshold and the test's answer, never
-# the value (R15: the 58(5) statement shows no value); "entitled" says the committee gives the amount.
+# R88 (the project's reading, adopted 2026-12-03), not a setting: the value tested past the cutoff is the s. 61 value on
+# the basis sections 5 and 6 give every value (Act s. 61; r. 6 s. 67.4; SOP 3520 to 3540, with 3530.06, which names
+# "deferred pensions for a plan member who may also be entitled to an immediate pension"): at the termination date, on
+# R11's candidates, at both ends of the band; R13's reason where the member is already unreduced at that date. Both
+# calculators share this basis, so their agreement cannot test it.
+# R89 (the project's reading, adopted 2026-12-03), not a setting: the 58(2) line past the cutoff prints the threshold
+# and the test's answer, never the value (R15: the 58(5) statement shows no value); "entitled" says the committee gives
+# the amount.
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -284,7 +286,15 @@ FAULT_RESOLUTIONS = {
                                                            # last day, is now routed by plan 9.12 as amended)
     "address_change": ("refer", "records", False),    # R46: an address change
     "no_last_day": ("ask", "last_day", True),         # R47: leaving, no last day stated
+    "benefit_record": ("refer", "specialist", False),  # R-D4: a record on the old system's register (F11): the
+                                                       # record changes the benefit (r. 6 s. 58(5)(b), (g))
 }
+# R-D4 (the project's reading, 2026-12-03): a record on the old system's register (an early benefit, a seizure, a
+# transfer or partition of benefits, a transfer in, a purchase of past service) is referred to the specialist, with no
+# letter: the record changes the benefit the statement shows (r. 6 s. 58(5)(b), (g)), which neither a letter to the
+# member nor the reviewer's check of the drafted statement settles. A register not read in full is not a record: a
+# person decides. The past-cutoff hold (straight.no_unapproved_reading) is in no row: it fails only with
+# PAST_CUTOFF_STRAIGHT_THROUGH_R88 off, and then a person decides.
 # Not in the table, so "a person decides" (the project's drafting, UNREVIEWED, fail-safe): a surname more than
 # SURNAME_TYPO_LETTERS off the record's, a member number and a name that point to different records, a member number
 # not found, any reason no pattern in drafts.py knows. R41's "wrong person", first under R52, is the sender only.

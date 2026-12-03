@@ -572,10 +572,10 @@ class WholeCases(unittest.TestCase):
         self.assertTrue(any("58(5)(g): the old system records" in r for r in reasons))
         self.assertTrue(k["second_calculator"]["agree"])
 
-    def test_past_the_cutoff_goes_to_the_reviewer_until_r88_is_approved(self):
-        """In force (PAST_CUTOFF_STRAIGHT_THROUGH_R88 off): the same four members go to the reviewer with one reason,
-        R88 and R89 not yet approved, their value and s. 66 answer computed and both calculators agreeing."""
-        self.assertFalse(readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88)
+    @mock.patch.object(readings, "PAST_CUTOFF_STRAIGHT_THROUGH_R88", False)
+    def test_past_the_cutoff_is_held_with_the_setting_off(self):
+        """The setting off (the hold in force before 2026-12-03): the same four members go to the reviewer with one
+        reason, R88 and R89 not adopted, their value and s. 66 answer computed and both calculators agreeing."""
         for no in ("VB100306", "VB100310", "VB100312", "VB100323"):
             route, reasons, k = self.assess(record(no))
             self.assertEqual(route, "review", no)
@@ -589,11 +589,12 @@ class WholeCases(unittest.TestCase):
                 route, reasons, k = self.assess(record(no))
             self.assertEqual((route, k["straight_through"]["missing"]), ("review", ["no_unapproved_reading"]), no)
 
-    @mock.patch.object(readings, "PAST_CUTOFF_STRAIGHT_THROUGH_R88", True)
     def test_past_the_cutoff_goes_out(self):
-        """Once the author approves R88 and R89 (the setting on; as term_heldout4 was run): a member past the transfer
-        cutoff, with the register read and empty and the value not under 20% of the MPE, goes straight through, the
-        58(5) statement read back. VB100306 (a spouse, English) and VB100310 (none), VB100312 and VB100323 (French)."""
+        """In force since 2026-12-03 (R88 and R89 the project's reading; the setting on, as term_heldout4 was run): a
+        member past the transfer cutoff, with the register read and empty and the value not under 20% of the MPE, goes
+        straight through, the 58(5) statement read back. VB100306 (a spouse, English) and VB100310 (none), VB100312 and
+        VB100323 (French)."""
+        self.assertTrue(readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88)
         for no in ("VB100306", "VB100310", "VB100312", "VB100323"):
             m = record(no)
             route, reasons, k = self.assess(m)
@@ -607,7 +608,35 @@ class WholeCases(unittest.TestCase):
             for name in ("low", "high", "refund_threshold", "refund", "rates_month", "form"):
                 self.assertIn(name, k["second_calculator"]["figures"], (no, name))
 
-    @mock.patch.object(readings, "PAST_CUTOFF_STRAIGHT_THROUGH_R88", True)
+    def test_past_the_cutoff_with_a_record_still_goes_to_the_reviewer(self):
+        """In force (the setting on, no patch): VB100306 past the cutoff goes straight through on an empty register;
+        the same member with one record of either paragraph (a seizure, 58(5)(b); a purchase of past service,
+        58(5)(g)) goes to the reviewer, held by the gate's register check and the desk's reason, never by the past-cutoff
+        hold, which no longer fires."""
+        self.assertTrue(readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88)
+        m = record("VB100306")
+        self.assertEqual(m["records"], [])
+        route, reasons, k = self.assess(m)
+        self.assertEqual((route, reasons, k["transfer_right"]), ("clean", [], False))
+        for rec, para in (({"code": "SA", "label": "SAISIE DE DROITS", "date": "2026-04-03", "amount": 2500.0}, "b"),
+                          ({"code": "RS", "label": "RACHAT DE SERVICE", "date": "2019-03-01", "amount": 4100.0}, "g")):
+            route, reasons, k = self.assess(dict(m, records=[rec]))
+            self.assertEqual(route, "review", rec["code"])
+            self.assertEqual(k["straight_through"]["missing"], ["no_benefit_record", "no_reason"], rec["code"])
+            self.assertTrue(k["straight_through"]["checks"]["no_unapproved_reading"]["ok"], rec["code"])
+            desk_reasons = [r for r in reasons if not r.startswith("plan 9.12 (amended): not confirmed: ")]
+            self.assertEqual(len(desk_reasons), 1, reasons)
+            self.assertTrue(desk_reasons[0].startswith(f"r. 6 s. 58(5)({para}): the old system records"), reasons)
+            self.assertIn(f"plan 9.12 (amended): not confirmed: the old system's register (F11) holds {rec['code']} "
+                          f"of {rec['date']}", reasons)
+            self.assertFalse(any("Reading R88" in r for r in reasons), rec["code"])
+            # the reviewer's draft from these very reasons (R-D4): refer to the specialist, no letter
+            import drafts
+            r = drafts.resolve({"reasons": reasons, "calc": k, "extracted": fields(m), "member": m, "source": "form",
+                                "text": ""})
+            self.assertEqual((r["kind"], r["queue"], r["letter"], r["unknown"]), ("refer", "specialist", False, []),
+                             rec["code"])
+
     def test_the_two_calculators_agree_past_the_cutoff_on_a_spread(self):
         """Every generated member 301-400 past the transfer cutoff, with a last day in the computable window and a start
         still offered: the desk and the separate calculator (its own process) give every compared figure equal, the
@@ -838,8 +867,10 @@ class DeskGate(unittest.TestCase):
         return cid
 
     @unittest.skipUnless(WORKBOOK, "the CIA workbook is absent")
+    @mock.patch.object(readings, "PAST_CUTOFF_STRAIGHT_THROUGH_R88", False)
     def test_a_send_back_is_judged_again_and_mails_what_the_register_now_holds(self):
-        """N1 (fix round 2): VB100306, past the cutoff, register empty, assessed (to the reviewer, R88 not approved),
+        """N1 (fix round 2): VB100306, past the cutoff, register empty, assessed (to the reviewer: the past-cutoff hold
+        set on for this test, as it was in force before 2026-12-03, so that the case reaches a reviewer's approval),
         approved and entered. Just before mailing the register shows a seizure of 2026-04-03. The case goes back to the
         reviewer judged again on the register as read now: its reasons name the seizure, its statement's 58(5)(b) row
         names it, the gate's register check fails. Approved again, read again (the same), it is mailed with that row:
@@ -1125,10 +1156,8 @@ class PastCutoffAgreementAndMutants(unittest.TestCase):
     as mailed each send the case to the reviewer. VB100306 goes straight through before each mutant."""
 
     def setUp(self):
-        # the release of a case past the cutoff, as it would run once the author approves R88 and R89 (off in force)
-        on = mock.patch.object(readings, "PAST_CUTOFF_STRAIGHT_THROUGH_R88", True)
-        on.start()
-        self.addCleanup(on.stop)
+        # the release of a case past the cutoff, in force since 2026-12-03 (R88 and R89 adopted as the project's reading)
+        self.assertTrue(readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88)
         self.m = record("VB100306")
         route, _, self.k = self.assess()
         self.assertEqual(route, "clean")

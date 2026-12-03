@@ -6,7 +6,12 @@ IN-SAMPLE by construction: it is used after the code changed on what that run sh
   - the question: drafts.question_plan, then drafts.answer_checks on the run's stored model draws. A stored draw from
     before the answer became extractive (citations with quotes) is read as a choice of the sections it cited.
 
-Usage: python -I harness/drafts_rejudge.py DESK_SQLITE MEASUREMENT_JSON OUT_TXT
+With `--reassess`, each case is first assessed again by the desk as it stands (desk.assess_case, from what the run
+stored: the model's reading, the robot's record and register, the day received), so a changed rule check or setting is
+seen too; give it a COPY of the database. Another case of the same member kept in that database (a later pass) counts
+as one the desk has seen (R82), so a case can differ from the run for that reason alone: such a line says so.
+
+Usage: python -I harness/drafts_rejudge.py DESK_SQLITE MEASUREMENT_JSON OUT_TXT [--reassess]
 """
 import json
 import os
@@ -43,7 +48,7 @@ def resolution_verdict(new, want):
     return "right" if same else "wrong"
 
 
-def main(db_path, meas_path, out_path):
+def main(db_path, meas_path, out_path, mode=None):
     meas = json.load(open(meas_path, encoding="utf-8"))
     rows = {r.get("case"): r for r in meas["rows"] if r.get("case")}
     con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
@@ -57,6 +62,11 @@ def main(db_path, meas_path, out_path):
         row = rows.get(c["id"])
         if not row:
             continue
+        if mode == "--reassess":
+            import desk
+            desk.DB = db_path
+            route, reasons, k = desk.assess_case(desk.get(c["id"]))
+            c = dict(c, route=route, reasons=reasons, calc=k)
         new = drafts.resolve(c)
         verdict = resolution_verdict(new, row["want"])
         res[verdict] += 1
@@ -81,7 +91,8 @@ def main(db_path, meas_path, out_path):
         lines.append(f"{row['id']} [{q['label']} {q['sections']}] {q['text']!r} -> {got} | {plan['why']}")
     head = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout
     out = [f"Re-judge of {meas['run']}, offline and IN-SAMPLE, by the drafting code at {head.strip()} "
-           f"({drafts.VERSION}); no model call.",
+           f"({drafts.VERSION}); no model call."
+           + (" Each case assessed again by the desk as it stands (--reassess)." if mode == "--reassess" else ""),
            f"resolutions: {dict(sorted(res.items()))}",
            f"questions (labels UNREVIEWED): {dict(sorted(qs.items()))}", ""] + lines
     open(out_path, "w", encoding="utf-8").write("\n".join(out) + "\n")
@@ -89,4 +100,4 @@ def main(db_path, meas_path, out_path):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

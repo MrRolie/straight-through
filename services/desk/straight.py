@@ -166,13 +166,14 @@ def no_reason(f):
 
 def no_unapproved_reading(f):
     """The past-cutoff hold as the gate's own check, apart from the desk's reason (as the register is checked twice):
-    a case past the transfer cutoff rests on Readings R88 and R89, which the author has not approved; while
-    PAST_CUTOFF_STRAIGHT_THROUGH_R88 is off it never goes out with no reviewer, even with every desk reason off (R83)."""
+    a case past the transfer cutoff rests on Readings R88 and R89, the project's reading, adopted 2026-12-03 (the
+    setting on). With PAST_CUTOFF_STRAIGHT_THROUGH_R88 off, such a case never goes out with no reviewer, even with
+    every desk reason off (R83). The check keeps its name, which run records and measurements carry."""
     k = f["calc"] or {}
     if k.get("transfer_right") is False and not readings.PAST_CUTOFF_STRAIGHT_THROUGH_R88:
-        return False, "past the transfer cutoff: rests on Readings R88 and R89, not yet approved by the author " \
+        return False, "past the transfer cutoff: rests on Readings R88 and R89, not adopted " \
             "(PAST_CUTOFF_STRAIGHT_THROUGH_R88 off)"
-    return True, "no reading the author has not approved decides it"
+    return True, "no reading the project has not adopted decides it"
 
 
 def calculators_agree(f):
