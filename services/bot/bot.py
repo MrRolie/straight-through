@@ -112,7 +112,7 @@ REGISTER_HEAD = ["CODE", "LIBELLE", "DATE (JJMMAAAA)", "MONTANT ($)"]
 
 def read_register_screen(no):
     """F11 for member `no`, read now: (records, None) or (None, why). Read with the record (read_member) and again
-    just before a termination's statement is mailed (GET /member/<no>/register)."""
+    just before a case's statement is mailed (GET /member/<no>/register; R90: every kind since 2026-12-03)."""
     goto(f"{LEGACY}/mbr/inscr?MBRNO={no}")
     if "ERR 004" in page.content():
         return None, f"the old system knows no member {no} (ERR 004)"
@@ -218,7 +218,7 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/health":
             return self.out(200, {"ok": True})
         reg = re.fullmatch(r"/member/([A-Za-z0-9]+)/register", self.path)
-        if reg:                         # F11 read again, just before a termination's statement is mailed
+        if reg:                         # F11 read again, just before a case's statement is mailed (R90)
             no = reg.group(1).upper()
             try:
                 records, note = retrying(read_register_screen, no)

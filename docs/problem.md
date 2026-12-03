@@ -375,3 +375,17 @@ Measured, and every count is in `docs/measurements/history.md`:
 
 Not measured: members' real prose, the reviewer's time, and drafts on election and recompute cases. The member's reply
 is linked but not read.
+
+## The register on every case: what a filmed retirement taught (2026-12-03)
+
+A filmed retirement (member VB100270, invented; a surname two letters off) showed the robot reading the old system's
+register with one record, an early benefit of 38,400.00, while the desk raised only the surname, the draft said
+"approve" (R37), and the statement was mailed. The register had been built for terminations, and every check that read
+it (the gate, the reasons, the drafts' row) was keyed on the kind of case, so any clean retirement on a member with
+a record (the member generator gives one to 11% of members, its rate) would have gone out with the record unread; no
+labelled retirement set knew the register, so no run could have shown it. Run again on version 2.9, `heldout7` shows
+4 of its 27 clean requests on such members. What it taught: a fact that changes the benefit is read on every case that can go out, not
+on the kind it was built for, and a stop that matters is held in three places that do not share a key (the reasons,
+the draft, the desk's own check), each tested with a mutant that narrows it back. A register not read in full is no
+answer, on any kind. R90 is the project's reading of it, adopted 2026-12-03; the held-out `heldout8` (README, Results)
+labels the register, and in the spent `heldout7` those 4 now reach a person.

@@ -1,4 +1,4 @@
-"""The reviewer's drafts (version 2.7; the register row R-D4 in 2.8): for every case routed to the reviewer, a draft of what to do with it.
+"""The reviewer's drafts (version 2.7; the register row R-D4 in 2.8, on every kind in 2.9, R90): for every case routed to the reviewer, a draft of what to do with it.
 
 The author's choice (2026-12-02) from the project's proposed options, "Code drafts, model on Qs":
 - the RESOLUTION is decided by code from the desk's own reasons (`resolve`), by the table of the project's readings,
@@ -23,7 +23,7 @@ import unicodedata
 import calc
 import readings
 
-VERSION = "drafts-2.8"                           # the templates, the table and the checks, frozen together
+VERSION = "drafts-2.9"                           # the templates, the table and the checks, frozen together
 PLAN_TEXT = os.environ.get("PLAN_TEXT", "/plan/plan-text.md")
 
 
@@ -99,6 +99,9 @@ FAULT_PATTERNS = [
     # R-D4: a record on the old system's register (termination.record_reasons). A register not read in full writes
     # another line ("... was not read in full"), which no pattern knows: a person decides
     (r"r\. 6 s\. 58\(5\)\((b|g|b, g)\): the old system records ", "benefit_record"),
+    # R-D4 on a retirement, a recompute or an answer (R90, calc.register_reasons); its line for a register not read in
+    # full ("... (F11) was not read in full ...") is known by no pattern either: a person decides
+    (r"the old system's register \(F11\) records ", "benefit_record"),
     # a request read as "other" has no retirement date: the line follows from it, and says nothing more
     (r"no valid retirement date stated \(plan 8\.1\)$", "no_start_date"),
     # the statement's own figures and lines
@@ -217,10 +220,13 @@ def faults(c):
         found.setdefault(name, []).append(r)
     gate = ((c.get("calc") or {}).get("straight_through") or {})
     recs = m.get("records")
-    if "no_benefit_record" in (gate.get("missing") or []) and isinstance(recs, list) and recs \
-            and "benefit_record" not in found:
-        # R-D4 from the register as the robot read it in full, where the desk's termination path stopped before writing
-        # its record lines (a postponed pension drafts no statement): the gate's register check names the same records
+    reads = x.get("request_type") == "termination" or x.get("request_type") in calc.REGISTER_KINDS
+    if isinstance(recs, list) and recs and "benefit_record" not in found and (
+            (readings.REGISTER_ON_EVERY_CASE and reads) or "no_benefit_record" in (gate.get("missing") or [])):
+        # R-D4 from the register as the robot read it in full, whatever the desk's reasons say: where a termination's
+        # path stopped before writing its record lines (a postponed pension drafts no statement), and on every kind
+        # that reads the register (R90), so no row drafts "approve" with a record on file. A request of another kind
+        # (an address change) is never drafted "approve" and keeps its own row
         found["benefit_record"] = ["the old system's register (F11) holds " + ", ".join(
             f"{x.get('code')} of {x.get('date')}" for x in recs)]
     for n in gate.get("missing") or []:
@@ -251,6 +257,10 @@ def resolve(c):
     if unknown:
         return dict(out, kind="person", why=["a reason the table does not know"] + unknown)
     if kind == "approve":
+        if readings.REGISTER_ON_EVERY_CASE and not register_empty(c):
+            # R90: "approve" only on a register read in full and empty, apart from the reasons and the rows above
+            return dict(out, kind="person", why=["the old system's register (F11) is not read in full and empty: no "
+                                                 "approve (R90)"])
         if waiting:
             return dict(out, kind="person", why=["a reason about the statement, under approve"] + waiting)
         if not statement_ready(c.get("calc")):
@@ -276,6 +286,12 @@ def resolve(c):
 
 
 ASK_ORDER = ("date_of_birth", "spouse", "not_first", "no_last_day")
+
+
+def register_empty(c):
+    """The register as the robot read it from F11 on the case's record: read in full ([]) and holding no record."""
+    recs = (c.get("member") or {}).get("records")
+    return isinstance(recs, list) and not recs
 
 
 def statement_ready(k):

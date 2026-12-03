@@ -72,9 +72,13 @@ def save(**kw):
 
 
 def fresh_request():
-    """A clean emailed request from the tuning split whose member has no case on the desk."""
+    """A clean emailed request from the tuning split whose member has no case on the desk, and no record on the old
+    system's register (since version 2.9 a record sends a retirement to the reviewer, R90; the tune labels predate
+    the register)."""
     taken = {(c.get("member") or {}).get("member_no") or (c.get("extracted") or {}).get("member_no") for c in cases()}
     taken |= set(state().get("used", []))
+    with open("data/runtime/seed/members.json", encoding="utf-8") as f:
+        taken |= set((json.load(f).get("benefit_records") or {}).get("members") or {})
     for r in json.load(open("labelled/tune.json"))["requests"]:
         if r["kind"] == "clean" and r["message"]["channel"] == "email" and r["member_no"] not in taken:
             save(used=state().get("used", []) + [r["member_no"]])

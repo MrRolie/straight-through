@@ -513,7 +513,8 @@ class Readings(unittest.TestCase):
 # ---------- the desk's case, step by step as n8n drives it ----------
 
 class DeskFlow(unittest.TestCase):
-    M = dict(HandWorked.M, member_no="VB100999", email="annie.roy.999@members.example.test")
+    # the register (F11) read in full by the robot: no record (R90)
+    M = dict(HandWorked.M, member_no="VB100999", email="annie.roy.999@members.example.test", records=[])
 
     def setUp(self):
         import desk
@@ -533,13 +534,48 @@ class DeskFlow(unittest.TestCase):
 
     def post(self, path, body=None):
         h = self.desk.H.__new__(self.desk.H)
-        data = json.dumps(body or {}).encode()
+        body = dict(body or {})
+        parts = path.strip("/").split("/")
+        if parts[-1] == "mailing" and "register" not in body and self.desk.get(int(parts[1])):
+            # as n8n does before every mailing (R90): the robot reads the register again, here as the case holds it
+            m = self.desk.get(int(parts[1]))["member"] or {}
+            body["register"] = {"status": 200, "body": {"member_no": m.get("member_no"), "records": m.get("records"),
+                                                        "records_note": None}}
+        data = json.dumps(body).encode()
         h.path, h.headers, h.rfile, h.got = path, {"Content-Type": "application/json", "Content-Length": len(data)}, \
             io.BytesIO(data), {}
         h.out = lambda status, b, ctype="application/json": h.got.update(status=status, body=b)
         h.html = lambda status, title, b: h.got.update(status=status, body=b)
         h.do_POST()
         return h.got["status"], h.got["body"]
+
+    def test_a_record_on_the_register_holds_the_confirmation(self):
+        """R90 (2026-12-03): an unchanged recompute goes out by mail with no reviewer (R32) only with the register
+        (F11) read in full and empty; a record on it, or a register not read in full, sends it to the reviewer with
+        the reason. With the register restricted to terminations again (the mutant), it would be confirmed by mail."""
+        oid = self.sent_retirement(self.M)
+        self.post("/clock", {"today": "2027-01-20"})
+        rid = self.post("/recompute/scan")[1]["opened"][0]
+        pa = [{"code": "PA", "label": "PRESTATION ANTICIPEE", "date": "2025-05-10", "amount": 38400.0}]
+        c = self.drive(rid, dict(now_member(self.M, 64000.0, bonus=2500.0), records=pa))
+        self.assertEqual((c["state"], c["route"], c["next_step"]), ("assessed", "review", "queue"))
+        self.assertIn("the old system's register (F11) records an early benefit on 2025-05-10 (38,400.00)",
+                      " ".join(c["reasons"]))
+        self.assertFalse(self.desk.straight_through_holds(c))
+        self.assertEqual(oid, c["calc"]["original_case"])
+        for kinds, records, route in (((), pa, "confirm"), (calc.REGISTER_KINDS, None, "review")):
+            self.fresh_flow()
+            oid = self.sent_retirement(self.M)
+            self.post("/clock", {"today": "2027-01-20"})
+            rid = self.post("/recompute/scan")[1]["opened"][0]
+            with mock.patch.object(calc, "REGISTER_KINDS", kinds):
+                c = self.drive(rid, dict(now_member(self.M, 64000.0, bonus=2500.0), records=records), ex="e9")
+            self.assertEqual(c["route"], route, kinds)
+
+    def fresh_flow(self):
+        self.n_fresh = getattr(self, "n_fresh", 0) + 1
+        self.desk.DB = os.path.join(self.tmp.name, f"fresh-{self.n_fresh}.sqlite")
+        self.desk.init()
 
     def sent_retirement(self, member, ref="ST-00000000000000AA"):
         o = original(member, date(2027, 1, 1))

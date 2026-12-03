@@ -107,10 +107,13 @@ short videos, six stills and the two statements as mailed.
     - **`harness/mutated.py`**: the same members and dates on a deliberately broken plan (no reduction; 1% a
       month), where both sides must fail the targeted check and agree, because on the real plan every case passes
       and agreement on a pass says nothing about a failure.
-    - **`members/generate.py`**: 1,600 invented members. Retirement splits up to `heldout6` drew from members 1 to
-      200, `heldout7` from 201 to 300; the termination splits draw from 301 to 400 and 401 to 500, `term_heldout3`
-      from 501 to 800 and `term_ask` from 801 to 1600. Each pool was added after the ones before, which stay
-      byte for byte as they were (`tests/test_recompute.py` pins 1-500 and 1-800).
+    - **`members/generate.py`**: 2,800 invented members. Retirement splits up to `heldout6` drew from members 1 to
+      200, `heldout7` from 201 to 300, `heldout8` from 2401 to 2800 (version 2.9, drawn as 1 to 300 are: active members
+      with no last day, since the termination pools' shape would send most retirements to a person by plan 9.3); the
+      termination splits draw from 301 to 400 and 401 to 500, `term_heldout3` from 501 to 800, `term_ask` from 801 to
+      1600, and `term_heldout4` and the drafts' splits from 1601 to 2400. Each pool was added after the ones before,
+      which stay byte for byte as they were (`tests/test_recompute.py` pins 1-500 and 1-800; `tests/test_splits.py`
+      regenerates every committed split from them).
     - **`docs/prompt-log.md`**: each change to the reading prompt or the desk prompted by a measurement, and which
       split it spent. **`docs/measurements/history.md`**: every run in order, and how to read the changes of method
       between them.
@@ -431,3 +434,27 @@ short videos, six stills and the two statements as mailed.
       **`harness/drafts_e2e.py`**: one pass through the signed-in screens to the mail catcher.
       **`tests/test_drafts.py`**: the table from the desk's real reasons, R52 and R49, each letter check refusing its
       fault, and each answer check failing on its mutant.
+17. **The register on every case (version 2.9, R90).** Read the section "The register on every case: what a filmed
+    retirement taught" in `docs/problem.md`, then R90 in `docs/termination.md` (Readings) and in `readings.py`. A filmed
+    retirement was drafted "approve" and mailed with an early benefit on the register, because only a termination read
+    it. The fix is three layers, each tested apart with a mutant that restricts it to terminations again, so one layer
+    cannot hide a fault in another:
+    - **`services/desk/calc.py`** `register_reasons` and `REGISTER_KINDS`: a retirement, a recompute and an answer get
+      one reason line per record, or one for a register not read in full, before any of `assess`'s returns, so the
+      record is named on every route. **`straight.py`** `register_read` is the one test of "read in full and empty",
+      shared with the termination gate's `no_benefit_record`.
+    - **`services/desk/drafts.py`** `faults` and `resolve`: R-D4 is read from the register as the robot read it, not
+      only from the reasons, on the kinds that read the register; "approve" is refused on any register not read in
+      full and empty. An address change keeps its referral to the records team.
+    - **`services/desk/desk.py`** `straight_through_holds` (`register_gate_holds`): the desk's own check at the old
+      system's entry, at a mailing with no reviewer's decision (not mailed: back to the reviewer, judged again, as a
+      changed register sends it), and in `reconcile_straight_through`, which a trusted run needs. A termination's
+      gate reads the register whatever R87 and `CONFIRM_NO_BENEFIT_RECORD` say, while R90 is on. `register_read_at_mailing`: the register is read again before every mailing, letters included, as a
+      termination's was.
+    - **`tests/test_register_every_case.py`**: the filmed retirement itself (VB100270, the generator's member with an early benefit;
+      surname two letters off), a typo alone on an empty register still drafted "approve", a register not read in full,
+      each layer's mutant, and the setting off, which reproduces the filmed retirement. **`tests/test_recompute.py`**
+      `test_a_record_on_the_register_holds_the_confirmation` does the same for the recompute's confirmation.
+    - **`labelled/generate.py`** `REGISTER_SPLITS`, `RECORD_SHARE` and **`harness/run.py`** `register`: `heldout8`
+      labels a member carrying a record as needing a person, draws a quarter of its requests from those members, and
+      the run counts them from the generator's facts, never the desk's read. Earlier splits keep their labels.

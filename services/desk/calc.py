@@ -911,6 +911,9 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
         reasons.append(f"date of birth {x['date_of_birth']} does not match the record (plan 8.3)")
     if source == "email" and (sender or "").strip().lower() != (member.get("email") or "").lower():
         reasons.append("sent from an address that is not the one on record (plan 8.3)")
+    if kind in REGISTER_KINDS and readings.REGISTER_ON_EVERY_CASE:
+        # R90: before any return below, so a record is named on every route the case can take (and drafts refer it)
+        reasons += register_reasons(member)
     if kind == "election":                       # docs/termination.md section 12, after the checks above
         return election.assess(x, member, received, reasons, election_ctx or {}, text)
     if kind == "recompute":                      # plan 2.4 (R30): the statement's own facts against the record now
@@ -957,6 +960,34 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     if calc and ret <= nrd:
         reasons += legal_checks(member, ret, nrd, calc)
     return ("review" if reasons else "clean"), reasons, calc
+
+
+# R90 (the project's reading, adopted 2026-12-03): the kinds besides a termination that read the old system's register
+# (F11) before they can go out with no person or be drafted "approve". A termination reads it by its own path
+# (termination.record_reasons and the gate's straight.no_benefit_record), so it is not listed here.
+REGISTER_KINDS = ("retirement", "recompute", "election")
+
+
+def register_reasons(member):
+    """R90: the reviewer's lines for a register that is not read in full and empty (straight.register_read): one line
+    per record (the drafts refer it to the specialist, R-D4), or one line for a register not read in full (no draft
+    row: a person decides). [] when the register was read in full and holds nothing."""
+    ok, _ = straight.register_read(member)
+    if ok:
+        return []
+    recs = (member or {}).get("records")
+    if not isinstance(recs, list):
+        why = ((member or {}).get("records_note") or ("not read" if recs is None else "read in a shape the desk does "
+                                                       "not know")).strip()
+        return [f"the old system's register of early benefits, seizures, transfers, partitions, transfers in and "
+                f"purchases of service (F11) was not read in full ({why}): a person confirms none applies (R90)"]
+    out = []
+    for r in recs:
+        _, en, _ = termination.RECORD_KINDS.get(r.get("code"), ("", f"a record of unknown code {r.get('code')!r}", ""))
+        out.append(f"the old system's register (F11) records {en} on {r.get('date')}"
+                   + (f" ({r['amount']:,.2f})" if isinstance(r.get("amount"), (int, float)) else "")
+                   + ": a specialist sets its effect on the pension (R90)")
+    return out
 
 
 def legal_checks(member, ret, nrd, calc):

@@ -227,6 +227,21 @@ CONFIRM_NO_BENEFIT_RECORD = True
 # reviewer. False: only a case past the cutoff needs the register read and empty.
 RECORDS_ON_EVERY_TERMINATION = True
 
+# R90 (the project's reading, adopted 2026-12-03): the register counts on EVERY case that could go out with no person
+# or be drafted "approve", not only on terminations: a retirement, a year-end recompute and an answer to a termination
+# statement read it too (calc.REGISTER_KINDS). Any record stops the case: it goes to the reviewer, and the draft is
+# R-D4, refer: specialist, no letter. A register not read, or read in part, stops it too: a person decides. The basis
+# for a termination is r. 6 s. 58(5)(b) and (g), as before; for a retirement the fail-safe needs no reading of the
+# record's effect (a partition or a seizure reduces the pension, an early benefit is set off: a specialist computes
+# that), only that the desk does not compute what it cannot read. On, a termination's gate reads the register
+# whatever CONFIRM_NO_BENEFIT_RECORD and R87 say (straight.no_benefit_record). The register read again just before
+# mailing (desk.register_changed) applies to every mailing of every kind, a reviewer's letter included, as it did to a
+# termination's; a case with no reviewer's decision that does not hold at mailing goes to the reviewer, judged again.
+# Found on a filmed
+# retirement (2026-12-03): a surname typo drafted "approve" and mailed with an early benefit on the register that no
+# one read. False: only a termination reads the register, as from 2026-12-02 to 2026-12-03.
+REGISTER_ON_EVERY_CASE = True
+
 # R14 as chosen, "s. 66: compute value, run test" (the author's choice of 2026-12-02 from the project's proposed
 # options): past the transfer cutoff the
 # value of the deferred pension is computed (sections 5 and 6; R88 the basis) and the Act s. 66 test run on it (its

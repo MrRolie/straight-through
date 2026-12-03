@@ -47,7 +47,8 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /recompute/scan              open (or resume) the year-end recomputes that are due; the ids to process
   POST /reconcile/recompute         every due statement has its recompute, every overdue one its alert
   POST /reconcile/straight-through  every termination sent with no reviewer carries its confirmations and both
-                                    calculators' agreement (plan 9.12 as amended 2026-12-02)
+                                    calculators' agreement (plan 9.12 as amended 2026-12-02); every other
+                                    case sent with no reviewer, the register read in full and empty (R90)
   GET|POST /clock                   the desk's "today" (set only when DESK_CLOCK_SETTABLE=1)
   GET  /report/cases                every case, for the measurement harness
 """
@@ -845,16 +846,33 @@ def reconcile_recompute():
 
 
 def straight_through_holds(c):
-    """A case that goes out with no reviewer: not a termination, or a termination whose gate (straight.py) recorded
-    every required confirmation and the two calculators' agreement on every figure (plan 9.12 as amended, R77 to R86)."""
+    """A case that goes out with no reviewer: a termination whose gate (straight.py) recorded every required
+    confirmation and the two calculators' agreement on every figure (plan 9.12 as amended, R77 to R86); any other case
+    only with the old system's register (F11) read in full and empty on the record it was decided on (R90, the same
+    test as the gate's straight.register_read), apart from the reasons that routed it."""
     k = c.get("calc") or {}
     if k.get("kind") != "termination":
-        return True
+        return register_gate_holds(c)
     gate, rec = k.get("straight_through") or {}, k.get("second_calculator") or {}
     return bool(gate.get("clean")) and not gate.get("missing") and bool(rec.get("ran")) and bool(rec.get("agree")) \
         and not rec.get("differences") and not rec.get("reasons") and bool(rec.get("expected")) \
         and rec.get("compared") == rec.get("expected") \
         and all((gate.get("checks") or {}).get(n, {}).get("ok") for n in straight.REQUIRED)
+
+
+def register_gate_holds(c):
+    """R90 for a case that is not a termination: True only with the register read in full and empty (with R90 off,
+    True, as before 2026-12-03)."""
+    if not readings.REGISTER_ON_EVERY_CASE:
+        return True
+    return straight.register_read(c.get("member"))[0]
+
+
+def register_read_at_mailing(c):
+    """The register is read again before the case's mailing: every mailing of every kind (R90), a statement, a
+    recompute's confirmation, an answer's notice or a reviewer's letter, as a termination's always was; a termination
+    only with R90 off, its letters included, as before 2026-12-03."""
+    return readings.REGISTER_ON_EVERY_CASE or (c.get("calc") or {}).get("kind") == "termination"
 
 
 def register_key(records):
@@ -877,7 +895,8 @@ def register_now(c, reg):
 
 
 def register_changed(c, reg):
-    """A termination's register (F11) read again just before its statement is mailed (`reg`: the robot's status and
+    """A case's register (F11) read again just before its statement or letter is mailed (R90: every mailing of every kind;
+    a termination only with R90 off) (`reg`: the robot's status and
     body, as n8n passes them): None when the read is whole, is of the case's own member, and is the same as the one
     the case was decided on; otherwise the reviewer's reason. A register not read again, read in part, or read for
     another member is a change: "none" is never assumed."""
@@ -901,24 +920,35 @@ def register_changed(c, reg):
 
 
 def judged_again(c, reg):
-    """A termination sent back at mailing (register_changed), judged again as at assessment on the register as read
-    now (null when not read whole or not the case's member): its reasons, gate, separate calculator, draft statement and
-    read-back all come from that read, so the reviewer never sees, nor approves, the draft decided before the change.
-    (member, route, reasons, calc); the route is always the reviewer's."""
+    """A case sent back at mailing (register_changed), judged again as at assessment on the register as read now
+    (null when not read whole or not the case's member): its reasons (R90's register lines on a retirement), gate,
+    separate calculator, draft statement and read-back all come from that read, so the reviewer never sees, nor
+    approves, the draft decided before the change. (member, route, reasons, calc); the route is always the
+    reviewer's."""
     now = register_now(c, reg)
     body = (reg or {}).get("body") or {}
     member = dict(c.get("member") or {}, records=now,
                   records_note=None if now is not None else
                   (body.get("records_note") or "not read again in full, or not for this member, before mailing"))
     _, reasons, k = assess_case(dict(c, member=member))
-    return member, "review", reasons, k
+    return member, "review", reasons, k or {}
 
 
 def reconcile_straight_through():
     """Every termination routed clean (no reviewer) carries its confirmations and the agreement, and no reviewer's
     decision; every termination the desk computed carries the separate calculator's record. A case that does not is
-    listed: a termination that went out, or would, without what plan 9.12 as amended requires."""
+    listed: a termination that went out, or would, without what plan 9.12 as amended requires. Since R90 (2026-12-03),
+    every other case routed with no reviewer (clean, or a recompute's confirmation) carries the register read in full
+    and empty on its record, and no reviewer's decision."""
     bad, unchecked, n_clean, n_terms = [], [], 0, 0
+    others, other_bad = 0, []
+    for r in db().execute("SELECT id, route, member, calc, decision FROM cases WHERE route IN ('clean', 'confirm', 'confirmed') "
+                          "AND (json_extract(calc, '$.kind') IS NULL OR json_extract(calc, '$.kind') != "
+                          "'termination')").fetchall():
+        others += 1
+        if not straight_through_holds({"calc": json.loads(r["calc"] or "{}"), "member": json.loads(r["member"] or "null")}) \
+                or r["decision"]:
+            other_bad.append(r["id"])
     for r in db().execute("SELECT id, state, route, calc, decision FROM cases WHERE json_extract(calc, '$.kind') = "
                           "'termination'").fetchall():
         k = json.loads(r["calc"] or "{}")
@@ -929,9 +959,10 @@ def reconcile_straight_through():
             n_clean += 1
             if not straight_through_holds({"calc": k}) or r["decision"]:
                 bad.append(r["id"])
-    ok = not (bad or unchecked)
+    ok = not (bad or unchecked or other_bad)
     return ok, {"terminations": n_terms, "routed_clean": n_clean, "clean_without_gate": bad,
-                "without_second_calculator": unchecked}
+                "without_second_calculator": unchecked, "other_routed_unreviewed": others,
+                "other_unreviewed_without_register": other_bad}
 
 
 def reconcile_queue_at_start():
@@ -1271,6 +1302,9 @@ def draft_card(c, closed=False):
     if d.get("action"):
         out.append(f"<p>Reviewer: {esc(json.dumps(d['action'], ensure_ascii=False))}</p>")
     if live and res["kind"] != "person":
+        out.append(f"<p><b>Accept the draft</b> is your decision: it does what the draft says ({esc(title)}). The "
+                   "Approve, Refer and Reject buttons further down decide without the draft, which is then marked "
+                   "superseded.</p>")
         out.append(f"<input type='hidden' name='draft_hash' value='{esc(d['hash'])}'>"
                    "<button name='decision' value='accept'>Accept the draft</button> "
                    "<button name='decision' value='discard'>Discard the draft</button>")
@@ -1515,10 +1549,11 @@ class H(BaseHTTPRequestHandler):
             return self.close(cid, b)
         early = None
         if step == "mailing":
-            # a termination whose register changed before mailing is judged again: outside the lock, as "assess"
+            # a case whose register changed before its mailing is judged again (R90: every case that mails):
+            # outside the lock, as "assess"
             pre = get(cid)
             if pre and pre["state"] in expected(pre, step) and not pre["failed"] and \
-                    (pre.get("calc") or {}).get("kind") == "termination" and register_changed(pre, b.get("register")):
+                    register_read_at_mailing(pre) and register_changed(pre, b.get("register")):
                 early = (staleness(pre), judged_again(pre, b.get("register")))
         if step == "assess":
             # The rule check runs the separate calculator in a process of its own (up to its timeout): outside the
@@ -1625,7 +1660,22 @@ class H(BaseHTTPRequestHandler):
                 event(con, cid, "entered", b)
             elif step == "mailing":
                 kw = {}
-                if (c.get("calc") or {}).get("kind") == "termination":
+                if not c.get("decision") and not letter_mode(c) and not straight_through_holds(c):
+                    # nothing goes out with no reviewer without what straight_through_holds requires (R90: the register
+                    # read in full and empty on every kind), whatever route was recorded: nothing is mailed, and the
+                    # case goes to the reviewer judged again on the register as read now (as a changed register
+                    # sends it), its entry kept; the error path queues it, not a failure
+                    why = "not confirmed to go out with no reviewer at mailing (R90: the old system's register (F11) " \
+                        "read in full and empty): the statement waits for the reviewer"
+                    member, route, reasons, k = judged_again(c, b.get("register"))
+                    k = dict(k, entered_as=c.get("legacy_no") or (c.get("calc") or {}).get("entered_as"),
+                             sent_back_by=c.get("execution_id"))
+                    con = update(cid, state="assessed", route=route, calc=k, member=member, lease_exec=None,
+                                 reasons=reasons + [why])
+                    event(con, cid, "unconfirmed_at_mailing", {"reason": why})
+                    con.commit()
+                    return self.out(409, {"error": "state", "detail": why})
+                if register_read_at_mailing(c):
                     why = register_changed(c, b.get("register"))
                     if why:
                         # nothing is mailed: back to the reviewer, judged again on the register as read now (new
@@ -1633,7 +1683,7 @@ class H(BaseHTTPRequestHandler):
                         # error path hands the case to the reviewer's queue
                         member, route, reasons, k = early[1] if early and early[0] == staleness(c) else \
                             judged_again(c, b.get("register"))
-                        k = dict(k, entered_as=c.get("legacy_no") or c["calc"].get("entered_as"),
+                        k = dict(k, entered_as=c.get("legacy_no") or (c.get("calc") or {}).get("entered_as"),
                                  sent_back_by=c.get("execution_id"))
                         con = update(cid, state="assessed", route=route, calc=k, member=member, lease_exec=None,
                                      reasons=reasons + [why])
@@ -1754,7 +1804,8 @@ class H(BaseHTTPRequestHandler):
             c = get(r["id"]) if r else None
             if c and c["state"] == "assessed" and c["route"] == "review" and ex and \
                     (c.get("calc") or {}).get("sent_back_by") == ex:
-                # the desk itself stopped this mailing (a termination's register changed before mailing): not a
+                # the desk itself stopped this mailing (a case's register changed before mailing, or a case not
+                # confirmed to go out with no reviewer, R90): not a
                 # failure; a new pass takes the case to the reviewer's queue
                 k = dict(c["calc"])
                 k.pop("sent_back_by")

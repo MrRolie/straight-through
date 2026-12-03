@@ -39,7 +39,8 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 DESK, N8N = "http://desk:8080", "http://n8n:5678"
 LEDGER = os.environ.get("LEDGER", "/ledger/ledger.jsonl")
 SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5", "heldout6", "heldout7",
-          "term_tune", "term_heldout", "term_heldout2", "hard_dates", "term_heldout3", "term_ask", "term_heldout4"]
+          "term_tune", "term_heldout", "term_heldout2", "hard_dates", "term_heldout3", "term_ask", "term_heldout4",
+          "heldout8"]
 FIELDS = ["request_type", "member_no", "surname", "date_of_birth", "requested_retirement_date", "termination_date",
           "has_spouse", "has_question", "language"]
 TFORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "termination_date", "spouse", "spouse_name",
@@ -346,7 +347,9 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
             continue
         c = found.get(r["id"])
         ch = r["message"]["channel"]
-        row = {"id": r["id"], "kind": r["kind"], "channel": ch, "truth_route": r["expect_route"]}
+        row = {"id": r["id"], "kind": r["kind"], "channel": ch, "truth_route": r["expect_route"],
+               # the generator's register (F11) for the member (R90): every request, whatever its kind
+               "records": (members.get(r["member_no"]) or {}).get("records")}
         if not c:
             row.update(outcome="lost", route=None)
             rows.append(row)
@@ -490,6 +493,16 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
         "second_differences": sum(1 for x in terms if x["termination"]["second_at_run_time"].get("differences")),
         "label_clean_to_review_reasons": dict(over_why.most_common()),
         "truth_from": sorted({x.get("truth_from", "the split's committed label") for x in terms})})
+    # R90 (version 2.9): the requests on a member carrying a record on the old system's register, from the generator's
+    # facts (never the desk's read): each must reach a person
+    rec = [x for x in rows if x.get("records")]
+    register = {"requests_on_a_member_with_a_record": len(rec),
+                "to_review": sum(1 for x in rec if x.get("route") == "review"),
+                "routed_clean": sum(1 for x in rec if x.get("route") == "clean"),
+                "sent_with_no_person": sum(1 for x in rec if x.get("route") == "clean" and x.get("state") == "sent"),
+                "label_clean": sum(1 for x in rec if x["truth_route"] == "clean"),
+                "label_clean_to_review": sum(1 for x in over if x.get("records")),
+                "ids": [x["id"] for x in rec]}
     channels = {}
     for ch in ("email", "form"):
         rs = [x for x in rows if x["channel"] == ch]
@@ -510,7 +523,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
            "note": note, "trusted": trusted, "channels": channels,
            "straight_through": len(stp), "to_review": len(review), "review_needed": len(review_needed),
            "review_not_needed": len(over), "clean": len(clean), "clean_but_wrong": len(clean_wrong),
-           "missed_review": len(missed), "legal_checks": legal_counts, "termination": tcount,
+           "missed_review": len(missed), "legal_checks": legal_counts, "termination": tcount, "register": register,
            "failed": len(failed), "lost": len(lost),
            "field_errors": {k: [field_err[k], field_n[k]] for k in FIELDS}, "field_error_examples": field_examples,
            "amounts_compared": len(amounts), "amount_verdicts": dict(verdicts),
@@ -544,6 +557,12 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
               f"| Needed review by the label but went clean (missed) | {len(missed)} |",
               f"| Clean but wrong (missed review, oracle referral, or amount differs) | {pct(len(clean_wrong), len(clean))} |",
               f"| Failed / lost | {len(failed)} / {len(lost)} |",
+              f"| Requests on a member with a record on the old system's register (F11, the generator's): to the "
+              f"reviewer / routed clean / **sent with no person** (R90) | {register['to_review']} / "
+              f"{register['routed_clean']} / **{register['sent_with_no_person']}** of "
+              f"{register['requests_on_a_member_with_a_record']} |",
+              f"| &nbsp; of them labelled clean by the split (only where its labels predate the register) / those sent "
+              f"to the reviewer | {register['label_clean']} / {register['label_clean_to_review']} |",
               f"| Amounts compared with the oracle (label's member and start date) | {len(amounts)} |",
               f"| &nbsp; match / differs / unverified | {verdicts['match']} / {verdicts['differs']} / {verdicts['unverified']} |",
               f"| ITR s. 8503(3)(c)(ii), desk: checked / passed / failed | {legal_counts['s8503']['checked']} / "
@@ -564,7 +583,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
               f"| &nbsp; reasons on the clean ones sent to the reviewer | {fmt(tcount['label_clean_to_review_reasons'])} |",
               f"| &nbsp; straight through: sent / every printed figure equal to the oracle on the label's inputs / both calculators agreed at run time | {tcount['straight_through_sent']} / {tcount['through_oracle_agree']} / {tcount['through_second_agree']} of {tcount['straight_through']} |",
               f"| &nbsp; the desk's run-time second calculator: ran / agreed / with a figure differing | {tcount['second_ran']} / {tcount['second_agree']} / {tcount['second_differences']} of {tcount['requests']} |",
-              f"| Straight-through reconciliation (every termination sent with no reviewer carries its confirmations and both calculators' agreement) | {ok(st_t)}: {straight.get('routed_clean')} routed clean, without the gate {straight.get('clean_without_gate')}, without the second calculator {straight.get('without_second_calculator')} |",
+              f"| Straight-through reconciliation (every termination sent with no reviewer carries its confirmations and both calculators' agreement; since 2.9 every other case sent with no reviewer, the register read in full and empty) | {ok(st_t)}: {straight.get('routed_clean')} terminations routed clean, without the gate {straight.get('clean_without_gate')}, without the second calculator {straight.get('without_second_calculator')}; {straight.get('other_routed_unreviewed')} other cases with no reviewer, without the register {straight.get('other_unreviewed_without_register')} |",
               f"| &nbsp; stated last day flagged exactly when the record does not confirm it | {tcount['date_flag_right']}/{tcount['requests']} |",
               f"| &nbsp; transfer right as the label's rule says (s. 99, cutoff NRD - 10 years) | {tcount['transfer_right_agrees']}/{tcount['requests']} |",
               f"| &nbsp; valued (a range computed) / refund right / s. 8517 limit inside the range | {tcount['valued']} / {tcount['refund_yes']} / {tcount['limit_inside_range']} |",

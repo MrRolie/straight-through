@@ -337,3 +337,18 @@ were tuned on the same runs, and each run is in `docs/measurements/`.
   again by the desk as it stands, in-sample
   ([rejudge-reassess-drafts-draft_tune-20261202T233225Z](measurements/rejudge-reassess-drafts-draft_tune-20261202T233225Z.txt)):
   50 of 52 resolutions right against 49 as run. No model call.
+- **2026-12-03 (version 2.9), a desk change, not a prompt change.** R90 (the project's reading, adopted that day):
+  every case that could go out with no person or be drafted "approve" reads the old system's register, after a filmed
+  retirement was drafted "approve" and mailed with an early benefit on record. Code frozen at 599dbfa. `heldout8`
+  (seed 2929, members 2401 to 2800, labelled with the register) was generated after the freeze and run once
+  ([eval-heldout8-20261203T040328Z](measurements/eval-heldout8-20261203T040328Z.md)): 23 of 23 clean sent with no
+  person, 0 of 37 needing a person sent, 13 of 13 requests on a member with a record to the reviewer, 23 of 23
+  pensions equal to the separate calculator; 55 model calls, 0.003626 USD. `heldout7`, spent, run again as a
+  regression on the same stack ([eval-heldout7-20261203T040221Z](measurements/eval-heldout7-20261203T040221Z.md)):
+  23 of its 27 label-clean sent, the 4 on a member with a record to the reviewer, 9 of 9 such requests to a person,
+  0 of 33 needing a person sent; 55 model calls, 0.00363 USD. The prompt is unchanged; no split was spent on a change.
+  After the runs, two changes to paths the runs did not exercise (no reviewer acted, no draft was scored): the
+  register is read again before a reviewer's letter too (08554a5), and an address change keeps its referral to the
+  records team (09ea1ab). After review, also on paths the runs did not reach: a case with no reviewer's decision that
+  does not hold at mailing goes to the reviewer judged again instead of being refused, and a termination's gate reads
+  the register whatever R87 and `CONFIRM_NO_BENEFIT_RECORD` say while R90 is on.

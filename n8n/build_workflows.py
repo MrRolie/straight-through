@@ -274,7 +274,7 @@ proc_nodes = [
          "={{ JSON.stringify({legacy_no: $json.legacy_no, created: $json.created}) }}"),
     # send: the old system's register (F11; the author's choice of 2026-12-02 from the project's proposed options),
     # read again just before mailing (the project's fix of 2026-12-02); the
-    # desk compares it with the read the case was decided on, and a termination whose register changed, or could not
+    # desk compares it with the read the case was decided on, and a case (any kind since R90, 2026-12-03) whose register changed, or could not
     # be read again in full, is not mailed but goes back to the reviewer
     http("Read the register again (screens)", [3450, 120], "GET",
          f"={BOT}/member/{{{{ $json.member?.member_no || 'NONE' }}}}/register", never_error=True, timeout=180000),
