@@ -103,7 +103,7 @@ class Route(unittest.TestCase):
         self.assertEqual(sorted(r["faults"]), ["benefit_record", "surname_typo"])
 
     def test_a_typo_alone_on_an_empty_register_still_approves(self):
-        """The retake's case B: a one-letter typo, nothing on the register, every other check clean: approve (R37)."""
+        """A one-letter typo alone, nothing on the register, every other check clean: approve (R37)."""
         m = member(records=[])
         c = case(m, request(m, surname=m["surname"][:-1]))
         self.assertEqual(c["route"], "review")

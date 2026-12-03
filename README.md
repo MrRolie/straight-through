@@ -2,8 +2,8 @@
 
 On 60 held-out synthetic requests to a pension desk, most of them to retire, all 23 clean ones were completed with no
 human touch, each pension equal to a separate calculator's to the cent, and all 37 built to need a person went to a
-reviewer, 13 of them because the member's record in the old system carries an early benefit, a seizure, a transfer or
-a purchase of service (run [eval-heldout8-20261203T040328Z](docs/measurements/eval-heldout8-20261203T040328Z.md),
+reviewer, 13 of them on a member whose record in the old system carries an early benefit, a seizure, a transfer or a
+purchase of service (run [eval-heldout8-20261203T040328Z](docs/measurements/eval-heldout8-20261203T040328Z.md),
 version 2.9).
 
 This is a production-shaped prototype of a pension plan's administration desk, orchestrated by n8n and built with an
@@ -134,7 +134,7 @@ the model is asked to read.
 (54 by email, 6 by the form): 55 retirement requests, 2 terminations and 3 other. It draws only on members no earlier
 set used (2401 to 2800), and was generated after the code that ran it was frozen (commit 599dbfa). Its labels know the
 old system's register: 13 requests are on a member carrying a record there, and each must reach a person whatever
-else it says. About 1 member in 9 carries one, so a quarter of the requests were drawn from those members on purpose
+else it says. Few members carry one (49 of the pool's 400), so a quarter of the requests were drawn from those on purpose
 (`labelled/generate.py`, `RECORD_SHARE`). By design 23 are clean and 37 must go to a reviewer.
 [eval-heldout8-20261203T040328Z](docs/measurements/eval-heldout8-20261203T040328Z.md).
 
@@ -150,7 +150,10 @@ else it says. About 1 member in 9 carries one, so a quarter of the requests were
 
 0 sent in 37 needing a person is consistent with a true miss rate of up to about 8% (95% confidence), and 0 records
 sent in 13 with one of up to about 21%; the register rule rests mainly on its unit tests, one per layer, each with a
-mutant. The rule and this set were written in the same session, from the same generator as every earlier set.
+mutant. The rule and this set were written in the same session, from the same generator as every earlier set. 9 of
+the 13 were otherwise built clean; the other 4 also carry a built fault. The run measured the code frozen at 599dbfa;
+the two code changes after it (08554a5, the register read again before a reviewer's letter; 09ea1ab, an address
+change's draft) touch only paths the run did not take: no reviewer acted and no draft was scored.
 
 The runs below are a reproduction of an earlier desk: a fresh clone of commit f863fc6, started and measured with the
 commands in "Run it" on a new stack, on 2026-11-27. Two settings differed from a stranger's first start: a separate secrets folder,

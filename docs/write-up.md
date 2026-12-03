@@ -385,6 +385,11 @@ separate calculator at each run, so they follow the rules change.
 | Legal checks equal to the separate calculator's: pass or fail, dates and rates exactly, money and values within one cent | 27 of the 27 sent |
 | Model cost | 0.003628 USD for 55 calls: 50 emails and 5 forms with a comment |
 
+That desk, and these labels, predate the old system's register (version 2.6). 4 of the 27 clean requests are on
+members the generator has since given a record; since version 2.9 (R90) such a request goes to the reviewer. The desk
+in force is measured on `heldout8`, held out and labelled with the register (README, Results), and `heldout7` was run
+again on it as a regression.
+
 The 10 forms' fields are not read by the model, and their 5 comment boxes were read without error. The run page
 also counts each field over all 60 requests (or the 56 retirement requests), and its "cost per hundred" divides by
 the 60 requests, not by the calls. All three terminations say only "leaving at the end of the month" (requests

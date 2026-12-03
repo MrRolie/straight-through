@@ -324,7 +324,8 @@ letter).
 **What the second read costs** (fails safe, by design). A case decided on a register not read in full, and approved by
 the reviewer so, goes back once more when the second read is whole (the read changed), and needs a second approval. A
 register the old system cannot show at all (ERR 060) sends every termination back at mailing, approved or not: none is
-mailed until the register can be read, even with a person's approval.
+mailed until the register can be read, even with a person's approval; since R90 (2026-12-03) the same holds for every
+case that mails, not only a termination.
 
 ## 12. The member's election: the reply to the statement
 
