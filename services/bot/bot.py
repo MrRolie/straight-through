@@ -45,16 +45,26 @@ def money(s):
 
 
 def goto(url):
-    page.goto(url)
-    if "/login" in page.url:
-        page.fill("input[name=USERID]", USER)
-        page.fill("input[name=PASSWD]", PASSWORD)
-        page.click("input[type=submit]")
-        if "ERR 001" in page.content():
-            raise RuntimeError("old system refused the robot's login")
+    """Load one screen: a GET, which changes nothing on the old system. A "system busy" answer is this screen's own,
+    so the same screen is loaded again after the back-off (0.5, 1, 2 s), up to TRIES loads, before the operation is
+    given up as busy (Busy, then `retrying` starts it again from its first screen). Restarting the whole read on any
+    busy screen, as before version 2.12, gave up on 55 lookups in 20,000 at the old system's 5%; this, on none
+    (docs/measurements/robot-busy-20261203.md). A POST (the entry's submit and confirm) is never sent here, so it is
+    never sent again on a busy answer."""
+    for i in range(TRIES):
+        if i:
+            time.sleep(0.5 * 2 ** (i - 1))
         page.goto(url)
-    if "SYS-503" in page.content():
-        raise Busy()
+        if "/login" in page.url:
+            page.fill("input[name=USERID]", USER)
+            page.fill("input[name=PASSWD]", PASSWORD)
+            page.click("input[type=submit]")
+            if "ERR 001" in page.content():
+                raise RuntimeError("old system refused the robot's login")
+            page.goto(url)
+        if "SYS-503" not in page.content():
+            return
+    raise Busy()
 
 
 def retrying(fn, *a):

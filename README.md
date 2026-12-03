@@ -271,7 +271,10 @@ person sent with no reviewer 0 of 46 (46 of 46 to the reviewer); clean sent 3 of
 separate calculator on every row and equal on all 35 figures; every reconciliation passed. It is the second run of that
 desk: the first, [eval-term_heldout2-20261202T074003Z](docs/measurements/eval-term_heldout2-20261202T074003Z.md), is
 marked not trusted (0 of 46 sent wrongly, 3 of 3 clean sent and read back, but one request needing a person failed
-visibly when the simulated old system answered "busy" four times running, its configurable share of busy answers).
+visibly when the robot's lookup met a "busy" screen, the simulated old system's configurable share of busy answers,
+on each of its four tries; until version 2.12 any busy screen restarted the whole lookup, which gave up on 55 of
+20,000 lookups measured offline, and now the busy screen alone is loaded again, which gave up on 0 of 20,000:
+[robot-busy-20261203](docs/measurements/robot-busy-20261203.md)).
 
 **"Send me my statement" is not a question: `term_ask`** (version 2.5, 2026-12-02). The reading model often read a
 member's request for the statement ("Please send me my termination statement.") as a question, and that alone held
