@@ -1662,9 +1662,19 @@ class H(BaseHTTPRequestHandler):
                 kw = {}
                 if not c.get("decision") and not letter_mode(c) and not straight_through_holds(c):
                     # nothing goes out with no reviewer without what straight_through_holds requires (R90: the register
-                    # read in full and empty on every kind), whatever route was recorded
-                    return self.out(409, {"error": "state", "detail": "a case without its confirmations is mailed "
-                                          "only after approval"})
+                    # read in full and empty on every kind), whatever route was recorded: nothing is mailed, and the
+                    # case goes to the reviewer judged again on the register as read now (as a changed register
+                    # sends it), its entry kept; the error path queues it, not a failure
+                    why = "not confirmed to go out with no reviewer at mailing (R90: the old system's register (F11) " \
+                        "read in full and empty): the statement waits for the reviewer"
+                    member, route, reasons, k = judged_again(c, b.get("register"))
+                    k = dict(k, entered_as=c.get("legacy_no") or (c.get("calc") or {}).get("entered_as"),
+                             sent_back_by=c.get("execution_id"))
+                    con = update(cid, state="assessed", route=route, calc=k, member=member, lease_exec=None,
+                                 reasons=reasons + [why])
+                    event(con, cid, "unconfirmed_at_mailing", {"reason": why})
+                    con.commit()
+                    return self.out(409, {"error": "state", "detail": why})
                 if register_read_at_mailing(c):
                     why = register_changed(c, b.get("register"))
                     if why:
@@ -1794,7 +1804,8 @@ class H(BaseHTTPRequestHandler):
             c = get(r["id"]) if r else None
             if c and c["state"] == "assessed" and c["route"] == "review" and ex and \
                     (c.get("calc") or {}).get("sent_back_by") == ex:
-                # the desk itself stopped this mailing (a case's register changed before mailing, R90): not a
+                # the desk itself stopped this mailing (a case's register changed before mailing, or a case not
+                # confirmed to go out with no reviewer, R90): not a
                 # failure; a new pass takes the case to the reviewer's queue
                 k = dict(c["calc"])
                 k.pop("sent_back_by")

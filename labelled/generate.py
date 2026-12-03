@@ -20,8 +20,8 @@ check, so `heldout5` is spent;
 draws only from members 201-300, whom no earlier split has used, so its legal-check comparison is held out on
 the member as well as the request. `heldout8` (seed 2929, version 2.9) draws from members 2401-2800, a retirement pool
 unseen by every earlier split, in heldout7's mix of kinds, and is labelled with the register (R90): a request whose
-member carries a record on the old system's register (F11) needs a person (`REGISTER_SPLITS`). About 1 member in 9
-carries one, so a quarter of its requests are drawn from those members (`RECORD_SHARE`), so that "a record sent with
+member carries a record on the old system's register (F11) needs a person (`REGISTER_SPLITS`). The member generator
+gives a record to 11% of members (its rate, `members/generate.py` `benefit_records`), so a quarter of its requests are drawn from those members (`RECORD_SHARE`), so that "a record sent with
 no person" is measured on more than a handful. It was generated after the code that runs it was frozen, and run
 once. `hard_dates` (seed 1616, version 2.3) writes every date the hard way (abbreviated
 months, ordinal suffixes, dates in words, glossed slash dates); it was generated after the desk's date check was

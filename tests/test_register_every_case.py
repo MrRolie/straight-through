@@ -12,7 +12,7 @@ One test per layer, each with a mutant that restricts the register to terminatio
   reasons alone; a register not read in full is for a person; a typo alone on an empty register still approves;
 - the desk's backstop (desk.straight_through_holds): a retirement routed clean with a record is never entered nor mailed
   with no reviewer, and the reconciliation behind a trusted run lists it.
-The whole setting off (readings.REGISTER_ON_EVERY_CASE False) reproduces the take: "approve", and a clean route.
+The whole setting off (readings.REGISTER_ON_EVERY_CASE False) reproduces the filmed retirement: "approve", and a clean route.
 
 The route and draft tests run the s. 8503 and s. 72 checks, which need the CIA workbook (CPM_WORKBOOK): without it they
 are SKIPPED, which unittest reports as not run, never as passed."""
@@ -40,10 +40,10 @@ if not os.path.exists(drafts.PLAN_TEXT):
 
 RECEIVED = date(2026, 11, 25)
 PA = [{"code": "PA", "label": "PRESTATION ANTICIPEE", "date": "2025-05-10", "amount": 38400.0}]
-TAKE = "VB100270"
+FILMED = "VB100270"
 
 
-def member(no=TAKE, **kw):
+def member(no=FILMED, **kw):
     return dict(ts.record(no), **kw)
 
 
@@ -72,7 +72,7 @@ def typo(m):
 class Route(unittest.TestCase):
 
     def test_the_generated_member_carries_the_record(self):
-        self.assertEqual(ts.record(TAKE)["records"], [{"code": "PA", "date": "2025-05-10", "amount": 38400.0}])
+        self.assertEqual(ts.record(FILMED)["records"], [{"code": "PA", "date": "2025-05-10", "amount": 38400.0}])
 
     def test_a_clean_retirement_with_an_empty_register_goes_straight_through(self):
         m = member(records=[])
@@ -90,7 +90,7 @@ class Route(unittest.TestCase):
         self.assertEqual((r["kind"], r.get("queue"), r.get("letter"), list(r["faults"])),
                          ("refer", "specialist", False, ["benefit_record"]))
 
-    def test_the_take_refers_to_the_specialist_never_approve(self):
+    def test_the_filmed_retirement_refers_to_the_specialist_never_approve(self):
         """VB100270 with its surname two letters off and its register as generated (the early benefit)."""
         m = member()
         c = case(m, request(m, surname=typo(m)))
@@ -123,6 +123,27 @@ class Route(unittest.TestCase):
                 r = drafts.resolve(c)
                 self.assertEqual(r["kind"], "person", what)
 
+    def test_an_answer_to_a_statement_names_the_record(self):
+        """An answer to a termination statement on a member with a record carries the register's line among its
+        reasons (it goes to the reviewer anyway), whatever its other stops; restricted to the other kinds (the mutant),
+        it carries none."""
+        m = member()
+        x = {"request_type": "election", "member_no": m["member_no"], "surname": m["surname"], "date_of_birth": m["dob"],
+             "case_ref": "ST-0000000000000000", "choice": "deferred", "member_questions": None, "notes": None}
+        line = "the old system's register (F11) records an early benefit on 2025-05-10 (38,400.00)"
+        _, reasons, _ = calc.assess(x, m, RECEIVED, "form", m["email"], None, (), None, {})
+        self.assertTrue(any(line in y for y in reasons), reasons)
+        with mock.patch.object(calc, "REGISTER_KINDS", ("retirement", "recompute")):
+            _, reasons, _ = calc.assess(x, m, RECEIVED, "form", m["email"], None, (), None, {})
+        self.assertFalse(any(line in y for y in reasons), reasons)
+
+    def test_the_pool_count_printed_in_the_readme(self):
+        """The README's "49 of the pool's 400": the members file's record carriers among members 2401-2800."""
+        ts.members()
+        pool = {f"VB{100000 + n:06d}" for n in range(2401, 2801)}
+        self.assertEqual(len(pool & set(ts.members())), 400)
+        self.assertEqual(sum(1 for no in pool if ts._REGISTER.get(no)), 49)
+
     def test_mutant_the_route_restricted_to_terminations(self):
         """calc.REGISTER_KINDS emptied (a termination reads the register by its own path, as before 2026-12-03): the
         clean retirement with a record goes clean, so the route tests above fail."""
@@ -134,8 +155,8 @@ class Route(unittest.TestCase):
         with mock.patch.object(calc, "REGISTER_KINDS", ()):
             self.assertEqual(case(m, request(m))["route"], "clean")
 
-    def test_the_setting_off_reproduces_the_take(self):
-        """R90 off (only a termination reads the register, as from 2026-12-02 to 2026-12-03): the take's draft is
+    def test_the_setting_off_reproduces_the_filmed_retirement(self):
+        """R90 off (only a termination reads the register, as from 2026-12-02 to 2026-12-03): the filmed retirement's draft is
         "approve", and the clean request with a record goes straight through."""
         m = member()
         with mock.patch.object(readings, "REGISTER_ON_EVERY_CASE", False):
@@ -197,6 +218,36 @@ class Drafts(unittest.TestCase):
         self.assertEqual(r["kind"], "approve")
 
 
+@unittest.skipUnless(ts.WORKBOOK, "the CIA workbook is absent (CPM_WORKBOOK): the separate calculator cannot run")
+class Termination(unittest.TestCase):
+    """R90 holds for a termination whatever R87 (RECORDS_ON_EVERY_TERMINATION) and CONFIRM_NO_BENEFIT_RECORD say: with
+    both off, a confirmed termination with a transfer right and a record still goes to the reviewer, its gate's register
+    check failing, and its draft refers it to the specialist. With R90 off too (the mutant), it goes clean."""
+
+    def assess(self, m):
+        x = ts.fields(m)
+        return calc.assess(x, m, ts.RECEIVED, "form", None, None, (), "", receipt=ts.FORM, history=[])
+
+    def test_both_settings_off(self):
+        m = ts.record("VB100303")
+        self.assertEqual(self.assess(m)[0], "clean")                 # the confirmed case, its register empty
+        with mock.patch.object(readings, "RECORDS_ON_EVERY_TERMINATION", False), \
+                mock.patch.object(readings, "CONFIRM_NO_BENEFIT_RECORD", False):
+            for records in (PA, None):
+                route, reasons, k = self.assess(dict(m, records=records))
+                self.assertTrue(k["transfer_right"])
+                self.assertEqual(route, "review", records)
+                self.assertIn("no_benefit_record", k["straight_through"]["missing"], records)
+                c = {"id": 11, "ref": "ST-0000000000000R92", "source": "form", "sender": m["email"], "subject": None,
+                     "text": "", "extracted": ts.fields(m), "member": dict(m, records=records), "route": route,
+                     "reasons": reasons, "calc": k}
+                r = drafts.resolve(c)
+                self.assertEqual((r["kind"], r.get("queue")) if records else r["kind"],
+                                 ("refer", "specialist") if records else "person", records)
+            with mock.patch.object(readings, "REGISTER_ON_EVERY_CASE", False):
+                self.assertEqual(self.assess(dict(m, records=PA))[0], "clean")
+
+
 class Backstop(unittest.TestCase):
     """The desk's own check, apart from the reasons that routed the case: straight_through_holds at the entry, at a
     mailing with no reviewer's decision, and in the reconciliation behind a trusted run."""
@@ -254,10 +305,27 @@ class Backstop(unittest.TestCase):
         self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "R-000010"})[0], 200)
 
     def test_mailing_refused_with_no_decision_and_a_record(self):
-        whole = {"register": {"status": 200, "body": {"member_no": TAKE, "records": PA, "records_note": None}}}
-        cid = self.add("entered", PA)
-        self.assertEqual(self.post(f"/cases/{cid}/mailing", whole)[0], 409)
-        self.assertEqual(self.desk.get(cid)["state"], "entered")
+        """A case with no reviewer's decision that does not hold at mailing (a record, or a register never read: a case
+        entered before R90) is not mailed: it goes to the reviewer judged again on the register as read now, its entry
+        kept, and the error path queues it; it is not marked failed."""
+        whole = {"register": {"status": 200, "body": {"member_no": FILMED, "records": PA, "records_note": None}}}
+        for records, body in ((PA, whole), (None, whole), (None, {})):
+            cid = self.add("entered", records)
+            status, out = self.post(f"/cases/{cid}/mailing", body)
+            self.assertEqual(status, 409, records)
+            c = self.desk.get(cid)
+            self.assertEqual((c["state"], c["route"], c["next_step"], c["calc"]["entered_as"]),
+                             ("assessed", "review", "queue", "R-000001"), records)
+            self.assertIn("not confirmed to go out with no reviewer at mailing (R90", c["reasons"][-1])
+            self.assertTrue(any("(F11) records an early benefit on 2025-05-10" in y or "(F11) was not read in full" in y
+                                for y in c["reasons"][:-1]), c["reasons"])
+            with mock.patch.object(self.desk, "hook") as hook:
+                st, b = self.post("/errors", {"execution_id": c["execution_id"], "node": "Prepare mail",
+                                             "message": "409"})
+            hook.assert_called_once_with(cid)
+            self.assertEqual((b["marked_failed"], self.desk.get(cid)["failed"]), (False, 0), records)
+            # never entered twice: approved, it is mailed without a second entry
+            self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "R-000099"})[0], 409)
         # approved by a person, the same register read again: mailed
         cid = self.add("entered", PA, route="review", decision={"decision": "approve"})
         with mock.patch.object(self.desk.H, "mail", lambda h, c: {"case_id": c["id"]}, create=True):
@@ -269,7 +337,7 @@ class Backstop(unittest.TestCase):
         off, a retirement's letter is mailed with no read, and a termination's is still read (as before 2026-12-03)."""
         letter = {"decision": "letter", "resolution": "ask", "letter": {"subject": "s", "text": "t"}}
         whole = lambda records: {"register": {"status": 200, "body": {  # noqa: E731
-            "member_no": TAKE, "records": records, "records_note": None}}}
+            "member_no": FILMED, "records": records, "records_note": None}}}
         with mock.patch.object(self.desk.H, "mail", lambda h, c: {"case_id": c["id"]}, create=True):
             cid = self.add("letter", [], route="review", decision=letter)
             self.assertEqual(self.post(f"/cases/{cid}/mailing", whole([]))[0], 200)
@@ -298,6 +366,22 @@ class Backstop(unittest.TestCase):
         self.assertNotIn(good, rep["other_unreviewed_without_register"])
         self.assertNotIn(reviewed, rep["other_unreviewed_without_register"])
 
+    def test_the_reconciliation_lists_a_confirmation_and_a_decided_clean_route(self):
+        """Every route that sends with no reviewer (clean, a recompute's confirm or confirmed) is listed when its register
+        does not hold; a decision on such a route is listed too, whatever the register says."""
+        for route in ("confirm", "confirmed"):
+            self.add("sent", [], route=route)
+            self.assertTrue(self.desk.reconcile_straight_through()[0], route)
+            bad = self.add("sent", PA, route=route)
+            ok, rep = self.desk.reconcile_straight_through()
+            self.assertFalse(ok, route)
+            self.assertEqual(rep["other_unreviewed_without_register"], [bad], route)
+            self.desk.update(bad, route="review").commit()
+        decided = self.add("sent", [], decision={"decision": "approve"})
+        ok, rep = self.desk.reconcile_straight_through()
+        self.assertFalse(ok)
+        self.assertEqual(rep["other_unreviewed_without_register"], [decided])
+
     def test_mutant_the_backstop_restricted_to_terminations(self):
         """straight_through_holds true for every case but a termination, as before 2026-12-03: the forged clean route
         with a record is entered, and the reconciliation passes."""
@@ -308,7 +392,7 @@ class Backstop(unittest.TestCase):
             self.assertTrue(self.desk.reconcile_straight_through()[0])
 
     def test_the_page_says_which_button_decides(self):
-        """From the take: accepting the draft is the decision; the separate buttons decide without it."""
+        """From the filmed retirement: accepting the draft is the decision; the separate buttons decide without it."""
         cid = self.add("in_review", PA, route="review")
         c = self.desk.get(cid)
         c["reasons"] = ["the old system's register (F11) records an early benefit on 2025-05-10 (38,400.00): a "

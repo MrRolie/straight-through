@@ -233,9 +233,11 @@ RECORDS_ON_EVERY_TERMINATION = True
 # R-D4, refer: specialist, no letter. A register not read, or read in part, stops it too: a person decides. The basis
 # for a termination is r. 6 s. 58(5)(b) and (g), as before; for a retirement the fail-safe needs no reading of the
 # record's effect (a partition or a seizure reduces the pension, an early benefit is set off: a specialist computes
-# that), only that the desk does not compute what it cannot read. The register read again just before mailing
-# (desk.register_changed) applies to every mailing of every kind, a reviewer's letter included, as it did to a
-# termination's. Found on a filmed
+# that), only that the desk does not compute what it cannot read. On, a termination's gate reads the register
+# whatever CONFIRM_NO_BENEFIT_RECORD and R87 say (straight.no_benefit_record). The register read again just before
+# mailing (desk.register_changed) applies to every mailing of every kind, a reviewer's letter included, as it did to a
+# termination's; a case with no reviewer's decision that does not hold at mailing goes to the reviewer, judged again.
+# Found on a filmed
 # retirement (2026-12-03): a surname typo drafted "approve" and mailed with an early benefit on the register that no
 # one read. False: only a termination reads the register, as from 2026-12-02 to 2026-12-03.
 REGISTER_ON_EVERY_CASE = True

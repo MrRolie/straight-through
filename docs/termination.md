@@ -768,12 +768,14 @@ register.
   termination, a year-end recompute, an answer to a statement), stops the case: it goes to the reviewer
   (`calc.register_reasons`, one line per record), and the draft is R-D4, refer to the specialist, no letter. A register
   not read in full stops it too, with a line no draft row knows: a person decides. Basis: r. 6 s. 58(5)(b) and (g) for
-  a termination, as R87; for a retirement the fail-safe needs no reading of the record's effect (a partition or a
+  a termination, as R87, and on, R90 holds there whatever R87 and `CONFIRM_NO_BENEFIT_RECORD` say (the gate's
+  `no_benefit_record` reads the register in full on every termination); for a retirement the fail-safe needs no reading of the record's effect (a partition or a
   seizure reduces the pension, an early benefit is set off: a specialist computes that), only that the desk does not
   compute what it cannot read. Three layers, each tested with a mutant that restricts it to terminations again
   (`tests/test_register_every_case.py`): the route; the drafts, which read the register as the robot read it, so no
   "approve" row fires on a record even from reasons that do not name it; and the desk's own check
-  (`desk.straight_through_holds`) at the entry, at a mailing with no reviewer's decision, and in the straight-through
+  (`desk.straight_through_holds`) at the entry, at a mailing with no reviewer's decision (the case is not mailed: it
+  goes to the reviewer judged again on the register as read then, its entry kept), and in the straight-through
   reconciliation. The second read before mailing (section 11.1) applies to every mailing of every kind, a reviewer's
   letter included, as it did to a termination's. R52's
   order stands: a wrong sender (confirm) or a member under 55 (decline) still outranks the referral; the member's

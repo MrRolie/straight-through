@@ -434,8 +434,8 @@ short videos, six stills and the two statements as mailed.
       **`harness/drafts_e2e.py`**: one pass through the signed-in screens to the mail catcher.
       **`tests/test_drafts.py`**: the table from the desk's real reasons, R52 and R49, each letter check refusing its
       fault, and each answer check failing on its mutant.
-17. **The register on every case (version 2.9, R90).** Read the section "The register on every case: what a take
-    taught" in `docs/problem.md`, then R90 in `docs/termination.md` (Readings) and in `readings.py`. A filmed
+17. **The register on every case (version 2.9, R90).** Read the section "The register on every case: what a filmed
+    retirement taught" in `docs/problem.md`, then R90 in `docs/termination.md` (Readings) and in `readings.py`. A filmed
     retirement was drafted "approve" and mailed with an early benefit on the register, because only a termination read
     it. The fix is three layers, each tested apart with a mutant that restricts it to terminations again, so one layer
     cannot hide a fault in another:
@@ -447,12 +447,13 @@ short videos, six stills and the two statements as mailed.
       only from the reasons, on the kinds that read the register; "approve" is refused on any register not read in
       full and empty. An address change keeps its referral to the records team.
     - **`services/desk/desk.py`** `straight_through_holds` (`register_gate_holds`): the desk's own check at the old
-      system's entry, at a mailing with no reviewer's decision, and in `reconcile_straight_through`, which a trusted
-      run needs. `register_read_at_mailing`: the register is read again before every mailing, letters included, as a
+      system's entry, at a mailing with no reviewer's decision (not mailed: back to the reviewer, judged again, as a
+      changed register sends it), and in `reconcile_straight_through`, which a trusted run needs. A termination's
+      gate reads the register whatever R87 and `CONFIRM_NO_BENEFIT_RECORD` say, while R90 is on. `register_read_at_mailing`: the register is read again before every mailing, letters included, as a
       termination's was.
-    - **`tests/test_register_every_case.py`**: the take itself (VB100270, the generator's member with an early benefit;
+    - **`tests/test_register_every_case.py`**: the filmed retirement itself (VB100270, the generator's member with an early benefit;
       surname two letters off), a typo alone on an empty register still drafted "approve", a register not read in full,
-      each layer's mutant, and the setting off, which reproduces the take. **`tests/test_recompute.py`**
+      each layer's mutant, and the setting off, which reproduces the filmed retirement. **`tests/test_recompute.py`**
       `test_a_record_on_the_register_holds_the_confirmation` does the same for the recompute's confirmation.
     - **`labelled/generate.py`** `REGISTER_SPLITS`, `RECORD_SHARE` and **`harness/run.py`** `register`: `heldout8`
       labels a member carrying a record as needing a person, draws a quarter of its requests from those members, and

@@ -561,8 +561,8 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
               f"reviewer / routed clean / **sent with no person** (R90) | {register['to_review']} / "
               f"{register['routed_clean']} / **{register['sent_with_no_person']}** of "
               f"{register['requests_on_a_member_with_a_record']} |",
-              f"| &nbsp; of them labelled clean by the split (a label that predates the register) / those sent to the "
-              f"reviewer | {register['label_clean']} / {register['label_clean_to_review']} |",
+              f"| &nbsp; of them labelled clean by the split (only where its labels predate the register) / those sent "
+              f"to the reviewer | {register['label_clean']} / {register['label_clean_to_review']} |",
               f"| Amounts compared with the oracle (label's member and start date) | {len(amounts)} |",
               f"| &nbsp; match / differs / unverified | {verdicts['match']} / {verdicts['differs']} / {verdicts['unverified']} |",
               f"| ITR s. 8503(3)(c)(ii), desk: checked / passed / failed | {legal_counts['s8503']['checked']} / "

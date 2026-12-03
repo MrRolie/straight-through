@@ -349,4 +349,6 @@ were tuned on the same runs, and each run is in `docs/measurements/`.
   0 of 33 needing a person sent; 55 model calls, 0.00363 USD. The prompt is unchanged; no split was spent on a change.
   After the runs, two changes to paths the runs did not exercise (no reviewer acted, no draft was scored): the
   register is read again before a reviewer's letter too (08554a5), and an address change keeps its referral to the
-  records team (09ea1ab).
+  records team (09ea1ab). After review, also on paths the runs did not reach: a case with no reviewer's decision that
+  does not hold at mailing goes to the reviewer judged again instead of being refused, and a termination's gate reads
+  the register whatever R87 and `CONFIRM_NO_BENEFIT_RECORD` say while R90 is on.

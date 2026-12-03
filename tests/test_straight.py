@@ -225,11 +225,19 @@ class EachReading(unittest.TestCase):
         for transfer in (True, False):                             # R87: either kind of case
             self.check(straight.no_benefit_record, False, member=dict(f["member"], records=sa),
                        calc=dict(f["calc"], transfer_right=transfer))
-        with mock.patch.object(readings, "RECORDS_ON_EVERY_TERMINATION", False):
+        with mock.patch.object(readings, "RECORDS_ON_EVERY_TERMINATION", False), \
+                mock.patch.object(readings, "REGISTER_ON_EVERY_CASE", False):     # R87 off counts only with R90 off
             self.check(straight.no_benefit_record, True, member=dict(f["member"], records=sa),
                        calc=dict(f["calc"], transfer_right=True))
             self.check(straight.no_benefit_record, False, member=dict(f["member"], records=sa),
                        calc=dict(f["calc"], transfer_right=False))
+        # R90 on (as shipped): the register counts whatever R87 and CONFIRM_NO_BENEFIT_RECORD say
+        with mock.patch.object(readings, "RECORDS_ON_EVERY_TERMINATION", False), \
+                mock.patch.object(readings, "CONFIRM_NO_BENEFIT_RECORD", False):
+            self.assertTrue(readings.REGISTER_ON_EVERY_CASE)
+            for m in (dict(f["member"], records=sa), dict(f["member"], records=None)):
+                self.check(straight.no_benefit_record, False, member=m, calc=dict(f["calc"], transfer_right=True))
+            self.check(straight.no_benefit_record, True, calc=dict(f["calc"], transfer_right=True))
 
     def test_r83_no_reason(self):
         self.check(straight.no_reason, True)
@@ -1058,10 +1066,14 @@ class DeskGate(unittest.TestCase):
                 if what == "a record since":
                     self.assertTrue(any("register (F11) records a seizure of benefits on 2026-04-03" in r
                                         for r in c["reasons"]), c["reasons"])
-            # a retirement decided on a register not read in full is never mailed with no reviewer, even read whole now
+            # a retirement decided on a register not read in full is never mailed with no reviewer, even read whole now:
+            # it goes to the reviewer, judged again on the register as read now, its entry kept
             cid = self.mailable(None, kind=None, ex="e10")
             self.assertEqual(self.post(f"/cases/{cid}/mailing", whole)[0], 409)
-            self.assertEqual(self.desk.get(cid)["state"], "entered")
+            c = self.desk.get(cid)
+            self.assertEqual((c["state"], c["route"], c["calc"]["entered_as"], c["member"]["records"]),
+                             ("assessed", "review", "T-000001", []))
+            self.assertIn("not confirmed to go out with no reviewer at mailing", c["reasons"][-1])
             # R90 off, as from 2026-12-02 to 2026-12-03 (so the test can fail): a retirement mailed with no register
             # read, its register never read
             with mock.patch.object(readings, "REGISTER_ON_EVERY_CASE", False):
@@ -1363,7 +1375,8 @@ class PastCutoffAgreementAndMutants(unittest.TestCase):
                              dict(self.m, records=None, records_note="the register screen shows no total line"))):
             with mock.patch.object(termination_statement, "render", fn), \
                     mock.patch.object(readings, "NO_DESK_REASON", False), \
-                    mock.patch.object(readings, "CONFIRM_NO_BENEFIT_RECORD", False):
+                    mock.patch.object(readings, "CONFIRM_NO_BENEFIT_RECORD", False), \
+                    mock.patch.object(readings, "REGISTER_ON_EVERY_CASE", False):
                 route, reasons, k = self.assess(m)
             self.assertEqual(route, "review", what)
             self.assertEqual(k["straight_through"]["missing"], ["statement_as_mailed"], what)
