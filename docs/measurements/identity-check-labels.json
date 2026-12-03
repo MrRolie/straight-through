@@ -1,0 +1,30 @@
+{
+ "splits": {
+  "draft_heldout": 61,
+  "draft_heldout2": 61,
+  "draft_tune": 50,
+  "elect_ground": 60,
+  "elect_heldout": 60,
+  "elect_transfer": 60,
+  "elect_tune": 30,
+  "hard_dates": 60,
+  "heldout": 48,
+  "heldout2": 54,
+  "heldout3": 50,
+  "heldout4": 51,
+  "heldout5": 52,
+  "heldout6": 53,
+  "heldout7": 50,
+  "heldout8": 54,
+  "term_ask": 56,
+  "term_heldout": 52,
+  "term_heldout2": 46,
+  "term_heldout3": 48,
+  "term_heldout4": 47,
+  "term_tune": 35,
+  "tune": 45
+ },
+ "email_requests": 1183,
+ "flagged": [],
+ "calc_sha256": "1d8ba9b4dd584228a629f5f16801a9c2ffc2d2a30dfd37854557e3385df33486"
+}

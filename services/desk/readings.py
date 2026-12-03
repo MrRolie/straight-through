@@ -242,6 +242,19 @@ RECORDS_ON_EVERY_TERMINATION = True
 # one read. False: only a termination reads the register, as from 2026-12-02 to 2026-12-03.
 REGISTER_ON_EVERY_CASE = True
 
+# R91 (the project's reading, adopted 2026-12-03): plan 8.3 compares what the MEMBER wrote with the record, so on a
+# request with free text (an email, of any kind) the surname and the member number the model read must be written in
+# the member's own lines (calc.member_words: the subject and the body less its ">" quoted lines), as the dates already
+# must be. The surname is compared through calc.name_key (accents and case set aside, hyphens and apostrophes as
+# spaces) as a run of whole words (calc.name_written); the number with case and spaces set aside, as a whole token
+# (calc.number_written). Not written: the reason "the surname read (X) is not written in the request as such" (or the
+# member number's), the case goes to a person, and the drafts know no row for that line, so a person decides. The form
+# is unaffected: its fields are typed by the member. Found on a filmed take (2026-12-03): a signature "Oullet" was read
+# "Ouillet", and the reviewer's line quoted the model's spelling, not the member's; the converse, a misspelt signature
+# read as the record's spelling, would have matched plan 8.3 and gone out with no person. False: the model's reading of
+# the two is trusted, as before 2026-12-03.
+IDENTITY_READ_WRITTEN = True
+
 # R14 as chosen, "s. 66: compute value, run test" (the author's choice of 2026-12-02 from the project's proposed
 # options): past the transfer cutoff the
 # value of the deferred pension is computed (sections 5 and 6; R88 the basis) and the Act s. 66 test run on it (its

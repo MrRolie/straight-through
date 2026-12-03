@@ -27,6 +27,13 @@ import calc  # noqa: E402
 
 FIELDS = ("requested_retirement_date", "termination_date", "date_of_birth")
 DATE_REASON = "is not written in the request as such"
+# version 2.10 (R91) writes the same words for the surname and the member number read: only the three dates' lines
+# are the date check's, the others stay among the case's other reasons
+DATE_LINES = tuple(f"the {w} read (" for w in ("retirement date", "last day of employment", "date of birth"))
+
+
+def date_line(reason):
+    return reason.startswith(DATE_LINES) and DATE_REASON in reason
 START_REASON = "more than one date that could be the start"           # version 2.3 (calc.assess)
 ALT_REASON = "offers an alternative to its start date"                # version 2.3 (calc.assess)
 MONTH_REASON = "names a month besides its start date"                 # version 2.3 (calc.assess)
@@ -68,7 +75,7 @@ def judge(con, reqs, run):
             if x.get(k):
                 dates.append({"field": k, "read": x[k], "truth": truth.get(k), "right": str(x[k]) == str(truth.get(k)),
                               "before": written_before_2_3(text, x[k]), "now": calc.written(calc.member_words(text), x[k])})
-        base = [y for y in json.loads(c["reasons"] or "[]") if DATE_REASON not in y and START_REASON not in y and ALT_REASON not in y
+        base = [y for y in json.loads(c["reasons"] or "[]") if not date_line(y) and START_REASON not in y and ALT_REASON not in y
                 and MONTH_REASON not in y]
         received = calc.d((c["received"] or "")[:10])
         starts = (calc.other_start_dates(text, x["requested_retirement_date"], received)

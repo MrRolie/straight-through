@@ -1,0 +1,285 @@
+"""R91 (the project's reading, adopted 2026-12-03): on a request with free text, the surname and the member number the
+model read must be written in the member's own lines (services/desk/readings.py, R91; calc.name_written,
+calc.number_written).
+
+Found on a filmed take: a signature "Oullet" (the record: Ouellet) was read "Ouillet", and the reviewer's line quoted
+the model's spelling. The outcome was right (a person decided); the converse is the defect this pins: a model that
+"corrects" a misspelt signature to the record's spelling makes plan 8.3's match pass, and the request goes out with no
+person.
+
+Each layer has a mutant (readings.IDENTITY_READ_WRITTEN off), so each test can fail:
+- the matchers, by table: what counts as written (accents and case set aside, whole words, spaces in a number) and
+  what does not (another spelling, part of a word, a quote, an email address, a figure the text does not hold);
+- the route (calc.assess): the corrected typo never goes straight through, on a retirement and on a termination; a
+  clean email and the form are unchanged;
+- the drafts (drafts.resolve): the new line is known by no row, so a person decides; a typo read as written still
+  drafts "approve" (R37).
+
+Every member, name and message here is FICTIONAL: the records are the generator's, the surname "Ouellet" is set on one
+for the take's spelling. The route and draft tests run the s. 8503 and s. 72 checks, which need the CIA workbook
+(CPM_WORKBOOK): without it they are SKIPPED, which unittest reports as not run, never as passed."""
+import os
+import sys
+import unittest
+from datetime import date
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import test_straight as ts  # noqa: E402  (its environment, record() as the robot reads it, the workbook flag)
+
+import calc  # noqa: E402
+import drafts  # noqa: E402
+import readings  # noqa: E402
+
+if not os.path.exists(drafts.PLAN_TEXT):
+    drafts.PLAN_TEXT = os.path.join(ts.ROOT, "plan", "plan-text.md")
+    drafts._SECTIONS.clear()
+
+SURNAME_LINE = "the surname read ({}) is not written in the request as such"
+NUMBER_LINE = "the member number read ({}) is not written in the request as such"
+
+# (text, the surname read): written
+NAME_WRITTEN = [
+    ("Regards,\nKevin Ouellet", "Ouellet"),
+    ("Regards,\nKevin Ouellet", "OUELLET"),                  # case set aside
+    ("Regards,\nKEVIN OUELLET", "Ouellet"),
+    ("Regards,\nKevin Ouéllet", "Ouellet"),                  # accents set aside both ways (name_key)
+    ("Regards,\nKevin Ouellet", "Ouéllet"),
+    ("Merci,\nÉmilie Bélanger", "Belanger"),
+    ("Thanks, Kevin Ouellet.", "Ouellet"),                   # punctuation next to it
+    ("Thanks,\nAnne Gagné-Roy", "Gagné-Roy"),
+    ("Thanks,\nAnne Gagné-Roy", "Gagné Roy"),                # a hyphen is a space (name_key)
+    ("Thanks,\nAnne D'Amours", "D'Amours"),
+    ("Thanks,\nAnne D’Amours", "D'Amours"),                  # a curly apostrophe in the text splits the word too
+    ("Subject: Retirement - Ouellet\n\nPlease start my pension.", "Ouellet"),   # the subject is the member's
+]
+
+# (text, the surname read): not written
+NAME_NOT_WRITTEN = [
+    ("Regards,\nKevin Oullet", "Ouillet"),                   # the filmed take
+    ("Regards,\nKevin Ouelet", "Ouellet"),                   # a misspelt signature "corrected" to the record
+    ("Regards,\nKevin Oullet", "Ouellet"),
+    ("Regards,\nKevin", "Ouellet"),                          # no surname at all
+    ("Regards,\nAnne Royal", "Roy"),                         # part of a word
+    ("Regards,\nAnne Leroy", "Roy"),
+    ("Thanks,\nAnne Gagné", "Gagné-Roy"),                    # one word of two
+    ("Thanks,\nAnne Roy Gagné", "Gagné-Roy"),                # both words, not as a run
+    ("Hello.\n> From: Kevin Ouellet\n> Regards", "Ouellet"),  # only in a quoted line
+    ("Regards,\nKevin Ouelet\nkevin.ouellet@elsewhere.example.test", "Ouellet"),   # only inside an address
+    ("Regards,\nKevin Ouellet", "Ouellet 2"),                # more than the text holds
+]
+
+# (text, the number read): written
+NUMBER_WRITTEN = [
+    ("Member number: VB100270.", "VB100270"),
+    ("Member number: vb100270.", "VB100270"),                # case set aside
+    ("Member number: VB 100270.", "VB100270"),               # a space within it
+    ("Member number: VB100270.", "VB 100270"),
+    ("No de participant : VB100270.", "vb100270"),
+    ("(VB100270)", "VB100270"),
+]
+
+# (text, the number read): not written
+NUMBER_NOT_WRITTEN = [
+    ("Member number: VB100271.", "VB100270"),                # a figure the text does not hold
+    ("Member number: VB100270.", "VB10027"),                 # part of a longer number
+    ("Member number: VB1002701.", "VB100270"),
+    ("Member number: XVB100270.", "VB100270"),
+    ("Member number: VB-100270.", "VB100270"),               # another character in it
+    ("Member number: VB\n100270.", "VB100270"),              # a line break in it
+    ("Hello.\n> Member number: VB100270.", "VB100270"),      # only in a quoted line
+    ("Write to vb100270@elsewhere.example.test.", "VB100270"),  # only inside an address
+    ("Member number: 100270.", "VB100270"),                  # the prefix supplied by the model
+]
+
+
+class Matchers(unittest.TestCase):
+    """The tables through calc.member_words, as assess reads them."""
+
+    def test_names_written(self):
+        for text, read in NAME_WRITTEN:
+            self.assertTrue(calc.name_written(calc.member_words(text), read), (text, read))
+
+    def test_names_not_written(self):
+        for text, read in NAME_NOT_WRITTEN:
+            self.assertFalse(calc.name_written(calc.member_words(text), read), (text, read))
+
+    def test_numbers_written(self):
+        for text, read in NUMBER_WRITTEN:
+            self.assertTrue(calc.number_written(calc.member_words(text), read), (text, read))
+
+    def test_numbers_not_written(self):
+        for text, read in NUMBER_NOT_WRITTEN:
+            self.assertFalse(calc.number_written(calc.member_words(text), read), (text, read))
+
+    def test_nothing_read_or_no_text_is_never_written(self):
+        for f in (calc.name_written, calc.number_written):
+            self.assertFalse(f("Kevin Ouellet VB100270", ""))
+            self.assertFalse(f("Kevin Ouellet VB100270", None))
+            self.assertFalse(f("", "Ouellet"))
+            self.assertFalse(f(None, "VB100270"))
+
+
+class DateCheckHarness(unittest.TestCase):
+    """harness/date_check.py re-routes a run with the date lines taken out: R91's lines use the same words and must
+    stay among the case's other reasons, or a case held by R91 would be re-routed clean."""
+
+    def test_only_the_three_dates_are_date_lines(self):
+        sys.path.insert(0, os.path.join(ts.ROOT, "harness"))
+        import date_check
+        for what in ("retirement date", "last day of employment", "date of birth"):
+            self.assertTrue(date_check.date_line(f"the {what} read (2027-03-01) is not written in the request as such"))
+        self.assertFalse(date_check.date_line(SURNAME_LINE.format("Ouellet")))
+        self.assertFalse(date_check.date_line(NUMBER_LINE.format("VB100270")))
+
+
+RECEIVED = date(2026, 11, 25)
+TAKE ="VB100270"                     # the generator's member (FICTIONAL), its register read in full and empty below
+
+
+def retiree(surname="Ouellet"):
+    return dict(ts.record(TAKE), surname=surname, records=[])
+
+
+def retirement(m, **kw):
+    x = {"request_type": "retirement", "member_no": m["member_no"], "surname": m["surname"], "date_of_birth": m["dob"],
+         "requested_retirement_date": "2027-03-01", "has_spouse": "yes" if m.get("spouse") else "no",
+         "spouse_date_of_birth": (m.get("spouse") or {}).get("dob"), "member_questions": None, "notes": None,
+         "language": "en"}
+    x.update(kw)
+    return x
+
+
+def retirement_email(m, signed=None, number=None):
+    return (f"Hello,\nI would like to retire on 2027-03-01. Member number: {number or m['member_no']}. "
+            f"Date of birth: {m['dob']}.\nRegards,\n{m['given']} {signed or m['surname']}")
+
+
+def assess_email(m, x, text):
+    route, reasons, k = calc.assess(x, m, RECEIVED, "email", m["email"], text, (), text)
+    return {"id": 9, "ref": "ST-0000000000000R91", "source": "email", "sender": m["email"], "subject": None,
+            "text": text, "extracted": x, "member": m, "route": route, "reasons": reasons, "calc": k}
+
+
+@unittest.skipUnless(ts.WORKBOOK, "the CIA workbook is absent (CPM_WORKBOOK): calc.assess cannot run the s. 72 check")
+class Retirement(unittest.TestCase):
+
+    def test_a_clean_email_is_unchanged(self):
+        m = retiree()
+        c = assess_email(m, retirement(m), retirement_email(m))
+        self.assertEqual((c["route"], c["reasons"]), ("clean", []))
+
+    def test_the_corrected_typo_never_goes_straight_through(self):
+        """Signed "Ouelet", read as the record's "Ouellet": the match with the record passes, the line does not."""
+        m = retiree()
+        c = assess_email(m, retirement(m), retirement_email(m, signed="Ouelet"))
+        self.assertEqual(c["route"], "review")
+        self.assertEqual(c["reasons"], [SURNAME_LINE.format("Ouellet")])
+        r = drafts.resolve(c)
+        self.assertEqual(r["kind"], "person")
+        self.assertEqual(r["unknown"], [SURNAME_LINE.format("Ouellet")])
+
+    def test_mutant_without_the_reading_the_corrected_typo_goes_out_with_no_person(self):
+        m = retiree()
+        with mock.patch.object(readings, "IDENTITY_READ_WRITTEN", False):
+            c = assess_email(m, retirement(m), retirement_email(m, signed="Ouelet"))
+        self.assertEqual((c["route"], c["reasons"]), ("clean", []))
+
+    def test_the_filmed_take_quotes_both_and_drafts_nothing(self):
+        """Signed "Oullet", read "Ouillet": the R91 line and the record's mismatch; the drafts know no row for the
+        first, so a person decides (never the typo row's "approve")."""
+        m = retiree()
+        c = assess_email(m, retirement(m, surname="Ouillet"), retirement_email(m, signed="Oullet"))
+        self.assertEqual(c["route"], "review")
+        self.assertEqual(c["reasons"], [SURNAME_LINE.format("Ouillet"),
+                                        "surname 'Ouillet' does not match the record (plan 8.3)"])
+        r = drafts.resolve(c)
+        self.assertEqual(r["kind"], "person")
+        self.assertIn(SURNAME_LINE.format("Ouillet"), r["unknown"])
+
+    def test_a_typo_read_as_written_keeps_its_row(self):
+        """Signed "Oullet", read "Oullet": written, so only the record's mismatch; the typo row approves (R37)."""
+        m = retiree()
+        c = assess_email(m, retirement(m, surname="Oullet"), retirement_email(m, signed="Oullet"))
+        self.assertEqual(c["reasons"], ["surname 'Oullet' does not match the record (plan 8.3)"])
+        r = drafts.resolve(c)
+        self.assertEqual((r["kind"], list(r["faults"])), ("approve", ["surname_typo"]))
+
+    def test_a_surname_the_text_does_not_hold_goes_to_a_person(self):
+        m = retiree()
+        text = retirement_email(m).replace(f"\n{m['given']} {m['surname']}", f"\n{m['given']}")
+        c = assess_email(m, retirement(m), text)
+        self.assertEqual((c["route"], c["reasons"]), ("review", [SURNAME_LINE.format("Ouellet")]))
+        self.assertEqual(drafts.resolve(c)["kind"], "person")
+
+    def test_a_surname_only_in_a_quoted_line_goes_to_a_person(self):
+        """The record's surname in a ">" line (a quote of the plan's letter), the member signing with the first name
+        only: not the member's own words (calc.member_words)."""
+        m = retiree()
+        text = (retirement_email(m).replace(f"\n{m['given']} {m['surname']}", f"\n{m['given']}")
+                + f"\n\n> Dear {m['given']} {m['surname']},\n> your statement is attached.")
+        c = assess_email(m, retirement(m), text)
+        self.assertEqual((c["route"], c["reasons"]), ("review", [SURNAME_LINE.format("Ouellet")]))
+
+    def test_accents_and_case_are_set_aside(self):
+        """Signed "OUÉLLET", read "Ouellet": written (name_key), and the record matches (norm): clean."""
+        m = retiree()
+        c = assess_email(m, retirement(m), retirement_email(m, signed="OUÉLLET"))
+        self.assertEqual((c["route"], c["reasons"]), ("clean", []))
+
+    def test_a_member_number_with_a_figure_the_text_does_not_hold_goes_to_a_person(self):
+        """Written VB100271 (a member who mistyped), read as the record's VB100270: the record is found by the model's
+        number, so every other check passes; the line stops it."""
+        m = retiree()
+        c = assess_email(m, retirement(m), retirement_email(m, number="VB100271"))
+        self.assertEqual((c["route"], c["reasons"]), ("review", [NUMBER_LINE.format("VB100270")]))
+        self.assertEqual(drafts.resolve(c)["kind"], "person")
+        with mock.patch.object(readings, "IDENTITY_READ_WRITTEN", False):
+            c = assess_email(m, retirement(m), retirement_email(m, number="VB100271"))
+        self.assertEqual(c["route"], "clean")
+
+    def test_the_form_is_unchanged(self):
+        """The form's fields are typed by the member: no text, no R91 line, whatever the surname field holds."""
+        m = retiree()
+        route, reasons, _ = calc.assess(retirement(m), m, RECEIVED, "form", m["email"], None, (), None)
+        self.assertEqual((route, reasons), ("clean", []))
+        route, reasons, _ = calc.assess(retirement(m, surname="Ouelet"), m, RECEIVED, "form", m["email"], None, (),
+                                        "comment box text")
+        self.assertEqual(reasons, ["surname 'Ouelet' does not match the record (plan 8.3)"])
+
+
+@unittest.skipUnless(ts.WORKBOOK, "the CIA workbook is absent: whole cases not run")
+class Termination(unittest.TestCase):
+    """A termination by email goes straight through only when the gate holds (plan 9.12 as amended): the R91 line is a
+    desk reason, so the gate's R83 check holds it."""
+
+    def assess(self, m, x, text):
+        return calc.assess(x, m, ts.RECEIVED, "email", m["email"], text, (), text,
+                           receipt={"basis": "mailbox", "clock_settable": False}, history=[], subject="Termination")
+
+    def email(self, m, signed):
+        return (f"Hello. My last day of employment was {m['employment_last_day']}. Member number {m['member_no']}, "
+                f"born {m['dob']}.\nRegards,\n{m['given']} {signed}")
+
+    def test_a_clean_email_goes_straight_through(self):
+        m = ts.record("VB100303")
+        route, reasons, k = self.assess(m, ts.fields(m), self.email(m, m["surname"]))
+        self.assertEqual((route, reasons), ("clean", []))
+        self.assertTrue(k["straight_through"]["clean"])
+
+    def test_the_corrected_typo_never_goes_straight_through(self):
+        m = ts.record("VB100303")
+        signed = m["surname"][:-1]                                  # its last letter dropped
+        route, reasons, k = self.assess(m, ts.fields(m), self.email(m, signed))
+        self.assertEqual(route, "review")
+        self.assertEqual(reasons, [SURNAME_LINE.format(m["surname"])])
+        self.assertFalse(k["straight_through"]["clean"])
+        self.assertEqual(k["straight_through"]["missing"], ["no_reason"])
+        with mock.patch.object(readings, "IDENTITY_READ_WRITTEN", False):    # the mutant: out with no person
+            route, reasons, k = self.assess(m, ts.fields(m), self.email(m, signed))
+        self.assertEqual((route, reasons), ("clean", []))
+        self.assertTrue(k["straight_through"]["clean"])
+
+
+if __name__ == "__main__":
+    unittest.main()

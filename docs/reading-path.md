@@ -458,3 +458,19 @@ short videos, six stills and the two statements as mailed.
     - **`labelled/generate.py`** `REGISTER_SPLITS`, `RECORD_SHARE` and **`harness/run.py`** `register`: `heldout8`
       labels a member carrying a record as needing a person, draws a quarter of its requests from those members, and
       the run counts them from the generator's facts, never the desk's read. Earlier splits keep their labels.
+18. **The identity read is written in the request (version 2.10, R91).** Read the section "The identity read: what a
+    filmed take taught" in `docs/problem.md`, then R91 in `docs/termination.md` (Readings) and in `readings.py`. Plan
+    8.3 matches the surname and the member number with the record; the desk took both from the model's reading, so a
+    model that "corrected" a misspelt signature to the record's spelling would have passed the match.
+    - **`services/desk/calc.py`** `name_written`, `number_written`, called in `assess` next to the date grounding, on
+      the same `member_words`: the surname as a run of whole words through `name_key` (accents and case only), the
+      number with case and spaces set aside, neither found inside an email address. Shaped as the dates are: the reason
+      names the model's reading and says it is not written, and the case goes to the reviewer; the line is in no draft
+      row, so a person decides, while a typo the model read as written keeps its row (R37). The form is not checked:
+      its fields are typed by the member.
+    - **`tests/test_identity_written.py`**: the matchers by table (accepted and refused spellings, numbers, quotes,
+      addresses), the corrected typo on a retirement and on a termination's gate, the filmed take itself, a clean
+      email and the form unchanged, each with the setting off as its mutant.
+    - **`harness/identity_check.py`**: R91 on a past run's stored readings, offline and in-sample (no model call), and
+      on the generator's own fields for every split. **`harness/date_check.py`** now takes only the three dates' lines
+      as its own, since R91's lines use the same words.

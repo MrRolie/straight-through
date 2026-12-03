@@ -72,6 +72,10 @@ def case(x, member=ALAIN, sender=None, text=None, **extra):
                  "text": text, "extracted": x, "member": member, "route": route, "reasons": reasons, "calc": k}, **extra)
 
 
+TYPO_SIGNED = ("Bonjour,\n\nJe souhaite prendre ma retraite le 1er janvier 2027. No de participant : VB100034. "
+               "Date de naissance : 18 septembre 1964. Je n'ai pas de conjoint.\n\nMerci,\nAlain Lebalnc")
+
+
 def synthetic(reasons, x=None, member=ALAIN, k=None, text="Hello.", missing=None):
     k = dict(k or {"monthly": 1000.0})
     if missing is not None:
@@ -88,7 +92,8 @@ class FromTheDesksReasons(unittest.TestCase):
         self.assertEqual(case(fields())["route"], "clean")
 
     def test_surname_typo_approves(self):
-        r = drafts.resolve(case(fields(surname="Lebalnc")))
+        # the member signed with the typo the model read (R91: a reading not written in the text is for a person)
+        r = drafts.resolve(case(fields(surname="Lebalnc"), text=TYPO_SIGNED))
         self.assertEqual((r["kind"], list(r["faults"])), ("approve", ["surname_typo"]))
 
     def test_another_surname_is_for_a_person(self):
@@ -99,7 +104,7 @@ class FromTheDesksReasons(unittest.TestCase):
     def test_typo_with_a_wrong_birth_date_asks_the_birth_date(self):
         r = drafts.resolve(case(fields(surname="Lebalnc", date_of_birth="1965-09-18"),
                                 text="Je souhaite prendre ma retraite le 1er janvier 2027. No de participant : VB100034. "
-                                     "Date de naissance : 18 septembre 1965. Je n'ai pas de conjoint."))
+                                     "Date de naissance : 18 septembre 1965. Je n'ai pas de conjoint.\n\nAlain Lebalnc"))
         self.assertEqual((r["kind"], r["asks"]), ("ask", ["date_of_birth"]))
 
     def test_r52_wrong_person_first(self):
@@ -123,7 +128,7 @@ class FromTheDesksReasons(unittest.TestCase):
     def test_asks_go_in_one_letter(self):
         r = drafts.resolve(case(fields(requested_retirement_date="2027-01-15", has_spouse="unknown"),
                                 text="Je souhaite prendre ma retraite le 15 janvier 2027. No de participant : VB100034. "
-                                     "Date de naissance : 18 septembre 1964."))
+                                     "Date de naissance : 18 septembre 1964.\n\nAlain Leblanc"))
         self.assertEqual((r["kind"], r["asks"]), ("ask", ["spouse", "start_first"]))
 
     def test_a_question_only_approves(self):

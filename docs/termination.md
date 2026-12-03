@@ -782,6 +782,23 @@ register.
   reply is a case of its own, assessed again with the register. False: only a termination reads the register, as from
   2026-12-02 to 2026-12-03.
 
+The reading below is the project's reading, adopted 2026-12-03, after a filmed take: a signature "Oullet" (the record:
+Ouellet) was read "Ouillet", and the reviewer's line quoted the model's spelling, not the member's.
+
+- **R91. The identity read is written in the request** (`IDENTITY_READ_WRITTEN = True`; `calc.name_written`,
+  `calc.number_written`). Plan 8.3 compares what the member wrote with the record. On a request with free text (an
+  email, of any kind), the surname and the member number the model read must be written in the member's own lines
+  (`calc.member_words`: the subject and the body less its ">" quoted lines), outside any email address, as the dates
+  already must be. The surname is compared through `calc.name_key` (accents and case set aside, hyphens and
+  apostrophes as spaces) as a run of whole words: "OUÉLLET" writes Ouellet, "Royal" does not write Roy. The number is
+  compared with case and spaces set aside, as a whole token: "VB 100270" writes VB100270, "VB-100270" and "VB1002701"
+  do not. Not written: the line "the surname read (X) is not written in the request as such" (or "the member number
+  read (X) ..."), the case goes to the reviewer, and no draft row knows the line, so a person decides; a typo the
+  model read as written keeps its own row (R37). The form is unaffected: its fields are typed by the member. Without
+  it, a model that "corrects" a misspelt signature to the record's spelling passes plan 8.3's match, and the request
+  goes out with no person (`tests/test_identity_written.py`, with the setting off as its mutant). False: the model's
+  reading of the two is trusted, as before 2026-12-03.
+
 ## Rounding (chosen by the author from the project's proposals on 2026-11-26; the exact arithmetic kept as drafted, the author's choice of 2026-11-27)
 
 Money is rounded half up to the cent once, then pieces are derived from the rounded amount, so that every figure

@@ -352,3 +352,13 @@ were tuned on the same runs, and each run is in `docs/measurements/`.
   records team (09ea1ab). After review, also on paths the runs did not reach: a case with no reviewer's decision that
   does not hold at mailing goes to the reviewer judged again instead of being refused, and a termination's gate reads
   the register whatever R87 and `CONFIRM_NO_BENEFIT_RECORD` say while R90 is on.
+- **2026-12-03 (version 2.10), a desk change, not a prompt change.** R91 (the project's reading, adopted that day):
+  on an email, the surname and the member number the model read must be written in the member's own lines, after a
+  filmed take whose reviewer's line quoted the model's spelling of a surname, not the member's. No run: the stored
+  readings of `heldout8` and `heldout7` (run on version 2.9) were judged again offline, in-sample, no model call
+  ([heldout8](measurements/identity-check-eval-heldout8-20261203T040328Z.md),
+  [heldout7](measurements/identity-check-eval-heldout7-20261203T040221Z.md)): of 104 email cases, R91 adds a line to
+  none and holds none of the 42 label-clean; the 5 surnames read otherwise than the record would all be held had the
+  model read them as the record's spelling. On the generator's own fields (not a model's reading), every surname and
+  number of 1,183 email requests in 23 splits is found ([identity-check-labels](measurements/identity-check-labels.md)).
+  The prompt is unchanged; no split was spent.

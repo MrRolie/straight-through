@@ -789,6 +789,35 @@ def name_key(s):
     return " ".join(t.casefold().replace("-", " ").replace("'", " ").split())
 
 
+# R91: an email address written in the text is not where a name or a number counts as written: a model that took the
+# record's spelling from "kevin.ouellet@..." under a signature "Kevin Ouelet" read the address, not the member's name
+ADDRESS_IN_TEXT = re.compile(r"\S+@\S+")
+
+
+def name_written(text, name):
+    """R91: is the name the model read written in the text as such? Both through `name_key` (accents and case set
+    aside, hyphens and apostrophes as spaces), then cut into words (runs of letters and figures); the name's words
+    must stand in the text, outside any email address, as a run of whole words. "Roy" is not written in "Royal",
+    "Ouellet" is in "Ouellet," and in "OUÉLLET"; a name the model spelt otherwise ("Ouellet" for a signature "Ouelet")
+    is not."""
+    want = re.findall(r"\w+", name_key(name))
+    if not text or not want:
+        return False
+    words = re.findall(r"\w+", name_key(ADDRESS_IN_TEXT.sub(" ", text)))
+    return any(words[i:i + len(want)] == want for i in range(len(words) - len(want) + 1))
+
+
+def number_written(text, number):
+    """R91: is the member number the model read written in the text as such, outside any email address? Case set
+    aside, and spaces within the number (not a line break); any other character between its characters, a letter or a
+    figure just before or after it, and it is not: VB10027 is not written in VB100270, VB-100270 is not VB100270."""
+    want = "".join((number or "").split())
+    if not text or not want:
+        return False
+    rx = r"(?<!\w)" + r"[^\S\n]*".join(re.escape(ch) for ch in want) + r"(?!\w)"
+    return re.search(rx, ADDRESS_IN_TEXT.sub(" ", text), re.IGNORECASE) is not None
+
+
 def accounted_for(s, names, spouse=None):
     """True when sentence `s` (already through `sentence`) is one the desk accounts for: a greeting, a sign-off, a
     subject naming the termination, a statement of the member's facts in the listed shapes, the record's spouse in a
@@ -871,6 +900,14 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
                         ("date_of_birth", "date of birth")):
             if fields.get(k) and not written(own, fields[k]):
                 reasons.append(f"the {what} read ({fields[k]}) is not written in the request as such")
+        if readings.IDENTITY_READ_WRITTEN:
+            # R91: plan 8.3 compares what the member wrote with the record, so the surname and the number the model
+            # read must be written in the member's own lines; a reading the model "corrected" to the record's spelling
+            # would otherwise pass the match below
+            if fields.get("surname") and not name_written(own, fields["surname"]):
+                reasons.append(f"the surname read ({fields['surname']}) is not written in the request as such")
+            if fields.get("member_no") and not number_written(own, fields["member_no"]):
+                reasons.append(f"the member number read ({fields['member_no']}) is not written in the request as such")
         if fields.get("requested_retirement_date") and received:
             more = other_start_dates(text, fields["requested_retirement_date"], received)
             if more:
