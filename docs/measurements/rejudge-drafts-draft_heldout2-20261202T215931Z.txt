@@ -1,0 +1,22 @@
+Re-judge of drafts-draft_heldout2-20261202T215931Z, offline and IN-SAMPLE, by the drafting code at 97045a8 (drafts-2.7.1); no model call.
+resolutions: {'a person decides': 3, 'right': 60}
+questions (labels UNREVIEWED): {'person: to a person': 8, 'plan: answered': 1, 'plan: to a person': 7}
+
+0003 [person []] 'Ma rente du gouvernement sera-t-elle touchée ?' -> a person answers (the code, before the model) | a question in no topic the plan answers: 'Ma rente du gouvernement sera-t-elle touchée ?'
+0009 [person []] 'How much is my transfer value?' -> a person answers (the code, before the model) | a question in no topic the plan answers: 'Could you send me my statement of benefits on termination?'
+0013 [plan ['9.10', '9.9']] 'Puis-je recevoir ma valeur en espèces ?' -> a person answers (the code, before the model) | a question in no topic the plan answers: "Pourriez-vous m'envoyer mon relevé de prestations de fin d'emploi ?"
+0015 resolution: was right, now a person decides (person; ['no fault the table knows', 'no valid retirement date stated (plan 8.1)'])
+0011 [plan ['9.10', '9.9']] 'Puis-je recevoir ma valeur en espèces ?' -> a person answers (the code, before the model) | a question in no topic the plan answers: "Pourriez-vous m'envoyer mon relevé de prestations de fin d'emploi ?"
+0021 [plan ['9.3', '5.1']] 'À partir de quel âge ma rente différée peut-elle commencer ?' -> a person answers (the code, before the model) | a question in no topic the plan answers: 'À partir de quel âge ma rente différée peut-elle commencer ?'
+0032 [person []] 'Quelle est ma valeur de transfert ?' -> a person answers (the code, before the model) | a question in no topic the plan answers: "Pourriez-vous m'envoyer mon relevé de prestations de fin d'emploi ?"
+0036 [person []] 'Ma rente du gouvernement sera-t-elle touchée ?' -> a person answers (the code, before the model) | a question in no topic the plan answers: 'Ma rente du gouvernement sera-t-elle touchée ?'
+0045 [person []] 'Can I keep working part-time after I retire?' -> a person answers (the code, before the model) | a question in no topic the plan answers: 'Can I keep working part-time after I retire?'
+0023 [plan ['8.2', '5.1']] 'Does my pension have to start on the first day of a month?' -> answered with 8.2 | topic 'start_day', plan 8.2
+0039 [plan ['6.2', '6.1']] "Si je n'ai pas de conjoint, ma rente est-elle garantie pendant un certain temps ?" -> a person answers (the code, before the model) | topic 'guarantee', but plan 6.2 does not address: ['pendant']
+0022 [plan ['8.2', '5.1']] 'Does my pension have to start on the first day of a month?' -> a person answers (only the sections the code allows) | topic 'start_day', plan 8.2
+0014 [plan ['9.10', '9.9']] 'Puis-je recevoir ma valeur en espèces ?' -> a person answers (only the sections the code allows; a second draw chooses the same; the sections address every word of the question) | topic 'refund', plan 9.10, 9.9
+0041 [person []] 'How much will my monthly pension be?' -> a person answers (the code, before the model) | a topic the plan does not answer: amount
+0052 [person []] 'Will my government pension be affected?' -> a person answers (the code, before the model) | a question in no topic the plan answers: 'Will my government pension be affected?'
+0046 [person []] 'Is it better for me to take the transfer?' -> a person answers (the code, before the model) | a topic the plan does not answer: advice
+0051 resolution: was right, now a person decides (person; ['no fault the table knows', 'no valid retirement date stated (plan 8.1)'])
+0060 [plan ['5.1']] 'À partir de quel âge puis-je commencer à toucher ma rente ?' -> a person answers (the code, before the model) | a question in no topic the plan answers: 'À partir de quel âge puis-je commencer à toucher ma rente ?'

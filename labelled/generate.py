@@ -40,6 +40,9 @@ benefit records, the value and the s. 66 test past the transfer cutoff, the s. 8
 rulings, with members past the cutoff and members carrying a record among them (`TERM4_COUNTS`, `term4_fits`).
 Generated after the code that runs it was frozen, and run once.
 
+`draft_tune` (seed 1919) and `draft_heldout2` (seed 2222; `draft_heldout`, seed 2020, superseded unrun), version 2.7: requests the desk routes to a person, each with
+the draft it should get (labelled/draft_cases.py), from members 1601-2000 and 2001-2400, unseen by every earlier split.
+
 Retirement dates are in 2027: the published figures cover a 2027 start only.
 """
 import argparse
@@ -51,7 +54,8 @@ from decimal import Decimal
 
 SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808,
          "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111, "elect_tune": 1212, "elect_heldout": 1313, "elect_transfer": 1414,
-         "elect_ground": 1515, "hard_dates": 1616, "term_heldout3": 1717, "term_ask": 1818, "term_heldout4": 1919}
+         "elect_ground": 1515, "hard_dates": 1616, "term_heldout3": 1717, "term_ask": 1818, "term_heldout4": 1919,
+         "draft_tune": 1919, "draft_heldout": 2020, "draft_heldout2": 2222}
 # Which members a split may draw from, by member number: every split before heldout7 used the first 200.
 # The termination splits draw from the termination pools (members 301-400 and 401-500, see members/generate.py),
 # in disjoint parts: no earlier split has seen any of them, and the held-out parts are never used to tune.
@@ -59,7 +63,9 @@ SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout
 POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 400), "term_heldout2": (401, 500),
          "elect_tune": (301, 380), "elect_heldout": (381, 500), "elect_transfer": (381, 500),
          "elect_ground": (381, 500), "term_heldout3": (501, 800),
-         "term_ask": (801, 1600), "term_heldout4": (1601, 2400)}
+         "term_ask": (801, 1600), "term_heldout4": (1601, 2400),
+         "draft_tune": (1601, 2000), "draft_heldout": (2001, 2400),
+         "draft_heldout2": (2001, 2400)}
 TERM_SPLITS = ("term_tune", "term_heldout", "term_heldout2")
 # The election splits (version 2.2): answers to a termination statement, from the members with a last day on record.
 # elect_tune and elect_heldout draw from disjoint members; only elect_tune may be used to adjust the election prompt.
@@ -435,7 +441,10 @@ def term_route_v25(kind, m, request):
 # the current rule. The harness's --truth-now scores a spent split by the current rule instead, explicitly.
 RULES = {"2.5": term_route_v25, "2.6": term_route_v26}
 CURRENT_RULE = "2.6"
-SPLIT_RULE = {"term_heldout3": "2.5", "term_ask": "2.5", "term_heldout4": "2.6"}
+SPLIT_RULE = {"term_heldout3": "2.5", "term_ask": "2.5", "term_heldout4": "2.6",
+              # the reviewer's drafts (version 2.7) draw their termination members by ask_fits, under the rule of
+              # the day they were generated (before version 2.6 was merged)
+              "draft_tune": "2.5", "draft_heldout": "2.5", "draft_heldout2": "2.5"}
 _RULE = [CURRENT_RULE]                       # the rule of the split being generated (main sets it)
 
 
@@ -1265,6 +1274,20 @@ def main():
     if len(members) != hi - lo + 1:
         raise SystemExit(f"the members file holds {len(members)} of members {lo}-{hi}: regenerate it (members/generate.py)")
     used, out, tries = set(), [], 0
+    if a.split in ("draft_tune", "draft_heldout", "draft_heldout2"):   # the reviewer's drafts (version 2.7): labelled/draft_cases.py
+        import os
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import draft_cases
+        draft_cases.g._RULE[0] = _RULE[0]      # draft_cases imports this file as a module of its own: same rule
+        out = draft_cases.make(a.split, members, SEEDS[a.split])
+        with open(a.out, "w", encoding="utf-8") as f:
+            json.dump({"_fictional": "Invented requests; no real person.", "split": a.split, "seed": SEEDS[a.split],
+                       "question_labels": "the project's, NOT reviewed by the author", "requests": out}, f,
+                      ensure_ascii=False, indent=1)
+        print(f"{a.split}: {len(out)} requests; drafts expected: " + ", ".join(
+            f"{v} {k}" for k, v in sorted(Counter(r["expect_draft"]["kind"] for r in out).items())))
+        return
     if a.split in ("term_heldout3", "term_ask", "term_heldout4"):   # plan 9.12 as amended: kinds by count, truth by term_route
         out = {"term_heldout3": build_term3_split, "term_ask": build_ask_split,
                "term_heldout4": build_term4_split}[a.split](members, rng)

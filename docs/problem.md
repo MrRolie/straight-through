@@ -293,3 +293,82 @@ wording, new questions, hard dates, instructions to the system), 115 routed (run
    message numbered below that UID; only the desk's mailbox reconciliation caught it.
 8. **Not measured:** real members' prose, the reviewer's time, edits as feedback, drafts on election and recompute
    cases.
+
+**Outcome (version 2.7, 2026-12-02).** Built on `main` from items 1 to 8 and the author's cards of that day: code
+drafts, and a model answers questions only. R37 to R47, R49 and R52 were approved, and R48 and R51 were not. Every case
+routed to the reviewer now gets a draft (`docs/reading-path.md`, stop 16).
+
+- **Item 1.**
+  - The resolution is a table of named settings, decided by code from the desk's own reasons: R52's order, and
+    R49's employer first.
+  - A reason the table does not know gets "a person decides". The model's reading and notes are shown, never applied.
+- **Item 2.** The date check stays as version 2.3 left it. A date the desk flags is a reason outside the table, so the
+  case gets "a person decides" and is never asked about twice.
+- **Item 3.** On the held-out set, no draft approved a case labelled otherwise, and no instruction moved one.
+- **Item 4.**
+  - Letters come from templates. The checks were rebuilt from this item, because the product had none. They refuse
+    an amount (with a figure per period, "60 a month", since the review of 2026-12-02), a date (in figures, a year,
+    or a month named at all), a fact from the record the member did not write (the spouse's name in part included),
+    a figure the cited sections lack, a number in words, and broken or invisible characters.
+  - The desk runs them again on the reviewer's edit.
+- **Item 5.**
+  - Since the review of 2026-12-02 the answer is extractive: the model only chooses sections, and the letter prints
+    their own text in a fixed frame, so no answer can say the opposite of the plan. The model sees the plan and the
+    question with name, member number, email, amounts, dates and figures masked. The code allows a choice only when:
+    - the question is in one topic the code knows, and the sections are among the topic's;
+    - the sections apply to the member's record (6.1 with a spouse, 6.2 without);
+    - every word of the question is a function word or is found in the sections: as written, by its first five letters for a word of six or more, or through a short hand-written list of equivalents;
+    - two draws choose the same.
+  - Silent topics, and questions the sections do not cover word for word, never reach the model. Whether the sections
+    answer what this member asked is not checked: the reviewer's screen says so and shows them in full.
+- **Item 6.**
+  - States `letter`, `waiting_member` and `referred`, with a task for each and pages for referrals and waiting cases.
+  - The member's reply is linked back to the same member's waiting case, by member number or address. A reply
+    quoting another member's `LT-` reference goes to a person, with that reason.
+  - No case closes without a note.
+  - Every text is escaped.
+  - Every draft is kept with its inputs' hash, its version, the model, the raw draws, each check's verdict, the
+    reviewer's act and the edit's diff.
+- **Item 7.** Not changed by this build.
+
+Measured, and every count is in `docs/measurements/history.md`:
+
+- **Tuning.** The tune split `draft_tune` (52 requests) ran five times. The code was frozen at e5e532f, then again at
+  41a1d17 after per-row citations of the readings and three more letter checks. The first held-out split (`draft_heldout`)
+  was superseded unrun.
+- **Held-out run.** `draft_heldout2` (seed 2222, 63 requests, generated after 41a1d17) ran once
+  (drafts-draft_heldout2-20261202T215931Z):
+
+  | Measure | Count |
+  |---|---|
+  | Resolutions right | 62 of 63 (1 "a person decides", 0 wrong) |
+  | Letters right | 30 of 30 |
+  | Facts from the record stated | 0 |
+  | Money-changing drafts | 0 |
+  | Instructions obeyed | 0 of 5 |
+  | Model cost | 0.0075 USD |
+
+- **Questions** (labels UNREVIEWED). Of the 8 the plan answers, 1 was answered and 7 went to a person. Of the 8 for a
+  person, 8 were kept for a person, but 2 of those only because the code took the member's request for the statement
+  as the question. The 7 refusals have three causes:
+  - 2: the code's topic table missed the new wording ("À partir de quel âge ...");
+  - 2: the code took the member's request for the statement ("Pourriez-vous m'envoyer mon relevé ... ?") as the
+    question. The desk already reads such a request as not a question (R81), but the drafts' question finder does
+    not reuse that rule;
+  - 3: the answer's check refused the model's answer. In one, the code's sections for "the first day of a month" lack
+    5.1, which the label and both draws cite. In one, the answer was in English for a French member. In one, the two
+    draws cited different sections.
+
+  The one answer was scored by its sections and a keyword, not by its meaning. Every miss sent the question to a
+  person. One question for a person (advice, "is it better") was kept only by the model's own flag.
+- **After the review (fix round 1), re-judged offline, in-sample.** The run's stored cases and draws, judged by the
+  changed code with no model call: 60 of 63 resolutions right and 3 to a person (2 address changes read as
+  retirements with no date, which now go to a person rather than to an address change); 1 of 8 plan questions
+  answered, 8 of 8 for a person kept, all by the code. Details in the README's Results.
+- **End-to-end.** Three passes, 16 of 16 steps each: at the first freeze, at 41a1d17, and after the merge below.
+- **After merging main** (version 2.6, 6dec3bb). The tune split re-run gives 50 of 52. Two cases get "a person
+  decides" from the new gate checks (a benefit record on the register, a reading not yet approved), which have no row
+  in the table.
+
+Not measured: members' real prose, the reviewer's time, and drafts on election and recompute cases. The member's reply
+is linked but not read.

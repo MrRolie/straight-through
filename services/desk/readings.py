@@ -252,6 +252,91 @@ PAST_CUTOFF_STRAIGHT_THROUGH_R88 = False
 # the value (R15: the 58(5) statement shows no value); "entitled" says the committee gives the amount.
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# The reviewer's drafts (version 2.7; drafts.py). The author's cards of 2026-12-02: "Code drafts, model on Qs" (every
+# case routed to the reviewer gets a draft: the resolution decided by code from the desk's reasons, the letter written
+# by a code template, a model drafting only an answer to a member's question that the plan text answers, behind a
+# check). The author's readings, approved that day: R37 to R47 as drafted (the resolution for each fault: the table below, one
+# row per fault), R49 and R52 as below, and "a letter never states what the record holds that the member did not
+# write (it asks)". Each row is one setting; a different ruling is a one-line change here plus its tests
+# (tests/test_drafts.py), and the labelled set's copy (labelled/generate.py, DRAFT_TRUTH), whose agreement test
+# fails until both say the same.
+
+# R37 to R47 (approved 2026-12-02, as drafted): fault -> (resolution, what to ask or whom to refer to, letter).
+# A resolution is "approve" (the statement the desk drafted goes out), "ask" (a letter asks the member), "confirm"
+# (a letter to the address on record asks the member to confirm the request is theirs), "decline" (a letter says why
+# the request cannot be granted), or "refer" (to a queue of people; no letter).
+FAULT_RESOLUTIONS = {
+    "surname_typo": ("approve", None, False),         # R37: 1-2 letters off; number, birth date and address match
+    "date_of_birth": ("ask", "date_of_birth", True),  # R38: no birth date, or a birth date not the record's
+    "spouse": ("ask", "spouse", True),                # R39: spouse not stated, or contradicts the record
+    "not_first": ("ask", "start_first", True),        # R40: a retirement date not on a first of a month
+    "sender": ("confirm", "sender", True),            # R41: not from the address on record: asked at that address
+    "under_55": ("decline", "under_55", True),        # R42: under 55 at the date asked
+    "postponed": ("refer", "specialist", False),      # R43: starts after the normal retirement date
+    "deferred_start": ("refer", "specialist", False),  # R43: a deferred member's start
+    "last_day_nrd": ("refer", "specialist", False),   # R43: a last day on or after the normal retirement date
+    "question": ("approve", None, None),              # R44: a question only: approve; the question to a person (or a
+                                                      # checked answer from the plan: R-D2, below; R48 and R51, which
+                                                      # would say who answers, are NOT approved)
+    "last_day_unconfirmed": ("refer", "employer", False),  # R45: a termination whose last day the record does not
+                                                           # confirm, or no record of it (R45's other row, a confirmed
+                                                           # last day, is now routed by plan 9.12 as amended)
+    "address_change": ("refer", "records", False),    # R46: an address change
+    "no_last_day": ("ask", "last_day", True),         # R47: leaving, no last day stated
+}
+# Not in the table, so "a person decides" (the project's drafting, UNREVIEWED, fail-safe): a surname more than
+# SURNAME_TYPO_LETTERS off the record's, a member number and a name that point to different records, a member number
+# not found, any reason no pattern in drafts.py knows. R41's "wrong person", first under R52, is the sender only.
+# A retirement request with no start date is in no row either: a person decides, even when it mentions an address
+# (read as R46's address change before, so the start date was never asked; UNREVIEWED).
+# The surname typo (R37 to R47, "1-2 letters"): the stated surname is this many letters or fewer from the record's
+# (insertions, deletions, substitutions, a swap of two neighbours counting one).
+SURNAME_TYPO_LETTERS = 2
+
+# R52 (approved 2026-12-02): with two faults or more, the first resolution in this order wins: the wrong person first,
+# then decline, then refer, then ask, then the reviewer's check (approve). Every ask of the case goes in one letter.
+RESOLUTION_ORDER = ("confirm", "decline", "refer", "ask", "approve")
+
+# R49 (approved 2026-12-02): a termination whose last day is not confirmed and falls on or after the normal retirement
+# date goes to the employer first (the specialist after). The order of the other queues is the project's (UNREVIEWED):
+# employer, then specialist, then records.
+REFER_ORDER = ("employer", "specialist", "records")
+
+# The author's ruling (2026-12-02): a letter never states what the record holds that the member did not write; it
+# asks. The letter's check refuses a letter that does (drafts.letter_checks), the name on record excepted (a letter is
+# addressed to the member by name).
+LETTER_STATES_NO_RECORD_FACT = True
+
+# R-D1 (UNREVIEWED, the project's): under a resolution that sends no statement now (confirm, decline, refer, ask), a
+# reason about the statement's own figures or lines (a legal check, a limit, the value, the lines a person adds) does
+# not stop the draft: the case is assessed again, with every check, before any statement goes out (the member's reply
+# is a case of its own). Under "approve" every reason must be one the table knows. False: any such reason means "a
+# person decides".
+STATEMENT_REASONS_WAIT = True
+
+# R-D2 (UNREVIEWED, the project's; extractive since the review of 2026-12-02): the answer to a member's question is
+# the plan's own text of the sections chosen (without the plan's dated editorial notes), in a fixed frame, so it cannot
+# say the opposite of the plan. The model only chooses the sections. The code allows a choice only when
+# (drafts.question_plan, answer_checks):
+#   - the question is in one topic the plan answers for the case's kind (QUESTION_TOPICS), and the chosen sections are
+#     among the topic's;
+#   - the sections apply to the member's record (SECTION_APPLIES: 6.1 with a spouse, 6.2 without);
+#   - every word of the question is a function word or is found in the sections, as written, by its first five letters
+#     for a word of six or more, or through EQUIVALENTS (uncovered: an allow-list, so what the plan does not settle
+#     goes to a person);
+#   - two draws choose the same, and the printed text passes the letter checks.
+# Whether the sections answer what this member asked is not checked beyond that: the reviewer reads them. Any doubt: a
+# person answers. False: every question goes to a person.
+MODEL_ANSWERS_QUESTIONS = True
+ANSWER_DRAWS = 2
+
+# R-D3 (UNREVIEWED, the project's, after the draft_tune run): a termination's note from the reading model (R86 stops
+# straight-through on it) is shown on the draft, never a stop for the draft: the model's notes are shown to the
+# reviewer, never used to route (docs/problem.md, item 1). True: any note means "a person decides".
+MODEL_NOTE_STOPS_DRAFT = False
+
+
 def legal_date(instant):
     """R27: the calendar date of an instant (an aware datetime, or 'YYYY-MM-DDTHH:MM:SSZ' in UTC) in Québec."""
     if isinstance(instant, str):

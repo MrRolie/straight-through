@@ -19,6 +19,15 @@ figure yet: the next scan looks again) and confirmed (unchanged, recorded only, 
 third case, "recompute-overdue:...", so the recompute keeps waiting for the figure whatever the reviewer does.
 The desk's "today" can be set for a test run (POST /clock), only when DESK_CLOCK_SETTABLE=1.
 
+The reviewer's drafts (version 2.7, drafts.py): when a case is queued for the reviewer, the desk drafts what to do with
+it: the resolution (code, from the reasons), the letter (a code template) and, for a question the plan answers, an
+answer the model drafts and the code checks. The reviewer accepts, edits or discards it; nothing is sent without the
+reviewer's act. Their states after review: letter (an accepted letter, mailed by the statement's leg: mailing, then
+waiting_member for an ask or a confirmation, closed for a decline), referred (to the employer, a specialist or the
+records, a task of its own), waiting_member (the member's reply, a case of its own, is linked back to it). A case
+leaves these only by a person's act with a note. Every draft is kept with its inputs' hash, version, model, raw answer,
+checks, the reviewer's action and the edit's diff (table `drafts`).
+
 API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /intake                      register an arrival; says whether to process it
   GET  /cases/<id>                  the case, with next_step
@@ -43,6 +52,7 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   GET  /report/cases                every case, for the measurement harness
 """
 import base64
+import difflib
 import hashlib
 import hmac
 import html
@@ -59,6 +69,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 import calc
+import drafts
 import election
 import readings
 import recompute
@@ -93,7 +104,10 @@ EXPECT = {"read": {"received"}, "member": {"read"}, "assess": {"looked_up"}, "qu
           "entered": {"assessed", "approved"}, "mailing": {"entered"}, "sent": {"mailing"}}
 ORDER = ["received", "read", "looked_up", "assessed", "in_review", "approved", "entered", "sent"]
 DONE = {"sent", "closed", "confirmed"}
-WAITING = {"in_review", "awaiting_final"}       # waiting for a person, or for the old system's final figure
+# waiting for a person, for the old system's final figure, in a referral queue, or for the member's reply to a letter
+WAITING = {"in_review", "awaiting_final", "referred", "waiting_member"}
+GATEWAY = os.environ.get("GATEWAY_URL", "http://gateway:8080").rstrip("/")
+ANSWER_TIMEOUT = int(os.environ.get("ANSWER_TIMEOUT", "40"))
 CLOCK_SETTABLE = os.environ.get("DESK_CLOCK_SETTABLE") == "1"
 
 
@@ -226,6 +240,10 @@ def init():
     CREATE TABLE IF NOT EXISTS messages (mailbox_uid INTEGER PRIMARY KEY, case_id INTEGER, message_id TEXT, ts TEXT);
     CREATE TABLE IF NOT EXISTS events (case_id INTEGER, ts TEXT, kind TEXT, detail TEXT);
     CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT);
+    CREATE TABLE IF NOT EXISTS drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, case_id INTEGER, ts TEXT,
+        inputs_hash TEXT, version TEXT, body TEXT, status TEXT, action TEXT, action_ts TEXT);
+    CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, case_id INTEGER, kind TEXT, queue TEXT,
+        state TEXT, opened TEXT, closed TEXT, note TEXT, linked_case INTEGER, detail TEXT);
     """)
     # received_at, received_from, received_note: how `received` was dated (`arrival`). A row from before they existed
     # has them null: it was dated when the desk registered it.
@@ -268,6 +286,8 @@ def get(cid):
     for k in ("form_fields", "extracted", "member", "reasons", "calc", "decision"):
         c[k] = json.loads(c[k]) if c[k] else None
     c["next_step"] = next_step(c)
+    c["draft"] = latest_draft(cid)
+    c["tasks"] = [dict(t) for t in db().execute("SELECT * FROM tasks WHERE case_id=? ORDER BY id", (cid,))]
     c["needs_model"] = bool((c["text"] or "").strip())
     c["model_text"] = ((f"Subject: {c['subject']}\n\n" if c["subject"] else "") + (c["text"] or "")).strip()
     # Which reading the gateway applies: an answer to a statement (the election form, or a message quoting a
@@ -299,6 +319,10 @@ def expected(c, step):
     `mailing`: its confirmation (no_entry) from approved, or from assessed on the untouched "confirm" route; a revised
     statement already entered and sent back to the reviewer (entered_as) from approved."""
     k = c.get("calc") or {}
+    if step == "mailing" and letter_mode(c):
+        return {"letter"}             # the reviewer's letter: nothing is entered in the old system
+    if step == "entered" and letter_mode(c):
+        return set()
     if step == "mailing" and k.get("kind") == "recompute" and k.get("no_entry"):
         return EXPECT[step] | {"approved"} | ({"assessed"} if c.get("route") == "confirm" else set())
     if step == "mailing" and k.get("entered_as"):
@@ -319,6 +343,11 @@ def shown(c):
     return dict(c, calc=recompute.recount(k, today()))
 
 
+def letter_mode(c):
+    """The case mails the reviewer's accepted letter, not a statement (an ask, a confirmation or a decline)."""
+    return bool((c.get("decision") or {}).get("letter"))
+
+
 def next_step(c):
     s = c["state"]
     if s in DONE:
@@ -327,6 +356,8 @@ def next_step(c):
         return "wait"
     if s == "mailing":
         return "hold"          # the statement may already be out: a person decides before it is sent again
+    if s == "letter":
+        return "send"          # the accepted letter goes out by the statement's leg (print, mail, sent)
     k = c.get("calc") or {}
     # a confirmation has nothing to enter in the old system; a revised statement sent back to the reviewer after its
     # entry (entered_as) is not entered twice
@@ -485,6 +516,151 @@ def history(c):
         "replace(upper(json_extract(extracted, '$.member_no')), ' ', '') = ?) ORDER BY id", (c["id"], key, key))]
 
 
+# ---------- the reviewer's drafts (version 2.7, drafts.py) ----------
+
+def latest_draft(cid):
+    """The case's latest draft, as stored (its body parsed), with its hash; None when it has none."""
+    r = db().execute("SELECT * FROM drafts WHERE case_id=? ORDER BY id DESC LIMIT 1", (cid,)).fetchone()
+    if not r:
+        return None
+    d = dict(r)
+    d["body"] = json.loads(d["body"])
+    d["action"] = json.loads(d["action"]) if d["action"] else None
+    d["hash"] = drafts.hash_of(d["body"])
+    return d
+
+
+def drafts_for(c):
+    """Only a retirement or termination request routed to the reviewer is drafted (an election and a recompute are
+    not: docs/problem.md, Reviewer drafts, item 8)."""
+    k = (c.get("calc") or {}).get("kind")
+    return c.get("route") == "review" and k not in ("election", "recompute") and \
+        (c.get("extracted") or {}).get("request_type") not in ("election", "recompute")
+
+
+def ask_gateway(c, packet):
+    """One draw of the model's answer, through the gateway and its cost ledger (the case's run). Never raises."""
+    req = urllib.request.Request(f"{GATEWAY}/extract", data=json.dumps(
+        {"run_id": c.get("run_id"), "case_id": c["id"], "text": packet, "kind": "answer"}).encode(),
+        headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=ANSWER_TIMEOUT) as r:
+            out = json.loads(r.read())
+        return {"fields": out.get("fields"), "raw": out.get("raw"), "model": out.get("model"), "usd": out.get("usd"),
+                "refusal": out.get("refusal"), "prompt_version": out.get("prompt_version")}
+    except Exception as e:                            # an outage or a refusal by the caps: a person answers
+        return {"fields": None, "error": f"{e.__class__.__name__}: {e}"}
+
+
+def make_draft(c):
+    """The draft for a case routed to the reviewer: the resolution (code), the letter (template), the answer (the
+    plan's own words of the sections the model chose, the choice checked by code). Runs outside the desk's lock: it may
+    call the model."""
+    res = drafts.resolve(c)
+    body = {"version": drafts.VERSION, "inputs_hash": drafts.hash_of(drafts.inputs_of(c)), "resolution": res}
+    answer_text, answer_secs = None, []
+    if res["kind"] != "person" and res.get("question"):
+        plan = drafts.question_plan(c)
+        ans = {"plan": plan, "draws": [], "prompt": "gateway desk_answer", "ok": False, "text": None,
+               "template": drafts.VERSION}
+        if plan["ok"]:
+            packet = drafts.answer_packet(c, plan)
+            ans["packet_hash"] = drafts.hash_of(packet)
+            for _ in range(readings.ANSWER_DRAWS):
+                d = ask_gateway(c, packet)
+                ans["draws"].append(d)
+                if not d.get("fields"):
+                    break
+            ans["model"] = next((d.get("model") for d in ans["draws"] if d.get("model")), None)
+            pv = next((d.get("prompt_version") for d in ans["draws"] if d.get("prompt_version")), None)
+            ans["prompt"] = f"gateway desk_answer {pv}" if pv else ans["prompt"]
+            ok, checks, text = drafts.answer_checks(c, plan, [d.get("fields") for d in ans["draws"]])
+            ans.update(ok=ok, checks=checks, text=text)
+            if ok:
+                answer_text = text
+                answer_secs = sorted({str(x) for x in ans["draws"][0]["fields"]["sections"]})
+        else:
+            ans["checks"] = [{"name": "the code's topic", "ok": False, "note": plan["why"]}]
+        ans["cited"] = answer_secs
+        body["answer"] = ans
+    if res.get("letter"):
+        subject, text = drafts.letter(c, res, answer=answer_text)
+        cited = [s for a in res.get("asks") or [] for s in drafts.SECTIONS_ASKED.get(a, [])] + answer_secs
+        body["letter"] = {"subject": subject, "text": text, "cited": cited, "template": drafts.VERSION,
+                          "checks": drafts.letter_checks(text, c, cited)}
+    return body
+
+
+def store_draft(con, cid, body):
+    """Keep a draft once: a draft with the same inputs is not made again (a re-driven queue step reuses it)."""
+    last = con.execute("SELECT id, inputs_hash, status FROM drafts WHERE case_id=? ORDER BY id DESC LIMIT 1",
+                       (cid,)).fetchone()
+    if last and last["inputs_hash"] == body["inputs_hash"] and last["status"] == "proposed":
+        return last["id"]
+    cur = con.execute("INSERT INTO drafts (case_id, ts, inputs_hash, version, body, status) VALUES (?,?,?,?,?,?)",
+                      (cid, now(), body["inputs_hash"], body["version"], json.dumps(body, ensure_ascii=False),
+                       "proposed"))
+    event(con, cid, "drafted", {"draft": cur.lastrowid, "resolution": body["resolution"]["kind"]})
+    return cur.lastrowid
+
+
+def act_on_draft(con, d, status, action):
+    """The reviewer's action on a draft, kept with it: accepted, edited (with the edit's diff), discarded or superseded
+    by another decision."""
+    con.execute("UPDATE drafts SET status=?, action=?, action_ts=? WHERE id=?",
+                (status, json.dumps(action, ensure_ascii=False), now(), d["id"]))
+    event(con, d["case_id"], "draft_" + status, {"draft": d["id"]})
+
+
+def edited(posted, drafted_text):
+    """The text the reviewer sent back (a browser's textarea gives CRLF line ends), else the draft's own."""
+    if posted is None:
+        return drafted_text
+    return posted.replace("\r\n", "\n").replace("\r", "\n").strip("\n")        # empty: refused by its check
+
+
+def diff(old, new):
+    if (old or "").strip() == (new or "").strip():
+        return None
+    return "\n".join(difflib.unified_diff((old or "").split("\n"), (new or "").split("\n"), "draft", "sent", lineterm=""))
+
+
+def answered(c, decision):
+    """Whether what the decision mails carries a checked answer to the member's question: the approval's answer, or a
+    letter holding the drafted answer's text as checked."""
+    if decision.get("answer"):
+        return True
+    ans = ((c.get("draft") or {}).get("body") or {}).get("answer") or {}
+    letter_text = ((decision.get("letter") or {}).get("text") or "")
+    return bool(ans.get("ok") and ans.get("text") and ans["text"] in letter_text)
+
+
+def open_task(con, cid, kind, queue, detail=None):
+    con.execute("INSERT INTO tasks (case_id, kind, queue, state, opened, detail) VALUES (?,?,?,?,?,?)",
+                (cid, kind, queue, "open", now(), json.dumps(detail, ensure_ascii=False) if detail else None))
+    event(con, cid, "task_opened", {"kind": kind, "queue": queue})
+
+
+def waiting_case_for(c):
+    """(case, other): `case`, a case waiting for this member's reply to a letter, of the SAME member: the member number
+    on the record (or as read when the record was not found) or the address on record it was mailed to; `other`, a
+    waiting case of ANOTHER member whose letter's LT- reference this message quotes (never linked: a person reads it)."""
+    no = (c.get("member") or {}).get("member_no") or (c.get("extracted") or {}).get("member_no")
+    key = "".join(str(no).split()).upper() if no else ""
+    refs = {r.upper() for r in drafts.LT_REF.findall(c.get("model_text") or "")}
+    own, other = None, None
+    for r in db().execute("SELECT id, member, ref FROM cases WHERE state='waiting_member' AND id != ? ORDER BY id",
+                          (c["id"],)):
+        m = json.loads(r["member"] or "{}")
+        same = (key and "".join(str(m.get("member_no") or "").split()).upper() == key) or \
+            (c.get("source") == "email" and c.get("sender") and c["sender"] == (m.get("email") or "").lower())
+        if same and own is None:
+            own = r["id"]
+        elif not same and drafts.letter_ref({"ref": r["ref"], "id": r["id"]}) in refs and other is None:
+            other = r["id"]
+    return own, other
+
+
 # ---------- reconciliation ----------
 
 def reconcile_mailbox():
@@ -531,8 +707,8 @@ def reconcile_stalled(minutes):
     with LOCK:
         con = db()
         rows = con.execute("SELECT id, state, lease_exec, lease_until FROM cases WHERE state NOT IN "
-                           "('sent','closed','confirmed','in_review','awaiting_final') AND failed=0 AND updated < ?",
-                           (cutoff,)).fetchall()
+                           "('sent','closed','confirmed','in_review','awaiting_final','referred','waiting_member') "
+                           "AND failed=0 AND updated < ?", (cutoff,)).fetchall()
         # A pass that holds a live lease is still working (a step can take several slow tries): not stalled.
         rows = [r for r in rows if not lease_live(dict(r))]
         for r in rows:
@@ -813,6 +989,8 @@ def drafted(c):
 
 
 def filename(c):
+    if letter_mode(c):
+        return f"letter-{c['id']}.pdf"
     k = c.get("calc") or {}
     if k.get("kind") == "election":
         return f"{'notice' if k.get('choice') == 'refund' else 'confirmation'}-{c['id']}.pdf"
@@ -822,6 +1000,8 @@ def filename(c):
 
 
 def subject(c, fr):
+    if letter_mode(c):
+        return c["decision"]["letter"]["subject"]
     k = c.get("calc") or {}
     if k.get("kind") == "recompute":
         return ((("Votre relevé de rente de retraite révisé" if fr else "Your revised retirement pension statement")
@@ -836,6 +1016,19 @@ def subject(c, fr):
 
 
 def mail_text(c, fr):
+    """The mail's text: the statement's covering note, or the reviewer's accepted letter; with the reviewer's accepted
+    answer to the member's question after a statement's note."""
+    if letter_mode(c):
+        return c["decision"]["letter"]["text"]
+    answer = (c.get("decision") or {}).get("answer")
+    text = covering_note(c, fr)
+    if answer:
+        foot = "\n\nRégime FICTIF, démonstration logicielle." if fr else "\n\nFICTIONAL plan, software demonstration."
+        text = text.replace(foot, "") + "\n\n" + ("Votre question : " if fr else "Your question: ") + answer + foot
+    return text
+
+
+def covering_note(c, fr):
     k = c.get("calc") or {}
     if k.get("kind") == "recompute":
         ys = ", ".join(map(str, k.get("years") or []))
@@ -981,7 +1174,17 @@ def gate_card(c):
     return f"<div class='card'>{who}<ul>{checks}</ul>{agree}</div>"
 
 
+def letter_page(c):
+    """The reviewer's accepted letter as mailed: its text, escaped, on the desk's page (printed to the PDF mailed)."""
+    lt = c["decision"]["letter"]
+    return page("Letter", f"<h1>{html.escape(lt['subject'])}</h1><pre style='border:0;font:inherit'>"
+                          f"{html.escape(lt['text'])}</pre><p style='font-size:12px'>{html.escape(drafts.letter_ref(c))}"
+                          f" · {'Demande' if (c.get('member') or {}).get('lang') == 'fr' else 'Request'} #{c['id']}</p>")
+
+
 def statement(c):
+    if letter_mode(c):
+        return letter_page(c)
     m, k = c["member"], c["calc"]
     if k.get("kind") == "election":
         return election.render(c, page, money, first_event(c["id"], "mailing", last=True))
@@ -999,6 +1202,121 @@ def statement(c):
             f"<p style='font-size:12px'>{t('Les numéros renvoient aux articles du texte du régime. Loi sur les régimes complémentaires de retraite (RLRQ c R-15.1), art. 71, 72, 87, 88.1, 113, 114, et son règlement (r. 6). MGA et plafond : Agence du revenu du Canada.', 'Numbers refer to sections of the plan text. Supplemental Pension Plans Act (CQLR c R-15.1), ss. 71, 72, 87, 88.1, 113, 114, and its regulation (r. 6). YMPE and limit: Canada Revenue Agency.')}</p>"
             f"<p style='font-size:12px'>ENCLUME {html.escape(c.get('legacy_no') or '-')} · {t('Demande', 'Request')} #{c['id']}</p>")
     return page("Statement", body)
+
+
+# ---------- the reviewer's draft, tasks and queues (version 2.7) ----------
+
+RESOLUTION_TITLE = {"approve": "Approve: enter and send the statement",
+                    "ask": "Ask the member, by letter", "confirm": "Ask, at the address on record, to confirm the request",
+                    "decline": "Decline, by letter", "refer": "Refer", "person": "No draft: a person decides"}
+esc = html.escape
+
+
+def checks_list(checks):
+    return "<ul>" + "".join(f"<li>{'ok' if x['ok'] else '<b class=failed>fails</b>'}: {esc(x['name'])}: {esc(str(x['note']))}"
+                            "</li>" for x in checks or []) + "</ul>"
+
+
+def draft_card(c, closed=False):
+    """The draft on the case page: the resolution and why, the letter and the answer with their checks' notes, every
+    text escaped (the model's and the member's words alike). In review, the letter and the answer are editable and the
+    draft can be accepted (with the edits) or discarded."""
+    d = c.get("draft")
+    if not d:
+        return "" if closed else "<div class='card'><b>Draft</b><p>No draft for this case.</p></div>"
+    b, live = d["body"], (not closed and d["status"] == "proposed")
+    res = b["resolution"]
+    title = RESOLUTION_TITLE.get(res["kind"], res["kind"]) + (f" to the {res['queue']}" if res.get("queue") else "")
+    out = [f"<div class='card'><b>Draft ({esc(d['status'])}): {esc(title)}</b>"]
+    if res.get("asks"):
+        out.append(f"<p>Asks: {esc(', '.join(res['asks']))}</p>")
+    note = (c.get("extracted") or {}).get("notes")
+    if note:                                   # R-D3: shown, never a stop for the draft
+        out.append(f"<p><b>The reading model notes</b> (read it before accepting): {esc(str(note))}</p>")
+    out.append("<ul>" + "".join(f"<li>{esc(f)}: {esc('; '.join(rs))}</li>" for f, rs in (res.get("faults") or {}).items())
+               + "".join(f"<li>not in the table: {esc(r)}</li>" for r in res.get("unknown") or [])
+               + "".join(f"<li>waits for the next assessment: {esc(r)}</li>" for r in res.get("waiting") or []) + "</ul>")
+    if res["kind"] == "person":
+        out.append(f"<p>{esc('; '.join(res.get('why') or []))}</p>")
+    lt = b.get("letter")
+    if lt:
+        out.append(f"<p><b>Letter</b> ({esc(lt['template'])}): {esc(lt['subject'])}</p>")
+        out.append(f"<textarea name='letter' rows='14' cols='90'>{esc(lt['text'])}</textarea>" if live else
+                   f"<pre>{esc(lt['text'])}</pre>")
+        out.append(checks_list(lt["checks"]))
+    a = b.get("answer")
+    if a:
+        out.append("<p><b>The member's question</b></p><pre>" + esc("\n".join(a["plan"].get("sentences") or [])) + "</pre>")
+        if a.get("ok"):
+            out.append(f"<p>The answer is the plan's own text of section(s) {esc(', '.join(a['cited']))}, chosen by "
+                       f"{esc(str(a.get('model')))}" + (" (in the letter above)." if lt else " (added to the statement's "
+                       "mail).") + " <b>What the code checked:</b> the sections are among those it allows for this "
+                       "topic and apply to this member's record; two draws chose the same; every word of the question is "
+                       "a function word or is found in them (as written, by its first five letters, or through a short "
+                       "list of equivalents); no amount, date or record fact. The text is the sections' own, without the "
+                       "plan's dated editorial notes. <b>Not checked:</b> whether these sections answer what this member "
+                       "asked. Read them before accepting.</p>")
+            out.append("<pre>" + esc("\n\n".join(f"{s}: {drafts.provision(s)}" for s in a["cited"])) + "</pre>")
+            if not lt:
+                out.append(f"<textarea name='answer' rows='5' cols='90'>{esc(a['text'])}</textarea>" if live else
+                           f"<pre>{esc(a['text'])}</pre>")
+        else:
+            out.append("<p><b>A person answers this question</b>: no answer passed the check. Accepting, approving "
+                       "or referring opens a question task for a person (on the referrals page); answering by hand needs "
+                       "a note, which is the answer.</p>")
+        out.append(checks_list(a.get("checks")))
+        for i, dr in enumerate(a.get("draws") or []):
+            out.append(f"<details><summary>Model draft {i + 1}</summary><pre>{esc(str(dr.get('raw') or dr.get('error')))}"
+                       "</pre></details>")
+    if d.get("action"):
+        out.append(f"<p>Reviewer: {esc(json.dumps(d['action'], ensure_ascii=False))}</p>")
+    if live and res["kind"] != "person":
+        out.append(f"<input type='hidden' name='draft_hash' value='{esc(d['hash'])}'>"
+                   "<button name='decision' value='accept'>Accept the draft</button> "
+                   "<button name='decision' value='discard'>Discard the draft</button>")
+    elif live:
+        out.append("<button name='decision' value='discard'>Mark the draft seen</button>")
+    return "".join(out) + "</div>"
+
+
+def tasks_card(c):
+    """The case's open and closed tasks (a referral, the member's reply awaited, a question for a person), with the
+    form a person closes a task by, a note required."""
+    if not c.get("tasks"):
+        return ""
+    rows = []
+    for t in c["tasks"]:
+        link = f" · reply: <a href='/queue/{t['linked_case']}'>case #{t['linked_case']}</a>" if t.get("linked_case") else ""
+        close = "" if t["state"] != "open" else (
+            f"<form method='post' action='/cases/{c['id']}/close' style='display:inline'><input type='hidden' name='csrf'"
+            f" value='{csrf(c['id'])}'><input type='hidden' name='task' value='{t['id']}'> note <input name='note' "
+            "size='30'> <button>Close</button></form>")
+        rows.append(f"<li>{esc(t['kind'])} ({esc(t['queue'])}), {esc(t['state'])} since {esc(t['opened'])}{link}"
+                    f"{' · ' + esc(t['note']) if t.get('note') else ''} {close}</li>")
+    return "<div class='card'><b>Tasks</b><ul>" + "".join(rows) + "</ul></div>"
+
+
+def referrals_page():
+    rs = db().execute("SELECT t.*, c.sender FROM tasks t JOIN cases c ON c.id=t.case_id WHERE t.state='open' AND "
+                      "t.kind IN ('refer','question') ORDER BY t.queue, t.id").fetchall()
+    body = "<h1>Referrals</h1><p><a href='/queue'>Reviewer's queue</a> · <a href='/waiting'>Waiting for the member</a></p>"
+    for q in list(readings.REFER_ORDER) + ["person"]:
+        items = [r for r in rs if r["queue"] == q]
+        body += (f"<div class='card'><b>{esc(q)}</b> ({len(items)})<ul>" + "".join(
+            f"<li><a href='/queue/{r['case_id']}'>case #{r['case_id']}</a> · {esc(r['kind'])} · {esc(r['sender'] or '')}"
+            f" · since {esc(r['opened'])}</li>" for r in items) + "</ul></div>")
+    return body
+
+
+def waiting_page():
+    rs = db().execute("SELECT t.*, c.sender FROM tasks t JOIN cases c ON c.id=t.case_id WHERE t.state='open' AND "
+                      "t.kind='await_member' ORDER BY t.id").fetchall()
+    return ("<h1>Waiting for the member</h1><p><a href='/queue'>Reviewer's queue</a> · <a href='/referrals'>Referrals"
+            "</a></p><div class='card'><ul>" + "".join(
+                f"<li><a href='/queue/{r['case_id']}'>case #{r['case_id']}</a> · {esc(r['sender'] or '')} · letter mailed"
+                f" {esc(r['opened'])}" + (f" · <b>reply arrived: <a href='/queue/{r['linked_case']}'>case "
+                                        f"#{r['linked_case']}</a></b>" if r["linked_case"] else " · no reply yet")
+                + "</li>" for r in rs) + "</ul></div>")
 
 
 # ---------- HTTP ----------
@@ -1022,7 +1340,7 @@ class H(BaseHTTPRequestHandler):
         raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         if "json" in (self.headers.get("Content-Type") or ""):
             return json.loads(raw or b"{}")
-        return {k: v[0] for k, v in parse_qs(raw.decode()).items()}
+        return {k: v[0] for k, v in parse_qs(raw.decode(), keep_blank_values=True).items()}
 
     def do_GET(self):
         p = urlparse(self.path).path.rstrip("/") or "/"
@@ -1047,9 +1365,14 @@ class H(BaseHTTPRequestHandler):
                          f"<td>{st}</td><td><span class='tag {r['route'] or ''}'>{r['route'] or ''}</span></td>"
                          f"<td>{r['legacy_no'] or ''}</td><td>{html.escape(r['run_id'] or '')}</td><td>{r['updated']}</td></tr>")
             return self.html(200, "Desk", body + "</table></div>")
+        if p == "/referrals":
+            return self.html(200, "Referrals", referrals_page())
+        if p == "/waiting":
+            return self.html(200, "Waiting for the member", waiting_page())
         if p == "/queue":
             rs = db().execute("SELECT id, sender, reasons FROM cases WHERE state='in_review' ORDER BY id").fetchall()
-            body = "<h1>Reviewer's queue</h1><p><a href='/'>All cases</a></p>" + ("".join(
+            body = ("<h1>Reviewer's queue</h1><p><a href='/'>All cases</a> · <a href='/referrals'>Referrals</a> · "
+                    "<a href='/waiting'>Waiting for the member</a></p>") + ("".join(
                 f"<div class='card'><b><a href='/queue/{r['id']}'>Case #{r['id']}</a></b> · {html.escape(r['sender'] or '')}<ul>"
                 + "".join(f"<li>{html.escape(x)}</li>" for x in json.loads(r["reasons"] or "[]")) + "</ul></div>" for r in rs)
                 or "<p>Nothing waits.</p>")
@@ -1062,12 +1385,17 @@ class H(BaseHTTPRequestHandler):
             kc = c.get("calc") or {}
             count = (f"<input type='hidden' name='count' value='{int(kc.get('payments_at_estimate') or 0)}'>"
                      if kc.get("kind") == "recompute" else "")
-            act = ("<form method='post' action='/queue/{0}/decide'><input type='hidden' name='csrf' value='{1}'>"
-                   + count + "<p>Note: <input name='note' size='50'></p>"
+            act = ("<form method='post' action='/queue/{0}/decide'><input type='hidden' name='csrf' "
+                   "value='{1}'>".format(c["id"], csrf(c["id"])) + draft_card(c) + count
+                   + "<p>Note (required to answer by hand): <input name='note' size='50'></p>"
                    + ("<button name='decision' value='approve'>Approve: enter and send</button> " if drafted(c) else
                       "<p>No statement drafted: answer by hand.</p>")
-                   + "<button name='decision' value='reject'>Reject: answer by hand</button></form>").format(c["id"], csrf(c["id"])) \
-                if c["state"] == "in_review" else f"<p>State: {c['state']}{' (failed: ' + html.escape(c['last_error'] or '') + ')' if c['failed'] else ''}</p>"
+                   + "".join(f"<button name='decision' value='refer_{q}'>Refer to the {q}</button> "
+                             for q in readings.REFER_ORDER)
+                   + "<button name='decision' value='reject'>Reject: answer by hand</button></form>") \
+                if c["state"] == "in_review" else (
+                    f"<p>State: {html.escape(c['state'])}{' (failed: ' + html.escape(c['last_error'] or '') + ')' if c['failed'] else ''}</p>"
+                    + tasks_card(c) + draft_card(c, closed=True))
             stm = f"<p><a href='/cases/{c['id']}/statement'>Statement as it would be sent</a></p>" if drafted(c) else ""
             k = c.get("calc") or {}
             stops = ""
@@ -1124,7 +1452,7 @@ class H(BaseHTTPRequestHandler):
             return self.html(200, f"Case {c['id']}", body)
         if len(parts) == 3 and parts[0] == "cases" and parts[2] == "statement":
             c = get(int(parts[1]))
-            if not c or not drafted(c) or not c["member"]:
+            if not c or not (drafted(c) or letter_mode(c)) or not c["member"]:
                 return self.html(404, "Not found", "<p>No statement.</p>")
             return self.out(200, statement(c), "text/html")
         if len(parts) == 3 and parts[0] == "cases" and parts[2] == "mail":
@@ -1183,6 +1511,8 @@ class H(BaseHTTPRequestHandler):
         if step == "redrive":
             c = get(cid)
             return self.redrive(c, force=bool(b.get("resend"))) if c else self.out(404, {"error": "no such case"})
+        if step == "close":
+            return self.close(cid, b)
         early = None
         if step == "mailing":
             # a termination whose register changed before mailing is judged again: outside the lock, as "assess"
@@ -1198,6 +1528,20 @@ class H(BaseHTTPRequestHandler):
             if pre and pre["state"] in expected(pre, step) and not pre["failed"]:
                 key = staleness(pre)
                 early = (key, assess_case(pre))
+        draft = None
+        if step == "queue":
+            # The reviewer's draft (drafts.py) may call the model: made outside the lock, kept once (store_draft).
+            pre = get(cid)
+            if pre and pre["state"] == "assessed" and not pre["failed"] and drafts_for(pre):
+                d = pre.get("draft")
+                same = d and d["status"] == "proposed" and d["inputs_hash"] == drafts.hash_of(drafts.inputs_of(pre))
+                if not same:
+                    try:
+                        draft = make_draft(pre)
+                    except Exception as ex:               # a draft that cannot be made: a person decides
+                        draft = {"version": drafts.VERSION, "inputs_hash": drafts.hash_of(drafts.inputs_of(pre)),
+                                 "resolution": {"kind": "person", "why": [f"the draft could not be made: "
+                                                                          f"{ex.__class__.__name__}: {ex}"]}}
         with LOCK:
             c = get(cid)
             if not c:
@@ -1243,13 +1587,31 @@ class H(BaseHTTPRequestHandler):
                 # a recompute may wait for its final figure, be confirmed with nothing to send (R32), or be an alert
                 # whose figure has arrived; every other route is assessed, as before
                 state = {"wait": "awaiting_final", "confirmed": "confirmed", "dropped": "closed"}.get(route, "assessed")
+                waiting, other = waiting_case_for(c) if state == "assessed" else (None, None)
+                if waiting:
+                    # the member's reply to a letter (version 2.7): a case of its own, linked back to the case that
+                    # waits for it, and read by a person with it
+                    route, reasons = "review", list(reasons) + [
+                        f"replies to the letter of case #{waiting} (waiting for the member): a person reads both"]
+                if other:
+                    route, reasons = "review", list(reasons) + [
+                        f"quotes the letter reference of case #{other}, but is not from that case's member (by number or "
+                        "address): a person reads it"]
                 con = update(cid, route=route, reasons=reasons, calc=k, state=state,
                              **({"lease_exec": None} if state != "assessed" else {}))
                 event(con, cid, "assessed", route)
+                if waiting:
+                    # the first reply keeps the slot; a later case of the member is in the events only
+                    con.execute("UPDATE tasks SET linked_case=? WHERE case_id=? AND kind='await_member' AND state='open' "
+                                "AND linked_case IS NULL", (cid, waiting))
+                    event(con, waiting, "reply_linked", {"case": cid})
+                    event(con, cid, "replies_to", {"case": waiting})
             elif step == "queue":
                 if c["route"] != "review":
                     return self.out(409, {"error": "state", "detail": "a clean case is not queued"})
                 con = update(cid, resume_url=b["resume_url"], state="in_review", last_error=None, lease_exec=None)
+                if draft and drafts_for(c) and draft["inputs_hash"] == drafts.hash_of(drafts.inputs_of(c)):
+                    store_draft(con, cid, draft)
                 event(con, cid, "queued")
             elif step == "entered":
                 if c["state"] == "assessed" and c["route"] != "clean":
@@ -1304,8 +1666,18 @@ class H(BaseHTTPRequestHandler):
                 con.commit()
                 return self.out(200, self.mail(get(cid)))
             elif step == "sent":
-                con = update(cid, state="sent", lease_exec=None)
-                event(con, cid, "sent", b)
+                if letter_mode(c):
+                    # the reviewer's letter is out: an ask or a confirmation waits for the member's reply; a decline
+                    # closes the case, the letter being its answer
+                    res = c["decision"].get("resolution")
+                    state = "closed" if res == "decline" else "waiting_member"
+                    con = update(cid, state=state, lease_exec=None)
+                    if state == "waiting_member":
+                        open_task(con, cid, "await_member", "member", {"letter": drafts.letter_ref(c)})
+                    event(con, cid, "letter_sent", dict(b, resolution=res))
+                else:
+                    con = update(cid, state="sent", lease_exec=None)
+                    event(con, cid, "sent", b)
             con.commit()
         return self.out(200, get(cid))
 
@@ -1418,7 +1790,8 @@ class H(BaseHTTPRequestHandler):
                 return self.reply(409, c, "a pass is in hand; only a failed or stalled case is re-driven")
             if c["state"] == "mailing" and not force:
                 return self.reply(409, c, "the statement may already have been sent; check the mail and re-drive with resend")
-            state = {"in_review": "assessed", "mailing": "entered"}.get(c["state"], c["state"])
+            state = {"in_review": "assessed",
+                     "mailing": "letter" if letter_mode(c) else "entered"}.get(c["state"], c["state"])
             con = update(c["id"], failed=0, last_error=None, lease_exec=None, state=state)
             event(con, c["id"], "redriven", {"from": c["state"], "resend": force})
             con.commit()
@@ -1431,15 +1804,83 @@ class H(BaseHTTPRequestHandler):
         return self.html(status, "Re-drive", f"<p>Case #{c['id']}: {html.escape(text)}. <a href='/'>All cases</a></p>")
 
     def decide(self, cid, b):
+        """The reviewer's act (version 2.7): accept the draft (its letter or answer as edited), discard it, approve,
+        refer, or answer by hand (a note required: no case closes silently). Nothing is sent before this."""
         with LOCK:                                         # one decision per case, even on a double submit
             c = get(cid)
             if not c or c["state"] != "in_review":
                 return self.html(409, "Not waiting", f"<p>Case #{cid} is not waiting for a decision.</p>")
-            decision = {"decision": b.get("decision"), "note": b.get("note", ""), "at": now()}
-            approved = decision["decision"] == "approve"
-            if approved and not drafted(c):
-                return self.html(409, "Cannot approve", "<p>The desk drafted no statement for this case; it can only be "
-                                 "answered by hand.</p>")
+            choice, note = b.get("decision"), (b.get("note") or "").strip()
+            d = c.get("draft")
+            live = bool(d) and d["status"] == "proposed"
+            if choice == "discard":
+                if not live:
+                    return self.html(409, "No draft", f"<p>Case #{cid} has no draft to discard.</p>")
+                con = db()
+                act_on_draft(con, d, "discarded", {"decision": "discard", "note": note})
+                con.commit()
+                return self.html(200, "Draft discarded", f"<p>Case #{cid}: draft discarded; the case still waits for "
+                                 f"your decision. <a href='/queue/{cid}'>Back to the case</a></p>")
+            decision = {"decision": choice, "note": note, "at": now()}
+            action, question_task = {"decision": choice, "note": note}, None
+            if choice == "accept":
+                if not live:
+                    return self.html(409, "No draft", f"<p>Case #{cid} has no draft to accept.</p>")
+                if b.get("draft_hash") != d["hash"]:
+                    return self.html(409, "Draft changed", f"<p>Case #{cid}: the draft is not the one the page showed. "
+                                     f"<a href='/queue/{cid}'>Reload it</a> and decide again.</p>")
+                res, body = d["body"]["resolution"], d["body"]
+                if res["kind"] == "person":
+                    return self.html(409, "No draft", "<p>A person decides this case: there is no draft to accept.</p>")
+                action["resolution"] = res["kind"]
+                lt, ans = body.get("letter"), body.get("answer")
+                if res.get("letter"):
+                    text = edited(b.get("letter"), lt["text"])
+                    checks = drafts.letter_checks(text, c, lt["cited"])
+                    action.update(letter_checks=checks, letter_diff=diff(lt["text"], text))
+                    if not all(x["ok"] for x in checks):
+                        return self.refused_edit(cid, d, action, checks)
+                    decision.update(decision="letter", resolution=res["kind"], letter={"subject": lt["subject"],
+                                                                                         "text": text})
+                    state = "letter"
+                elif res["kind"] == "refer":
+                    decision.update(decision="refer", queue=res["queue"])
+                    state = "referred"
+                else:                                      # approve: the drafted statement, and a checked answer
+                    if not drafted(c):
+                        return self.html(409, "Cannot approve", "<p>The desk drafted no statement for this case.</p>")
+                    if ans and ans.get("ok"):
+                        text = edited(b.get("answer"), ans["text"])
+                        checks = [x for x in drafts.letter_checks(text, c, ans["cited"], answer=True)]
+                        action.update(answer_checks=checks, answer_diff=diff(ans["text"], text))
+                        if not all(x["ok"] for x in checks):
+                            return self.refused_edit(cid, d, action, checks)
+                        decision["answer"] = text
+                    decision["decision"] = "approve"
+                    state = "approved"
+                decision.update(via="draft", draft=d["id"])
+            elif choice in tuple(f"refer_{q}" for q in readings.REFER_ORDER):
+                decision.update(decision="refer", queue=choice[len("refer_"):])
+                state = "referred"
+            elif choice == "approve":
+                if not drafted(c):
+                    return self.html(409, "Cannot approve", "<p>The desk drafted no statement for this case; it can only "
+                                     "be answered by hand.</p>")
+                state = "approved"
+            elif choice == "reject":
+                if not note:
+                    return self.html(409, "A note is needed", f"<p>Case #{cid}: say in the note how it is answered by "
+                                     f"hand; no case is closed silently. <a href='/queue/{cid}'>Back</a></p>")
+                state = "closed"
+            else:
+                return self.html(400, "Unknown decision", "<p>Unknown decision.</p>")
+            # The member's question is never dropped (an accepted letter or referral once closed it unanswered): on
+            # every decision but an answer by
+            # hand (whose required note is the answer), a question with no checked answer in what is mailed opens a
+            # task for a person, on every resolution: approve, ask, confirm, decline or refer.
+            if choice != "reject" and "question" in drafts.faults(c)[0] and not answered(c, decision):
+                question_task = drafts.question_sentences(drafts.member_text(c)) or ["(see the request)"]
+            approved = state == "approved"
             if approved and (c.get("calc") or {}).get("kind") == "recompute" and c["calc"].get("changed") \
                     and c["calc"].get("monthly_difference"):        # (a change in the annual alone adjusts nothing)
                 # R33: what is approved is what is mailed. The page showed the payments counted to the day it was
@@ -1460,33 +1901,72 @@ class H(BaseHTTPRequestHandler):
             # failed and can be re-driven from the decision (approved -> enter), never left silent. An unchanged
             # recompute approved where R32 only records it has nothing left to do: confirmed.
             k = c.get("calc") or {}
-            state = "approved" if approved else "closed"
             if approved and k.get("kind") == "recompute" and k.get("no_entry") and not readings.CONFIRM_UNCHANGED_BY_MAIL:
                 state = "confirmed"
             kw = {}
             if approved and k.get("kind") == "recompute":       # R33: the payments counted to the approval day
                 kw["calc"] = recompute.recount(k, today())
             con = update(cid, decision=decision, state=state, **kw)
+            if state == "referred":
+                open_task(con, cid, "refer", decision["queue"])
+            if question_task:
+                open_task(con, cid, "question", "person", {"sentences": question_task})
+            if live:
+                status = ("edited" if action.get("letter_diff") or action.get("answer_diff") else "accepted") \
+                    if choice == "accept" else "superseded"
+                act_on_draft(con, d, status, action)
             event(con, cid, "decided", decision)
             con.commit()
             try:
                 path = c["resume_url"].split("/", 3)[3]
                 urllib.request.urlopen(urllib.request.Request(f"{N8N}/{path}", data=json.dumps(decision).encode(),
                                                               headers={"Content-Type": "application/json"}), timeout=30).read()
-            except Exception as e:
-                con = update(cid, failed=1 if state == "approved" else 0, last_error=f"resume failed: {e}")
-                event(con, cid, "resume_failed", str(e))
+            except Exception as ex:
+                con = update(cid, failed=1 if state in ("approved", "letter") else 0, last_error=f"resume failed: {ex}")
+                event(con, cid, "resume_failed", str(ex))
                 con.commit()
                 return self.html(502, "Resume failed", f"<p>Case #{cid}: decision recorded, but n8n did not resume it "
-                                 f"({html.escape(str(e))}). It is marked failed; re-drive it from the desk.</p>")
+                                 f"({html.escape(str(ex))}). It is marked failed; re-drive it from the desk.</p>")
         return self.html(200, "Decided", f"<p>Case #{cid}: {html.escape(decision['decision'])}. <a href='/queue'>Queue</a></p>")
+
+    def refused_edit(self, cid, d, action, checks):
+        """An accepted letter or answer that fails a check is not sent: the reviewer's edit is recorded, refused."""
+        con = db()
+        event(con, cid, "edit_refused", {"draft": d["id"], "checks": checks, "action": action})
+        con.commit()
+        return self.html(409, "Refused", "<p>The text fails a check and is not sent:</p>" + checks_list(
+            [x for x in checks if not x["ok"]]) + f"<p><a href='/queue/{cid}'>Back to the case</a></p>")
+
+    def close(self, cid, b):
+        """A person closes a task (a referral done, the member's reply dealt with, a question answered), with a note.
+        A referred or waiting case whose last open task closes is closed with it."""
+        note = (b.get("note") or "").strip()
+        with LOCK:
+            c = get(cid)
+            t = next((t for t in (c or {}).get("tasks") or [] if str(t["id"]) == str(b.get("task"))), None)
+            if not c or not t or t["state"] != "open":
+                return self.html(409, "Nothing to close", f"<p>Case #{cid}: no such open task.</p>")
+            if not note:
+                return self.html(409, "A note is needed", f"<p>Case #{cid}: say in the note how it was dealt with. "
+                                 f"<a href='/queue/{cid}'>Back</a></p>")
+            con = db()
+            con.execute("UPDATE tasks SET state='closed', closed=?, note=? WHERE id=?", (now(), note, t["id"]))
+            event(con, cid, "task_closed", {"task": t["id"], "kind": t["kind"], "note": note})
+            con.commit()
+            left = [x for x in get(cid)["tasks"] if x["state"] == "open"]
+            if c["state"] in ("referred", "waiting_member") and not left:
+                con = update(cid, state="closed")
+                event(con, cid, "closed_by_person", {"note": note})
+                con.commit()
+        return self.html(200, "Closed", f"<p>Case #{cid}: task closed. <a href='/queue/{cid}'>Back to the case</a></p>")
 
 
 class UI(H):
     """The reviewer's screens, the only part of the desk published outside the internal network. Behind a
     sign-in; read-only pages, plus the two actions a reviewer takes, each with a per-case token."""
-    GETS = (re.compile(r"^/$"), re.compile(r"^/queue$"), re.compile(r"^/queue/\d+$"), re.compile(r"^/cases/\d+/statement$"))
-    POSTS = (re.compile(r"^/queue/(\d+)/decide$"), re.compile(r"^/cases/(\d+)/redrive$"))
+    GETS = (re.compile(r"^/$"), re.compile(r"^/queue$"), re.compile(r"^/queue/\d+$"), re.compile(r"^/cases/\d+/statement$"),
+            re.compile(r"^/referrals$"), re.compile(r"^/waiting$"))
+    POSTS = (re.compile(r"^/queue/(\d+)/decide$"), re.compile(r"^/cases/(\d+)/redrive$"), re.compile(r"^/cases/(\d+)/close$"))
 
     def signed_in(self):
         """HTTP Basic sign-in as the reviewer, with the local password scripts/up.sh generates. Without it the
@@ -1529,11 +2009,13 @@ class UI(H):
         if not m:
             return self.html(404, "Not found", "<p>Not found.</p>")
         raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
-        b = {k: v[0] for k, v in parse_qs(raw.decode()).items()}
+        b = {k: v[0] for k, v in parse_qs(raw.decode(), keep_blank_values=True).items()}
         if not hmac.compare_digest(b.get("csrf", ""), csrf(m.group(1))):
             return self.html(403, "Refused", "<p>This form is stale or did not come from the desk's own page.</p>")
         if p.endswith("/decide"):
             return self.decide(int(m.group(1)), b)
+        if p.endswith("/close"):
+            return self.close(int(m.group(1)), b)
         c = get(int(m.group(1)))
         return self.redrive(c, force=b.get("resend") == "1") if c else self.html(404, "Not found", "<p>No such case.</p>")
 

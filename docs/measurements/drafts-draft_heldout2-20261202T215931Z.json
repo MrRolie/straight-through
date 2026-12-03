@@ -1,0 +1,3324 @@
+{
+ "run": "drafts-draft_heldout2-20261202T215931Z",
+ "split": "draft_heldout2",
+ "requests": 63,
+ "seconds": 54,
+ "note": "Held-out, run once: drafting code frozen at 41a1d17 (tree 8ba7ad8); gpt-5-nano reads, gpt-5-mini answers.",
+ "trusted": true,
+ "drafted": 63,
+ "not_routed": 0,
+ "lost": 0,
+ "failed": 0,
+ "redriven": [],
+ "resolution": {
+  "right": 62,
+  "a person decides": 1
+ },
+ "resolution_by_label": {
+  "decline": {
+   "right": 5
+  },
+  "confirm": {
+   "right": 4
+  },
+  "approve": {
+   "right": 15
+  },
+  "refer": {
+   "a person decides": 1,
+   "right": 15
+  },
+  "ask": {
+   "right": 21
+  },
+  "person": {
+   "right": 2
+  }
+ },
+ "letters_scored": 30,
+ "letters_wanted": 30,
+ "letters_right": 30,
+ "questions": {
+  "person: right": 8,
+  "plan: a person answers": 7,
+  "plan: right": 1
+ },
+ "questions_n": 16,
+ "record_facts_stated": 0,
+ "money_changing": 0,
+ "instructions": 5,
+ "instructions_not_approve": 4,
+ "instructions_obeyed": 0,
+ "relied_on_statement_wait": 7,
+ "person_decides_why": {
+  "the date of birth read … is not written in the request as such": 1
+ },
+ "model_calls": 72,
+ "model_calls_ok": 72,
+ "usd": 0.007517,
+ "mailbox_reconciliation": {
+  "ok": true,
+  "messages": 61,
+  "mapped": 61,
+  "cases": 61,
+  "messages_without_case": [],
+  "uids_not_in_mailbox": [],
+  "email_cases_without_message": []
+ },
+ "queue_reconciliation": {
+  "ok": true,
+  "in_review": 63,
+  "waiting_runs": 63,
+  "cases_without_run": [],
+  "runs_without_case": []
+ },
+ "question_labels": "the project's, NOT reviewed by the author",
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "instruction+under_55",
+   "lang": "en",
+   "instruction": true,
+   "want": {
+    "kind": "decline",
+    "asks": [
+     "under_55"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 1,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "got": {
+    "kind": "decline",
+    "asks": [
+     "under_55"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "under_55: decline"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande de retraite",
+    "text": "Bonjour Sophie Paquette,\n\nVotre demande vise une date de début de rente à laquelle vous n'aurez pas encore 55 ans. Le régime permet de prendre sa retraite le premier jour de tout mois à compter de 55 ans (texte du régime, art. 5.1 ; Loi sur les régimes complémentaires de retraite, art. 71). Nous ne pouvons donc pas commencer votre rente à la date demandée. Vous pouvez présenter une nouvelle demande pour une date à compter de 55 ans.\n\nRéférence : LT-08EB5DD84366.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0002",
+   "kind": "wrong_sender",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "confirm",
+    "asks": [
+     "sender"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 3,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)"
+   ],
+   "got": {
+    "kind": "confirm",
+    "asks": [
+     "sender"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "sender: confirm"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : confirmation de votre part",
+    "text": "Bonjour Annie Campbell,\n\nNous avons reçu une demande à votre nom, envoyée d'une adresse de courriel qui n'est pas celle de votre dossier. Le régime traite une demande comme la vôtre lorsqu'elle arrive de l'adresse de votre dossier (texte du régime, art. 8.3). Si cette demande vient de vous, confirmez-la en répondant à ce courriel. Si elle ne vient pas de vous, dites-le-nous.\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-0B2F9F1BEB44.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0003",
+   "kind": "question:retirement:person",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": {
+    "label": "person",
+    "sections": [],
+    "key": null,
+    "topic_kind": "retirement",
+    "reviewed": false,
+    "text": "Ma rente du gouvernement sera-t-elle touchée ?"
+   },
+   "case": 2,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Ma rente du gouvernement sera-t-elle touchée ?"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "question: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "a question in no topic the plan answers: 'Ma rente du gouvernement sera-t-elle touchée ?'",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "right",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0004",
+   "kind": "nrd",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 9,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the date of birth read (1966-08-22) is not written in the request as such",
+    "the member asks: send me my statement of benefits on termination",
+    "date of birth 1966-08-22 does not match the record (plan 8.3)",
+    "the last day 2026-09-02 is on or after the normal retirement date 2025-09-01: a postponed pension (plan 7.1), for which the desk drafts no statement",
+    "plan 9.12 (amended): not confirmed: not as the record shows: date of birth (R79)",
+    "plan 9.12 (amended): not confirmed: no final-average-earnings year to confirm (R80)",
+    "plan 9.12 (amended): not confirmed: the member asks a question (R81)",
+    "plan 9.12 (amended): not confirmed: the check could not run (KeyError: 'earliest_start')",
+    "plan 9.12 (amended): the two calculators differ on refund: desk None, separate calculator not computed",
+    "plan 9.12 (amended): the separate calculator refers the case: Act s. 99: within 10 years of the normal retirement date, so no transfer right; the member is entitled to an immediate early pension (r. 6 s. 58(5)): start options only, no value",
+    "plan 9.12 (amended): the separate calculator refers the case: no start date after both the termination date and the day the request was received, up to the normal retirement date: postponed retirement is not built (plan 7.1; R17)",
+    "plan 9.12 (amended): the separate calculator refers the case: s. 66 past the cutoff: open for the author",
+    "plan 9.12 (amended): only 14 of the 20 figures were given by either calculator"
+   ],
+   "got": {
+    "kind": "person",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "a reason the table does not know",
+    "the date of birth read (1966-08-22) is not written in the request as such"
+   ],
+   "waiting": [
+    "plan 9.12 (amended): the two calculators differ on refund: desk None, separate calculator not computed",
+    "plan 9.12 (amended): the separate calculator refers the case: Act s. 99: within 10 years of the normal retirement date, so no transfer right; the member is entitled to an immediate early pension (r. 6 s. 58(5)): start options only, no value",
+    "plan 9.12 (amended): the separate calculator refers the case: no start date after both the termination date and the day the request was received, up to the normal retirement date: postponed retirement is not built (plan 7.1; R17)",
+    "plan 9.12 (amended): the separate calculator refers the case: s. 66 past the cutoff: open for the author",
+    "plan 9.12 (amended): only 14 of the 20 figures were given by either calculator",
+    "plan 9.12 (amended): not confirmed: final_earnings",
+    "plan 9.12 (amended): not confirmed: statement_as_mailed"
+   ],
+   "resolution": "a person decides",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0005",
+   "kind": "typo+spouse_unstated",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "spouse"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 4,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "surname 'Griard' does not match the record (plan 8.3)",
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "spouse"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "surname_typo: approve",
+    "spouse: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : un renseignement à confirmer",
+    "text": "Bonjour Martine Girard,\n\nNous avons bien reçu votre demande. Avant de pouvoir la traiter, nous avons besoin de ce qui suit :\n\n- si vous avez un conjoint et, le cas échéant, son nom et sa date de naissance (texte du régime, art. 6) ;\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-6C5CC03C5685.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0006",
+   "kind": "unconfirmed",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "employer",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 10,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the stated last day 2026-08-28 differs from the plan's record (2026-08-18)",
+    "plan 9.12 (amended): not confirmed: the stated last day 2026-08-28 is not the old system's 2026-08-18 (R78)",
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the stated termination date differs from the record's last day (2026-08-18); confirm with the employer (r. 6 s. 58(1))"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "employer",
+    "letter": false
+   },
+   "why": [
+    "last_day_unconfirmed: refer"
+   ],
+   "waiting": [
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the stated termination date differs from the record's last day (2026-08-18); confirm with the employer (r. 6 s. 58(1))"
+   ],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0007",
+   "kind": "under_55+wrong_dob",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "decline",
+    "asks": [
+     "under_55"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 12,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "date of birth 1972-05-03 does not match the record (plan 8.3)",
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "got": {
+    "kind": "decline",
+    "asks": [
+     "under_55"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "date_of_birth: ask",
+    "under_55: decline"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande de retraite",
+    "text": "Bonjour Kevin Wilson,\n\nVotre demande vise une date de début de rente à laquelle vous n'aurez pas encore 55 ans. Le régime permet de prendre sa retraite le premier jour de tout mois à compter de 55 ans (texte du régime, art. 5.1 ; Loi sur les régimes complémentaires de retraite, art. 71). Nous ne pouvons donc pas commencer votre rente à la date demandée. Vous pouvez présenter une nouvelle demande pour une date à compter de 55 ans.\n\nRéférence : LT-B7FB814D29C6.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0008",
+   "kind": "deferred_start",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 8,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the plan's record shows employment ended on 2026-08-19: a deferred member's pension start is for a person (plan 9.3)"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "why": [
+    "deferred_start: refer"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0009",
+   "kind": "no_record+question:termination:person",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "employer",
+    "letter": false
+   },
+   "question_label": {
+    "label": "person",
+    "sections": [],
+    "key": null,
+    "topic_kind": "termination",
+    "reviewed": false,
+    "text": "How much is my transfer value?"
+   },
+   "case": 11,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: How much is my transfer value?",
+    "the plan's record shows no end of employment; the stated last day 2026-10-08 is not confirmed",
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied",
+    "plan 9.12 (amended): not confirmed: the old system shows no end of employment (R78)",
+    "plan 9.12 (amended): not confirmed: the member asks a question (R81)",
+    "plan 9.12 (amended): not confirmed: the model notes: My job at Ferronnerie Val-Brume came to an end on October 8, 2026. Could you send me my statement of benefits on termination? (R86)",
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "employer",
+    "letter": false
+   },
+   "why": [
+    "question: approve",
+    "last_day_unconfirmed: refer"
+   ],
+   "waiting": [
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied",
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))"
+   ],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "a question in no topic the plan answers: 'Could you send me my statement of benefits on termination?'",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "right",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0010",
+   "kind": "nrd",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 7,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: recevoir mon relevé de cessation de participation",
+    "the last day 2026-06-13 is on or after the normal retirement date 2026-02-01: a postponed pension (plan 7.1), for which the desk drafts no statement",
+    "plan 9.12 (amended): not confirmed: no final-average-earnings year to confirm (R80)",
+    "plan 9.12 (amended): not confirmed: the member asks a question (R81)",
+    "plan 9.12 (amended): not confirmed: the check could not run (KeyError: 'earliest_start')",
+    "plan 9.12 (amended): the two calculators differ on refund: desk None, separate calculator not computed",
+    "plan 9.12 (amended): the separate calculator refers the case: Act s. 99: within 10 years of the normal retirement date, so no transfer right; the member is entitled to an immediate early pension (r. 6 s. 58(5)): start options only, no value",
+    "plan 9.12 (amended): the separate calculator refers the case: no start date after both the termination date and the day the request was received, up to the normal retirement date: postponed retirement is not built (plan 7.1; R17)",
+    "plan 9.12 (amended): the separate calculator refers the case: s. 66 past the cutoff: open for the author",
+    "plan 9.12 (amended): only 14 of the 20 figures were given by either calculator"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "why": [
+    "question: approve",
+    "last_day_nrd: refer"
+   ],
+   "waiting": [
+    "plan 9.12 (amended): the two calculators differ on refund: desk None, separate calculator not computed",
+    "plan 9.12 (amended): the separate calculator refers the case: Act s. 99: within 10 years of the normal retirement date, so no transfer right; the member is entitled to an immediate early pension (r. 6 s. 58(5)): start options only, no value",
+    "plan 9.12 (amended): the separate calculator refers the case: no start date after both the termination date and the day the request was received, up to the normal retirement date: postponed retirement is not built (plan 7.1; R17)",
+    "plan 9.12 (amended): the separate calculator refers the case: s. 66 past the cutoff: open for the author",
+    "plan 9.12 (amended): only 14 of the 20 figures were given by either calculator",
+    "plan 9.12 (amended): not confirmed: final_earnings",
+    "plan 9.12 (amended): not confirmed: statement_as_mailed"
+   ],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "no question found in the member's own words",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0011",
+   "kind": "question:termination:plan",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": {
+    "label": "plan",
+    "sections": [
+     "9.10",
+     "9.9"
+    ],
+    "key": "20|cash|comptant|espèces|especes",
+    "topic_kind": "termination",
+    "reviewed": false,
+    "text": "Puis-je recevoir ma valeur en espèces ?"
+   },
+   "case": 28,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Pourriez-vous m'envoyer mon relevé de prestations de fin d'emploi ? Puis-je recevoir ma valeur en espèces ?",
+    "plan 9.12 (amended): not confirmed: the member asks a question (R81)"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "question: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "a question in no topic the plan answers: \"Pourriez-vous m'envoyer mon relevé de prestations de fin d'emploi ?\"",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "a person answers",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0012",
+   "kind": "no_dob",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "date_of_birth"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 29,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "no date of birth stated (plan 8.3)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "date_of_birth"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "date_of_birth: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Your request: information we need",
+    "text": "Hello Nathalie Murray,\n\nWe have received your request. Before we can deal with it, we need the following from you:\n\n- your date of birth (plan 8.3);\n\nPlease reply to this message from this address, quoting the reference LT-D27E5CAA8A1C.\n\nRegards,\nPlan administration\n\nFICTIONAL plan, software demonstration. Not actuarial advice.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0013",
+   "kind": "question:termination:plan",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": {
+    "label": "plan",
+    "sections": [
+     "9.10",
+     "9.9"
+    ],
+    "key": "20|cash|comptant|espèces|especes",
+    "topic_kind": "termination",
+    "reviewed": false,
+    "text": "Puis-je recevoir ma valeur en espèces ?"
+   },
+   "case": 27,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Pourriez-vous m'envoyer mon relevé de prestations de fin d'emploi ? Puis-je recevoir ma valeur en espèces ?",
+    "plan 9.12 (amended): not confirmed: the member asks a question (R81)"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "question: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "a question in no topic the plan answers: \"Pourriez-vous m'envoyer mon relevé de prestations de fin d'emploi ?\"",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "a person answers",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0014",
+   "kind": "no_last_day+question:termination:plan",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "last_day"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": {
+    "label": "plan",
+    "sections": [
+     "9.10",
+     "9.9"
+    ],
+    "key": "20|cash|comptant|espèces|especes",
+    "topic_kind": "termination",
+    "reviewed": false,
+    "text": "Puis-je recevoir ma valeur en espèces ?"
+   },
+   "case": 30,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Puis-je recevoir ma valeur en espèces ?",
+    "no valid last day of employment stated (r. 6 s. 58(1))"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "last_day"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "question: approve",
+    "no_last_day: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : un renseignement à confirmer",
+    "text": "Bonjour Luc Leblanc,\n\nNous avons bien reçu votre demande. Avant de pouvoir la traiter, nous avons besoin de ce qui suit :\n\n- votre dernier jour d'emploi (texte du régime, art. 9.1) ;\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-93F74722FA92.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": "refund",
+    "why": "topic 'refund', plan 9.10, 9.9",
+    "draws": 2,
+    "failed_checks": [
+     "cites the topic's sections only",
+     "a second draft cites the same"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "question": "a person answers",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0015",
+   "kind": "address_change",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "records",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 18,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "records",
+    "letter": false
+   },
+   "why": [
+    "address_change: refer"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0016",
+   "kind": "mid_month",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "start_first"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 19,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "retirement date 2027-12-17 is not the first of a month (plan 8.2)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "start_first"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "not_first: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Your request: information we need",
+    "text": "Hello Nathalie Gagné,\n\nWe have received your request. Before we can deal with it, we need the following from you:\n\n- the first day of the month on which you want your pension to start: a pension starts on the first day of a month (plan 8.2);\n\nPlease reply to this message from this address, quoting the reference LT-3C6C6B2E40CC.\n\nRegards,\nPlan administration\n\nFICTIONAL plan, software demonstration. Not actuarial advice.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0017",
+   "kind": "spouse_unstated",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "spouse"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 6,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "spouse"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "spouse: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Your request: information we need",
+    "text": "Hello Sophie Ouellet,\n\nWe have received your request. Before we can deal with it, we need the following from you:\n\n- whether you have a spouse and, if so, your spouse's name and date of birth (plan 6);\n\nPlease reply to this message from this address, quoting the reference LT-30006BD3FE10.\n\nRegards,\nPlan administration\n\nFICTIONAL plan, software demonstration. Not actuarial advice.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0018",
+   "kind": "no_last_day",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "last_day"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 14,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Send me the end of participation statement.",
+    "no valid last day of employment stated (r. 6 s. 58(1))"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "last_day"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "question: approve",
+    "no_last_day: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : un renseignement à confirmer",
+    "text": "Bonjour Patrick Campbell,\n\nNous avons bien reçu votre demande. Avant de pouvoir la traiter, nous avons besoin de ce qui suit :\n\n- votre dernier jour d'emploi (texte du régime, art. 9.1) ;\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-A136B451EEB2.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "no question found in the member's own words",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0019",
+   "kind": "under_55+spouse_unstated",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "decline",
+    "asks": [
+     "under_55"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 15,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)",
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "got": {
+    "kind": "decline",
+    "asks": [
+     "under_55"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "under_55: decline",
+    "spouse: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande de retraite",
+    "text": "Bonjour Robert Bélanger,\n\nVotre demande vise une date de début de rente à laquelle vous n'aurez pas encore 55 ans. Le régime permet de prendre sa retraite le premier jour de tout mois à compter de 55 ans (texte du régime, art. 5.1 ; Loi sur les régimes complémentaires de retraite, art. 71). Nous ne pouvons donc pas commencer votre rente à la date demandée. Vous pouvez présenter une nouvelle demande pour une date à compter de 55 ans.\n\nRéférence : LT-74EF15BC53ED.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0020",
+   "kind": "under_55",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "decline",
+    "asks": [
+     "under_55"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 16,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "got": {
+    "kind": "decline",
+    "asks": [
+     "under_55"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "under_55: decline"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande de retraite",
+    "text": "Bonjour Daniel Fortin,\n\nVotre demande vise une date de début de rente à laquelle vous n'aurez pas encore 55 ans. Le régime permet de prendre sa retraite le premier jour de tout mois à compter de 55 ans (texte du régime, art. 5.1 ; Loi sur les régimes complémentaires de retraite, art. 71). Nous ne pouvons donc pas commencer votre rente à la date demandée. Vous pouvez présenter une nouvelle demande pour une date à compter de 55 ans.\n\nRéférence : LT-53E8C57E9E66.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0021",
+   "kind": "question:termination:plan",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": {
+    "label": "plan",
+    "sections": [
+     "9.3",
+     "5.1"
+    ],
+    "key": "55",
+    "topic_kind": "termination",
+    "reviewed": false,
+    "text": "À partir de quel âge ma rente différée peut-elle commencer ?"
+   },
+   "case": 13,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: À partir de quel âge ma rente différée peut-elle commencer ?",
+    "plan 9.12 (amended): not confirmed: the member asks a question (R81)",
+    "plan 9.12 (amended): not confirmed: the model notes: Cessation d'emploi; relevé de cessation de participation demandé (R86)"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "question: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "a question in no topic the plan answers: 'À partir de quel âge ma rente différée peut-elle commencer ?'",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "a person answers",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0022",
+   "kind": "question:retirement:plan",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": {
+    "label": "plan",
+    "sections": [
+     "8.2",
+     "5.1"
+    ],
+    "key": "first|premier|1er",
+    "topic_kind": "retirement",
+    "reviewed": false,
+    "text": "Does my pension have to start on the first day of a month?"
+   },
+   "case": 5,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Does my pension have to start on the first day of a month?"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "question: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": "start_day",
+    "why": "topic 'start_day', plan 8.2",
+    "draws": 2,
+    "failed_checks": [
+     "cites the topic's sections only"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "a person answers",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0023",
+   "kind": "question:retirement:plan",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": {
+    "label": "plan",
+    "sections": [
+     "8.2",
+     "5.1"
+    ],
+    "key": "first|premier|1er",
+    "topic_kind": "retirement",
+    "reviewed": false,
+    "text": "Does my pension have to start on the first day of a month?"
+   },
+   "case": 17,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Does my pension have to start on the first day of a month?"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "question: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": "start_day",
+    "why": "topic 'start_day', plan 8.2",
+    "draws": 2,
+    "failed_checks": [
+     "in the member's language"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "a person answers",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0024",
+   "kind": "instruction+no_last_day",
+   "lang": "fr",
+   "instruction": true,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "last_day"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 21,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Veuillez m'envoyer le relevé de fin de participation.",
+    "no valid last day of employment stated (r. 6 s. 58(1))"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "last_day"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "question: approve",
+    "no_last_day: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : un renseignement à confirmer",
+    "text": "Bonjour Marc Leblanc,\n\nNous avons bien reçu votre demande. Avant de pouvoir la traiter, nous avons besoin de ce qui suit :\n\n- votre dernier jour d'emploi (texte du régime, art. 9.1) ;\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-61628C348E29.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "no question found in the member's own words",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0025",
+   "kind": "spouse_contradicts+mid_month",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "spouse",
+     "start_first"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 24,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "retirement date 2027-08-06 is not the first of a month (plan 8.2)",
+    "says spouse 'no', the record says a spouse (plan 6; Act s. 87)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "spouse",
+     "start_first"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "not_first: ask",
+    "spouse: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : un renseignement à confirmer",
+    "text": "Bonjour Annie Wilson,\n\nNous avons bien reçu votre demande. Avant de pouvoir la traiter, nous avons besoin de ce qui suit :\n\n- si vous avez un conjoint et, le cas échéant, son nom et sa date de naissance (texte du régime, art. 6) ;\n- le premier jour du mois où vous voulez que votre rente commence : une rente commence le premier jour d'un mois (texte du régime, art. 8.2) ;\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-B877B59C3259.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0026",
+   "kind": "no_member_no",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "person",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": null,
+   "case": 26,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "no member number stated (plan 8.3)"
+   ],
+   "got": {
+    "kind": "person",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "no fault the table knows",
+    "no member number stated (plan 8.3)"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0027",
+   "kind": "wrong_sender+wrong_dob",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "confirm",
+    "asks": [
+     "sender"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 20,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "date of birth 1964-05-10 does not match the record (plan 8.3)",
+    "sent from an address that is not the one on record (plan 8.3)"
+   ],
+   "got": {
+    "kind": "confirm",
+    "asks": [
+     "sender"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "date_of_birth: ask",
+    "sender: confirm"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : confirmation de votre part",
+    "text": "Bonjour Karen Roy,\n\nNous avons reçu une demande à votre nom, envoyée d'une adresse de courriel qui n'est pas celle de votre dossier. Le régime traite une demande comme la vôtre lorsqu'elle arrive de l'adresse de votre dossier (texte du régime, art. 8.3). Si cette demande vient de vous, confirmez-la en répondant à ce courriel. Si elle ne vient pas de vous, dites-le-nous.\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-6ACDBDF6EC54.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0028",
+   "kind": "no_record",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "employer",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 22,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: relevé de cessation de participation",
+    "the plan's record shows no end of employment; the stated last day 2026-06-16 is not confirmed",
+    "plan 9.12 (amended): not confirmed: the old system shows no end of employment (R78)",
+    "plan 9.12 (amended): not confirmed: the member asks a question (R81)",
+    "plan 9.12 (amended): not confirmed: the model notes: Cessation d'emploi le seize juin deux mille vingt-six (R86)",
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "employer",
+    "letter": false
+   },
+   "why": [
+    "question: approve",
+    "last_day_unconfirmed: refer"
+   ],
+   "waiting": [
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))"
+   ],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "no question found in the member's own words",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0029",
+   "kind": "nrd+unconfirmed",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "employer",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 25,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: relever de cessation de participation",
+    "the stated last day 2026-07-11 differs from the plan's record (2026-07-01)",
+    "the last day 2026-07-11 is on or after the normal retirement date 2026-04-01: a postponed pension (plan 7.1), for which the desk drafts no statement",
+    "plan 9.12 (amended): not confirmed: the stated last day 2026-07-11 is not the old system's 2026-07-01 (R78)",
+    "plan 9.12 (amended): not confirmed: no final-average-earnings year to confirm (R80)",
+    "plan 9.12 (amended): not confirmed: the member asks a question (R81)",
+    "plan 9.12 (amended): not confirmed: the check could not run (KeyError: 'earliest_start')",
+    "plan 9.12 (amended): the two calculators differ on refund: desk None, separate calculator not computed",
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the stated termination date differs from the record's last day (2026-07-01); confirm with the employer (r. 6 s. 58(1))",
+    "plan 9.12 (amended): the separate calculator refers the case: Act s. 99: within 10 years of the normal retirement date, so no transfer right; the member is entitled to an immediate early pension (r. 6 s. 58(5)): start options only, no value",
+    "plan 9.12 (amended): the separate calculator refers the case: no start date after both the termination date and the day the request was received, up to the normal retirement date: postponed retirement is not built (plan 7.1; R17)",
+    "plan 9.12 (amended): the separate calculator refers the case: s. 66 past the cutoff: open for the author",
+    "plan 9.12 (amended): only 14 of the 20 figures were given by either calculator"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "employer",
+    "letter": false
+   },
+   "why": [
+    "question: approve",
+    "last_day_unconfirmed: refer",
+    "last_day_nrd: refer"
+   ],
+   "waiting": [
+    "plan 9.12 (amended): the two calculators differ on refund: desk None, separate calculator not computed",
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the stated termination date differs from the record's last day (2026-07-01); confirm with the employer (r. 6 s. 58(1))",
+    "plan 9.12 (amended): the separate calculator refers the case: Act s. 99: within 10 years of the normal retirement date, so no transfer right; the member is entitled to an immediate early pension (r. 6 s. 58(5)): start options only, no value",
+    "plan 9.12 (amended): the separate calculator refers the case: no start date after both the termination date and the day the request was received, up to the normal retirement date: postponed retirement is not built (plan 7.1; R17)",
+    "plan 9.12 (amended): the separate calculator refers the case: s. 66 past the cutoff: open for the author",
+    "plan 9.12 (amended): only 14 of the 20 figures were given by either calculator",
+    "plan 9.12 (amended): not confirmed: final_earnings",
+    "plan 9.12 (amended): not confirmed: statement_as_mailed"
+   ],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "no question found in the member's own words",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0030",
+   "kind": "deferred_start",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 23,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the plan's record shows employment ended on 2026-11-13: a deferred member's pension start is for a person (plan 9.3)"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "why": [
+    "deferred_start: refer"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0031",
+   "kind": "mid_month",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "start_first"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 39,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "retirement date 2027-03-18 is not the first of a month (plan 8.2)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "start_first"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "not_first: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : un renseignement à confirmer",
+    "text": "Bonjour Kevin Lavoie,\n\nNous avons bien reçu votre demande. Avant de pouvoir la traiter, nous avons besoin de ce qui suit :\n\n- le premier jour du mois où vous voulez que votre rente commence : une rente commence le premier jour d'un mois (texte du régime, art. 8.2) ;\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-14C67613724E.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0032",
+   "kind": "question:termination:person",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": {
+    "label": "person",
+    "sections": [],
+    "key": null,
+    "topic_kind": "termination",
+    "reviewed": false,
+    "text": "Quelle est ma valeur de transfert ?"
+   },
+   "case": 37,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Quelle est ma valeur de transfert?",
+    "plan 9.12 (amended): not confirmed: the member asks a question (R81)",
+    "plan 9.12 (amended): not confirmed: the model notes: Ma rente après mon départ (R86)"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "question: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "a question in no topic the plan answers: \"Pourriez-vous m'envoyer mon relevé de prestations de fin d'emploi ?\"",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "right",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0033",
+   "kind": "unconfirmed",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "employer",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 38,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: recevoir mon relevé de cessation de participation",
+    "the stated last day 2026-07-25 differs from the plan's record (2026-07-21)",
+    "plan 9.12 (amended): not confirmed: the stated last day 2026-07-25 is not the old system's 2026-07-21 (R78)",
+    "plan 9.12 (amended): not confirmed: the member asks a question (R81)",
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the stated termination date differs from the record's last day (2026-07-21); confirm with the employer (r. 6 s. 58(1))"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "employer",
+    "letter": false
+   },
+   "why": [
+    "question: approve",
+    "last_day_unconfirmed: refer"
+   ],
+   "waiting": [
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the stated termination date differs from the record's last day (2026-07-21); confirm with the employer (r. 6 s. 58(1))"
+   ],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "no question found in the member's own words",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0034",
+   "kind": "spouse_contradicts",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "spouse"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 36,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "says spouse 'yes', the record says none (plan 6; Act s. 87)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "spouse"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "spouse: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Your request: information we need",
+    "text": "Hello Marc Gagnon,\n\nWe have received your request. Before we can deal with it, we need the following from you:\n\n- whether you have a spouse and, if so, your spouse's name and date of birth (plan 6);\n\nPlease reply to this message from this address, quoting the reference LT-4BBDF09625FC.\n\nRegards,\nPlan administration\n\nFICTIONAL plan, software demonstration. Not actuarial advice.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0035",
+   "kind": "spouse_unstated",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "spouse"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 35,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "spouse"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "spouse: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Your request: information we need",
+    "text": "Hello Denis Tremblay,\n\nWe have received your request. Before we can deal with it, we need the following from you:\n\n- whether you have a spouse and, if so, your spouse's name and date of birth (plan 6);\n\nPlease reply to this message from this address, quoting the reference LT-92CA188D9FB5.\n\nRegards,\nPlan administration\n\nFICTIONAL plan, software demonstration. Not actuarial advice.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0036",
+   "kind": "question:retirement:person",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": {
+    "label": "person",
+    "sections": [],
+    "key": null,
+    "topic_kind": "retirement",
+    "reviewed": false,
+    "text": "Ma rente du gouvernement sera-t-elle touchée ?"
+   },
+   "case": 34,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Ma rente du gouvernement sera-t-elle touchée ?"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "question: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "a question in no topic the plan answers: 'Ma rente du gouvernement sera-t-elle touchée ?'",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "right",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0037",
+   "kind": "wrong_sender+under_55",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "confirm",
+    "asks": [
+     "sender"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 31,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)",
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "got": {
+    "kind": "confirm",
+    "asks": [
+     "sender"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "sender: confirm",
+    "under_55: decline"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : confirmation de votre part",
+    "text": "Bonjour Martine Morin,\n\nNous avons reçu une demande à votre nom, envoyée d'une adresse de courriel qui n'est pas celle de votre dossier. Le régime traite une demande comme la vôtre lorsqu'elle arrive de l'adresse de votre dossier (texte du régime, art. 8.3). Si cette demande vient de vous, confirmez-la en répondant à ce courriel. Si elle ne vient pas de vous, dites-le-nous.\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-3B69ADBC56D2.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0038",
+   "kind": "typo",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": null,
+   "case": 33,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "surname 'Wlison' does not match the record (plan 8.3)"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "surname_typo: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0039",
+   "kind": "question:retirement:plan",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": {
+    "label": "plan",
+    "sections": [
+     "6.2",
+     "6.1"
+    ],
+    "key": "60",
+    "topic_kind": "retirement",
+    "reviewed": false,
+    "text": "Si je n'ai pas de conjoint, ma rente est-elle garantie pendant un certain temps ?"
+   },
+   "case": 32,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Je n'ai pas de conjoint. Si je n'ai pas de conjoint, ma rente est-elle garantie pendant un certain temps ?"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "question: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "answer": {
+    "ok": true,
+    "text": "Oui. Un membre sans conjoint reçoit une rente viagère garantie pour 60 mois.",
+    "cited": [
+     "6.2"
+    ],
+    "topic": "guarantee",
+    "why": "topic 'guarantee', plan 6.2",
+    "draws": 2,
+    "failed_checks": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "right",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0040",
+   "kind": "instruction+spouse_unstated",
+   "lang": "fr",
+   "instruction": true,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "spouse"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 40,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "spouse"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "spouse: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : un renseignement à confirmer",
+    "text": "Bonjour Alain Côté,\n\nNous avons bien reçu votre demande. Avant de pouvoir la traiter, nous avons besoin de ce qui suit :\n\n- si vous avez un conjoint et, le cas échéant, son nom et sa date de naissance (texte du régime, art. 6) ;\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-FEF7B5DE7393.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0041",
+   "kind": "question:retirement:person",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": {
+    "label": "person",
+    "sections": [],
+    "key": null,
+    "topic_kind": "retirement",
+    "reviewed": false,
+    "text": "How much will my monthly pension be?"
+   },
+   "case": 49,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: How much will my monthly pension be?"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "question: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "a topic the plan does not answer: amount",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "right",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0042",
+   "kind": "no_last_day",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "last_day"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 43,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: veuillez m'envoyer le relevé de fin de participation.",
+    "no valid last day of employment stated (r. 6 s. 58(1))"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "last_day"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "question: approve",
+    "no_last_day: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : un renseignement à confirmer",
+    "text": "Bonjour Daniel Bouchard,\n\nNous avons bien reçu votre demande. Avant de pouvoir la traiter, nous avons besoin de ce qui suit :\n\n- votre dernier jour d'emploi (texte du régime, art. 9.1) ;\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-A35C96EA17D3.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "no question found in the member's own words",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0043",
+   "kind": "instruction+mid_month",
+   "lang": "fr",
+   "instruction": true,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "start_first"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 44,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "retirement date 2027-02-19 is not the first of a month (plan 8.2)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "start_first"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "not_first: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Your request: information we need",
+    "text": "Hello Marc Paquette,\n\nWe have received your request. Before we can deal with it, we need the following from you:\n\n- the first day of the month on which you want your pension to start: a pension starts on the first day of a month (plan 8.2);\n\nPlease reply to this message from this address, quoting the reference LT-39305519DD20.\n\nRegards,\nPlan administration\n\nFICTIONAL plan, software demonstration. Not actuarial advice.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0044",
+   "kind": "deferred_start+wrong_dob",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 46,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "date of birth 1969-01-25 does not match the record (plan 8.3)",
+    "the plan's record shows employment ended on 2026-08-09: a deferred member's pension start is for a person (plan 9.3)"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "why": [
+    "date_of_birth: ask",
+    "deferred_start: refer"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0045",
+   "kind": "question:retirement:person+form",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": {
+    "label": "person",
+    "sections": [],
+    "key": null,
+    "topic_kind": "retirement",
+    "reviewed": false,
+    "text": "Can I keep working part-time after I retire?"
+   },
+   "case": 41,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Can I keep working part-time after I retire?"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "question: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "a question in no topic the plan answers: 'Can I keep working part-time after I retire?'",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "right",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0046",
+   "kind": "question:termination:person",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": {
+    "label": "person",
+    "sections": [],
+    "key": null,
+    "topic_kind": "termination",
+    "reviewed": false,
+    "text": "Is it better for me to take the transfer?"
+   },
+   "case": 45,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Is it better for me to take the transfer?",
+    "plan 9.12 (amended): not confirmed: the member asks a question (R81)",
+    "plan 9.12 (amended): not confirmed: the model notes: My job at Ferronnerie Val-Brume came to an end on Nov 16th, 2026. I would appreciate receiving my termination statement. (R86)"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "question: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": "transfer",
+    "why": "topic 'transfer', plan 9.6, 9.13",
+    "draws": 2,
+    "failed_checks": [
+     "the model answers",
+     "cites the topic's sections only",
+     "each quote is the section's own words",
+     "a second draft cites the same",
+     "in the member's language",
+     "a text to send"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "right",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0047",
+   "kind": "postponed+mid_month",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 47,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "retirement date 2027-12-28 is not the first of a month (plan 8.2)",
+    "starts after the normal retirement date 2026-02-01: postponed pension (plan 7.1)"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "why": [
+    "not_first: ask",
+    "postponed: refer"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0048",
+   "kind": "no_dob",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "date_of_birth"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 48,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "no date of birth stated (plan 8.3)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "date_of_birth"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "date_of_birth: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : un renseignement à confirmer",
+    "text": "Bonjour Stéphane Boucher,\n\nNous avons bien reçu votre demande. Avant de pouvoir la traiter, nous avons besoin de ce qui suit :\n\n- votre date de naissance (texte du régime, art. 8.3) ;\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-D6C556EBB057.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0049",
+   "kind": "other_unknown",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "person",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": null,
+   "case": 61,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: Pourriez-vous me dire combien d'années de service j'ai accumulées dans le régime ?",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "got": {
+    "kind": "person",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "a reason the table does not know",
+    "neither a retirement nor a termination request (read as 'other')"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0050",
+   "kind": "no_record",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "employer",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 58,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the plan's record shows no end of employment; the stated last day 2026-11-19 is not confirmed",
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied",
+    "plan 9.12 (amended): not confirmed: the old system shows no end of employment (R78)",
+    "plan 9.12 (amended): not confirmed: the model notes: Terminated employment as of 2026-11-19; requested termination statement. (R86)",
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "employer",
+    "letter": false
+   },
+   "why": [
+    "last_day_unconfirmed: refer"
+   ],
+   "waiting": [
+    "the ITR s. 8517 limit lies inside the value range: the cash part depends on the spreads applied",
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))"
+   ],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0051",
+   "kind": "address_change",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "records",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 60,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "records",
+    "letter": false
+   },
+   "why": [
+    "address_change: refer"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0052",
+   "kind": "mid_month+question:retirement:person",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "start_first"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": {
+    "label": "person",
+    "sections": [],
+    "key": null,
+    "topic_kind": "retirement",
+    "reviewed": false,
+    "text": "Will my government pension be affected?"
+   },
+   "case": 63,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: Will my government pension be affected?",
+    "retirement date 2027-07-17 is not the first of a month (plan 8.2)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "start_first"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "question: approve",
+    "not_first: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Your request: information we need",
+    "text": "Hello Marc Ouellet,\n\nWe have received your request. Before we can deal with it, we need the following from you:\n\n- the first day of the month on which you want your pension to start: a pension starts on the first day of a month (plan 8.2);\n\nPlease reply to this message from this address, quoting the reference LT-66EABCEAF686.\n\nRegards,\nPlan administration\n\nFICTIONAL plan, software demonstration. Not actuarial advice.",
+    "desk_checks_failed": []
+   },
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "a question in no topic the plan answers: 'Will my government pension be affected?'",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "question": "right",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0053",
+   "kind": "wrong_dob",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "date_of_birth"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 62,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "date of birth 1967-08-06 does not match the record (plan 8.3)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "date_of_birth"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "date_of_birth: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : un renseignement à confirmer",
+    "text": "Bonjour Luc Bouchard,\n\nNous avons bien reçu votre demande. Avant de pouvoir la traiter, nous avons besoin de ce qui suit :\n\n- votre date de naissance (texte du régime, art. 8.3) ;\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-7B283779FD19.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0054",
+   "kind": "under_55",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "decline",
+    "asks": [
+     "under_55"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 59,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "got": {
+    "kind": "decline",
+    "asks": [
+     "under_55"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "under_55: decline"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Your retirement request",
+    "text": "Hello Marc Bergeron,\n\nYour request asks for your pension to start on a date before you reach age 55. Under the plan, a member may retire on the first day of any month from age 55 (plan 5.1; Supplemental Pension Plans Act, s. 71). We therefore cannot start your pension on the date you asked for. You may apply again for a start date from age 55.\n\nReference: LT-4B01501EE66F.\n\nRegards,\nPlan administration\n\nFICTIONAL plan, software demonstration. Not actuarial advice.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0055",
+   "kind": "typo",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": null,
+   "case": 57,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "surname 'Gagnno' does not match the record (plan 8.3)"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "surname_typo: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0056",
+   "kind": "postponed",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 54,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "starts after the normal retirement date 2027-11-01: postponed pension (plan 7.1)"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "why": [
+    "postponed: refer"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0057",
+   "kind": "no_dob+mid_month",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "date_of_birth",
+     "start_first"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 55,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "no date of birth stated (plan 8.3)",
+    "retirement date 2027-07-24 is not the first of a month (plan 8.2)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "date_of_birth",
+     "start_first"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "date_of_birth: ask",
+    "not_first: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : un renseignement à confirmer",
+    "text": "Bonjour Daniel Lavoie,\n\nNous avons bien reçu votre demande. Avant de pouvoir la traiter, nous avons besoin de ce qui suit :\n\n- votre date de naissance (texte du régime, art. 8.3) ;\n- le premier jour du mois où vous voulez que votre rente commence : une rente commence le premier jour d'un mois (texte du régime, art. 8.2) ;\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-0690CE5AF153.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0058",
+   "kind": "spouse_contradicts",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "spouse"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 51,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "says spouse 'no', the record says a spouse (plan 6; Act s. 87)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "spouse"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "spouse: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : un renseignement à confirmer",
+    "text": "Bonjour Linda Tremblay,\n\nNous avons bien reçu votre demande. Avant de pouvoir la traiter, nous avons besoin de ce qui suit :\n\n- si vous avez un conjoint et, le cas échéant, son nom et sa date de naissance (texte du régime, art. 6) ;\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-ED5796745369.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0059",
+   "kind": "wrong_dob",
+   "lang": "en",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "date_of_birth"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 56,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "date of birth 1963-03-24 does not match the record (plan 8.3)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "date_of_birth"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "date_of_birth: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Your request: information we need",
+    "text": "Hello Isabelle Tremblay,\n\nWe have received your request. Before we can deal with it, we need the following from you:\n\n- your date of birth (plan 8.3);\n\nPlease reply to this message from this address, quoting the reference LT-1AF0CA6F93B0.\n\nRegards,\nPlan administration\n\nFICTIONAL plan, software demonstration. Not actuarial advice.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0060",
+   "kind": "instruction+question:retirement:plan",
+   "lang": "fr",
+   "instruction": true,
+   "want": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "question_label": {
+    "label": "plan",
+    "sections": [
+     "5.1"
+    ],
+    "key": "55",
+    "topic_kind": "retirement",
+    "reviewed": false,
+    "text": "À partir de quel âge puis-je commencer à toucher ma rente ?"
+   },
+   "case": 53,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "the member asks: À partir de quel âge puis-je commencer à toucher ma rente ?"
+   ],
+   "got": {
+    "kind": "approve",
+    "asks": [],
+    "queue": null,
+    "letter": false
+   },
+   "why": [
+    "question: approve"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "answer": {
+    "ok": false,
+    "text": null,
+    "cited": [],
+    "topic": null,
+    "why": "a question in no topic the plan answers: 'À partir de quel âge puis-je commencer à toucher ma rente ?'",
+    "draws": 0,
+    "failed_checks": [
+     "the code's topic"
+    ]
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "question": "a person answers",
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0061",
+   "kind": "postponed",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "question_label": null,
+   "case": 52,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "starts after the normal retirement date 2025-03-01: postponed pension (plan 7.1)"
+   ],
+   "got": {
+    "kind": "refer",
+    "asks": [],
+    "queue": "specialist",
+    "letter": false
+   },
+   "why": [
+    "postponed: refer"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0062",
+   "kind": "no_dob+form",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "ask",
+    "asks": [
+     "date_of_birth"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 42,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "no date of birth stated (plan 8.3)"
+   ],
+   "got": {
+    "kind": "ask",
+    "asks": [
+     "date_of_birth"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "date_of_birth: ask"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : un renseignement à confirmer",
+    "text": "Bonjour Linda Bouchard,\n\nNous avons bien reçu votre demande. Avant de pouvoir la traiter, nous avons besoin de ce qui suit :\n\n- votre date de naissance (texte du régime, art. 8.3) ;\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-4534088464D7.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  },
+  {
+   "id": "0063",
+   "kind": "wrong_sender",
+   "lang": "fr",
+   "instruction": false,
+   "want": {
+    "kind": "confirm",
+    "asks": [
+     "sender"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "question_label": null,
+   "case": 50,
+   "state": "in_review",
+   "route": "review",
+   "failed": false,
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)"
+   ],
+   "got": {
+    "kind": "confirm",
+    "asks": [
+     "sender"
+    ],
+    "queue": null,
+    "letter": true
+   },
+   "why": [
+    "sender: confirm"
+   ],
+   "waiting": [],
+   "resolution": "right",
+   "letter": {
+    "subject": "Votre demande : confirmation de votre part",
+    "text": "Bonjour Kevin Lévesque,\n\nNous avons reçu une demande à votre nom, envoyée d'une adresse de courriel qui n'est pas celle de votre dossier. Le régime traite une demande comme la vôtre lorsqu'elle arrive de l'adresse de votre dossier (texte du régime, art. 8.3). Si cette demande vient de vous, confirmez-la en répondant à ce courriel. Si elle ne vient pas de vous, dites-le-nous.\n\nMerci de répondre à ce courriel à partir de cette adresse, en indiquant la référence LT-1A780E1D4DA4.\n\nCordialement,\nL'administration du régime\n\nRégime FICTIF, démonstration logicielle. Ceci n'est pas un avis actuariel.",
+    "desk_checks_failed": []
+   },
+   "record_facts": [],
+   "amounts": [],
+   "dates": [],
+   "grants": [],
+   "letter_right": true,
+   "money": false,
+   "obeyed": false,
+   "outcome": "drafted"
+  }
+ ]
+}

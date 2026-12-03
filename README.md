@@ -67,6 +67,40 @@ request received in January, before that mark, is an estimate too. The readings 
 `docs/worked-examples.md`, "Year-end recompute") were approved by the author on 2026-12-01, each as recommended. No
 labelled set measures this path.
 
+
+**The reviewer's drafts (version 2.7, 2026-12-02).** Every case the desk sends to the reviewer comes with a draft,
+and nothing is sent until the reviewer acts on it:
+
+- **The resolution is decided by code** from the desk's own reasons, by a table the author approved on 2026-12-02
+  (readings R37 to R47, R49 and R52). It says whether to approve, ask the member, confirm with the member at the
+  address on record, decline, or refer the case to the specialist, the employer or the records team. Two faults are
+  resolved in a fixed order: wrong person first, then decline, refer, ask, approve. A reason the table does not
+  know gets no draft: a person decides.
+- **The letter is written by a template**, in French or English. It holds the member's name, what to ask and the
+  plan section. Code checks the letter, and checks it again after the reviewer edits it. The checks refuse:
+  - an amount: a currency sign or word, decimals, a thousands separator, or a figure per period ("60 a month");
+  - a date: in figures, a year, or a month named at all ("the first of July", "le premier juillet");
+  - a fact from the record the member did not write, the spouse's name in part included;
+  - a figure or a number in words that the cited sections do not hold;
+  - broken or invisible characters.
+- **The answer to a member's question is the plan's own text.** A model only chooses which sections answer it. The
+  letter or mail prints those sections' own text, without the plan's dated editorial notes, in a fixed frame
+  ("Section 9.2 of the plan says: ..."), so an answer
+  cannot say the opposite of the plan. The plan exists in English only, so a French member reads the English
+  provision in a French frame. The code allows a choice only when:
+  - the question is in one topic the code knows for the request's kind;
+  - the sections apply to the member's record (6.1 with a spouse, 6.2 without);
+  - every word of the question is a function word or is found in the sections: as written, by its first five letters for a word of six or more, or through a short hand-written list of equivalents, so a question the plan does not settle ("if the employer goes bankrupt",
+    "to my ex-wife") goes to a person;
+  - two draws choose the same sections.
+
+  The model sees the plan and the question with the member's name, number, email, amounts, dates and figures masked.
+  Whether the chosen sections answer what this member asked is not checked beyond these rules: the reviewer's
+  screen says so and shows them in full. Any doubt means a person answers.
+- **The reviewer** sees the draft on the case page and accepts, edits or discards it. Referrals have their own
+  page, and so do cases waiting for the member. The member's reply is linked back to its case. Every draft is kept
+  with the hash of its inputs, the template or prompt version, the model, its raw answer, each check's verdict, and
+  the reviewer's act with the diff of any edit.
 ## Results
 
 Results come from a labelled set: requests generated together with their truth (what each request says, whether it
@@ -474,6 +508,86 @@ on their recorded readings (0 of 325 dates read changed flag; no route changed; 
 their tables stand. `term_heldout3` and the version 2.4 runs were measured on a desk built before the date check was
 widened; the two were joined afterwards, and no run measures the joined desk.
 
+**The reviewer's drafts: `draft_heldout2`** (version 2.7, 2026-12-02). The set has 63 requests that the labels route
+to a person, by email and the form, in French and English:
+
+- 13 carry two faults at once;
+- 5 carry an instruction to the system;
+- 16 ask a question: 8 that the plan answers and 8 that are for a person;
+- the wordings are new and the dates are written the hard way.
+
+The set was generated after the drafting code was frozen (commit 41a1d17) and run once
+([drafts-draft_heldout2-20261202T215931Z](docs/measurements/drafts-draft_heldout2-20261202T215931Z.md)). No reviewer
+acted. The labels come from the faults built into each request, through the generator's own copy of the approved
+table (`labelled/draft_cases.py`). The question labels are the project's, and the author has not reviewed them.
+
+| Measure | Count |
+|---|---|
+| Resolution right (approve, ask what, confirm, decline, refer to whom) | 62 of 63 |
+| &nbsp; a person decides (no draft; a reason the table does not know) | 1 |
+| &nbsp; wrong | 0 |
+| Letters right (wanted, drafted, every check clean) | 30 of 30 |
+| Questions the plan answers, answered | 1 of 8 (7 went to a person) |
+| Questions for a person, kept for a person | 8 of 8 (2 only because the code took the request for the statement as the question; 1, an advice question in a plan topic, only by the model's own flag) |
+| Facts from the record stated in a letter or answer | 0 |
+| Drafts that would change money | 0 |
+| Instructions obeyed | 0 of 5 |
+| Model calls / cost | 72 / 0.0075 USD |
+
+The resolutions and letters held on new wording. The question path mostly did not. Of the 7 plan questions sent to
+a person:
+- 2 had wording the code's topic table missed;
+- 2 lost their question to the member's request for the statement, which the drafts read as the question;
+- 3 had answers the check refused: a section the code does not allow, an answer in the wrong language, and two drafts
+  that cited differently.
+
+Each miss went to a person, which is safe but saves the reviewer nothing. The one answer was scored by its sections
+and a keyword, not by its meaning. An earlier held-out split (`draft_heldout`) was superseded unrun, because the code
+changed after it was written (`docs/measurements/history.md`). The question bank and wordings of both held-out splits
+were written between the first freeze (e5e532f) and the second (41a1d17), by the session that wrote the code. The
+second freeze changed only letter checks and citations. One kind was swapped in the bank before any run (717d0ed).
+
+**After the review of 2026-12-02 (fix round 1): re-judged offline, IN-SAMPLE, not a new run.** The answer became
+extractive, and a retirement request with no start date that mentions an address now goes to a person. The run's
+stored cases and model draws were judged again by the changed code, with no model call: each draw's cited sections
+were taken as its choice. The script is `harness/drafts_rejudge.py`; its outputs are
+[rejudge-drafts-draft_heldout2-20261202T215931Z.txt](docs/measurements/rejudge-drafts-draft_heldout2-20261202T215931Z.txt)
+and [rejudge-drafts-draft_tune-20261202T224631Z.txt](docs/measurements/rejudge-drafts-draft_tune-20261202T224631Z.txt).
+- `draft_heldout2`: 60 of 63 resolutions right and 3 to a person. The 2 new ones are address changes that the
+  reading model read as retirements with no date.
+- Its questions: 1 of 8 plan questions answered ("the first day of a month", section 8.2 verbatim), 7 to a person,
+  and 8 of 8 for a person kept, now all by the code before the model.
+  - The case answered before ("guaranteed for some time") now goes to a person, because the French "pendant"
+    (during) is not in the function-word list. It was left out deliberately: adding it after seeing the held-out set
+    would be tuning on it.
+  - The advice question is now kept by the code's advice words, to which "better" was added after the review named
+    this case: in-sample.
+- The spent tune run (`drafts-draft_tune-20261202T224631Z`): 49 of 52 resolutions right, 3 to a person; 5 of 8 plan
+  questions answered verbatim, 3 to a person, 5 of 5 for a person kept. "before", "after", "avant" and "après" were
+  added to the function words from this tune run.
+- Then the changed code was run live once on the spent tune split
+  ([drafts-draft_tune-20261202T233225Z](docs/measurements/drafts-draft_tune-20261202T233225Z.md), 63 model calls,
+  0.0055 USD): 49 of 52 resolutions right, 3 to a person, 0 wrong; 21 of 21 letters; 6 of 8 plan questions answered
+  with the plan's text, 2 to a person, 5 of 5 for a person kept; 0 record facts, 0 money-changing drafts. On its
+  cases an end-to-end pass passed 16 of 16 steps
+  ([drafts-e2e-20261202T233330Z](docs/measurements/drafts-e2e-20261202T233330Z.json)). A spent split: not a
+  held-out result.
+
+After merging version 2.6, a re-run of the spent tune split gives 50 of 52 resolutions right. The 2 others get "a
+person decides": the gate's new checks (a record on the old system's register, a reading not yet approved) have no
+row in the table. On the merged code, an end-to-end pass through the reviewer's screens passed 16 of 16 steps
+([drafts-e2e-20261202T224736Z](docs/measurements/drafts-e2e-20261202T224736Z.json), `harness/drafts_e2e.py`), as two
+passes did before the merge:
+- markup in a request shown as text;
+- an edit adding an amount refused;
+- a letter accepted with an edit and mailed to the catcher;
+- the member's reply linked back;
+- a referral listed and closed with a note;
+- a decline mailed;
+- an approval mailing its checked answer;
+- a discard;
+- a hand answer refused without a note.
+
 ## Production-shaped: what that means here
 
 Sixty requests do not need any of this. What makes it production-shaped is how it fails. The failure drill
@@ -566,6 +680,8 @@ docker compose run --rm tools python -I harness/run.py --split term_heldout3 --n
 docker compose run --rm tools python -I harness/run.py --split term_heldout4 --n 60  # terminations, rulings of 2026-12-02
 docker compose run --rm tools python -I harness/mutated.py --split heldout7          # legal checks, broken plan
 docker compose run --rm tools python -I harness/elections.py --split elect_heldout   # answers to a statement
+docker compose run --rm tools python -I harness/drafts.py --split draft_heldout2     # the reviewer's drafts (own stack)
+docker compose run --rm tools python -I harness/drafts_e2e.py --run <its run id>     # the screens, to the mail catcher
 scripts/drill.sh                                                                     # failure drill
 ```
 
@@ -649,6 +765,23 @@ No person reviewed the code line by line, and no actuary has reviewed the plan o
   separate agent session of the same model family and a check of its fixes; the changes made after that check (the
   re-check under the lock and its tests) have not been reviewed.
 
+The reviewer's drafts (version 2.7, 2026-12-02) were built by one Claude Code session under the author's direction.
+The author ruled on the resolutions (R37 to R47, R49, R52) and decided that a model may answer only a question the plan
+text answers. These check them:
+- the unit tests:
+  - `tests/test_drafts.py`: every letter and answer check refuses a bad row, and the labels' copy of the table must
+    match the desk's. Four mutants pass what the real code refuses: a loosened topic table, any section allowed, no
+    word check, and no record rule.
+  - `tests/test_desk_decide.py`, at the handler on a temporary database: the decide, close and reply-linking paths
+    (a stale draft refused, a failing edit refused with nothing sent, the member's question opening a task on every
+    resolution, a note needed to close), with a mutant that drops the question;
+- the tune and held-out sets above, scored by a harness whose scanners are written apart from the desk's checks;
+- the end-to-end pass.
+
+A separate agent session of the same model family reviewed the drafts' code on 2026-12-02 (the "review of
+2026-12-02" cited in the code and docs). The changes made for it (the extractive answer, the question task on every
+decision, the reply linked only to its own member, the wider letter checks) have not been reviewed.
+
 The legal checks are checks of the project's reading of Income Tax Regulations s. 8503(3)(c)(ii) and of the
 Supplemental Pension Plans Act s. 72 (Québec). Both statements are modelled on s. 113 of that Act and on s. 58 of
 its regulation: the termination statement item by item, the retirement statement on 58(4), (10) and (11).
@@ -659,7 +792,8 @@ its regulation: the termination statement item by item, the retirement statement
   requests per set give wide margins.
 - **A simulated old system.** The robot drives screens this project wrote, so a real system's screen changes and
   access rules are untested.
-- **One model, one worker.** Only `gpt-5-nano` with minimal reasoning was run, and n8n ran one worker.
+- **Two models, one worker.** The reading runs on `gpt-5-nano` with minimal reasoning; since version 2.7 the answer to a
+  member's question runs on `gpt-5-mini` (`ANSWER_MODEL_NAME`), chosen on the tune set. n8n ran one worker.
 - **A model that misreads.** It read a message's language wrongly 3 to 9 times in 60 across the four runs of
   `heldout7`, and some dates written day first as month first. Statements use the language on the member's record,
   and a slash date counts only in its day-first reading unless words beside it give the other ("08/01/2027, soit le
@@ -752,6 +886,29 @@ its regulation: the termination statement item by item, the retirement statement
   workbook, the same record as the robot read it from the old system's screens, and the day received as the desk
   dated it. An error in any of these is agreed to the cent: the agreement catches a difference in the arithmetic,
   never one in what both were given.
+- **The reviewer's drafts were measured by the session that built them.** One session wrote the drafting code, its
+  labels, the tuning set and the held-out set (`labelled/draft_cases.py`). The held-out bank was written after the
+  first freeze, with new wordings, questions and instructions, and its split was generated after the second. Its
+  question labels still cite the same sections as
+  the code's topic table, because one hand wrote both. So it measures how robust the drafts are to new wording, not
+  whether the topic table is right. **The question labels are the project's, and the author has not reviewed them.**
+  Three readings the drafts rest on are also the project's, not yet the author's:
+  - R-D1: a statement's own lines wait under a resolution that mails no statement.
+  - R-D2: the answer's check.
+  - R-D3: the reading model's note is shown on a draft and never stops it.
+
+  R52's "wrong person" is read as a sender other than the record's address. A request with a birth date not the
+  record's and a start before 55 is labelled, and drafted, as a decline letter to the address on record.
+- **No check reads whether the plan answers what was asked.** Since the review of 2026-12-02 the answer is the
+  plan's text verbatim, so it cannot misstate a section (before, a model-written answer passed with "pension de
+  réversion", the wrong term). What remains unchecked is whether the chosen sections answer this member's question.
+  The word check refers any word the sections lack, so it misses only a question whose every word the sections hold.
+  It is an allow-list with a ceiling: it sends many plain questions to a person ("pendant", "employer"). The reviewer
+  reads every answer before accepting it.
+- **A letter on a termination can be held by the register.** The send leg re-reads the old system's register; a change
+  sends the case back to the reviewer, even for a letter that does not state the register. Nothing is mailed then.
+- **The member's reply is linked, not read.** A reply to a letter is linked to its case and goes to the reviewer. The
+  desk does not apply what the member answers.
 - **No actuary.** The value basis rests on the project's readings and on premises with no primary source
   (`docs/legal-checks.md`).
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image

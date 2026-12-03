@@ -166,6 +166,8 @@ services:
       MODEL_KEY_FILE: /run/secrets/model_key
       MODEL_BASE_URL: ${MODEL_BASE_URL:-https://api.openai.com/v1}
       MODEL_NAME: ${MODEL_NAME:-gpt-5-nano}
+      # the reviewer's drafts' answer to a member's question (version 2.7): the cheapest model that passed its tune set
+      ANSWER_MODEL_NAME: ${ANSWER_MODEL_NAME:-gpt-5-mini}
       MODEL_REASONING_EFFORT: ${MODEL_REASONING_EFFORT:-minimal}
       COST_LEDGER: /ledger/ledger.jsonl
     volumes:

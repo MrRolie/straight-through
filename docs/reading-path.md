@@ -336,3 +336,86 @@ short videos, six stills and the two statements as mailed.
       fixed date; each case is counted again 1 to 75 days later. Every branch of the s. 163.1 limit occurs; seven
       mutants fail it; the hand-worked example R and three s. 163.1 figures worked by hand are checked against both. Agreement cannot catch an error both copies share, and the same
       session wrote both: the hand-worked figures are the check on the page.
+16. **The reviewer's drafts (version 2.7).** Read the section "Reviewer drafts: what the spikes taught" in
+    `docs/problem.md` first: items 1 to 8 are the requirements, and its outcome gives the counts. Every case the desk
+    routes to the reviewer gets a draft. Code decides the resolution, a template writes the letter, and a model only
+    chooses which plan sections answer a member's question; the letter prints their text. Nothing is sent without the
+    reviewer's act.
+    - **`services/desk/readings.py`**, "The reviewer's drafts": the table (`FAULT_RESOLUTIONS`), one named setting per
+      fault. It holds the resolution, what the letter asks and whether a letter is mailed, from the author's readings R37
+      to R47 approved on 2026-12-02. `RESOLUTION_ORDER` is R52 (two faults: wrong person first, then decline, refer, ask,
+      approve) and `REFER_ORDER` is R49 (an unconfirmed last day goes to the employer before the specialist). Three
+      settings are the project's own and the author has not reviewed them:
+      - `STATEMENT_REASONS_WAIT` (R-D1): a statement's own lines wait under a resolution that mails no statement.
+      - `MODEL_NOTE_STOPS_DRAFT` (R-D3): the reading model's note is shown on the draft, never a stop for it.
+      - `MODEL_ANSWERS_QUESTIONS` and `ANSWER_DRAWS` (R-D2): the answer's check, below.
+    - **`services/desk/drafts.py`**: pure functions, no I/O but the plan's text.
+      - `faults` sorts the desk's reasons (`calc.assess`'s free-text lines) into the table's faults by anchored
+        patterns, plus a termination gate's unconfirmed checks. It does this from the desk's own reasons, never from a
+        model's reading. A reason no pattern knows is `unknown`, and an unknown reason gives no draft: "a person
+        decides".
+      - `resolve` applies R52 and R49. An approval needs a drafted statement and nothing waiting.
+      - `letter` fills the template in the record's language. It holds the member's name, what to ask and the plan
+        section, never an amount, a date or a fact from the record the member did not write (the author's ruling).
+        `letter_checks` refuses each of these, and the desk runs it again on the reviewer's edit. The checks were
+        rebuilt from `docs/problem.md` items 3 and 4, because main had none: an amount; a date in figures, a year, or
+        a month named at all; a figure per period ("60 a month"); a fact from the record the member did not write
+        (the spouse's name in part included); a figure the cited sections do not
+        hold; a number written in words that the cited sections do not write themselves; and broken text (mojibake, a
+        replacement character, a control or invisible character, accents not composed). An answer must also grant
+        nothing.
+      - A reason outside the table (a surname more than two letters from the record's, a member number whose record
+        names someone else, a member number not found) is "a person decides". This is the project's fail-safe and
+        the author has not reviewed it. R41's "wrong person", first under R52, is the sender only.
+      - The letter's reference is `LT-`, never `ST-`, because a message quoting an `ST-` reference is read as an
+        answer to a termination statement.
+      - `question_plan` and `answer_checks` are the question's path. The code decides the topic of the member's own
+        question sentence and the sections that answer it, per request kind. A topic the plan is silent on (tax,
+        an amount, advice, separation, working after the start, the government's pensions) goes to a person, and so do
+        two topics or none. The model is not called for these.
+      - Before the model: `SECTION_APPLIES` drops a section that does not apply to the record (6.1 needs a spouse,
+        6.2 none), and `uncovered` refers a question with a word that is neither a function word (`FRAME_WORDS`) nor
+        found in the sections (by stem or `EQUIVALENTS`). This is an allow-list: a question about something the plan
+        does not settle (bankruptcy, a former spouse, creditors) goes to a person, and so do many plain ones.
+      - The model gets the plan's numbered sections and the question, masked by `mask` (name, member number, email,
+        amounts, dates, figures). It returns only `{answerable, sections}`. The code passes the choice only when every
+        section is allowed, the model says the plan answers it, two draws choose the same, and the printed text
+        (`answer_text`: each section's own words from `provision`, in a fixed frame) passes the letter checks. It
+        cannot say the opposite of the plan; whether it answers what was asked is the reviewer's to read.
+
+        Any doubt means "a person answers".
+    - **`services/gateway/gateway.py`**: the answer's prompt (`ANSWER_SYSTEM`) and strict schema, with their hash
+      (`ANSWER_PROMPT_VERSION`) kept on every draft. `ANSWER_MODEL_NAME`
+      picks the answer's model (gpt-5-mini), apart from the reading's (gpt-5-nano). Every call goes through the same
+      cost counter and ledger.
+    - **`services/desk/desk.py`**:
+      - `make_draft` builds the draft outside the lock when a case is queued, and `store_draft` keeps it with its
+        inputs' hash, the template or prompt version, the model, each draw's raw answer and each check's verdict.
+      - `draft_card` shows the draft on the case page, every text escaped, with accept, edit and discard.
+      - `decide` accepts the draft only for the hash the page showed, and checks an edited letter or answer again.
+        On every decision but a discard (whose note is the hand answer), a question with no checked answer in what is
+        mailed opens a question task for a person (`answered`).
+      - `waiting_case_for` links a reply only to a waiting case of the same member; a reply quoting another member's
+        letter reference goes to a person with that reason.
+      - `tests/test_desk_decide.py` drives `decide`, `close` and the reply link at the handler on a temporary
+        database.
+        Approving by hand never drops a question: it opens a task for a person. Answering by hand needs a note.
+      - `act_on_draft` records the reviewer's act and the edit's diff.
+      - The new states:
+        - `letter`: mailed on the existing send leg.
+        - `waiting_member`: after an ask or confirm letter. A reply on the same member number, the record's email or
+          the `LT-` reference is linked back and routed to the reviewer (`waiting_case_for`).
+        - `referred`: a task on the specialist, employer or records queue.
+      - Pages `/referrals` and `/waiting`. `close` closes a task with a note, and the last task closes a referred or
+        waiting case. No case closes silently.
+    - **`labelled/draft_cases.py`**: the labels. Each request carries the faults built into it, and the expected
+      draft follows from them through this file's own copy of the table (`tests/test_drafts.py` fails if the copy and
+      the desk's differ). The question labels are the project's and the author has not reviewed them; each row says
+      so. `draft_tune` (seed 1919) tuned the drafts. `draft_heldout2` (seed 2222, members 2001 to 2400) was generated
+      after the last freeze (41a1d17) and run once. `draft_heldout` (seed 2020) came after the first freeze; the code
+      changed after it, so it was superseded and never run.
+    - **`harness/drafts.py`**: sends a split, waits, and scores each stored draft against its label. It has its own
+      scanners for record facts, amounts, dates and granting words, written apart from the desk's checks.
+      **`harness/drafts_e2e.py`**: one pass through the signed-in screens to the mail catcher.
+      **`tests/test_drafts.py`**: the table from the desk's real reasons, R52 and R49, each letter check refusing its
+      fault, and each answer check failing on its mutant.

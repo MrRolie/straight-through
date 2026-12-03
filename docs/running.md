@@ -8,7 +8,8 @@ The README has the steps. This page is the reference behind them.
 - Docker with Compose, Python 3 and `curl`.
 - A file holding an OpenAI API key on one line, with access to `gpt-5-nano`. That is the only model that was run.
   `MODEL_BASE_URL` and `MODEL_NAME` name another endpoint or model, and the gateway refuses a model it has no price
-  for (`services/gateway/prices.json`).
+  for (`services/gateway/prices.json`). Since version 2.7, `ANSWER_MODEL_NAME` names the model that drafts an answer
+  to a member's question for the reviewer: empty means `gpt-5-mini`, so the key also needs access to it.
 - About 5 GB of disk for the images. Their sizes as stored on the machine the project was built on:
 
   | Image | Size |

@@ -236,6 +236,38 @@ form probes (run ids `probe-formdate-20261201T220703Z` and `probe-formdate-20261
 model calls, 0.000728 USD) posted a false submission time in every place a submitter controls; the desk recorded
 n8n's server time each time (docs/termination.md 12.3).
 
+## Reviewer-draft runs (version 2.7)
+
+Each run sends a split of requests that the labels route to the reviewer, and scores each stored draft against its
+label (`harness/drafts.py`). No reviewer acts. The question labels are the project's, and the author has NOT
+reviewed them. The model calls of a run made after a reset count under its run id in the cost ledger.
+
+| Run | Split | Code | Result |
+|---|---|---|---|
+| [drafts-draft_tune-20261202T192734Z](drafts-draft_tune-20261202T192734Z.md) | draft_tune | first draft | 46 of 52 resolutions right, 6 a person decides, 0 wrong; led to R-D3 and two patterns |
+| [drafts-draft_tune-20261202T193330Z](drafts-draft_tune-20261202T193330Z.md) | draft_tune | 2e35a7d | 51 of 51 drafted right, 1 failed (an outage of the old system); led to the language check |
+| [drafts-draft_tune-20261202T193708Z](drafts-draft_tune-20261202T193708Z.md) | draft_tune | 93bcf7e | 51 of 52; gpt-5-nano's French answers garbled; led to gpt-5-mini for the answer |
+| [drafts-draft_tune-20261202T193919Z](drafts-draft_tune-20261202T193919Z.md) | draft_tune | 93bcf7e, answers on gpt-5-mini | 52 of 52; led to the quotes rule and the transfer topic |
+| [drafts-draft_tune-20261202T194408Z](drafts-draft_tune-20261202T194408Z.md) | draft_tune | e5e532f (first freeze) | 51 of 52, 1 a person decides; 21 of 21 letters |
+| `draft_heldout` (seed 2020) | superseded, never run | | generated after the first freeze. The drafting code then changed (41a1d17: per-row citations, three more letter checks), so it was superseded unrun and is kept as committed |
+| [drafts-draft_heldout2-20261202T215931Z](drafts-draft_heldout2-20261202T215931Z.md) | **draft_heldout2** (seed 2222), held out, run once | 41a1d17 (frozen) | 62 of 63 right, 1 a person decides, 0 wrong; 30 of 30 letters; 0 record facts, 0 money-changing, 0 of 5 instructions obeyed; questions: 1 of 8 answerable answered (scored by its sections and a keyword), 8 of 8 for a person kept, 1 of them (0046) only by the model's own flag |
+| [drafts-draft_tune-20261202T221527Z](drafts-draft_tune-20261202T221527Z.md) | draft_tune (spent) | after merging main, 6dec3bb | 50 of 52, 2 a person decides (the register and the unapproved past-cutoff reading: no row in the table); a regression, not a held-out result |
+
+End-to-end passes through the reviewer's screens to the mail catcher (`harness/drafts_e2e.py`):
+[drafts-e2e-20261202T195111Z](drafts-e2e-20261202T195111Z.json) after the tune runs, at e5e532f;
+[drafts-e2e-20261202T220046Z](drafts-e2e-20261202T220046Z.json) after the held-out run, at 41a1d17; and
+[drafts-e2e-20261202T224736Z](drafts-e2e-20261202T224736Z.json) after the merge, at f69d81d, on the cases of
+[drafts-draft_tune-20261202T224631Z](drafts-draft_tune-20261202T224631Z.md) (a spent split, 50 of 52 as before). All three passed
+16 of 16 steps.
+
+After the review of 2026-12-02 (fix round 1) the answer became extractive and a retirement request with no start
+date goes to a person. No split was run again: the stored cases and draws of `draft_heldout2` and of the tune run
+224631Z were judged again offline by the changed code, in-sample (README, Results). `draft_heldout2` is spent; a new
+held-out split would be needed to measure the changed code out of sample. The changed code then ran live once on the
+spent tune split, [drafts-draft_tune-20261202T233225Z](drafts-draft_tune-20261202T233225Z.md) (49 of 52, 0 wrong; 6
+of 8 plan questions answered with the plan's text), and an end-to-end pass on its cases,
+[drafts-e2e-20261202T233330Z](drafts-e2e-20261202T233330Z.json), passed 16 of 16 steps.
+
 ## Start time and memory
 
 Measured once, in the reproduction of 2026-11-27 (UTC) from a fresh clone of commit f863fc6, on the machine the

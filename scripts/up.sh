@@ -22,6 +22,7 @@ SHAPES = {                                  # what each setting may hold: an all
     "CPM_WORKBOOK": (PATHS, "a path"),
     "MODEL_BASE_URL": (r"https?://[A-Za-z0-9._~:/?&=%+-]+", "an http(s) URL"),
     "MODEL_NAME": (r"[A-Za-z0-9._:-]+", "a model name"), "MODEL_REASONING_EFFORT": (r"[a-z]+", "a lower-case word"),
+    "ANSWER_MODEL_NAME": (r"[A-Za-z0-9._:-]*", "a model name, or empty"),
     "N8N_OWNER_EMAIL": (r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+", "an email address"),
     "RUNNERS_TOKEN": (r"[A-Za-z0-9_-]*", "a token"), "HOST_UID": (r"[0-9]*", "a number"),
     "HOST_GID": (r"[0-9]*", "a number"),

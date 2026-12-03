@@ -143,8 +143,9 @@ def main():
     # unseen by every earlier split, and large enough to hold about 60 members with a transfer right (1-500 unchanged).
     # 801-1600: a fourth termination pool, drawn the same way, for term_ask (version 2.5): of 501-800, only 11 unseen
     # members were left whose confirmed termination is clean under plan 9.12 as amended (1-800 unchanged).
-    # 1601-2400: a fifth termination pool, drawn the same way, for term_heldout4 (version 2.6, the author's rulings of
-    # 2026-12-02): unseen by every earlier split (1-1600 unchanged).
+    # 1601-2400: a fifth pool, drawn the same way, for term_heldout4 (version 2.6, the author's rulings of
+    # 2026-12-02) and the reviewer's drafts (version 2.7: draft_tune draws from 1601-2000, draft_heldout and
+    # draft_heldout2 from 2001-2400); each split is run on a stack of its own (1-1600 unchanged).
     ap.add_argument("--members", type=int, default=2400)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()

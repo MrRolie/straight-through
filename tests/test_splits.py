@@ -52,7 +52,8 @@ class Splits(unittest.TestCase):
         """The rule a split was labelled with is named, and only an existing rule."""
         sys.path.insert(0, os.path.join(ROOT, "labelled"))
         import generate
-        self.assertEqual(generate.SPLIT_RULE, {"term_heldout3": "2.5", "term_ask": "2.5", "term_heldout4": "2.6"})
+        self.assertEqual(generate.SPLIT_RULE, {"term_heldout3": "2.5", "term_ask": "2.5", "term_heldout4": "2.6",
+                                               "draft_tune": "2.5", "draft_heldout": "2.5", "draft_heldout2": "2.5"})
         self.assertTrue(set(generate.SPLIT_RULE.values()) <= set(generate.RULES))
         self.assertIn(generate.CURRENT_RULE, generate.RULES)
 

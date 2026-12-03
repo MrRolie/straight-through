@@ -1,0 +1,86 @@
+{
+ "run": "drafts-draft_heldout2-20261202T215931Z",
+ "e2e": "e2e-20261202T220046Z",
+ "steps": [
+  {
+   "step": "a request with markup reaches the desk",
+   "pass": true,
+   "seen": "('in_review', 'review')"
+  },
+  {
+   "step": "its case page shows the markup as text",
+   "pass": true,
+   "seen": "status 200; raw <script> absent"
+  },
+  {
+   "step": "the ask case page carries the draft's letter and its token",
+   "pass": true,
+   "seen": "status 200; fields ['csrf', 'draft_hash', 'letter']"
+  },
+  {
+   "step": "an edit adding an amount is refused, nothing sent",
+   "pass": true,
+   "seen": "status 409; state in_review"
+  },
+  {
+   "step": "the accepted letter is sent and the case waits for the member",
+   "pass": true,
+   "seen": "status 200; state waiting_member; failed 0"
+  },
+  {
+   "step": "the letter is in the mail catcher with the edit and its LT reference, no ST reference",
+   "pass": true,
+   "seen": "1 mail(s) to martine.girard.2285@members.example.test; subjects ['Votre demande : un renseignement à confirmer']; files [['letter-4.pdf']]"
+  },
+  {
+   "step": "the audit trail holds the edit's diff and the reviewer's action",
+   "pass": true,
+   "seen": "draft status edited; action keys ['decision', 'letter_checks', 'letter_diff', 'note', 'resolution']"
+  },
+  {
+   "step": "the member's reply is a case routed to the reviewer and linked to the letter's case",
+   "pass": true,
+   "seen": "('in_review', ['replies to the letter of case #4 (waiting for the member): a person reads both'], [{'id': 1, 'case_id': 4, 'kind': 'await_member', 'queue': 'member', 'state': 'open', 'opened': '2026-12-02T22:00:53Z', 'closed': None, 'note': None, 'linked_case': 65, 'detail': '{\"letter\": \"LT-6C5CC03C5685\"}'}])"
+  },
+  {
+   "step": "the waiting page lists the case and its reply",
+   "pass": true,
+   "seen": "status 200"
+  },
+  {
+   "step": "an accepted referral is on the referrals page under its queue",
+   "pass": true,
+   "seen": "status 200; state referred; queue specialist"
+  },
+  {
+   "step": "closing the referral needs a note, then closes the case",
+   "pass": true,
+   "seen": "without a note 409; with one 200; state closed"
+  },
+  {
+   "step": "an accepted decline letter is mailed and the case closes",
+   "pass": true,
+   "seen": "status 200; state closed; 1 mail(s): ['Votre demande de retraite']"
+  },
+  {
+   "step": "a case drafted for approval with a checked answer exists",
+   "pass": true,
+   "seen": "32"
+  },
+  {
+   "step": "the statement is mailed with the answer",
+   "pass": true,
+   "seen": "status 200; state sent; 1 mail(s); files [['statement-32.pdf']]"
+  },
+  {
+   "step": "a discarded draft leaves the case waiting for the reviewer",
+   "pass": true,
+   "seen": "status 200; state in_review; draft discarded"
+  },
+  {
+   "step": "an answer by hand without a note is refused",
+   "pass": true,
+   "seen": "status 409"
+  }
+ ]
+}
