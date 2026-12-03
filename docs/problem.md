@@ -402,5 +402,9 @@ model was seen to get wrong. R91 is the project's reading of it, adopted 2026-12
 readings of `heldout8` and `heldout7` (in-sample, no model call), it holds no label-clean request and adds a line to
 none of the 104 email cases; had the model read each of the 5 surnames that differ from the record as the record's
 spelling, it would have held all 5 ([heldout8](measurements/identity-check-eval-heldout8-20261203T040328Z.md),
-[heldout7](measurements/identity-check-eval-heldout7-20261203T040221Z.md)). No run contains a model that corrects a
-spelling, so only the unit tests show the stop.
+[heldout7](measurements/identity-check-eval-heldout7-20261203T040221Z.md)). The review of R91 showed that a check on the
+model's reading finds a name, not whose name it is: the record's spelling in a forwarded letter, a spouse's name or a
+word like "côté" let a corrected signature pass. So R91b reads no model output at all: a word near the record's surname
+in the member's own lines holds the case. Its cost is measured, not assumed: 26 of the generator's 291 clean email
+requests are held for an ordinary word ([identity-check-labels](measurements/identity-check-labels.md)), and none of the
+42 clean emails of the two runs. No run contains a model that corrects a spelling, so only the unit tests show the stop.

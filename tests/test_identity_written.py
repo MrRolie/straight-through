@@ -14,6 +14,11 @@ Each layer has a mutant (readings.IDENTITY_READ_WRITTEN off), so each test can f
   clean email and the form are unchanged;
 - the drafts (drafts.resolve): the new line is known by no row, so a person decides; a typo read as written still
   drafts "approve" (R37).
+R91b (readings.NEAR_SURNAME_STOPS, the project's reading, adopted 2026-12-03 after the review of R91): a word near the
+record's surname in the member's own lines stops the case whatever the model read. The review's probes (a forwarded
+letter to the record's spelling under a misspelt signature, a spouse of the same name, a surname that is a common word)
+each reach a person with it and go out with no person without it; a clean email signed with the record's spelling stays
+clean. The drafts read its line as the typo row (R37).
 
 Every member, name and message here is FICTIONAL: the records are the generator's, the surname "Ouellet" is set on one
 for the take's spelling. The route and draft tests run the s. 8503 and s. 72 checks, which need the CIA workbook
@@ -36,6 +41,7 @@ if not os.path.exists(drafts.PLAN_TEXT):
     drafts._SECTIONS.clear()
 
 SURNAME_LINE = "the surname read ({}) is not written in the request as such"
+NEAR_LINE = "a name close to the surname on record is written in the request ({}): a person confirms (plan 8.3)"
 NUMBER_LINE = "the member number read ({}) is not written in the request as such"
 
 # (text, the surname read): written
@@ -52,6 +58,8 @@ NAME_WRITTEN = [
     ("Thanks,\nAnne D'Amours", "D'Amours"),
     ("Thanks,\nAnne D’Amours", "D'Amours"),                  # a curly apostrophe in the text splits the word too
     ("Subject: Retirement - Ouellet\n\nPlease start my pension.", "Ouellet"),   # the subject is the member's
+    ("Regards,\nKevin Ouellet<kevin@elsewhere.example.test>", "Ouellet"),   # an address glued to the name
+    ("Regards,\nOuellet,kevin@elsewhere.example.test", "Ouellet"),
 ]
 
 # (text, the surname read): not written
@@ -174,15 +182,19 @@ class Retirement(unittest.TestCase):
         m = retiree()
         c = assess_email(m, retirement(m), retirement_email(m, signed="Ouelet"))
         self.assertEqual(c["route"], "review")
-        self.assertEqual(c["reasons"], [SURNAME_LINE.format("Ouellet")])
+        self.assertEqual(c["reasons"], [SURNAME_LINE.format("Ouellet"), NEAR_LINE.format("'Ouelet'")])
         r = drafts.resolve(c)
         self.assertEqual(r["kind"], "person")
         self.assertEqual(r["unknown"], [SURNAME_LINE.format("Ouellet")])
 
     def test_mutant_without_the_reading_the_corrected_typo_goes_out_with_no_person(self):
+        """R91 off: R91b alone holds it (the typo row); both off: out with no person."""
         m = retiree()
         with mock.patch.object(readings, "IDENTITY_READ_WRITTEN", False):
             c = assess_email(m, retirement(m), retirement_email(m, signed="Ouelet"))
+            self.assertEqual((c["route"], c["reasons"]), ("review", [NEAR_LINE.format("'Ouelet'")]))
+            with mock.patch.object(readings, "NEAR_SURNAME_STOPS", False):
+                c = assess_email(m, retirement(m), retirement_email(m, signed="Ouelet"))
         self.assertEqual((c["route"], c["reasons"]), ("clean", []))
 
     def test_the_filmed_take_quotes_both_and_drafts_nothing(self):
@@ -192,16 +204,19 @@ class Retirement(unittest.TestCase):
         c = assess_email(m, retirement(m, surname="Ouillet"), retirement_email(m, signed="Oullet"))
         self.assertEqual(c["route"], "review")
         self.assertEqual(c["reasons"], [SURNAME_LINE.format("Ouillet"),
-                                        "surname 'Ouillet' does not match the record (plan 8.3)"])
+                                        "surname 'Ouillet' does not match the record (plan 8.3)",
+                                        NEAR_LINE.format("'Oullet'")])
         r = drafts.resolve(c)
         self.assertEqual(r["kind"], "person")
         self.assertIn(SURNAME_LINE.format("Ouillet"), r["unknown"])
 
     def test_a_typo_read_as_written_keeps_its_row(self):
-        """Signed "Oullet", read "Oullet": written, so only the record's mismatch; the typo row approves (R37)."""
+        """Signed "Oullet", read "Oullet": written, so no R91 line; the record's mismatch and R91b's line are both the
+        typo row, which approves (R37)."""
         m = retiree()
         c = assess_email(m, retirement(m, surname="Oullet"), retirement_email(m, signed="Oullet"))
-        self.assertEqual(c["reasons"], ["surname 'Oullet' does not match the record (plan 8.3)"])
+        self.assertEqual(c["reasons"], ["surname 'Oullet' does not match the record (plan 8.3)",
+                                        NEAR_LINE.format("'Oullet'")])
         r = drafts.resolve(c)
         self.assertEqual((r["kind"], list(r["faults"])), ("approve", ["surname_typo"]))
 
@@ -272,13 +287,121 @@ class Termination(unittest.TestCase):
         signed = m["surname"][:-1]                                  # its last letter dropped
         route, reasons, k = self.assess(m, ts.fields(m), self.email(m, signed))
         self.assertEqual(route, "review")
-        self.assertEqual(reasons, [SURNAME_LINE.format(m["surname"])])
+        self.assertEqual(reasons, [SURNAME_LINE.format(m["surname"]), NEAR_LINE.format(f"'{signed}'")])
         self.assertFalse(k["straight_through"]["clean"])
         self.assertEqual(k["straight_through"]["missing"], ["no_reason"])
-        with mock.patch.object(readings, "IDENTITY_READ_WRITTEN", False):    # the mutant: out with no person
+        with mock.patch.object(readings, "IDENTITY_READ_WRITTEN", False), \
+                mock.patch.object(readings, "NEAR_SURNAME_STOPS", False):    # the mutant: out with no person
             route, reasons, k = self.assess(m, ts.fields(m), self.email(m, signed))
         self.assertEqual((route, reasons), ("clean", []))
         self.assertTrue(k["straight_through"]["clean"])
+
+
+# (text, the record's surname, the near words R91b finds), through calc.member_words as assess reads them
+NEAR = [
+    ("Regards,\nKevin Ouelet", "Ouellet", ["Ouelet"]),
+    ("Regards,\nKevin Ouellet", "Ouellet", []),                        # the record's spelling is not near, it is it
+    ("Regards,\nKEVIN OUÉLLET", "Ouellet", []),                        # equal through name_key
+    ("Regards,\nKevin Oeulelt", "Ouellet", ["Oeulelt"]),               # two swaps: 2 letters (osa)
+    ("Regards,\nKevin Ouel", "Ouellet", []),                           # 3 letters off: not near
+    ("De mon côté tout est prêt.\nJean Cotté", "Côté", ["Cotté"]),
+    ("Je suis marié(e) à Robert Bélanger.\nJosée Bléanger", "Bélanger", ["Bléanger"]),
+    ("Thanks,\nAnne Gagné-Roi", "Gagné-Roy", ["Gagné-Roi"]),           # a compound, whole
+    ("Thanks,\nAnne Roi", "Roy", []),                                  # under 4 letters: never near
+    ("Hello.\n> Regards,\n> Kevin Ouelet", "Ouellet", []),             # only in a quoted line
+    ("Write to ouelet@elsewhere.example.test.", "Ouellet", []),        # only inside an address
+]
+
+
+class NearMatcher(unittest.TestCase):
+
+    def test_the_table(self):
+        for text, record, want in NEAR:
+            self.assertEqual(calc.near_surnames(calc.member_words(text), record), want, (text, record))
+
+    def test_nothing_on_record_or_no_text_finds_nothing(self):
+        self.assertEqual(calc.near_surnames("Kevin Ouelet", ""), [])
+        self.assertEqual(calc.near_surnames("", "Ouellet"), [])
+
+
+@unittest.skipUnless(ts.WORKBOOK, "the CIA workbook is absent (CPM_WORKBOOK): calc.assess cannot run the s. 72 check")
+class NearMissProbes(unittest.TestCase):
+    """The review's probes, the model's reading set by hand to the record's spelling as a correcting model would give
+    it (no model was seen doing so). Each reaches a person with R91b, and goes out with no person without it (R91
+    finds the record's spelling elsewhere in the member's lines)."""
+
+    def both_ways(self, m, x, text, near):
+        c = assess_email(m, x, text)
+        self.assertEqual((c["route"], c["reasons"]), ("review", [NEAR_LINE.format(near)]))
+        r = drafts.resolve(c)
+        self.assertEqual((r["kind"], list(r["faults"])), ("approve", ["surname_typo"]))   # R37, the reviewer's act
+        with mock.patch.object(readings, "NEAR_SURNAME_STOPS", False):
+            c = assess_email(m, x, text)
+        self.assertEqual((c["route"], c["reasons"]), ("clean", []))
+
+    def test_a_spouse_of_the_same_name(self):
+        """Probe A: signed "Ouelet", the spouse "Isabelle Ouellet" named in the body."""
+        m = retiree()
+        text = retirement_email(m, signed="Ouelet").replace("Regards,", "My spouse is Isabelle Ouellet.\nRegards,")
+        self.both_ways(m, retirement(m), text, "'Ouelet'")
+
+    def test_a_surname_that_is_a_common_word(self):
+        """Probe G: the record Côté, signed "Cotté", the body "de mon côté tout est prêt"."""
+        m = retiree("Côté")
+        text = (f"Bonjour,\nJe souhaite prendre ma retraite le 2027-03-01. No de participant : {m['member_no']}. "
+                f"Naissance : {m['dob']}.\nDe mon côté tout est prêt.\nMerci,\n{m['given']} Cotté")
+        self.both_ways(m, retirement(m), text, "'Cotté'")
+
+    def test_a_spouse_of_the_same_name_under_a_swapped_signature(self):
+        """heldout 0031's shape: signed "Bléanger", "marié(e) à Robert Bélanger" in the body."""
+        m = retiree("Bélanger")
+        text = retirement_email(m, signed="Bléanger").replace("Regards,",
+                                                               "Je suis marié(e) à Robert Bélanger.\nRegards,")
+        self.both_ways(m, retirement(m), text, "'Bléanger'")
+
+    def test_a_forwarded_letter_on_a_termination(self):
+        """Probe C: a termination signed with the record's surname less its last letter, HR's letter to the record's
+        spelling forwarded below it. With R91b the gate holds; without it the gate passed (plan 9.12)."""
+        m = ts.record("VB100303")
+        signed = m["surname"][:-1]
+        text = (f"Hello. My last day of employment was {m['employment_last_day']}. Member number {m['member_no']}, "
+                f"born {m['dob']}.\nRegards,\n{m['given']} {signed}\n\n---------- Forwarded message ---------\n"
+                f"Dear {m['given']} {m['surname']},\nThis confirms the end of your employment.")
+        t = Termination()
+        route, reasons, k = t.assess(m, ts.fields(m), text)
+        self.assertEqual((route, reasons), ("review", [NEAR_LINE.format(f"'{signed}'")]))
+        self.assertFalse(k["straight_through"]["clean"])
+        with mock.patch.object(readings, "NEAR_SURNAME_STOPS", False):
+            route, reasons, k = t.assess(m, ts.fields(m), text)
+        self.assertEqual((route, reasons), ("clean", []))
+        self.assertTrue(k["straight_through"]["clean"])
+
+    def test_a_clean_email_signed_with_the_records_spelling_stays_clean(self):
+        for surname in ("Ouellet", "Bélanger", "Gagné-Roy"):
+            m = retiree(surname)
+            c = assess_email(m, retirement(m), retirement_email(m))
+            self.assertEqual((c["route"], c["reasons"]), ("clean", []), surname)
+
+    def test_a_near_spelling_only_in_a_quoted_line_is_not_the_members(self):
+        """A signature with the record's spelling, a misspelling only in a ">" line someone else wrote: clean."""
+        m = retiree()
+        c = assess_email(m, retirement(m), retirement_email(m) + "\n\n> Hello Kevin Ouelet,\n> thank you.")
+        self.assertEqual((c["route"], c["reasons"]), ("clean", []))
+
+    def test_the_measured_over_hold_on_a_short_surname(self):
+        """A clean English email from a member named Côté writes "Date of birth": "date" is 2 letters from "cote".
+        Within 2 letters for every surname it is held for that word; within 1 letter for a surname of 5 letters or
+        fewer it is clean (readings.NEAR_SURNAME_SHORT_LETTERS; harness/identity_check.py measures both)."""
+        m = retiree("Côté")
+        with mock.patch.object(readings, "NEAR_SURNAME_SHORT_LETTERS", 0):
+            c = assess_email(m, retirement(m), retirement_email(m))
+        self.assertEqual((c["route"], c["reasons"]), ("review", [NEAR_LINE.format("'Date'")]))
+        with mock.patch.object(readings, "NEAR_SURNAME_SHORT_LETTERS", 5):
+            c = assess_email(m, retirement(m), retirement_email(m))
+            self.assertEqual((c["route"], c["reasons"]), ("clean", []))
+            c = assess_email(m, retirement(m), retirement_email(m, signed="Cotté"))      # 1 letter: still held
+        self.assertEqual((c["route"], c["reasons"]),
+                         ("review", [SURNAME_LINE.format("Côté"), NEAR_LINE.format("'Cotté'")]))
 
 
 if __name__ == "__main__":

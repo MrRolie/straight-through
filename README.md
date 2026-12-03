@@ -152,12 +152,17 @@ else it says. Few members carry one (49 of the pool's 400, pinned by `tests/test
 sent in 13 with one of up to about 21%; the register rule rests mainly on its unit tests, one per layer, each with a
 mutant. The rule and this set were written in the same session, from the same generator as every earlier set. 9 of
 the 13 were otherwise built clean; the other 4 also carry a built fault. The run measured the code frozen at 599dbfa.
-Four code changes came after it, and none changes an outcome the run produced. The register is read again before a
+Five code changes came after it, and none changes an outcome the run produced. The register is read again before a
 reviewer's letter (08554a5), and an address change's draft changed (09ea1ab): no reviewer acted in the run, so no
 letter was mailed, and no address change was on a member with a record. Then, after the code review, a case with no
 reviewer's decision that does not hold at mailing goes to the reviewer instead of being refused, and R90 holds on a
 termination whatever R87 and `CONFIRM_NO_BENEFIT_RECORD` say: no case in the run reached that refusal, and both
-settings are on in the desk in force.
+settings are on in the desk in force. Last, version 2.10 (R91 and R91b, the project's readings, adopted 2026-12-03):
+on an email, the surname and the member number the model read must be written in the member's own lines, and a word
+near the record's surname written there sends the case to a person whatever was read. Judged again offline on this
+run's stored readings (in-sample, no model call), they hold none of its 20 clean emails and add a line to 4 emails
+already going to a person
+([identity-check-eval-heldout8-20261203T040328Z](docs/measurements/identity-check-eval-heldout8-20261203T040328Z.md)).
 
 The runs below are a reproduction of an earlier desk: a fresh clone of commit f863fc6, started and measured with the
 commands in "Run it" on a new stack, on 2026-11-27. Two settings differed from a stranger's first start: a separate secrets folder,
@@ -905,6 +910,21 @@ its regulation: the termination statement item by item, the retirement statement
   the model reads 1 July from it, the desk can send a statement for a date the member cancelled. A month named
   besides it ("cancel 1 July 2027; I now want September") is referred; a withdrawal with no month or date in it is
   not. The earlier versions have the same gap.
+- **The identity check finds a name, not whose name it is (R91, R91b).** The surname and the member number the
+  model read must be written in the member's own lines (the subject and the body less its ">" lines and any email
+  address), and a word within 2 letters of the record's surname written there holds the case whatever the model
+  read. So a misspelt signature reaches a person even when the model "corrects" it and the record's spelling stands
+  elsewhere (a forwarded letter, a spouse of the same name, a word like "côté"). Not caught, when the record's
+  spelling also stands elsewhere in the member's lines: a signature further from the record than that, or a
+  misspelling under four letters ("Rio" for Roy, "Roy" in a forwarded letter). An address written out in words
+  ("kevin.ouellet at example dot test") counts as the member writing the name. Held for nothing: 26 of the
+  generator's 291 clean email requests carry an ordinary word near the record's surname ("Date" for Côté in 17,
+  "born" or "marié" for Morin in 6, "from" for Roy, "juillet" for Ouellet, "Boucher" for Bouchard;
+  [identity-check-labels](docs/measurements/identity-check-labels.md)), and a member number written "VB-100270" or
+  without its letters, or a surname spelt "ONeil" for "O'Neil" or with a soft hyphen in it, goes to a person. The
+  form is not checked (its fields are typed by the member). An answer to a statement is covered because every answer
+  goes to the reviewer (`EVERY_ELECTION_TO_REVIEW`), and a year-end recompute carries no member text: it rests on
+  its retirement case's check.
 - **A retirement request with a second possible start goes to a person** (the project's rule, from plan 8.1). It fires on any date after the request's day other than the one read, collected more
   loosely than the date check accepts a date ("1 July 2027 or December 2027"), quoted lines and signatures included;
   on any day and month with no year; on a month named in the member's own lines with no day or year, other than

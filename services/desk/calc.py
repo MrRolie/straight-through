@@ -790,8 +790,49 @@ def name_key(s):
 
 
 # R91: an email address written in the text is not where a name or a number counts as written: a model that took the
-# record's spelling from "kevin.ouellet@..." under a signature "Kevin Ouelet" read the address, not the member's name
-ADDRESS_IN_TEXT = re.compile(r"\S+@\S+")
+# record's spelling from "kevin.ouellet@..." under a signature "Kevin Ouelet" read the address, not the member's name.
+# Bounded by the address's own characters, so "Ouellet<kevin@x.test>" and "Ouellet,kevin@x.test" keep the name.
+ADDRESS_IN_TEXT = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+
+def osa(a, b):
+    """Letters between two words: insertions, deletions, substitutions, and a swap of two neighbours as one (optimal
+    string alignment). Shared by the drafts' typo row (R37) and the near-miss stop (R91b)."""
+    d = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) + 1):
+        d[i][0] = i
+    for j in range(len(b) + 1):
+        d[0][j] = j
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+    return d[len(a)][len(b)]
+
+
+# R91b: a word, or a compound joined by hyphens or apostrophes ("Gagné-Roy", "D'Amours")
+NAME_WORD = re.compile(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*")
+
+
+def near_surnames(text, surname):
+    """R91b: the words of the member's own lines (`text`: already through `member_words`), outside any email address,
+    whose `name_key` is within readings.NEAR_SURNAME_EDITS letters (`osa`) of the record's surname but not equal to it
+    (1 letter for a surname of NEAR_SURNAME_SHORT_LETTERS letters or fewer), each word and each compound looked at whole and by its parts, words shorter than NEAR_SURNAME_MIN_LETTERS left
+    out. A signature "Bélange" under a forwarded letter to "Bélanger" is one: the model may have read either."""
+    want = name_key(surname)
+    if not text or not want:
+        return []
+    allowed = 1 if len(want) <= readings.NEAR_SURNAME_SHORT_LETTERS else readings.NEAR_SURNAME_EDITS
+    out = []
+    for m in NAME_WORD.finditer(ADDRESS_IN_TEXT.sub(" ", text)):
+        parts = re.split(r"[-'’]", m.group(0))
+        for w in dict.fromkeys([m.group(0)] + (parts if len(parts) > 1 else [])):
+            k = name_key(w)
+            if (len(k) >= readings.NEAR_SURNAME_MIN_LETTERS and k != want
+                    and osa(k, want) <= allowed and w not in out):
+                out.append(w)
+    return out
 
 
 def name_written(text, name):
@@ -942,6 +983,14 @@ def assess(fields, member, received, source, sender, text=None, others=(), free_
     # plan 8.3: the request is the member's own only when these all match the record
     if not x.get("surname") or norm(x["surname"]) != norm(member["surname"]):
         reasons.append(f"surname '{x.get('surname')}' does not match the record (plan 8.3)")
+    if text is not None and readings.NEAR_SURNAME_STOPS:
+        # R91b: a word near the record's surname in the member's own lines, whatever the model read: the member may
+        # have signed with it, and R91 finds the record's spelling wherever else it is written (a forwarded letter, a
+        # spouse of the same name, a common word)
+        near = near_surnames(member_words(text), member.get("surname"))
+        if near:
+            reasons.append("a name close to the surname on record is written in the request ("
+                           + ", ".join(f"'{w}'" for w in near) + "): a person confirms (plan 8.3)")
     if not x.get("date_of_birth"):
         reasons.append("no date of birth stated (plan 8.3)")
     elif x["date_of_birth"] != member["dob"]:

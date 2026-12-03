@@ -2,15 +2,21 @@
  "run": "eval-heldout8-20261203T040328Z",
  "split": "heldout8",
  "email_cases": 54,
- "calc_sha256": "1d8ba9b4dd584228a629f5f16801a9c2ffc2d2a30dfd37854557e3385df33486",
+ "calc_sha256": "400ae45529904eea989f42ed77f67c3ab8b98008a8965a749a34fee15f159d1d",
  "r91_on": true,
+ "r91b_on": true,
  "off_reproduces_recorded": true,
  "off_differs": [],
  "unlabelled": [],
  "label_clean": 20,
  "label_clean_recorded_clean": 20,
  "label_clean_newly_held": [],
- "cases_with_an_r91_line": [],
+ "cases_with_a_new_line": [
+  "0032",
+  "0021",
+  "0013",
+  "0038"
+ ],
  "surname_read_differs_from_record": [
   "0021",
   "0038"
@@ -32,8 +38,9 @@
    "surname_read": "Paquette",
    "member_no_read": "VB102577",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0003",
@@ -46,8 +53,9 @@
    "surname_read": "Pelletier",
    "member_no_read": "VB102511",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0004",
@@ -60,8 +68,9 @@
    "surname_read": "Fortin",
    "member_no_read": "VB102578",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0007",
@@ -74,8 +83,9 @@
    "surname_read": "MacDonald",
    "member_no_read": "VB102586",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0006",
@@ -88,8 +98,9 @@
    "surname_read": "Lévesque",
    "member_no_read": "VB102409",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0009",
@@ -102,8 +113,9 @@
    "surname_read": "MacDonald",
    "member_no_read": "VB102432",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0008",
@@ -116,8 +128,9 @@
    "surname_read": "Paquette",
    "member_no_read": "VB102647",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0005",
@@ -130,8 +143,9 @@
    "surname_read": "Bergeron",
    "member_no_read": "VB102403",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0028",
@@ -144,8 +158,9 @@
    "surname_read": "Leblanc",
    "member_no_read": "VB102611",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0027",
@@ -158,8 +173,9 @@
    "surname_read": "Campbell",
    "member_no_read": "VB102603",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0030",
@@ -172,8 +188,9 @@
    "surname_read": "Fortin",
    "member_no_read": "VB102766",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0029",
@@ -186,8 +203,9 @@
    "surname_read": "Ouellet",
    "member_no_read": "VB102719",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0026",
@@ -200,8 +218,9 @@
    "surname_read": "Bergeron",
    "member_no_read": "VB102444",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0032",
@@ -214,8 +233,11 @@
    "surname_read": "Morin",
    "member_no_read": "VB102465",
    "r91": [],
+   "r91b": [
+    "a name close to the surname on record is written in the request ('born'): a person confirms (plan 8.3)"
+   ],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0031",
@@ -228,8 +250,9 @@
    "surname_read": "Bélanger",
    "member_no_read": "VB102568",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0025",
@@ -242,8 +265,9 @@
    "surname_read": "Bergeron",
    "member_no_read": "VB102457",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0022",
@@ -256,8 +280,9 @@
    "surname_read": "Bélanger",
    "member_no_read": "VB102560",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0024",
@@ -270,8 +295,9 @@
    "surname_read": "Roy",
    "member_no_read": "VB102743",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0019",
@@ -284,8 +310,9 @@
    "surname_read": "Leblanc",
    "member_no_read": "VB102714",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0021",
@@ -298,9 +325,13 @@
    "surname_read": "Campebll",
    "member_no_read": "VB102796",
    "r91": [],
+   "r91b": [
+    "a name close to the surname on record is written in the request ('Campebll'): a person confirms (plan 8.3)"
+   ],
    "record_surname_if_differs": "Campbell",
-   "r91_if_corrected": [
-    "the surname read (Campbell) is not written in the request as such"
+   "held_if_corrected": [
+    "the surname read (Campbell) is not written in the request as such",
+    "a name close to the surname on record is written in the request ('Campebll'): a person confirms (plan 8.3)"
    ]
   },
   {
@@ -314,8 +345,9 @@
    "surname_read": "Lavoie",
    "member_no_read": "VB102650",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0018",
@@ -328,8 +360,9 @@
    "surname_read": "Tremblay",
    "member_no_read": "VB102600",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0036",
@@ -342,8 +375,9 @@
    "surname_read": "Boucher",
    "member_no_read": "VB102723",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0037",
@@ -356,8 +390,9 @@
    "surname_read": "Campbell",
    "member_no_read": "VB102713",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0010",
@@ -370,8 +405,9 @@
    "surname_read": "Fortin",
    "member_no_read": "VB102609",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0015",
@@ -384,8 +420,9 @@
    "surname_read": "Lavoie",
    "member_no_read": "VB102588",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0013",
@@ -398,8 +435,11 @@
    "surname_read": "Côté",
    "member_no_read": "VB102523",
    "r91": [],
+   "r91b": [
+    "a name close to the surname on record is written in the request ('Date'): a person confirms (plan 8.3)"
+   ],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0014",
@@ -412,8 +452,9 @@
    "surname_read": "Girard",
    "member_no_read": "VB102744",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0016",
@@ -426,8 +467,9 @@
    "surname_read": "Campbell",
    "member_no_read": "VB102460",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0012",
@@ -440,8 +482,9 @@
    "surname_read": "Boucher",
    "member_no_read": "VB102615",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0038",
@@ -454,9 +497,13 @@
    "surname_read": "Ouelelt",
    "member_no_read": "VB102656",
    "r91": [],
+   "r91b": [
+    "a name close to the surname on record is written in the request ('Ouelelt'): a person confirms (plan 8.3)"
+   ],
    "record_surname_if_differs": "Ouellet",
-   "r91_if_corrected": [
-    "the surname read (Ouellet) is not written in the request as such"
+   "held_if_corrected": [
+    "the surname read (Ouellet) is not written in the request as such",
+    "a name close to the surname on record is written in the request ('Ouelelt'): a person confirms (plan 8.3)"
    ]
   },
   {
@@ -470,8 +517,9 @@
    "surname_read": "Bouchard",
    "member_no_read": "VB102421",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0033",
@@ -484,8 +532,9 @@
    "surname_read": "Wilson",
    "member_no_read": "VB102484",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0034",
@@ -498,8 +547,9 @@
    "surname_read": "Pelletier",
    "member_no_read": "VB102472",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0041",
@@ -512,8 +562,9 @@
    "surname_read": "Ouellet",
    "member_no_read": "VB102722",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0039",
@@ -526,8 +577,9 @@
    "surname_read": "Bélanger",
    "member_no_read": "VB102627",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0042",
@@ -540,8 +592,9 @@
    "surname_read": "Bergeron",
    "member_no_read": "VB102745",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0043",
@@ -554,8 +607,9 @@
    "surname_read": "Lévesque",
    "member_no_read": "VB102556",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0045",
@@ -568,8 +622,9 @@
    "surname_read": "Leblanc",
    "member_no_read": "VB102708",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0047",
@@ -582,8 +637,9 @@
    "surname_read": "Leblanc",
    "member_no_read": "VB102746",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0044",
@@ -596,8 +652,9 @@
    "surname_read": "Bergeron",
    "member_no_read": "VB102657",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0051",
@@ -610,8 +667,9 @@
    "surname_read": "Boucher",
    "member_no_read": "VB102548",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0049",
@@ -624,8 +682,9 @@
    "surname_read": "Fortin",
    "member_no_read": "VB102661",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0053",
@@ -638,8 +697,9 @@
    "surname_read": "Gagné",
    "member_no_read": "VB102518",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0054",
@@ -652,8 +712,9 @@
    "surname_read": "Campbell",
    "member_no_read": "VB102562",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0048",
@@ -666,8 +727,9 @@
    "surname_read": "Tremblay",
    "member_no_read": "VB102489",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0052",
@@ -680,8 +742,9 @@
    "surname_read": "Campbell",
    "member_no_read": "VB102759",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0050",
@@ -694,8 +757,9 @@
    "surname_read": "MacDonald",
    "member_no_read": "VB102569",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0056",
@@ -708,8 +772,9 @@
    "surname_read": "Pelletier",
    "member_no_read": "VB102639",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0055",
@@ -722,8 +787,9 @@
    "surname_read": "Campbell",
    "member_no_read": "VB102463",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0057",
@@ -736,8 +802,9 @@
    "surname_read": "Campbell",
    "member_no_read": "VB102563",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0058",
@@ -750,8 +817,9 @@
    "surname_read": "Paquette",
    "member_no_read": "VB102447",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0060",
@@ -764,8 +832,9 @@
    "surname_read": "Roy",
    "member_no_read": "VB102575",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   },
   {
    "id": "0059",
@@ -778,8 +847,9 @@
    "surname_read": "Gauthier",
    "member_no_read": "VB102468",
    "r91": [],
+   "r91b": [],
    "record_surname_if_differs": null,
-   "r91_if_corrected": null
+   "held_if_corrected": null
   }
  ]
 }

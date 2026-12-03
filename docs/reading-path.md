@@ -471,6 +471,11 @@ short videos, six stills and the two statements as mailed.
     - **`tests/test_identity_written.py`**: the matchers by table (accepted and refused spellings, numbers, quotes,
       addresses), the corrected typo on a retirement and on a termination's gate, the filmed take itself, a clean
       email and the form unchanged, each with the setting off as its mutant.
-    - **`harness/identity_check.py`**: R91 on a past run's stored readings, offline and in-sample (no model call), and
-      on the generator's own fields for every split. **`harness/date_check.py`** now takes only the three dates' lines
-      as its own, since R91's lines use the same words.
+    - **`calc.near_surnames`** (R91b, after review): a word near the record's surname in the member's own lines holds
+      the case whatever the model read, because R91 finds a name, not whose name it is (a forwarded letter, a spouse,
+      "côté"). Shares `calc.osa` with the drafts' typo row, which reads its line. The threshold is three settings in
+      `readings.py`, and its over-hold is measured on the generator's requests.
+    - **`harness/identity_check.py`**: R91 and R91b on a past run's stored readings, offline and in-sample (no model
+      call), and on the generator's own requests for every split, counting only the fields a label carries.
+      **`harness/date_check.py`** now takes only the three dates' lines as its own, since R91's lines use the same
+      words.

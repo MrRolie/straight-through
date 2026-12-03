@@ -23,7 +23,7 @@ import unicodedata
 import calc
 import readings
 
-VERSION = "drafts-2.9"                           # the templates, the table and the checks, frozen together
+VERSION = "drafts-2.10"                           # the templates, the table and the checks, frozen together
 PLAN_TEXT = os.environ.get("PLAN_TEXT", "/plan/plan-text.md")
 
 
@@ -75,6 +75,9 @@ def fold(s):
 
 FAULT_PATTERNS = [
     (r"surname '.*' does not match the record \(plan 8\.3\)$", "surname"),
+    # R91b: a name near the record's surname written by the member, whatever the model read: the typo row (R37)
+    (r"a name close to the surname on record is written in the request \(.*\): a person confirms \(plan 8\.3\)$",
+     "surname_typo"),
     (r"no date of birth stated \(plan 8\.3\)$", "date_of_birth"),
     (r"date of birth \S+ does not match the record \(plan 8\.3\)$", "date_of_birth"),
     (r"sent from an address that is not the one on record \(plan 8\.3\)$", "sender"),
@@ -157,19 +160,7 @@ def classify(reason):
     return "unknown"
 
 
-def osa(a, b):
-    """Letters between two words: insertions, deletions, substitutions, and a swap of two neighbours as one."""
-    d = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
-    for i in range(len(a) + 1):
-        d[i][0] = i
-    for j in range(len(b) + 1):
-        d[0][j] = j
-    for i in range(1, len(a) + 1):
-        for j in range(1, len(b) + 1):
-            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
-            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
-                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
-    return d[len(a)][len(b)]
+osa = calc.osa                                   # the typo row's measure, shared with R91b
 
 
 def member_text(c):

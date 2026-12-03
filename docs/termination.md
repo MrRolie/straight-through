@@ -794,10 +794,26 @@ Ouellet) was read "Ouillet", and the reviewer's line quoted the model's spelling
   compared with case and spaces set aside, as a whole token: "VB 100270" writes VB100270, "VB-100270" and "VB1002701"
   do not. Not written: the line "the surname read (X) is not written in the request as such" (or "the member number
   read (X) ..."), the case goes to the reviewer, and no draft row knows the line, so a person decides; a typo the
-  model read as written keeps its own row (R37). The form is unaffected: its fields are typed by the member. Without
-  it, a model that "corrects" a misspelt signature to the record's spelling passes plan 8.3's match, and the request
-  goes out with no person (`tests/test_identity_written.py`, with the setting off as its mutant). False: the model's
-  reading of the two is trusted, as before 2026-12-03.
+  model read as written keeps its own row (R37). The form is unaffected: its fields are typed by the member. R91
+  finds the surname read wherever the member's lines write it, not whose it is: alone, a misspelt signature "corrected"
+  to the record's spelling still passed when that spelling stood elsewhere (a forwarded letter, a spouse of the same
+  name, a word like "côté"); R91b closes that. An answer to a statement passes R91 when the statement is pasted below
+  it without ">" marks (it renders the record's name and number): answers rely on `EVERY_ELECTION_TO_REVIEW`, which
+  sends every answer to the reviewer. A year-end recompute carries no member text (`text=None`): it inherits its
+  retirement case's fields, checked by R91 only if that case was assessed on version 2.10 or later. Tested in
+  `tests/test_identity_written.py`, with the setting off as its mutant. False: the model's reading of the two is
+  trusted, as before 2026-12-03.
+- **R91b. A name near the record's surname** (`NEAR_SURNAME_STOPS = True`; `calc.near_surnames`; the project's
+  reading, adopted 2026-12-03 after the review of R91). In the member's own lines (">" lines and email addresses cut
+  out), any word or compound whose `name_key` is within 2 letters of the record's surname (`calc.osa`, the typo
+  row's measure), at least four letters long, and not equal to it, sends the case to a person with the line "a
+  name close to the surname on record is written in the request ('X'): a person confirms (plan 8.3)", whatever the
+  model read. It reads no model output, so a correcting model cannot pass it. The drafts read the line as the surname
+  typo row (R37: approve, the reviewer's act; every other row and R-D4 still apply). Over-holds: an ordinary word near
+  a surname ("Date" for Côté in 17, "born" or "marié" for Morin in 6, "from" for Roy, "juillet" for Ouellet,
+  "Boucher" for Bouchard): 26 of the generator's 291 clean email requests. Not caught: a typo further than that, or a
+  misspelling under four letters ("Rio" for Roy), when the record's spelling also stands elsewhere. False: R91
+  alone.
 
 ## Rounding (chosen by the author from the project's proposals on 2026-11-26; the exact arithmetic kept as drafted, the author's choice of 2026-11-27)
 

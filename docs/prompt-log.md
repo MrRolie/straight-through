@@ -359,6 +359,11 @@ were tuned on the same runs, and each run is in `docs/measurements/`.
   ([heldout8](measurements/identity-check-eval-heldout8-20261203T040328Z.md),
   [heldout7](measurements/identity-check-eval-heldout7-20261203T040221Z.md)): of 104 email cases, R91 adds a line to
   none and holds none of the 42 label-clean; the 5 surnames read otherwise than the record would all be held had the
-  model read them as the record's spelling. On the generator's own fields (not a model's reading), every surname and
-  number of 1,183 email requests in 23 splits is found ([identity-check-labels](measurements/identity-check-labels.md)).
-  The prompt is unchanged; no split was spent.
+  model read them as the record's spelling. After review, R91b (adopted the same day): a word near the record's
+  surname in the member's own lines holds the case whatever the model read; on the two runs it adds a line to 9 emails
+  already going to a person and holds none of the 42 label-clean. On the generator's own requests (labels, not model
+  readings; [identity-check-labels](measurements/identity-check-labels.md)): R91 finds every surname and number of the
+  1,011 email requests in 20 splits that carry them in `expect_fields`; the 172 of the 3 draft splits carry none and
+  are judged on the record's surname and the request's number, with 12 expected misses (9 typo kinds, 3 with no
+  number written). R91b holds 26 of the 291 clean ones for an ordinary word. The prompt is unchanged; no split was
+  spent.

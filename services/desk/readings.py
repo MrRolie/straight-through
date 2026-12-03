@@ -251,9 +251,27 @@ REGISTER_ON_EVERY_CASE = True
 # member number's), the case goes to a person, and the drafts know no row for that line, so a person decides. The form
 # is unaffected: its fields are typed by the member. Found on a filmed take (2026-12-03): a signature "Oullet" was read
 # "Ouillet", and the reviewer's line quoted the model's spelling, not the member's; the converse, a misspelt signature
-# read as the record's spelling, would have matched plan 8.3 and gone out with no person. False: the model's reading of
-# the two is trusted, as before 2026-12-03.
+# read as the record's spelling, would have matched plan 8.3 and gone out with no person. R91 finds the name, not whose
+# name it is: R91b below covers the record's spelling written elsewhere. Answers rely on EVERY_ELECTION_TO_REVIEW (a
+# statement pasted without ">" writes the record's name and number); a year-end recompute has no member text and rests
+# on its retirement case's check. False: the model's reading of the two is trusted, as before 2026-12-03.
 IDENTITY_READ_WRITTEN = True
+
+# R91b (the project's reading, adopted 2026-12-03, after the review of R91): R91 finds the surname read wherever it is
+# written in the member's lines, not whose it is, so a signature misspelt "Bélange" read as the record's "Bélanger"
+# still passed when "Bélanger" stood in a forwarded letter, a spouse's name or a common word ("côté" for Côté). A stop
+# that reads no model output: any word or compound in the member's own lines (calc.member_words, email addresses cut
+# out) whose calc.name_key is within NEAR_SURNAME_EDITS letters (calc.osa, the typo row's measure) of the record's
+# surname, at least NEAR_SURNAME_MIN_LETTERS long, and not equal to it, sends the case to a person with the line "a name
+# close to the surname on record is written in the request ('X'): a person confirms (plan 8.3)". The drafts read that
+# line as the surname typo row (R37: approve, the reviewer's act; every other row and R-D4 still apply). A correcting
+# model with no near spelling in the text, and a typo of more than NEAR_SURNAME_EDITS letters, are not caught by it.
+# False: R91 alone.
+NEAR_SURNAME_STOPS = True
+NEAR_SURNAME_EDITS = 2
+NEAR_SURNAME_MIN_LETTERS = 4
+# A surname of this many letters or fewer is near within 1 letter only (0: every surname within NEAR_SURNAME_EDITS).
+NEAR_SURNAME_SHORT_LETTERS = 0
 
 # R14 as chosen, "s. 66: compute value, run test" (the author's choice of 2026-12-02 from the project's proposed
 # options): past the transfer cutoff the
