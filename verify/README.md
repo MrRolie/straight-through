@@ -239,8 +239,8 @@ calculator's own exact values, by the session that built the desk's side (so les
 U and E, which the statement prints). `disclosures` holds the SOP 3550.02 line (T12). Consequence for the labelled
 sets: a termination now goes out only when the desk and this calculator agree on the desk's inputs, so the harness's
 comparison of the two (on the label's member and request) tests the inputs and the routing more than the arithmetic,
-whose other anchors remain the four worked examples and `tools/termination_examples.py` (the project's own tool, from
-the specification; no person checked their figures).
+and beyond it there are only the four regression examples of `tools/termination_examples.py` (the project's own
+tool, from the same specification and its readings; no person checked their figures).
 
 **Computable window:** termination dates from 2026-06-01 to 2026-11-30. The rates month (the month before) must be
 published (2026-05 to 2026-10 are held), the three FAE years need a YMPE and the termination year a defined benefit

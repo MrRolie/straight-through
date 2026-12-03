@@ -203,7 +203,9 @@ short videos, six stills and the two statements as mailed.
         reviewer when the register is read in full and empty, the s. 66 test says no, and nothing else stops it. Off,
         every such case goes to the reviewer (`termination.immediate` adds the reason, and the gate's own check
         `straight.no_unapproved_reading` holds it even with every desk reason off); the check keeps its name because
-        run records carry it. Both calculators value on R88's basis, so their agreement cannot test it.
+        run records carry it. Both calculators value on R88's basis, so their agreement cannot test it. The gate's
+        own `straight.no_refund_right` (2.8) holds any s. 66 answer but "no" apart from the desk's reason, so a
+        refund right past the cutoff is held twice, as the register is.
         **`harness/r88_hold.py`** judges a run's recorded cases again with it on and off, no model call; on must
         reproduce the run.
       - **The register read again before mailing**: `bot.py` `read_register_screen` (also `GET /member/<no>/register`),

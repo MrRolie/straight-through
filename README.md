@@ -179,7 +179,7 @@ Generated after the code was frozen (commit 12fcafd) and run once:
 | Built to need a person but sent with no reviewer | **0 of 47** |
 | Clean by the labels, sent with no reviewer | 8 of 13 |
 | &nbsp; the other 5: the model read "please send me my statement" as a question (each email) | 5 |
-| Sent with no reviewer, every printed figure equal to the separate calculator on the label's inputs (this checks the inputs the robot read and the routing, not the arithmetic: the desk already required the two to agree at run time; the arithmetic's other anchors are the four worked examples, computed by the project's own tool from the specification, with no person checking their figures) | 8 of 8 |
+| Sent with no reviewer, every printed figure equal to the separate calculator on the label's inputs (this checks the inputs the robot read and the routing, not the arithmetic: the desk already required the two to agree at run time; beyond it there are only the four worked examples, regression examples computed by the project's own tool from the same specification, with no person checking their figures) | 8 of 8 |
 | The desk's run-time second calculator ran / agreed | 60 / 40 (the 20 others go to the reviewer anyway) |
 | Model cost | 0.0033 USD for 48 calls (the 48 emails; no form had a comment) |
 
@@ -769,8 +769,8 @@ by line, and no actuary has reviewed the plan or the readings. What checks it:
   its own, on every termination (plan 9.12 as amended); four printed figures it did not give before were added to it
   by the session that built the desk's side (`verify/README.md`). A termination now goes out only when the two agree,
   so on the termination sets the harness's comparison with it (on the label's member and request) tests the desk's
-  inputs and routing more than its arithmetic, whose other anchors stay the four worked examples (the project's,
-computed by its own tool from the specification; no person checked their figures). Two parts are less independent still: the election windows
+  inputs and routing more than its arithmetic, beyond which there are only the four worked examples (regression
+  examples the project's own tool computed from the same specification; no person checked their figures). Two parts are less independent still: the election windows
   (`verify/election.py`) and the year-end recompute (`verify/year_end.py`) were each written by the same session that wrote
   the desk's side, the first after reading the spike's window code, the second after reading the desk's `calc.py`
   (`verify/README.md` says what each is worth).

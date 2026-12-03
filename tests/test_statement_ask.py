@@ -15,6 +15,8 @@ from unittest import mock
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 os.environ.setdefault("FIGURES", os.path.join(ROOT, "rules", "figures.json"))
+os.environ.setdefault("RULES", os.path.join(ROOT, "rules"))
+os.environ.setdefault("PLAN_DATA", os.path.join(ROOT, "plan", "plan-data.json"))
 sys.path.insert(0, os.path.join(ROOT, "services", "desk"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import calc  # noqa: E402

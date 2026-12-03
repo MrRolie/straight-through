@@ -612,7 +612,7 @@ without the separate calculator's record.
   value past the cutoff cannot be transferred (Act s. 99) is a line of the statement, not a reason (the project's
   count, 2026-12-02); and with `PAST_CUTOFF_STRAIGHT_THROUGH_R88` off (as from 2026-12-02 to 2026-12-03), every case
   past the cutoff carries the reason "R88 and R89 not adopted" (section 11), and the gate's own check `no_unapproved_reading` fails for it, apart
-  from this one (the register is held twice the same way).
+  from this one (the register is held twice the same way, and so is the s. 66 answer: `no_refund_right`).
 - **R84. Both calculators agree to the cent** (the rule itself, not a setting): every money figure the statement
   prints equal to the cent; dates, months and the rates exactly; the s. 8517 age and factor at the four places
   printed; the refund answer; and the separate calculator gives no reason of its own. A figure only one side has, an
@@ -638,14 +638,19 @@ without the separate calculator's record.
 - **R86. No note from the model** (`NO_MODEL_NOTE`; added 2026-12-02 after review). The model is asked for anything
   odd (a contradiction, a correction in the text); with no reviewer such a note would reach nobody, so any note sends
   the case to a person.
+- **The s. 66 answer, read by the gate itself** (`straight.no_refund_right`; added 2026-12-03 with the release past
+  the cutoff, the project's): a termination goes out only when the s. 66 test ran and says "no". A refund right, an
+  answer to be determined or a test that did not run fails this check apart from the desk's reason (R83), so a refund
+  right is held twice, as the register is. Before the release the past-cutoff hold covered it; a refund line names
+  neither the amount nor the method (r. 6 s. 58(2)), which a person completes.
 
 What the agreement shows: two implementations of this page compute the same figures from the same inputs. They share
 their authors' model family and every reading this page fixes, so agreement does not show the readings right
 (README, "How it was built and checked"). They also share every input: the rule and plan files (`rules/figures.json`,
 `rules/itr-8517.json`, `rules/rates-statcan.json`, `plan/plan-data.json`), the CIA workbook, the robot's reading of
-the old system's screens, and the day received (R85); an error in any of these is agreed to the cent. The other
-anchors of the arithmetic stay the worked examples, computed by the project's own tool from this page, with no person
-checking their figures; they share this page's readings too.
+the old system's screens, and the day received (R85); an error in any of these is agreed to the cent. Beyond it,
+the arithmetic has only the worked examples: regression examples the project's own tool computed from this page, with
+no person checking their figures, sharing this page's readings.
 
 ## Readings (the project's)
 

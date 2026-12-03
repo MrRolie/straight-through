@@ -1,4 +1,4 @@
-"""The reviewer's drafts (version 2.7): for every case routed to the reviewer, a draft of what to do with it.
+"""The reviewer's drafts (version 2.7; the register row R-D4 in 2.8): for every case routed to the reviewer, a draft of what to do with it.
 
 The author's choice (2026-12-02) from the project's proposed options, "Code drafts, model on Qs":
 - the RESOLUTION is decided by code from the desk's own reasons (`resolve`), by the table of the project's readings,
@@ -133,6 +133,8 @@ GATE_EXPLAINED_BY = {
     # "no_unapproved_reading" (the past-cutoff hold) is in no row: it fails only with PAST_CUTOFF_STRAIGHT_THROUGH_R88
     # off, and a case held on a reading the project has not adopted is for a person (no draft)
     "final_earnings": "statement", "receipt_dated": "statement", "statement_as_mailed": "statement",
+    # the s. 66 answer is a statement line (the desk's own reason for it is one too: R-D1)
+    "no_refund_right": "statement",
     # R-D3 (the project's reading, after draft_tune): the reading model's note is shown on the draft, never a stop for it (the
     # model's notes are shown to the reviewer, never used to route: docs/problem.md, item 1)
     "no_note": "shown",
