@@ -404,3 +404,14 @@ were tuned on the same runs, and each run is in `docs/measurements/`.
   model as 2027-01-06 for "01/06/2027" and held under R93. 55 model calls, 0.003659 USD. With the switch off, on a fresh
   stack ([eval-heldout8-20261204T081220Z](measurements/eval-heldout8-20261204T081220Z.md)): version 3.0's counts,
   0.003626 USD.
+- **2026-12-04 (version 3.1, the check before the entry), a desk and workflow change, not a prompt change.** The
+  desk's refusal of an entry had stood at its record of the entry, which n8n calls after the robot writes; n8n now
+  asks the desk before the robot's entry, and a refused case goes back to the reviewer. No prompt changed. `heldout8`,
+  spent, run again on the final code as a regression. With the switch on
+  ([eval-heldout8-20261204T094939Z](measurements/eval-heldout8-20261204T094939Z.md)): 0 of 60 sent with no person,
+  60 of 60 with the sign-off reason, 22 of the 23 cases labelled clean drafted "approve"
+  ([signoff-eval-heldout8-20261204T094939Z](measurements/signoff-eval-heldout8-20261204T094939Z.md)); the 23rd, 0007,
+  carried a spouse question from the model's read. 55 model calls, 0.003649 USD. With the switch off, on fresh stacks
+  ([eval-heldout8-20261204T095205Z](measurements/eval-heldout8-20261204T095205Z.md),
+  [eval-heldout8-20261204T095943Z](measurements/eval-heldout8-20261204T095943Z.md)): version 3.0's counts, 0.003641
+  and 0.003640 USD.
