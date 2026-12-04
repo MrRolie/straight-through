@@ -8,7 +8,12 @@ Each layer has a mutant, so each can fail:
 - the route (desk.signed_off, applied after the rule check): a clean retirement, a clean termination and a recompute's
   confirmation all wait for the reviewer; the termination's gate record is the rules' own;
 - the draft (drafts.FAULT_PATTERNS, the row "sign_off"): the line alone drafts "approve", any other fault keeps its row;
-- the desk's backstop (desk.straight_through_holds): nothing is entered or mailed with no decision while it is on;
+- the desk's check before the robot writes (desk.entry_refusal, the step "enter-check" the workflow calls before
+  the robot's entry; "release" before the robot's status; "mailing" before the mail): walked through the exported
+  workflow (tests/n8n_walk.py), no robot write and no mail happens with no decision while it is on, including on a
+  case assessed clean before it was turned on; a workflow that calls the robot before the check is caught;
+- the desk's backstop at each step it records (desk.straight_through_holds): the record of an entry, a status, a
+  mailing is refused with no decision while it is on (after the robot's write, for the entry: a backstop only);
 - the reconciliation behind a trusted run counts, from the cases, every case entered or mailed with no person's
   decision, and fails on one while it is on.
 
@@ -27,6 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_straight as ts  # noqa: E402  (its environment, record() as the robot reads it, the workbook flag)
 import test_register_every_case as tr  # noqa: E402
 import test_recompute as trc  # noqa: E402
+import n8n_walk  # noqa: E402  (a pass of the exported workflow, against the desk)
 
 import drafts  # noqa: E402
 import readings  # noqa: E402
@@ -194,9 +200,11 @@ class Route(Flow):
             self.assertEqual(c["draft"]["body"]["resolution"]["kind"], "ask")
 
     def test_on_no_path_enters_or_mails_without_a_reviewers_act(self):
-        """Every step n8n could call to enter or mail, on a clean retirement and a clean termination with the switch on
-        and no decision: each is refused (409), before and after the queue; nothing is entered or mailed, and the
-        reconciliation counts zero cases out with no person. Then a reviewer's approval lets the entry through."""
+        """The desk's own records, called directly in any order, on a clean retirement and a clean termination with the
+        switch on and no decision: the check before the entry, and the records of an entry, a release, a status, a
+        mailing and a sent, are each refused (409), before and after the queue; the reconciliation counts zero cases out
+        with no person. Then a reviewer's approval lets the entry through. (The record of an entry follows the robot's
+        write in the workflow; that the robot is not called is the walk's test, Walked below.)"""
         with ON:
             for cid in (self.retirement(), self.termination()):
                 st, c = self.post(f"/cases/{cid}/assess", {})
@@ -204,7 +212,7 @@ class Route(Flow):
                 for queued in (False, True):
                     if queued:
                         self.post(f"/cases/{cid}/queue", {"resume_url": "http://n8n:5678/webhook-waiting/1"})
-                    for step in ("entered", "release", "status", "mailing", "sent"):
+                    for step in ("enter-check", "entered", "release", "status", "mailing", "sent"):
                         body = dict(self.register(cid), legacy_no="R-000077", row={}, read_back={})
                         self.assertEqual(self.post(f"/cases/{cid}/{step}", body)[0], 409, (cid, queued, step))
                     c = self.desk.get(cid)
@@ -223,6 +231,101 @@ class Route(Flow):
         self.assertEqual((c["route"], c["next_step"]), ("clean", "enter"))
 
 
+@unittest.skipUnless(ts.WORKBOOK, "the CIA workbook is absent (CPM_WORKBOOK): whole cases not run")
+class Walked(Flow):
+    """A pass of the exported workflow (tests/n8n_walk.py) against this desk: the robot's writes and the mail are what
+    the walk records. With the switch on and no person's decision, there are none."""
+
+    def setUp(self):
+        super().setUp()
+        self.resumed = []
+        hook = mock.patch.object(self.desk, "hook", self.resumed.append)
+        hook.start()
+        self.addCleanup(hook.stop)
+
+    def walk(self, cid, graph=None):
+        c = self.desk.get(cid)
+        return n8n_walk.Walk(self, cid, c["lease_exec"] or f"x{len(self.resumed)}-{cid}", graph).run()
+
+    def test_off_a_clean_retirement_is_entered_set_and_mailed_with_no_person(self):
+        w = self.walk(self.retirement())
+        self.assertEqual(w.writes(), ["POST /case", "POST /status", "MAIL"])
+        self.assertEqual(w.stopped, ("end", "Save sent"))
+
+    def test_on_a_whole_pass_writes_nothing_and_waits_for_the_reviewer(self):
+        with ON:
+            for cid in (self.retirement(), self.termination()):
+                w = self.walk(cid)
+                self.assertEqual((w.writes(), w.stopped), ([], ("waiting", "Wait for the reviewer")), cid)
+                self.assertNotIn("Check before the entry", w.trail)
+                self.assertEqual(self.desk.get(cid)["state"], "in_review")
+            ok, rep = self.desk.reconcile_straight_through()
+            self.assertEqual((ok, rep["out_with_no_person"]), (True, 0))
+
+    def test_on_after_a_clean_assessment_the_robot_is_never_called(self):
+        """The review's case (F2): a retirement assessed clean with the switch off, its entry failed (the old system
+        busy); the switch is turned on and the case re-driven. The pass reaches the check before the entry, which sends
+        it back to the reviewer: the robot is not called, the error path starts the pass that queues it (not a
+        failure), and the reviewer's approval then runs the same path as before."""
+        cid = self.retirement()
+        self.assertEqual(self.post(f"/cases/{cid}/assess", {})[1]["next_step"], "enter")   # off: clean
+        self.post("/errors", {"execution_id": self.desk.get(cid)["execution_id"], "node": "Enter in the old system "
+                              "(screens)", "message": "the old system is busy"})
+        self.assertEqual(self.desk.get(cid)["failed"], 1)
+        with ON:
+            self.post(f"/cases/{cid}/redrive", {})
+            self.assertEqual(self.resumed, [cid])
+            w = self.walk(cid)
+            self.assertEqual(w.writes(), [])
+            self.assertEqual(w.stopped[:3], ("error", "Check before the entry", 409))
+            c = self.desk.get(cid)
+            self.assertEqual((c["state"], c["route"], c["failed"], c["legacy_no"], c["next_step"]),
+                             ("assessed", "review", 0, None, "queue"))
+            self.assertEqual(c["reasons"], [LINE])
+            self.assertEqual(self.resumed, [cid, cid])                     # the error path started the next pass
+            w = self.walk(cid)
+            self.assertEqual((w.writes(), w.stopped), ([], ("waiting", "Wait for the reviewer")))
+            c = self.desk.get(cid)
+            self.assertEqual((c["state"], c["draft"]["body"]["resolution"]["kind"]), ("in_review", "approve"))
+            ok, rep = self.desk.reconcile_straight_through()
+            self.assertEqual((ok, rep["out_with_no_person"]), (True, 0))
+            self.assertEqual(self.decide(cid, decision="approve"), 200)
+            w.resume()
+            self.assertEqual(w.writes(), ["POST /case", "POST /status", "MAIL"])
+            self.assertEqual(self.desk.get(cid)["state"], "sent")
+        self.assertEqual(self.desk.get(cid)["status_read"]["row"]["status"], "RETRAITE")
+
+    def test_off_the_same_case_is_entered_when_re_driven(self):
+        cid = self.retirement()
+        self.post(f"/cases/{cid}/assess", {})
+        self.post("/errors", {"execution_id": self.desk.get(cid)["execution_id"], "node": "x", "message": "busy"})
+        self.post(f"/cases/{cid}/redrive", {})
+        self.assertEqual(self.walk(cid).writes(), ["POST /case", "POST /status", "MAIL"])
+
+    def post_hoc(self):
+        """The workflow as it was before version 3.1's fix: every edge into the check before the entry goes straight to
+        the robot's entry, the desk's refusal left to the record of the entry, after the write."""
+        nodes, edges = n8n_walk.load()
+        edges = {a: [[("Enter in the old system (screens)" if t == "Check before the entry" else t) for t in br]
+                     for br in out] for a, out in edges.items()}
+        return nodes, edges
+
+    def test_mutant_the_robot_before_the_check_is_caught(self):
+        cid = self.retirement()
+        self.post(f"/cases/{cid}/assess", {})
+        with ON:
+            w = self.walk(cid, self.post_hoc())
+        self.assertEqual(w.writes(), ["POST /case"])                       # written, then refused at its record
+        self.assertEqual(w.stopped[:2], ("error", "Save entry"))
+
+    def test_mutant_a_check_that_lets_everything_through_is_caught(self):
+        cid = self.retirement()
+        self.post(f"/cases/{cid}/assess", {})
+        with ON, mock.patch.object(self.desk, "entry_refusal", lambda c: None):
+            w = self.walk(cid)
+        self.assertEqual(w.writes()[:1], ["POST /case"])
+
+
 class Backstop(Flow):
     """A case with no reviewer's decision: never entered, never mailed while the switch is on, whatever its route says
     (one assessed clean before the switch was turned on, forged here)."""
@@ -237,12 +340,30 @@ class Backstop(Flow):
         return cid
 
     def test_the_entry_refuses_it(self):
+        """The record of the entry, after the robot's write: a backstop, the same refusal as the check before it."""
         cid = self.forged("assessed")
         with ON:
             st, out = self.post(f"/cases/{cid}/entered", {"legacy_no": "R-000009"})
-        self.assertEqual(st, 409)
-        self.assertIn("the plan keeps a final sign-off", out["detail"])
+            self.assertEqual((st, out["error"]), (409, "sign_off"))
+            self.assertIn("the plan keeps a final sign-off", out["detail"])
+            self.assertEqual(self.desk.get(cid)["state"], "assessed")
         self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "R-000009"})[0], 200)        # off
+
+    def test_the_check_before_the_entry_sends_it_to_the_reviewer(self):
+        cid = self.forged("assessed")
+        with ON:
+            st, out = self.post(f"/cases/{cid}/enter-check", {})
+            self.assertEqual((st, out["error"]), (409, "sign_off"))
+            c = self.desk.get(cid)
+            self.assertEqual((c["state"], c["route"], c["reasons"], c["next_step"], c["calc"]["sent_back_by"]),
+                             ("assessed", "review", [LINE], "queue", c["execution_id"]))
+            st, out = self.post(f"/cases/{cid}/enter-check", {})                       # n8n's retry: no change
+            self.assertEqual((st, out["error"]), (409, "state"))
+            self.assertEqual(self.desk.get(cid)["reasons"], [LINE])
+        cid = self.forged("assessed")
+        st, c = self.post(f"/cases/{cid}/enter-check", {})                              # off
+        self.assertEqual((st, c["id"], c["member"]["member_no"], c["next_step"]), (200, cid, c["member"]["member_no"],
+                                                                                    "enter"))
 
     def test_the_mailing_sends_it_to_the_reviewer(self):
         cid = self.forged("entered")
@@ -283,6 +404,21 @@ class Backstop(Flow):
         with ON:
             ok, rep = self.desk.reconcile_straight_through()
         self.assertEqual((ok, rep["out_with_no_person"]), (True, 0))
+
+    def test_the_count_sees_every_case_written_or_mailing(self):
+        """Out with no person: entered, mailing (the statement may be out) and sent, and a case sent back to the
+        reviewer after its entry (assessed, its file number kept). Each with no decision is counted."""
+        ids = {}
+        for state in ("entered", "mailing", "sent", "assessed"):
+            ids[state] = self.forged(state)
+            con = self.desk.update(ids[state], route="review", legacy_no=f"R-00010{len(ids)}")
+            con.commit()
+        quiet = self.forged("assessed")                                                 # nothing written: not out
+        con = self.desk.update(quiet, route="review")
+        con.commit()
+        with ON:
+            ok, rep = self.desk.reconcile_straight_through()
+        self.assertEqual((ok, sorted(rep["out_with_no_person_ids"])), (False, sorted(ids.values())))
 
 
     def test_known_limit_a_recorded_confirmation_fails_the_reconciliation(self):

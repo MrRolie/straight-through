@@ -43,7 +43,10 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /cases/<id>/member           the record read from the old system's screens
   POST /cases/<id>/assess           rule check and calculation
   POST /cases/<id>/queue            park for the reviewer (n8n's resume URL)
-  POST /cases/<id>/entered          the old system's case number
+  POST /cases/<id>/enter-check      run just before the robot enters the case in the old system: the case when the
+                                    desk would accept the entry; else the robot is not called (version 3.1: a final
+                                    sign-off kept, a read unsettled, the no-reviewer gate send it back to the reviewer)
+  POST /cases/<id>/entered          the old system's case number (the same refusals again, after the robot's write)
   POST /cases/<id>/release          the mailing's checks, run before the status is set; nothing is mailed
   POST /cases/<id>/status           the member's status as the robot set and read it back (R92)
   POST /cases/<id>/cancelled        the status change on the case's file cancelled through the old system's screen 06,
@@ -987,6 +990,36 @@ def register_changed(c, reg):
         "for the reviewer (the project's reading)"
 
 
+def entry_refusal(c):
+    """Whether the desk refuses the old system's entry of this case now: None, or (kind, why).
+    "state": not the next step (a failed case, a step out of order, a flagged case with no decision).
+    "sign_off": SIGN_OFF_EVERY_CASE is on and no person has decided the case.
+    "gate": no decision, and the case does not hold what going out with no reviewer requires (plan 9.12 as amended,
+    R90; `straight_through_holds`).
+    "reads": an approval while a read not written in the request stands unsettled (R93).
+    The check n8n runs before the robot's entry ("enter-check") and the record of the entry ("entered") both use it."""
+    if c["failed"] or c["state"] not in expected(c, "entered"):
+        return "state", f"the old system's entry is not the next step of a case {c['state']}" + \
+            (" (failed)" if c["failed"] else "")
+    if c["state"] == "assessed" and c["route"] != "clean":
+        return "state", "a flagged case is entered only after approval"
+    if c["state"] == "assessed" and not straight_through_holds(c):
+        if readings.SIGN_OFF_EVERY_CASE:
+            return "sign_off", "the plan keeps a final sign-off (SIGN_OFF_EVERY_CASE): nothing is entered in the old " \
+                "system before a person's approval"
+        return "gate", "not confirmed to go out with no reviewer at the old system's entry (plan 9.12 as amended; " \
+            "R90): the case waits for the reviewer"
+    if c["state"] == "approved" and reads_standing(c):
+        return "reads", "approved while a read not written in the request stands unsettled (R93): nothing is " \
+            "entered; the reviewer corrects or confirms it"
+    return None
+
+
+def read_lines_standing(c):
+    """The reasons naming each read that stands (R93), as the rule check writes them."""
+    return [calc.read_line(f, v) for f, v in reads_standing(c)]
+
+
 def judged_again(c, reg):
     """A case sent back at mailing (register_changed), judged again as at assessment on the register as read now
     (null when not read whole or not the case's member): its reasons (R90's register lines on a retirement), gate,
@@ -1531,6 +1564,13 @@ def settle_value(c, field, act, typed, read):
     return typed, None
 
 
+def entered_on_misread(filed, field, read, value):
+    """R93: the reason on a case corrected after its entry in the old system: that file carries the misread value."""
+    return (f"the old system's file {filed} was entered on the misread {dict(calc.GROUNDED_READS)[field]} ({read}); "
+            f"corrected to "
+            f"{value}: the file is corrected in the old system by a person (R93)")
+
+
 def rejudged(c, acts):
     """R93: the case judged again on its reads as settled (`acts`, the case's read acts with the new one), as at
     assessment: the corrected field written into the fields (so a later recompute reads it too), the rule check and the
@@ -1790,6 +1830,8 @@ class H(BaseHTTPRequestHandler):
             return self.redrive(c, force=bool(b.get("resend"))) if c else self.out(404, {"error": "no such case"})
         if step == "close":
             return self.close(cid, b)
+        if step == "enter-check":
+            return self.enter_check(cid)
         early = None
         if step in ("mailing", "release"):
             # a case whose register changed before its mailing is judged again (R90: every case that mails):
@@ -1892,21 +1934,12 @@ class H(BaseHTTPRequestHandler):
                     store_draft(con, cid, draft)
                 event(con, cid, "queued")
             elif step == "entered":
-                if c["state"] == "assessed" and c["route"] != "clean":
-                    return self.out(409, {"error": "state", "detail": "a flagged case is entered only after approval"})
-                if c["state"] == "approved" and reads_standing(c):
-                    # R93: an approval that reached the entry with a read still unsettled (it cannot be given now)
-                    return self.out(409, {"error": "reads", "detail": "approved with a read not written in the request "
-                                          "and not settled by a person (R93): not entered", "reads": reads_standing(c)})
-                if c["state"] == "assessed" and not straight_through_holds(c):
-                    # plan 9.12 as amended: a termination entered with no reviewer must carry its confirmations and
-                    # the two calculators' agreement, as assessed; anything else waits for a person (R90: the register;
-                    # SIGN_OFF_EVERY_CASE: every case)
-                    return self.out(409, {"error": "state", "detail": "the plan keeps a final sign-off "
-                                          "(SIGN_OFF_EVERY_CASE): a case is entered only after a person's approval"
-                                          if readings.SIGN_OFF_EVERY_CASE else "a termination without its "
-                                          "confirmations and both calculators' agreement is entered only after "
-                                          "approval"})
+                # the refusals of the check before the entry (`entry_refusal`, step "enter-check"), here again as a
+                # backstop: this step records what the robot already wrote, so a refusal here comes after the write.
+                # In the workflow the check runs first and the robot is not called for a case it refuses.
+                why = entry_refusal(c)
+                if why:
+                    return self.out(409, {"error": why[0], "detail": why[1]})
                 con = update(cid, legacy_no=b.get("legacy_no"), state="entered")
                 event(con, cid, "entered", b)
             elif step == "status":
@@ -1944,10 +1977,20 @@ class H(BaseHTTPRequestHandler):
             elif step in ("mailing", "release"):
                 kw = {}
                 if (c.get("decision") or {}).get("decision") == "approve" and reads_standing(c):
-                    # R93: nothing is mailed on a read the member did not write and no person settled
-                    return self.out(409, {"error": "reads", "detail": "approved with a read not written in the request "
-                                          "and not settled by a person (R93): nothing is mailed",
-                                          "reads": reads_standing(c)})
+                    # R93: nothing is mailed, and no status set ("release" runs before the robot's status), on a read
+                    # the member did not write and no person settled: back to the reviewer as a send-back at mailing,
+                    # its entry kept; the error path queues it, not a failure
+                    why = "approved while a read not written in the request stands unsettled (R93): nothing is " \
+                        "mailed; the reviewer corrects or confirms it"
+                    reasons = list(c.get("reasons") or [])
+                    reasons += [r for r in read_lines_standing(c) if r not in reasons]
+                    k = dict(c.get("calc") or {}, entered_as=c.get("legacy_no") or (c.get("calc") or {}).get(
+                        "entered_as"), sent_back_by=c.get("execution_id"))
+                    con = update(cid, state="assessed", route="review", calc=k, lease_exec=None,
+                                 reasons=reasons + status_written_reason(c))
+                    event(con, cid, "reads_standing_at_mailing", {"reason": why, "reads": reads_standing(c)})
+                    con.commit()
+                    return self.out(409, {"error": "reads", "detail": why})
                 if not c.get("decision") and not letter_mode(c) and not straight_through_holds(c):
                     # nothing goes out with no reviewer without what straight_through_holds requires (R90: the register
                     # read in full and empty on every kind; SIGN_OFF_EVERY_CASE: nothing at all), whatever route was
@@ -2301,6 +2344,31 @@ class H(BaseHTTPRequestHandler):
                                  f"({html.escape(str(ex))}). It is marked failed; re-drive it from the desk.</p>")
         return self.html(200, "Decided", f"<p>Case #{cid}: {html.escape(decision['decision'])}. <a href='/queue'>Queue</a></p>")
 
+    def enter_check(self, cid):
+        """The check n8n runs just before the robot enters a case in the old system ("Check before the entry"): the
+        case (the robot's input) when the desk would accept its entry. Otherwise the robot is not called: a case out of
+        order is refused (409, and the error path marks it failed); a case that may not be entered now ("sign_off",
+        "gate", "reads", see `entry_refusal`) goes back to the reviewer, as a send-back at mailing does: state assessed,
+        route review, its reason added (the sign-off line itself, so its draft is an approval to give), and
+        `sent_back_by` set, so the error path starts the pass that queues it instead of marking a failure."""
+        with LOCK:
+            c = get(cid)
+            if not c:
+                return self.out(404, {"error": "no such case"})
+            why = entry_refusal(c)
+            if not why:
+                return self.out(200, c)
+            if why[0] == "state":
+                return self.out(409, {"error": "state", "detail": why[1]})
+            add = {"sign_off": [drafts.SIGN_OFF_LINE], "reads": read_lines_standing(c)}.get(why[0], [why[1]])
+            reasons = list(c.get("reasons") or [])
+            reasons += [r for r in add if r not in reasons]
+            k = dict(c.get("calc") or {}, sent_back_by=c.get("execution_id"))
+            con = update(cid, state="assessed", route="review", calc=k, lease_exec=None, reasons=reasons)
+            event(con, cid, "refused_before_entry", {"kind": why[0], "reason": why[1]})
+            con.commit()
+        return self.out(409, {"error": why[0], "detail": why[1]})
+
     def actor(self):
         """Who acts through this port: the internal API has no sign-in (the reviewer's port overrides it)."""
         return "the desk's internal API"
@@ -2329,6 +2397,10 @@ class H(BaseHTTPRequestHandler):
         rec = {"field": field, "act": act, "read": read, "value": value, "by": self.actor(), "at": now()}
         acts = (pre.get("read_acts") or []) + [rec]
         x, reasons, k = rejudged(pre, acts)
+        filed = (pre.get("calc") or {}).get("entered_as") or pre.get("legacy_no")
+        if filed and act == "correct":
+            line = entered_on_misread(filed, field, read, value)
+            reasons = reasons + ([line] if line not in reasons else [])
         new = dict(pre, extracted=x, reasons=reasons, calc=k, route="review", read_acts=acts)
         draft = make_draft(new) if drafts_for(new) else None
         with LOCK:

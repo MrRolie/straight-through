@@ -291,7 +291,8 @@ STATUS_UPDATE = True
 # (the line "the <field> read (X) is not written in the request as such": the retirement date, the last day, the date
 # of birth, and with R91 the surname and the member number; calc.unwritten_reads), the reviewer cannot approve: the
 # Approve button and an "approve" draft are refused (desk.decide), and an approval that reaches the old system's entry
-# or the mailing with such a read standing is refused there too. The reviewer first corrects the field (types the value
+# or the mailing with such a read standing is sent back to the reviewer before the robot writes (desk.entry_refusal,
+# checked just before the robot's entry; the release, before its status). The reviewer first corrects the field (types the value
 # the member wrote) or confirms it as read, each recorded with who and when (the case's `read_acts`); the case is then
 # judged again on the fields as settled (the rule check, the calculation, the separate calculator where it runs, a new
 # draft) and approval is offered. A member number may only be confirmed, or corrected to the number of the record the
@@ -315,7 +316,9 @@ def _switch(name):
 # a final sign-off" besides its own; one that would have gone straight through is drafted "approve" with its computed
 # statement ready, and the reviewer's approval runs the same path (the entry, the status, its read-back, the mail). A
 # recompute that waits for its final figure, or one recorded as unchanged with nothing to mail (R32), is not routed:
-# it enters and mails nothing. Off: unchanged.
+# it enters and mails nothing. The desk checks before the robot writes (desk.entry_refusal before the entry, the
+# release before the status, the mailing before the mail), so a case assessed clean before the switch was turned on
+# and driven again goes back to the reviewer, not into the old system. Off: unchanged.
 SIGN_OFF_EVERY_CASE = _switch("SIGN_OFF_EVERY_CASE")
 
 # R14 as chosen, "s. 66: compute value, run test" (the author's choice of 2026-12-02 from the project's proposed

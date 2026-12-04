@@ -9,7 +9,12 @@ computed on 10 February.
 Each layer has a mutant (readings.READ_SETTLED_BEFORE_APPROVAL off, or the layer's own function replaced), so each can
 fail:
 - decide refuses Approve, and an "approve" draft's Accept, while a read stands (the facts, not the reason lines);
-- the old system's entry, the release and the mailing refuse an approval that reached them with a read standing;
+- an approval that reached the old system's entry, the release or the mailing with a read standing is sent back to
+  the reviewer before the robot writes: the check before the entry ("enter-check") and the release (before the
+  robot's status) send it back, so a pass of the exported workflow (tests/n8n_walk.py) calls no robot write and mails
+  nothing; the record of the entry, after the robot's write, refuses it too (a backstop);
+- a correction on a case already entered in the old system adds a reason naming the file and the misread value it was
+  entered on, so a person corrects the file;
 - a correction writes the typed value into the fields, keeps the act (who, when, the model's read), judges the case
   again (the rule check, the calculation, the separate calculator) and makes a new draft; the statement then carries
   the corrected date, and approval goes through;
@@ -29,6 +34,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_straight as ts  # noqa: E402  (its environment, record() as the robot reads it, the workbook flag)
 import test_register_every_case as tr  # noqa: E402  (Backstop.post: the step handler on a temporary desk)
+import n8n_walk  # noqa: E402  (a pass of the exported workflow, against the desk)
 
 import calc  # noqa: E402
 import drafts  # noqa: E402
@@ -179,6 +185,23 @@ class ApprovalRefused(Desk):
 class NothingMailedOnTheMisread(Desk):
     """An approval that reached the entry or the mailing with a read standing (it cannot be given now: forged here)."""
 
+    def setUp(self):
+        super().setUp()
+        self.resumed = []
+        hook = mock.patch.object(self.desk, "hook", self.resumed.append)
+        hook.start()
+        self.addCleanup(hook.stop)
+
+    def sent_back(self, cid, entered_as=None, by_error_path=False):
+        """Back to the reviewer: `sent_back_by` names the pass the desk stopped, until the error path starts the next
+        pass (and removes it)."""
+        c = self.desk.get(cid)
+        self.assertEqual((c["state"], c["route"], c["decision"]["decision"], c["calc"].get("entered_as"),
+                          c["calc"].get("sent_back_by")), ("assessed", "review", "approve", entered_as,
+                                                           None if by_error_path else c["execution_id"]))
+        self.assertIn(LINE, c["reasons"])
+        self.assertEqual(c["next_step"], "queue")
+
     REG = {"register": {"status": 200, "body": {"member_no": TERM, "records": [], "records_note": None}}}
 
     def forged(self, state):
@@ -187,21 +210,52 @@ class NothingMailedOnTheMisread(Desk):
                        decision={"decision": "approve"}, legacy_no="T-000001" if state == "entered" else None)
         return cid
 
-    def test_the_entry_refuses_it(self):
+    def test_the_record_of_the_entry_refuses_it(self):
+        """After the robot's write: a backstop, the same refusal as the check before it."""
         cid = self.forged("approved")
         st, out = self.post(f"/cases/{cid}/entered", {"legacy_no": "T-000009"})
         self.assertEqual((st, out["error"], self.desk.get(cid)["state"]), (409, "reads", "approved"))
         with mock.patch.object(readings, "READ_SETTLED_BEFORE_APPROVAL", False):       # the mutant: entered
             self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "T-000009"})[0], 200)
 
-    def test_the_release_and_the_mailing_refuse_it(self):
-        cid = self.forged("entered")
+    def test_the_check_before_the_entry_sends_it_back(self):
+        cid = self.forged("approved")
+        st, out = self.post(f"/cases/{cid}/enter-check", {})
+        self.assertEqual((st, out["error"]), (409, "reads"))
+        self.sent_back(cid)
+        cid = self.forged("approved")
+        with mock.patch.object(readings, "READ_SETTLED_BEFORE_APPROVAL", False):       # the mutant: let through
+            self.assertEqual(self.post(f"/cases/{cid}/enter-check", {})[0], 200)
+
+    def test_the_release_and_the_mailing_send_it_back(self):
         for step in ("release", "mailing"):
+            cid = self.forged("entered")
             st, out = self.post(f"/cases/{cid}/{step}", self.REG)
             self.assertEqual((st, out["error"]), (409, "reads"), step)
-            self.assertEqual(self.desk.get(cid)["state"], "entered", step)
+            self.sent_back(cid, entered_as="T-000001")
+        cid = self.forged("entered")
         with mock.patch.object(readings, "READ_SETTLED_BEFORE_APPROVAL", False):       # the mutant: released
             self.assertEqual(self.post(f"/cases/{cid}/release", self.REG)[0], 200)
+
+    def walk(self, cid):
+        return n8n_walk.Walk(self, cid, self.desk.get(cid)["execution_id"]).run()
+
+    def test_a_pass_writes_nothing_and_the_case_reaches_the_reviewer(self):
+        """The exported workflow walked on each: approved before its entry, and entered before its mailing. The robot
+        reads the register (a read) and writes nothing; nothing is mailed; the error path starts the pass that queues
+        the case (not a failure), where the read can be settled."""
+        for state, reads in (("approved", []), ("entered", ["GET /member/{}/register"])):
+            cid = self.forged(state)
+            w = self.walk(cid)
+            self.assertEqual((w.writes(), w.calls), ([], reads), state)
+            self.assertEqual(w.stopped[:2], ("error", "Check before the entry" if state == "approved" else
+                                             "Check before the status"), state)
+            self.sent_back(cid, entered_as="T-000001" if state == "entered" else None, by_error_path=True)
+            self.assertEqual((self.resumed[-1], self.desk.get(cid)["failed"]), (cid, 0))
+            w = self.walk(cid)
+            self.assertEqual((w.writes(), w.stopped), ([], ("waiting", "Wait for the reviewer")), state)
+            got = self.act(cid, field="termination_date", act="correct", value=RIGHT, read=MISREAD)
+            self.assertEqual(got["status"], 200, state)
 
 
 @unittest.skipUnless(ts.WORKBOOK, "the CIA workbook is absent (CPM_WORKBOOK): the termination's whole case cannot run")
@@ -229,6 +283,10 @@ class Settled(Desk):
         self.assertNotIn(MISREAD, self.desk.statement(c))
         self.assertEqual(self.desk.db().execute("SELECT status FROM drafts WHERE id=?", (old["id"],)).fetchone()[0],
                          "superseded")
+        new = c["draft"]                                         # a live draft replaces it, made on the corrected case
+        self.assertEqual(new["status"], "proposed")
+        self.assertNotEqual(new["id"], old["id"])
+        self.assertEqual(new["inputs_hash"], drafts.hash_of(drafts.inputs_of(c)))
         events = [r[0] for r in self.desk.db().execute("SELECT kind FROM events WHERE case_id=?", (cid,))]
         self.assertIn("read_corrected", events)
         page = self.page(cid)
@@ -315,7 +373,8 @@ class Settled(Desk):
 
     def test_the_lines_the_desk_added_and_the_entry_are_kept(self):
         """A case sent back after its entry, with lines the desk added outside the rule check: a correction keeps
-        them and the entry (entered_as), so an approval never enters it twice."""
+        them and the entry (entered_as), so an approval never enters it twice; and it adds a line naming the file and
+        the misread value it was entered on, so a person corrects the file in the old system."""
         m, cid = self.misread()
         c = self.desk.get(cid)
         extra = "replies to the letter of case #3 (waiting for the member): a person reads both"
@@ -323,10 +382,60 @@ class Settled(Desk):
         con.commit()
         self.act(cid, field="termination_date", act="correct", value=RIGHT, read=MISREAD)
         c = self.desk.get(cid)
-        self.assertEqual(c["reasons"], [extra])
+        filed = ("the old system's file T-000001 was entered on the misread last day of employment (2026-06-10); "
+                 "corrected to 2026-10-06: the file is corrected in the old system by a person (R93)")
+        self.assertEqual(c["reasons"], [extra, filed])
+        self.assertEqual(c["draft"]["body"]["resolution"]["kind"], "person")
         self.assertEqual((c["calc"]["entered_as"], c["calc"]["termination_date"]), ("T-000001", RIGHT))
         self.assertEqual(self.act(cid, decision="approve")["status"], 200)
         self.assertEqual(self.desk.get(cid)["next_step"], "send")                      # not entered again
+
+    def test_a_correction_before_any_entry_and_a_confirmation_add_no_file_line(self):
+        m, cid = self.misread()
+        self.act(cid, field="termination_date", act="correct", value=RIGHT, read=MISREAD)
+        self.assertFalse([r for r in self.desk.get(cid)["reasons"] if "old system's file" in r])
+        m, cid = self.misread()
+        con = self.desk.update(cid, legacy_no="T-000002")
+        con.commit()
+        self.act(cid, field="termination_date", act="confirm", read=MISREAD)
+        self.assertFalse([r for r in self.desk.get(cid)["reasons"] if "old system's file" in r])
+
+    def test_the_file_line_names_a_file_kept_only_as_the_case_number(self):
+        """An entry recorded on the case (legacy_no) and not yet in the calculation (entered_as) is named too."""
+        m, cid = self.misread()
+        con = self.desk.update(cid, legacy_no="T-000003")
+        con.commit()
+        self.act(cid, field="termination_date", act="correct", value=RIGHT, read=MISREAD)
+        self.assertIn("the old system's file T-000003 was entered on the misread", self.desk.get(cid)["reasons"][-1])
+
+    def test_the_reviewers_signed_in_post_settles_it(self):
+        """The reviewer's own path: a POST to the reviewer's port (UI.do_POST), signed in, with the case's token,
+        reaches the correction; with a wrong token it is refused and nothing is recorded."""
+        m, cid = self.misread()
+        pw = os.path.join(self.tmp.name, "pw")
+        with open(pw, "w") as f:
+            f.write("test-only")
+        auth = "Basic " + __import__("base64").b64encode(f"{self.desk.REVIEWER_USER}:test-only".encode()).decode()
+
+        def post(token):
+            from urllib.parse import urlencode
+            data = urlencode({"csrf": token, "field": "termination_date", "act": "correct", "value": RIGHT,
+                              "read": MISREAD}).encode()
+            h = self.desk.UI.__new__(self.desk.UI)
+            got = {}
+            h.path, h.headers, h.rfile = f"/queue/{cid}/read", {"Authorization": auth, "Content-Length": len(data)}, \
+                __import__("io").BytesIO(data)
+            h.html = lambda status, title, body: got.update(status=status, title=title)
+            with mock.patch.object(self.desk, "REVIEWER_PASSWORD_FILE", pw), \
+                    mock.patch.object(self.desk.UI, "redrive", lambda *a, **k: got.update(status="redriven")):
+                h.do_POST()
+            return got
+        self.assertEqual(post("0" * 32)["status"], 403)
+        self.assertEqual(self.desk.get(cid)["read_acts"], None)
+        got = post(self.desk.csrf(cid))
+        self.assertEqual((got["status"], got["title"]), (200, "Read settled"))
+        a = self.desk.get(cid)["read_acts"][0]
+        self.assertEqual((a["act"], a["value"], a["by"]), ("correct", RIGHT, self.desk.REVIEWER_USER))
 
     def test_the_reviewers_port_routes_it(self):
         self.assertTrue(any(p.match("/queue/12/read") for p in self.desk.UI.POSTS))

@@ -1163,10 +1163,14 @@ class Workflows(unittest.TestCase):
         self.assertEqual(route, ["enter", "queue", "send"])
         outs = [[e["node"] for e in o] for o in wf["connections"]["Route"]["main"]]
         again = "Read the register again (screens)"
-        self.assertEqual(outs, [["Enter in the old system (screens)"], ["Queue for the reviewer"], [again]])
+        # version 3.1: "enter" goes to the desk's check before the entry, which alone leads to the robot's entry
+        entry = "Check before the entry"
+        self.assertEqual(outs, [[entry], ["Queue for the reviewer"], [again]])
         outs = [[e["node"] for e in o] for o in wf["connections"]["After review"]["main"]]
         # R92 (after review): "cancel", any decision but approval on a case whose status an earlier pass wrote
-        self.assertEqual(outs, [["Enter in the old system (screens)"], [again], ["Cancel the status (screens)"]])
+        self.assertEqual(outs, [[entry], [again], ["Cancel the status (screens)"]])
+        self.assertEqual([[e["node"] for e in o] for o in wf["connections"][entry]["main"]],
+                         [["Enter in the old system (screens)"]])
         # every way to the mail passes through the register's second read, then the mailing's own checks (R92,
         # version 3.0: before the status is set), then the status set and read back where one is due
         def into(node):
