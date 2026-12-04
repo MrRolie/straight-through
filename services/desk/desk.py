@@ -59,8 +59,9 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /reconcile/straight-through  every termination sent with no reviewer carries its confirmations and both
                                     calculators' agreement (plan 9.12 as amended 2026-12-02); every other
                                     case sent with no reviewer, the register read in full and empty (R90)
-  POST /reconcile/status            every case with a benefit file entered and its status change due but not set
-                                    (R92) is listed; it holds only while a person has the case
+  POST /reconcile/status            every case with a benefit file entered whose status is not where its decision
+                                    leaves it (R92) is listed; a status set and not cancelled fails it in every
+                                    state but sent; only a case a person holds before any status was set passes
   GET|POST /clock                   the desk's "today" (set only when DESK_CLOCK_SETTABLE=1)
   GET  /report/cases                every case, for the measurement harness
 """

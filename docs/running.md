@@ -259,7 +259,9 @@ scripts/check-listeners.sh; scripts/check-egress.sh                             
   `--phase render --report docs/measurements/status-<run>.json` writes the page again from a run's JSON, with no
   stack.
 - **The drill** makes its own requests, approves one case in the reviewer's queue, and runs on a stack that has run
-  the splits; it does not need an empty one. It prints its steps to the terminal and writes no file. The drill
+  the splits; it does not need an empty one. A step that needs a request sent with no person posts a web form with
+  no comments, so no model reads it; the email steps (a message delivered twice, sent again, under a new id) hold
+  with the case sent or routed to a person on a field the model read otherwise than the label, and print which. It prints its steps to the terminal and writes no file. The drill
   reports in `docs/measurements/` were saved from that output.
 
 ## Stopping and resetting

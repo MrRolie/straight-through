@@ -772,7 +772,8 @@ Sixty requests do not need any of this. What makes it production-shaped is how i
 items below does not hold; the unit tests (`tests/test_gateway.py`) and the checks at each start cover the other two.
 
 - **A duplicate in the same second.** One email delivered twice within a second gives one case, one model call and
-  one statement.
+  one statement (or none, when the model's reading sends the case to a person: the drill accepts either and says
+  which). Every other drill step that needs a request sent with no person uses a web form, which no model reads.
 - **Resume after an outage.** With the old system or the robot down, the case fails visibly, is not recorded as
   "member not found", and is run again from its recorded state to a sent statement.
 - **Spend reserved before the call.** The gateway holds the model key, reserves each call's worst-case cost before

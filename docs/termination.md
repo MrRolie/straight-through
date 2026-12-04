@@ -886,7 +886,9 @@ old system (version 3.0): before it, the desk entered one benefit file per case 
   replaced, by the file it rests on, recorded in the history (ANNULATION O) and never deleted; the decision takes
   effect only once the robot reads back no change standing on the file, and a cancellation that fails leaves the
   case failed (`cancelling`) and re-drivable. Approval keeps the change: the robot finds it on the file and writes
-  nothing. The robot reads the status first and writes nothing when
+  nothing. When the re-judged figures differ from the change written, the robot refuses the case (a change on the
+  same file with other values is not its to overwrite), the case fails, the status reconciliation lists it, and a
+  person cancels the change on screen 06. The robot reads the status first and writes nothing when
   a change resting on the same file is already there (a re-drive, a busy answer after the write); the mailing
   requires the status read back from the old system equal, field by field, to the desk's row of this table, and a
   case whose read-back differs fails and is never mailed. The desk does not read the status at assessment: a request

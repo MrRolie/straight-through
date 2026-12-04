@@ -125,7 +125,8 @@ short videos, six stills and the two statements as mailed.
       between them.
 12. **`scripts/`**: `up.sh` (one command, with the settings checks `docs/running.md` lists), `check-listeners.sh`,
     `check-egress.sh` (structure, then a TCP probe by address from each service; a probe that did not run fails),
-    `drill.sh` (the failure drill, with `harness/drill.py`). **`tools/check_secrets.py`**: the pre-commit secret
+    `drill.sh` (the failure drill, with `harness/drill.py`: its sends with no person are web forms no model reads,
+    so a model's reading never fails a step that guards something else; `tests/test_drill.py`). **`tools/check_secrets.py`**: the pre-commit secret
     check, which also refuses any spreadsheet and any file with the CIA workbook's sha256.
     **`tools/demo_capture.py`**: the script that recorded `docs/demo/` on a fresh stack. **`tools/fetch_mail.py`**:
     saves one member's mail and PDF statements from the local mail catcher.

@@ -61,3 +61,16 @@ run on that code before its commit:
 |---|---|---|---|
 | A written status passes while a person holds the case | `desk.py` `reconcile_status`: `elif written:` → `elif written and not held:` | test_status (TheDesksLeg) | test_a_written_status_fails_the_reconciliation_in_every_state_but_sent |
 | A written status, read back, then closed uncancelled passes | `desk.py` `reconcile_status`: `elif written:` → `elif written and c["state"] not in DONE:` | test_status (TheDesksLeg) | test_a_written_status_fails_the_reconciliation_in_every_state_but_sent, test_the_reconciliation_lists_a_file_with_no_status |
+
+## The drill's choice of request
+
+After a whole drill failed because a step that guards a re-drive depended on a model's reading
+([drill-20261204T071523Z](drill-20261204T071523Z.md)), the drill's sends with no person became web forms no model
+reads, and its email steps accept a case routed to a person on a field the model read otherwise. Three mutants of
+`harness/drill.py`, run against `tests/test_drill.py` before the commit:
+
+| Mutant | The line as it stands → as mutated | Failing tests |
+|---|---|---|
+| The drill picks a form a model reads | `pick`: a form with no comments → any clean form | test_a_form_by_default_and_never_one_with_comments |
+| An email step holds on any case routed to a person | `email_outcome`: `... and bad:` → without `bad` | test_to_a_person_with_every_field_read_right_does_not_hold |
+| An email step holds on a failed case | `email_outcome`: `c["state"] == "sent" and not c["failed"]` → `c["state"] == "sent"` | test_failed_or_lost_does_not_hold |

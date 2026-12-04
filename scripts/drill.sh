@@ -2,8 +2,10 @@
 # Failure drill against the running stack. Each step checks what it guards and the drill stops at the first
 # that does not hold (exit 1).
 #   robot down          a request fails, the error path marks THAT case failed; re-driven once back, it is sent
+#                       (a web form with no comments, as every step that needs a send with no person: no model reads it)
 #   old system down     the robot cannot read the screens: the case fails (never "member not found"); re-drive
-#   same second         one message delivered twice within a second: one case, one model call, one statement
+#   same second         one message delivered twice within a second: one case, one model call, one statement (or,
+#                       routed to a person on the model's reading, none: either holds, and the step says which)
 #   finished duplicate  the same message after the case is sent: stopped
 #   resend, new id      the member sends the request again: a second case, to review as a possible duplicate
 #   foreign reference   a dossier under our reference for another member: the robot refuses

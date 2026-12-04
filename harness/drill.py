@@ -1,6 +1,9 @@
 """Failure drill steps, run inside the internal network by scripts/drill.sh. Each step prints what it saw
 and exits 1 when what it guards does not hold. Requests come from the tuning split, from members with no
-case on the desk yet, so a step never collides with an earlier one."""
+case on the desk yet, so a step never collides with an earlier one. A step that needs a request sent with no person
+uses a web form with no comments, which no model reads; only the steps that guard the email path (a message
+delivered twice, sent again, sent under a new id) send an email, and they accept the case either sent or routed to a
+person because the model read a field otherwise than the request's label, and say which."""
 import base64
 import imaplib
 import json
@@ -12,6 +15,9 @@ import urllib.error
 import urllib.request
 import uuid
 from email.message import EmailMessage
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import run as base  # noqa: E402  the harness's web-form sender and field comparison
 
 DESK, DESK_UI, N8N, BOT = "http://desk:8080", "http://desk:8090", "http://n8n:5678", "http://bot:8080"
 LEDGER = os.environ.get("LEDGER", "/ledger/ledger.jsonl")
@@ -71,19 +77,68 @@ def save(**kw):
     json.dump(s, open(STATE, "w"))
 
 
-def fresh_request():
-    """A clean emailed request from the tuning split whose member has no case on the desk, and no record on the old
-    system's register (since version 2.9 a record sends a retirement to the reviewer, R90; the tune labels predate
-    the register)."""
-    taken = {(c.get("member") or {}).get("member_no") or (c.get("extracted") or {}).get("member_no") for c in cases()}
+def pick(requests, taken, channel):
+    """The first clean request of the channel whose member is not taken. A form's must carry no comments, so no model
+    reads it."""
+    for r in requests:
+        if r["member_no"] in taken or r["message"]["channel"] != channel:
+            continue
+        if channel == "email" and r["kind"] == "clean":
+            return r
+        if channel == "form" and r["kind"] == "clean_form" and not (r["message"]["fields"].get("comments") or "").strip():
+            return r
+    return None
+
+
+def fresh_request(channel="form"):
+    """A clean request from the tuning split, by web form unless the step guards the email path, whose member has no
+    case on the desk, and no record on the old system's register (since version 2.9 a record sends a retirement to
+    the reviewer, R90; the tune labels predate the register)."""
+    taken = {(c.get("member") or {}).get("member_no") or (c.get("extracted") or {}).get("member_no")
+             or (c.get("form_fields") or {}).get("member_no") for c in cases()}
     taken |= set(state().get("used", []))
     with open("data/runtime/seed/members.json", encoding="utf-8") as f:
         taken |= set((json.load(f).get("benefit_records") or {}).get("members") or {})
-    for r in json.load(open("labelled/tune.json"))["requests"]:
-        if r["kind"] == "clean" and r["message"]["channel"] == "email" and r["member_no"] not in taken:
-            save(used=state().get("used", []) + [r["member_no"]])
-            return r
-    raise SystemExit("no unused clean request left in the tuning split")
+    r = pick(json.load(open("labelled/tune.json"))["requests"], taken, channel)
+    if r is None:
+        raise SystemExit(f"no unused clean {channel} request left in the tuning split")
+    save(used=state().get("used", []) + [r["member_no"]])
+    return r
+
+
+def address(r):
+    m = r["message"]
+    return m["from"] if m["channel"] == "email" else m["fields"]["email"]
+
+
+def submit(r, tag):
+    """Send r by its own channel; the case's request id. An email carries a Message-ID of its own; a form's id is the
+    desk's fingerprint of what was posted, found as the newest form case for the member."""
+    if r["message"]["channel"] == "email":
+        mid = f"<drill-{tag}-{uuid.uuid4().hex[:8]}@harness.example.test>"
+        send(r, mid)
+        return mid
+    base.send_form(r)                         # answers once intake has registered the case
+    mine = [c for c in cases() if c["source"] == "form" and (c.get("form_fields") or {}).get("member_no") == r["member_no"]]
+    return max(mine, key=lambda c: c["id"])["request_id"]
+
+
+def misread(c, r):
+    """The fields the model read otherwise than the request's label (the generator's), as run.py counts them."""
+    g = base.got_fields(c)
+    return sorted(k for k, want in r["expect_fields"].items()
+                  if k in base.FIELDS and base.norm(g.get(k)) != base.norm(want))
+
+
+def email_outcome(c, r):
+    """An email step's case: "sent", or "a person: the model read <fields> otherwise" when it was routed to a person
+    because of the model's reading (the desk right to route it), else None (the step does not hold)."""
+    if c and c["state"] == "sent" and not c["failed"]:
+        return "sent"
+    bad = misread(c, r) if c else []
+    if c and c["state"] == "in_review" and not c["failed"] and bad:
+        return f"a person: the model read {', '.join(bad)} otherwise than the label"
+    return None
 
 
 def send(r, mid):
@@ -138,8 +193,7 @@ def main():
         return check(st == 200, "run closed")
     if step == "outage-send":                 # robot or old system is down: the case must fail, by its own id
         r = fresh_request()
-        mid = f"<drill-{sys.argv[2]}-{uuid.uuid4().hex[:8]}@harness.example.test>"
-        send(r, mid)
+        mid = submit(r, sys.argv[2])
         save(**{sys.argv[2]: mid})
         c = wait(mid, lambda c: c["failed"])
         return check(bool(c and c["failed"]), "case marked failed:", c and (c["id"], c["state"], c["last_error"]))
@@ -148,37 +202,44 @@ def main():
         c = by_rid(mid)
         st, _ = call("POST", f"{DESK}/cases/{c['id']}/redrive", {})
         c = wait(mid, lambda c: c["state"] == "sent")
+        if c["state"] == "sent" and sys.argv[2] == "robot":
+            save(sent_case=c["id"])                 # a case sent with no person, for the foreign-ref and lease steps
         return check(st == 202 and c["state"] == "sent" and not c["failed"], "re-driven to sent:", st, c["state"], c["legacy_no"])
     if step == "same-second":                 # the same message twice within a second: one pass, one call, one statement
-        r = fresh_request()
+        r = fresh_request("email")
         mid = f"<drill-twice-{uuid.uuid4().hex[:8]}@harness.example.test>"
-        before = statements_to(r["message"]["from"])
+        before = statements_to(address(r))
         send(r, mid)
         send(r, mid)
         c = wait(mid, lambda c: c["state"] in ("sent", "in_review") or c["failed"])
         time.sleep(20)                        # let any second pass show itself
         same = [x for x in cases() if x["request_id"] == mid]
+        c = by_rid(mid)
         calls = model_calls(c["id"])
-        stm = statements_to(r["message"]["from"]) - before
-        save(sent_case=c["id"], sent_rid=mid, sent_request=r["id"])
-        return check(len(same) == 1 and calls == 1 and stm == 1 and c["state"] == "sent",
-                     f"cases {len(same)}, model calls {calls}, statements {stm}, state {c['state']}")
-    if step == "duplicate-finished":          # the same message again after the case is sent: stopped
-        mid = state()["sent_rid"]
-        c0 = by_rid(mid)
-        r = next(x for x in json.load(open("labelled/tune.json"))["requests"] if x["id"] == state()["sent_request"])
+        stm = statements_to(address(r)) - before
+        how = email_outcome(c, r)
+        save(email_rid=mid, email_request=r["id"], email_state=c["state"], email_legacy=c["legacy_no"])
+        return check(len(same) == 1 and calls == 1 and how is not None and stm == (1 if how == "sent" else 0),
+                     f"cases {len(same)}, model calls {calls}, statements {stm}, state {c['state']}: {how or 'neither'}")
+    if step == "duplicate-finished":          # the same message again after its case is handled: stopped, unchanged
+        mid = state()["email_rid"]
+        r = next(x for x in json.load(open("labelled/tune.json"))["requests"] if x["id"] == state()["email_request"])
         send(r, mid)
         time.sleep(20)
         same = [x for x in cases() if x["request_id"] == mid]
-        return check(len(same) == 1 and same[0]["state"] == "sent" and same[0]["legacy_no"] == c0["legacy_no"],
-                     f"cases {len(same)}, state {same[0]['state']}")
+        return check(len(same) == 1 and same[0]["state"] == state()["email_state"]
+                     and same[0]["legacy_no"] == state()["email_legacy"],
+                     f"cases {len(same)}, state {same[0]['state']} (was {state()['email_state']})")
     if step == "resend-new-id":               # the member sends the request again (new Message-ID): to review, not entered
-        r = next(x for x in json.load(open("labelled/tune.json"))["requests"] if x["id"] == state()["sent_request"])
+        r = next(x for x in json.load(open("labelled/tune.json"))["requests"] if x["id"] == state()["email_request"])
         mid = f"<drill-resend-{uuid.uuid4().hex[:8]}@harness.example.test>"
         send(r, mid)
         c = wait(mid, lambda c: c["state"] in ("sent", "in_review") or c["failed"])
         dup = any("possible duplicate" in x for x in (c["reasons"] or []))
-        return check(c["state"] == "in_review" and dup and not c["legacy_no"], "state", c["state"], c["reasons"])
+        why = "a possible duplicate" if dup else (f"the model read {', '.join(misread(c, r))} otherwise"
+                                                   if "member_no" in misread(c, r) else "neither")
+        return check(c["state"] == "in_review" and (dup or "member_no" in misread(c, r)) and not c["legacy_no"],
+                     "state", c["state"], c["reasons"], f"to a person as {why}")
     if step == "foreign-ref":                 # a dossier with our reference but another member's: the robot refuses
         sent = call("GET", f"{DESK}/cases/{state()['sent_case']}")[1]
         st, body = call("POST", f"{BOT}/case", {"member_no": "VB100001" if sent["member"]["member_no"] != "VB100001" else "VB100002",
@@ -248,13 +309,12 @@ def main():
                      f"statements to the member {got}")
     if step == "status-lost":                 # R92: the status confirm writes, then answers busy (the drill's knob)
         r = fresh_request()
-        mid = f"<drill-status-lost-{uuid.uuid4().hex[:8]}@harness.example.test>"
-        before = statements_to(r["message"]["from"])
-        send(r, mid)
+        before = statements_to(address(r))
+        mid = submit(r, "status-lost")
         c = wait(mid, lambda c: c["state"] in ("sent", "in_review") or c["failed"])
         hist = old_status(r["member_no"]) or []
         mine = [h for h in hist if h["file"] == c["legacy_no"]]
-        got = statements_to(r["message"]["from"]) - before
+        got = statements_to(address(r)) - before
         read = c.get("status_read") or {}
         return check(c["state"] == "sent" and len(mine) == 1 and len(hist) == 2 and c.get("status_confirmed")
                      and read.get("created") is False and got == 1,
@@ -263,13 +323,13 @@ def main():
                      f"(created {read.get('created')}), statements {got}")
     if step == "status-busy-send":            # R92: every status confirm busy before its write: the case fails there
         r = fresh_request()
-        mid = f"<drill-status-busy-{uuid.uuid4().hex[:8]}@harness.example.test>"
-        save(status_busy=mid, status_busy_member=r["member_no"], status_busy_from=r["message"]["from"],
-             status_busy_before=statements_to(r["message"]["from"]))
-        send(r, mid)
+        save(status_busy_member=r["member_no"], status_busy_from=address(r),
+             status_busy_before=statements_to(address(r)))
+        mid = submit(r, "status-busy")
+        save(status_busy=mid)
         c = wait(mid, lambda c: c["failed"] or c["state"] in ("sent", "in_review"), secs=420)
         hist = old_status(r["member_no"]) or []
-        got = statements_to(r["message"]["from"]) - state()["status_busy_before"]
+        got = statements_to(address(r)) - state()["status_busy_before"]
         return check(c["failed"] and c["state"] == "entered" and bool(c["legacy_no"]) and len(hist) == 1
                      and hist[0]["status"] == "ACTIF" and got == 0 and not c.get("status_confirmed"),
                      f"case {c['id']} failed {bool(c['failed'])} at '{c['state']}', file {c['legacy_no']}, status "
