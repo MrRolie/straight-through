@@ -906,7 +906,11 @@ page still offered Approve, which would have mailed a statement computed on 10 F
   (the line "the <field> read (X) is not written in the request as such": the retirement date, the last day of
   employment, the date of birth, and under R91 the surname and the member number), the reviewer cannot approve: the
   Approve button is not shown, an approval is refused whether by that button or by accepting an "approve" draft, and an
-  approval that reached the old system's entry, the release or the mailing with such a read standing is refused there.
+  approval that reached the old system's entry, the release or the mailing with such a read standing is sent back to
+  the reviewer before the robot writes: n8n calls the desk's check before the entry (`enter-check`,
+  `desk.entry_refusal`) and the release before the status, and a refusal there stops the pass with the robot not
+  called; the error path then queues the case (`sent_back_by`), where the read can be settled. The record of the entry
+  (`entered`) refuses it too, as a backstop after the robot's write.
   The check reads the case's facts (the fields and the text the model read), not its reason lines. On the case's page,
   each such read shows the field, the value read and the member's own lines, with two acts: correct it (the reviewer
   types the value the member wrote, a date as YYYY-MM-DD) or confirm it as read. Each act is kept on the case
@@ -916,7 +920,12 @@ page still offered Approve, which would have mailed a statement computed on 10 F
   made again, so the old one cannot be accepted. A read a person settled is not grounded again while the field still
   holds the settled value, including when the case is judged again at mailing. The lines the desk added outside the
   rule check (a reply linked, a send-back at mailing, a status written, a recount) and an entry already made
-  (`entered_as`) are kept. The case stays with the reviewer, and approval is offered on the reads as settled. A member
+  (`entered_as`) are kept. A correction on a case already entered in the old system adds a line naming the file and
+  what it carries ("the old system's file <number> was entered while the <field> read <read>: it carries date ...,
+  monthly ...; corrected, the case gives ...: a person corrects the file in the old system (R93)"), when what the
+  robot's entry carries (its type, date, form and monthly amount) differs between the case's calculation before the
+  correction and after; a correction the entry does not carry (a surname) adds none (`desk.entered_on_misread`). The case stays with the reviewer,
+  and approval is offered on the reads as settled. A member
   number can be confirmed, or corrected only to the number of the record the robot read: the record on the case was
   looked up under the number the model read, so another number is another member, whose record was never read (answer
   by hand or refer). The harness scores the model's read, not the person's (`harness/run.py`, `got_fields`). Tested in
@@ -934,14 +943,20 @@ final sign-off on every case.
   plan 9.12 gate record is the rules' own). The drafts read the line as a row of its own, "approve" (`sign_off`): alone,
   the computed statement is drafted "approve"; with any other fault, that fault's row decides (R52). The reviewer's
   approval runs the same path as a case that goes straight through: the entry, the status and its read-back (R92),
-  the mail. `desk.straight_through_holds` is false for every case, so the old system's entry and a mailing with no
-  decision refuse it (a case entered before the switch was turned on goes back to the reviewer at its mailing), and
+  the mail. `desk.straight_through_holds` is false for every case, and the desk decides before the robot writes: the
+  check n8n calls just before the robot's entry (`enter-check`, `desk.entry_refusal`) sends a case with no decision
+  back to the reviewer with the line above, the robot not called, so a case assessed clean before the switch was
+  turned on and driven again waits for a person; the release (before the robot's status) and the mailing (before the
+  mail) send back a case with no decision (one entered before the switch was turned on goes back at its release);
+  the records of an entry, a status and a mailing refuse it again (for the entry, after the robot's write: a
+  backstop), and
   `POST /reconcile/straight-through` fails while any case was entered or mailed with no person's decision. That
   includes a case sent before the switch was turned on, so the switch is set before a desk starts. A recompute that
   waits for its final figure, or is recorded as unchanged with nothing mailed (R32 with
   `CONFIRM_UNCHANGED_BY_MAIL` off), enters and mails nothing and keeps its route; the straight-through
   reconciliation still lists such a recorded confirmation as routed with no reviewer, so with both settings so it
-  fails (a known limit, pinned in `tests/test_sign_off.py`). Off: unchanged. Tested in
+  fails (a known limit, pinned in `tests/test_sign_off.py`). Off: the routes are unchanged; the check before the
+  entry applies with it off too (the no-reviewer gate, R93). Tested in
   `tests/test_sign_off.py`.
 
 ## Rounding (chosen by the author from the project's proposals on 2026-11-26; the exact arithmetic kept as drafted, the author's choice of 2026-11-27)

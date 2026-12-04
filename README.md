@@ -102,11 +102,13 @@ it to pass.
 **A read settled before approval (version 3.1, 2026-12-04; R93, the project's reading).** When the model read a date,
 the surname or the member number that the member's own words do not write as read, the case already went to a person
 with that reason. Since 3.1 the reviewer also cannot approve it as it stands: the Approve button is not shown, an
-approval by any button is refused, and so is an approval that reaches the old system's entry or the mailing. The case's
+approval by any button is refused, and an approval that reaches the old system's entry or the mailing is sent back
+to the reviewer before the robot writes anything. The case's
 page shows the field, the value the model read and the member's own lines, with two choices: correct it (type what the
 member wrote) or confirm it as read. Each choice is recorded with who and when. The case is then judged again on the
 corrected fields (the checks, the calculation, the separate calculator for a termination, a new draft) before Approve
-is offered. A member number can only be confirmed, or set to the number of the record already read: another number
+is offered. If the case was already entered in the old system and the correction changes what that entry carries
+(its date, form or monthly amount), a reason names the file and both values, so a person corrects the file. A member number can only be confirmed, or set to the number of the record already read: another number
 is another member, whose record was never read. Found on case 0011 of `status_heldout`: a last day written
 "02/10/2026" was read as 10 February, the case was held, and Approve would have mailed a statement computed on that
 date. `tests/test_read_settled.py` takes the same shape through the correction to a statement carrying the right
@@ -118,9 +120,14 @@ is entered in the old system or mailed without a person's approval. Every case g
 "the plan keeps a final sign-off", besides any reasons of its own. A case that would have gone straight through is
 drafted "approve", its statement computed and ready. Approving it runs the same path as before: the entry in the old
 system, the member's status and its read-back, then the mail. A case with other faults keeps its own draft (ask,
-refer, decline). The straight-through reconciliation counts, from the cases, every case entered or mailed with no
-person's decision, and fails on any while the switch is on. That includes cases sent before it was turned on, so set
-it before the desk starts. With the switch off, nothing changes.
+refer, decline). The desk decides before the robot writes: n8n asks it just before the entry in the old system,
+the status and the mail, and a case it refuses goes back to the reviewer with the robot never called. So a case
+assessed clean before the switch was turned on, and driven again after, waits for a person too. The
+straight-through reconciliation counts, from the cases, every case entered or mailed with no person's decision, and
+fails on any while the switch is on. That includes cases sent before it was turned on, so set
+it before the desk starts. With the switch off, the routes and the counts are version 3.0's. One thing moved with
+it off too: a case the old system's entry would refuse now goes back to the reviewer before the robot writes, where
+before it was refused only at the desk's record of the entry, after the write.
 Measured once on `heldout8`, a spent set, with the switch on and no reviewer acting
 ([eval-heldout8-20261204T080843Z](docs/measurements/eval-heldout8-20261204T080843Z.md), trusted):
 

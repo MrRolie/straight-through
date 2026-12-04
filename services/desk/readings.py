@@ -318,7 +318,8 @@ def _switch(name):
 # recompute that waits for its final figure, or one recorded as unchanged with nothing to mail (R32), is not routed:
 # it enters and mails nothing. The desk checks before the robot writes (desk.entry_refusal before the entry, the
 # release before the status, the mailing before the mail), so a case assessed clean before the switch was turned on
-# and driven again goes back to the reviewer, not into the old system. Off: unchanged.
+# and driven again goes back to the reviewer, not into the old system. Off: the routes are unchanged; a case the
+# entry would refuse goes back to the reviewer before the robot writes (version 3.1), not after.
 SIGN_OFF_EVERY_CASE = _switch("SIGN_OFF_EVERY_CASE")
 
 # R14 as chosen, "s. 66: compute value, run test" (the author's choice of 2026-12-02 from the project's proposed

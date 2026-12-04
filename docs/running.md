@@ -64,7 +64,11 @@ What `up.sh` does with `.env`:
   Readings). The desk reads it at start and refuses to start on any other value. Set it before the desk takes its
   first case: the straight-through reconciliation fails on any case entered or mailed with no person's decision,
   one sent before the switch included. To change it on a running stack, edit `.env` and recreate the desk
-  (`docker compose up -d desk`).
+  (`docker compose up -d desk`). The desk checks just before the robot's entry, status and mail, so a case assessed
+  before the change and driven after it is judged by the switch as it is then; a pass that had already passed the
+  check when the desk was recreated can still enter its case, refused only at the record after the write, so
+  recreate the desk with no pass in flight: stop the intake and let the running passes reach the reviewer or their
+  end first.
 - **Keys.** `.env` holds only `KEY=value` lines with the keys `.env.example` names, each once. An `export` line is
   refused by its line number; an unknown key, or a key set twice, by name.
 - **The project's volumes.** With no `.env`, `up.sh` refuses to start while the Compose project's volumes exist.
@@ -188,7 +192,7 @@ questions and notes: one call.
 
 The desk's list is at `http://127.0.0.1:8867/`. Each case's statement is at
 `http://127.0.0.1:8867/cases/<n>/statement`. A flagged case is in the queue (`/queue`): open it, add a note, and
-approve (the robot enters it in the old system and the statement is mailed) or reject (the case is closed, to be
+approve (the desk's check passes it, the robot enters it in the old system and the statement is mailed) or reject (the case is closed, to be
 answered by hand).
 
 The mail catcher publishes no port. `tools/fetch_mail.py` saves one member's mail and PDF statements into

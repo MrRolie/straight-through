@@ -382,9 +382,11 @@ class Settled(Desk):
         con.commit()
         self.act(cid, field="termination_date", act="correct", value=RIGHT, read=MISREAD)
         c = self.desk.get(cid)
-        filed = ("the old system's file T-000001 was entered on the misread last day of employment (2026-06-10); "
-                 "corrected to 2026-10-06: the file is corrected in the old system by a person (R93)")
+        filed = c["reasons"][-1]
         self.assertEqual(c["reasons"], [extra, filed])
+        self.assertTrue(filed.startswith("the old system's file T-000001 was entered while the last day of employment "
+                                         "read 2026-06-10: it carries date 2026-06-10"), filed)
+        self.assertIn("corrected, the case gives date 2026-10-06", filed)
         self.assertEqual(c["draft"]["body"]["resolution"]["kind"], "person")
         self.assertEqual((c["calc"]["entered_as"], c["calc"]["termination_date"]), ("T-000001", RIGHT))
         self.assertEqual(self.act(cid, decision="approve")["status"], 200)
@@ -394,7 +396,7 @@ class Settled(Desk):
         m, cid = self.misread()
         self.act(cid, field="termination_date", act="correct", value=RIGHT, read=MISREAD)
         self.assertFalse([r for r in self.desk.get(cid)["reasons"] if "old system's file" in r])
-        m, cid = self.misread()
+        m, cid = self.misread()                                         # entered, the read confirmed: nothing changed
         con = self.desk.update(cid, legacy_no="T-000002")
         con.commit()
         self.act(cid, field="termination_date", act="confirm", read=MISREAD)
@@ -406,7 +408,14 @@ class Settled(Desk):
         con = self.desk.update(cid, legacy_no="T-000003")
         con.commit()
         self.act(cid, field="termination_date", act="correct", value=RIGHT, read=MISREAD)
-        self.assertIn("the old system's file T-000003 was entered on the misread", self.desk.get(cid)["reasons"][-1])
+        self.assertIn("the old system's file T-000003 was entered while the last day", self.desk.get(cid)["reasons"][-1])
+
+    def test_no_file_line_when_the_entry_carries_nothing_the_correction_changed(self):
+        k = {"entry_type": "T", "entry_date": "2026-10-06", "form": None, "monthly": 812.5}
+        self.assertIsNone(self.desk.entered_on_misread("T-000004", "surname", "Doe", k, dict(k)))
+        line = self.desk.entered_on_misread("T-000004", "date_of_birth", "1961-04-03", k, dict(k, monthly=799.1))
+        self.assertIn("it carries monthly 812.5; corrected, the case gives monthly 799.1", line)
+        self.assertNotIn("date", line.split("read 1961-04-03")[1])
 
     def test_the_reviewers_signed_in_post_settles_it(self):
         """The reviewer's own path: a POST to the reviewer's port (UI.do_POST), signed in, with the case's token,

@@ -534,16 +534,22 @@ short videos, six stills and the two statements as mailed.
       not grounded again while the field holds the settled value. Shaped this way so the guard cannot drift from the
       lines, and so that a case whose lines predate a check is still caught.
     - **`services/desk/desk.py`**: `reads_standing` (R93's guard) in `decide` (Approve and an "approve" draft's
-      Accept), at `entered` from approved, and at `release` and `mailing` for an approval; `reads_card` on the case's
+      Accept); `entry_refusal`, the desk's answer to `enter-check`, which n8n calls just before the robot's entry
+      (**`n8n/build_workflows.py`**, the node "Check before the entry"), so a refused case goes back to the reviewer
+      with the robot never called, and which `entered` repeats after the write as a backstop; `release` (before the
+      robot's status) and `mailing` sending back an approval with a read standing; `reads_card` on the case's
       page (the field, what the member wrote, correct or confirm, each a form of its own outside the decision's form);
       `settle` (`POST /queue/<id>/read`, on the reviewer's port and the internal one) with `settle_value` (a date as
       YYYY-MM-DD, a member number only the record's) and `rejudged` (outside the lock, kept only if the case did not
-      move; the corrected value written into the fields; the lines the desk added and `entered_as` kept; a new draft).
+      move; the corrected value written into the fields; the lines the desk added and `entered_as` kept; a new draft;
+      on a case already entered, `entered_on_misread`, the line naming the file and what its entry carries, when the
+      correction changes it).
       Each act is kept in `read_acts`, with who and when.
     - **`services/desk/readings.py`** `SIGN_OFF_EVERY_CASE` (`_switch`: `1`, `0` or empty, anything else stops the
       desk) and the drafts' row `sign_off`; **`desk.signed_off`**, applied in `assess_case` after the rule check, so
       the termination gate's record is the rules' own; **`straight_through_holds`** false for every case while it is
-      on, so the entry and a mailing with no decision refuse it; **`reconcile_straight_through`** counts every case
+      on, so the check before the entry, the release and the mailing send a case with no decision back to the
+      reviewer before the robot writes; **`reconcile_straight_through`** counts every case
       entered or mailed with no person's decision from the cases themselves (`out_with_no_person`), not from routes,
       since with every route overridden a count by route would pass whatever happened.
     - **`harness/run.py`**: the sign-off line on each case, and the cases sent with no person, counted from the cases;
@@ -557,3 +563,7 @@ short videos, six stills and the two statements as mailed.
       day "06/10/2026" read 2026-06-10), the correction that re-judges it and the statement that then carries the right
       date, a confirmation, the member number, the page; the switch on a clean retirement, a clean termination and a
       recompute's confirmation, the approval's path, the reconciliation; each layer with its mutant.
+    - **`tests/n8n_walk.py`**: a pass of the exported workflow walked against the desk, the robot's writes and the mail
+      recorded, so "the robot is never called" is a test, not an argument (a workflow that calls the robot before the
+      desk's check is its mutant); **`tests/test_workflows.py`** `WritesBehindTheirChecks`: each robot write is
+      unreachable once its check is taken out of the graph.

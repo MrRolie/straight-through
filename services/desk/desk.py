@@ -1004,14 +1004,17 @@ def entry_refusal(c):
     if c["state"] == "assessed" and c["route"] != "clean":
         return "state", "a flagged case is entered only after approval"
     if c["state"] == "assessed" and not straight_through_holds(c):
+        # plan 9.12 as amended: a termination entered with no reviewer must carry its confirmations and the two
+        # calculators' agreement, as assessed; anything else waits for a person (R90: the register; SIGN_OFF_EVERY_CASE:
+        # every case)
         if readings.SIGN_OFF_EVERY_CASE:
-            return "sign_off", "the plan keeps a final sign-off (SIGN_OFF_EVERY_CASE): nothing is entered in the old " \
-                "system before a person's approval"
-        return "gate", "not confirmed to go out with no reviewer at the old system's entry (plan 9.12 as amended; " \
-            "R90): the case waits for the reviewer"
+            return "sign_off", "the plan keeps a final sign-off (SIGN_OFF_EVERY_CASE): a case is entered in the old " \
+                "system only after a person's approval"
+        return "gate", "a termination without its confirmations and both calculators' agreement is entered only " \
+            "after approval"
     if c["state"] == "approved" and reads_standing(c):
-        return "reads", "approved while a read not written in the request stands unsettled (R93): nothing is " \
-            "entered; the reviewer corrects or confirms it"
+        return "reads", "approved with a read not written in the request and not settled by a person (R93): not " \
+            "entered"
     return None
 
 
@@ -1564,11 +1567,24 @@ def settle_value(c, field, act, typed, read):
     return typed, None
 
 
-def entered_on_misread(filed, field, read, value):
-    """R93: the reason on a case corrected after its entry in the old system: that file carries the misread value."""
-    return (f"the old system's file {filed} was entered on the misread {dict(calc.GROUNDED_READS)[field]} ({read}); "
-            f"corrected to "
-            f"{value}: the file is corrected in the old system by a person (R93)")
+ENTERED = (("type", lambda k: k.get("entry_type") or "R"), ("date", lambda k: k.get("entry_date") or
+                                                                         k.get("retirement_date")),
+           ("form", lambda k: k.get("form")), ("monthly", lambda k: k.get("monthly")))
+
+
+def entered_on_misread(filed, field, read, before, after):
+    """R93: the reason on a case corrected after its entry in the old system, when what the robot's entry carries (its
+    type, date, form and monthly amount, n8n's "Enter in the old system (screens)") differs between the case's
+    calculation before the correction and after it: that file carries the values computed on the misread value, so a
+    person corrects it. None when they are the same (a surname, say, is not in the entry)."""
+    before, after = before or {}, after or {}
+    diff = [(n, f(before), f(after)) for n, f in ENTERED if f(before) != f(after)]
+    if not diff:
+        return None
+    was = ", ".join(f"{n} {b}" for n, b, _ in diff)
+    now_ = ", ".join(f"{n} {a}" for n, _, a in diff)
+    return (f"the old system's file {filed} was entered while the {dict(calc.GROUNDED_READS)[field]} read {read}: it "
+            f"carries {was}; corrected, the case gives {now_}: a person corrects the file in the old system (R93)")
 
 
 def rejudged(c, acts):
@@ -1938,8 +1954,8 @@ class H(BaseHTTPRequestHandler):
                 # backstop: this step records what the robot already wrote, so a refusal here comes after the write.
                 # In the workflow the check runs first and the robot is not called for a case it refuses.
                 why = entry_refusal(c)
-                if why:
-                    return self.out(409, {"error": why[0], "detail": why[1]})
+                if why:                    # the keys main answered with: "reads" (R93), else "state"
+                    return self.out(409, {"error": "reads" if why[0] == "reads" else "state", "detail": why[1]})
                 con = update(cid, legacy_no=b.get("legacy_no"), state="entered")
                 event(con, cid, "entered", b)
             elif step == "status":
@@ -2367,7 +2383,7 @@ class H(BaseHTTPRequestHandler):
             con = update(cid, state="assessed", route="review", calc=k, lease_exec=None, reasons=reasons)
             event(con, cid, "refused_before_entry", {"kind": why[0], "reason": why[1]})
             con.commit()
-        return self.out(409, {"error": why[0], "detail": why[1]})
+        return self.out(409, {"error": why[0], "detail": why[1] + ": back to the reviewer, nothing entered"})
 
     def actor(self):
         """Who acts through this port: the internal API has no sign-in (the reviewer's port overrides it)."""
@@ -2398,9 +2414,9 @@ class H(BaseHTTPRequestHandler):
         acts = (pre.get("read_acts") or []) + [rec]
         x, reasons, k = rejudged(pre, acts)
         filed = (pre.get("calc") or {}).get("entered_as") or pre.get("legacy_no")
-        if filed and act == "correct":
-            line = entered_on_misread(filed, field, read, value)
-            reasons = reasons + ([line] if line not in reasons else [])
+        line = entered_on_misread(filed, field, read, pre.get("calc"), k) if filed and act == "correct" else None
+        if line and line not in reasons:
+            reasons = reasons + [line]
         new = dict(pre, extracted=x, reasons=reasons, calc=k, route="review", read_acts=acts)
         draft = make_draft(new) if drafts_for(new) else None
         with LOCK:

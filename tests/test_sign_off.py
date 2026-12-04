@@ -263,8 +263,8 @@ class Walked(Flow):
             self.assertEqual((ok, rep["out_with_no_person"]), (True, 0))
 
     def test_on_after_a_clean_assessment_the_robot_is_never_called(self):
-        """The review's case (F2): a retirement assessed clean with the switch off, its entry failed (the old system
-        busy); the switch is turned on and the case re-driven. The pass reaches the check before the entry, which sends
+        """A retirement assessed clean with the switch off, its entry failed (the old system busy); the switch is
+        turned on and the case re-driven. The pass reaches the check before the entry, which sends
         it back to the reviewer: the robot is not called, the error path starts the pass that queues it (not a
         failure), and the reviewer's approval then runs the same path as before."""
         cid = self.retirement()
@@ -294,6 +294,27 @@ class Walked(Flow):
             self.assertEqual(w.writes(), ["POST /case", "POST /status", "MAIL"])
             self.assertEqual(self.desk.get(cid)["state"], "sent")
         self.assertEqual(self.desk.get(cid)["status_read"]["row"]["status"], "RETRAITE")
+
+    def test_on_a_case_entered_before_it_sets_no_status_and_mails_nothing(self):
+        """A retirement entered with no person before the switch was turned on, its mailing failed. Walked with the
+        switch on, the robot reads the register and writes nothing: the release, before the robot's status, sends it
+        back to the reviewer, its entry kept; nothing is mailed. (A recompute's confirmation assessed before the switch:
+        Recompute below.)"""
+        cid = self.retirement()
+        self.post(f"/cases/{cid}/assess", {})
+        con = self.desk.update(cid, state="entered", legacy_no="R-000031")
+        con.commit()
+        with ON:
+            w = self.walk(cid)
+        self.assertEqual((w.writes(), w.calls), ([], ["GET /member/{}/register"]))
+        self.assertEqual(w.stopped[:3], ("error", "Check before the status", 409))
+        c = self.desk.get(cid)
+        self.assertEqual((c["state"], c["route"], c["failed"], c["next_step"]), ("assessed", "review", 0, "queue"))
+        self.assertIn(LINE, c["reasons"])
+        self.assertEqual(c["calc"]["entered_as"], "R-000031")
+        with ON:
+            w = self.walk(cid)
+        self.assertEqual((w.writes(), w.stopped), ([], ("waiting", "Wait for the reviewer")))
 
     def test_off_the_same_case_is_entered_when_re_driven(self):
         cid = self.retirement()
@@ -344,7 +365,7 @@ class Backstop(Flow):
         cid = self.forged("assessed")
         with ON:
             st, out = self.post(f"/cases/{cid}/entered", {"legacy_no": "R-000009"})
-            self.assertEqual((st, out["error"]), (409, "sign_off"))
+            self.assertEqual((st, out["error"]), (409, "state"))
             self.assertIn("the plan keeps a final sign-off", out["detail"])
             self.assertEqual(self.desk.get(cid)["state"], "assessed")
         self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "R-000009"})[0], 200)        # off
@@ -471,6 +492,23 @@ class Recompute(unittest.TestCase):
             # was turned on, and the reconciliation lists it (README: set the switch before a desk starts)
             ok, rep = self.desk.reconcile_straight_through()
             self.assertEqual((ok, rep["out_with_no_person_ids"]), (False, [oid]))
+
+    def test_a_confirmation_assessed_before_the_switch_mails_nothing(self):
+        """Assessed with the switch off (route "confirm", nothing to enter), then walked with it on: the robot reads the
+        register and writes nothing, and the release sends the confirmation back to the reviewer, not mailed."""
+        self.sent_retirement(self.M)
+        self.post("/clock", {"today": "2027-01-20"})
+        rid = self.post("/recompute/scan")[1]["opened"][0]
+        c = self.drive(rid, trc.now_member(self.M, 64000.0, bonus=2500.0))
+        self.assertEqual((c["route"], c["next_step"]), ("confirm", "send"))
+        resumed = []
+        with ON, mock.patch.object(self.desk, "hook", resumed.append):
+            w = n8n_walk.Walk(self, rid, c["lease_exec"] or "x-confirm").run()
+            self.assertEqual((w.writes(), w.stopped[:2]), ([], ("error", "Check before the status")))
+            c = self.desk.get(rid)
+            self.assertEqual((c["state"], c["route"], c["failed"], c["next_step"], resumed),
+                             ("assessed", "review", 0, "queue", [rid]))
+            self.assertIn(LINE, c["reasons"])
 
     def test_off_it_is_mailed_with_no_reviewer(self):
         self.sent_retirement(self.M)
