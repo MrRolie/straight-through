@@ -242,8 +242,14 @@ scripts/check-listeners.sh; scripts/check-egress.sh                             
   old system is seeded from it: move `data/runtime/seed/members.json` aside with the rest in an empty start (below),
   so `up.sh` generates it again. Members 1 to 2400 are unchanged.
 - **The old system's status** (version 3.0): an old system's database from before it (`data/runtime/legacy`) gains
-  the status table at the next start, each member ACTIF and then the status each benefit file already entered
-  implies. A fresh start is not needed.
+  the status table at the next start. For each member it writes ACTIF, effective the day the member joined, then
+  one change per benefit file already entered, in the order the files were entered: a retirement (R) or a revised
+  pension (M) gives RETRAITE with the file's pension and form; a termination (T) TERMINE, a deferral (D) DIFFERE,
+  each with the file's pension; a transfer (X) TRANSFERE and a refund (B) REMBOURSE, with no pension. Each change
+  is effective the file's own date, rests on the file's number, and is recorded by the load (CHARGEMENT), so the
+  member's current status is the last file's. A fresh start is not needed; a member already in the table is left
+  as it is (`services/legacy/legacy.py`, `init`; the test
+  `test_an_older_database_gains_the_status_its_files_imply`).
 - **The status splits need members 2801 to 3200** (version 3.0), generated the same way; members 1 to 2800 are
   unchanged. `harness/status_run.py` runs in four phases, each a separate command under ten minutes, its facts kept
   in `data/runtime/status-run-<split>.json` between them: `setup` (a sent termination statement for each answering

@@ -1027,10 +1027,10 @@ def reconcile_status():
     """R92: every case with a benefit file entered in the old system whose status is not where its decision leaves it
     is listed, with its state:
     - sent (or mailing) without the status read back as set: never expected (the mailing refuses it);
-    - a status written (or possibly written) on a case not sent, and not cancelled: passes only while a person holds
-      the case (sent back to the reviewer, the reason naming the status); failed or stalled at the cancellation, or
-      closed without it, fails;
-    - entered and not yet sent, failed or stalled (the old system refused the change or stayed busy): fails.
+    - a status written (or possibly written) on a case not sent, and not cancelled, in any state (in review, referred,
+      waiting for the member, closed, failed or stalled at the cancellation): fails, even while a person holds it;
+    - entered and not yet sent, failed or stalled (the old system refused the change or stayed busy): fails;
+    - entered and held by a person before any status was written: listed, and passes.
     A case decided otherwise before its status was ever written (no read-back, never released) is not listed: its
     file is entered and its status rightly untouched. A failing check means the old system's status and the case
     disagree, and a person must see it."""
@@ -1042,22 +1042,25 @@ def reconcile_status():
             continue
         written, cancelled = status_possibly_written(c), bool((c.get("status_cancel") or {}).get("ok"))
         held = c["state"] in WAITING and not c["failed"]
+        passes = False
         if c["state"] in ("sent", "mailing") and not letter_mode(c):
             if c["status_confirmed"]:
                 continue
             why = "sent without its status read back"
         elif cancelled:
             continue
+        elif written:
+            why = "status written, not cancelled" + (", held by a person" if held else "")
         elif held:
-            why = "status written, held by a person" if written else "entered, held by a person"
-        elif not written and c["state"] in DONE | {"letter"}:
+            why, passes = "entered, held by a person", True
+        elif c["state"] in DONE | {"letter"}:
             continue
         else:
-            why = "status written, not cancelled" if written else "entered, its status not set"
+            why = "entered, its status not set"
         listed.append({"case_id": c["id"], "file": c["legacy_no"], "state": c["state"], "failed": bool(c["failed"]),
-                       "why": why, "held_by_a_person": held and c["state"] not in ("sent", "mailing")})
-    bad = [x["case_id"] for x in listed if not x["held_by_a_person"]]
-    return not bad, {"entered": entered, "entered_without_status": listed, "not_held_by_a_person": bad}
+                       "why": why, "held_by_a_person": held, "passes": passes})
+    bad = [x["case_id"] for x in listed if not x["passes"]]
+    return not bad, {"entered": entered, "entered_without_status": listed, "failing": bad}
 
 
 def reconcile_queue_at_start():

@@ -874,7 +874,9 @@ old system (version 3.0): before it, the desk entered one benefit file per case 
   (the change refused, or the old system busy) is re-driven from the statement's leg, never from the entry: no second
   benefit file and no second change. `POST /reconcile/status` lists every case with a benefit file entered whose
   status is not where its decision leaves it (sent without it; set on a case not sent and not cancelled; entered and
-  not set, failed or stalled); it passes only while a person holds the case, and a run is trusted only if it passes.
+  not set, failed or stalled). A status set and not cancelled fails it in every state but sent, a person holding the
+  case included; only a case a person holds before any status was written passes, listed. A run is trusted only if
+  it passes.
   The desk writes the change on the statement's leg, after the mailing's own checks (the register read again, R90's
   check at mailing, a recompute counted again) and before anything is mailed: on a case's first pass, a case those
   checks send back to the reviewer has its file entered and its status untouched. A re-drive's pass (a failure

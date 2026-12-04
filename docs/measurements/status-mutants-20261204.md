@@ -50,3 +50,14 @@ being `update_status`'s), and each was caught. M5, the setting off, now fails 18
 | Separate calculator: a transfer or refund keeps the deferred pension (the review's R7) | `verify/status.py` `answer` | verify/test_status, test_status (AgreesWithTheSeparateCalculator) | test_answers_from_the_day_received; test_answers_and_recomputes |
 | Separate calculator: a recompute never changes the status (R8) | `verify/status.py` `recompute`: `if not changed:` → `if True:` | the same | test_recompute; test_answers_and_recomputes |
 | Separate calculator: an answer dated the first of its month (R12) | `verify/status.py` `answer`: effective → the 1st | the same | test_answers_from_the_day_received, test_same; test_answers_and_recomputes |
+
+## The reconciliation, made to fail on a written status in any state but sent
+
+After the round above, the status reconciliation was changed so that a status written and not cancelled fails in
+every state but sent, a case held by a person included (before, a person holding it made it pass). Two mutants,
+run on that code before its commit:
+
+| Mutant | File: the line as it stands → as mutated | Modules run | Failing tests |
+|---|---|---|---|
+| A written status passes while a person holds the case | `desk.py` `reconcile_status`: `elif written:` → `elif written and not held:` | test_status (TheDesksLeg) | test_a_written_status_fails_the_reconciliation_in_every_state_but_sent |
+| A written status, read back, then closed uncancelled passes | `desk.py` `reconcile_status`: `elif written:` → `elif written and c["state"] not in DONE:` | test_status (TheDesksLeg) | test_a_written_status_fails_the_reconciliation_in_every_state_but_sent, test_the_reconciliation_lists_a_file_with_no_status |

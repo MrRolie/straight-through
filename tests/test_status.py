@@ -782,14 +782,30 @@ class TheDesksLeg(unittest.TestCase):
         self.assertEqual((st, [x["case_id"] for x in out["entered_without_status"]], out["entered"]), (200, [held], 3))
         refused = self.add()
         self.failed(refused)
-        written = self.add()                                            # status written, then closed uncancelled
+        written = self.add()                                            # probe B: status confirmed, then closed
         self.assertEqual(self.post(f"/cases/{written}/status", self.read(written))[0], 200)
+        self.assertTrue(self.desk.get(written)["status_confirmed"])
         self.desk.update(written, state="closed").commit()
         sent_bare = self.add(state="sent")                              # sent without its status: never expected
         st, out = self.post("/reconcile/status")
         self.assertEqual(st, 409)
         self.assertEqual([x["case_id"] for x in out["entered_without_status"]], [held, refused, written, sent_bare])
-        self.assertEqual(out["not_held_by_a_person"], [refused, written, sent_bare])
+        self.assertEqual(out["failing"], [refused, written, sent_bare])
+
+    def test_a_written_status_fails_the_reconciliation_in_every_state_but_sent(self):
+        """A status written and not cancelled fails whatever the case's state, held by a person or not; only a case
+        held by a person before any status was written passes, listed."""
+        held = self.add(state="in_review")
+        self.assertEqual(self.post("/reconcile/status")[0], 200)
+        for state in ("in_review", "referred", "waiting_member", "awaiting_final", "closed", "letter", "assessed"):
+            cid = self.add()
+            self.assertEqual(self.post(f"/cases/{cid}/status", self.read(cid))[0], 200, state)
+            self.desk.update(cid, state=state).commit()
+            st, out = self.post("/reconcile/status")
+            self.assertEqual((st, out["failing"]), (409, [cid]), state)
+            self.assertIn(held, [x["case_id"] for x in out["entered_without_status"]], state)
+            self.desk.update(cid, status_cancel={"ok": True}).commit()  # cancelled: no longer listed
+            self.assertEqual(self.post("/reconcile/status")[0], 200, state)
         cancelled = self.add()                                          # status written, then cancelled: not listed
         self.assertEqual(self.post(f"/cases/{cancelled}/status", self.read(cancelled))[0], 200)
         self.desk.update(cancelled, state="closed", status_cancel={"ok": True}).commit()
@@ -901,7 +917,7 @@ class TheDesksLeg(unittest.TestCase):
         self.decide(cid, {"decision": "reject", "note": "answered by phone"})
         self.failed(cid, "Cancel the status (screens): old system busy after 4 tries")
         st, out = self.post("/reconcile/status")
-        self.assertEqual((st, out["not_held_by_a_person"]), (409, [cid]))
+        self.assertEqual((st, out["failing"]), (409, [cid]))
         with mock.patch.object(self.desk, "hook", lambda i: None):
             self.assertEqual(self.post(f"/cases/{cid}/redrive", {})[0], 202)
         c = self.desk.get(cid)

@@ -509,7 +509,8 @@ short videos, six stills and the two statements as mailed.
       until the `cancelled` step records no change standing on the file), the `status` step keeps the read and
       refuses one that differs (409), and the mailing refuses while a due status is not confirmed. A case failed after
       its entry re-drives from the statement's leg (`next_step` "send"), never the entry. `reconcile_status` lists
-      every benefit file entered with no status change and passes only while a person holds the case; `harness/run.py`
+      every benefit file entered whose status is not where its decision leaves it; a status set and not cancelled fails
+      it in every state but sent, a person holding the case included; `harness/run.py`
       needs it for a trusted run. The status is the stand-in's simplification (every member starts ACTIF) and the desk
       never routes on it: `TheDeskNeverDecidesOnTheStatus` lists every function that names it.
     - **`n8n/build_workflows.py`**: after the register's second read, "Check before the status", then "Set the status

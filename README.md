@@ -95,8 +95,9 @@ recorded in the history and never deleted; a cancellation that fails leaves the 
 change rests on the benefit file's number, so a re-drive, or an answer lost after the write, never writes it twice: the robot finds the
 file in the history and writes nothing, and it never re-sends a confirm the old system answered busy. A case failed
 after its entry is re-driven from the mailing's leg, never from the entry. A reconciliation lists every case with a
-benefit file entered whose status is not where its decision leaves it (not set, or set and not cancelled); it
-passes only while a person holds the case, and a trusted run needs it.
+benefit file entered whose status is not where its decision leaves it (not set, or set and not cancelled); a status
+set and not cancelled fails it in every state but sent, a person holding the case included, and a trusted run needs
+it to pass.
 The desk never routes or decides on the status: the robot's record of the member does not carry it. Every member
 starts ACTIF in the stand-in old system, even one whose employer reported an end of employment: this is the
 stand-in's simplification, its status lagging the employment record until a clerk, now the desk, updates it. An old
