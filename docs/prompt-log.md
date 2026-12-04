@@ -383,5 +383,8 @@ were tuned on the same runs, and each run is in `docs/measurements/`.
   ([eval-heldout8-20261204T044248Z](measurements/eval-heldout8-20261204T044248Z.md)): 23 of 60 sent, 0 of 37 needing a
   person sent, 23 with the status right, 0 of 37 routed changed; 55 model calls, 0.003620 USD. After the run, the
   status reconciliation and its tests (f726673); `heldout8` again on that final code, on a fresh stack
-  ([eval-heldout8-20261204T051503Z](measurements/eval-heldout8-20261204T051503Z.md)): the same counts, the reconciliation passing; 0.003641 USD. The prompt is
+  ([eval-heldout8-20261204T051503Z](measurements/eval-heldout8-20261204T051503Z.md)): the same counts, the reconciliation passing; 0.003641 USD.
+  After the code review (99e392f: a written status is named on a send-back and cancelled, screen 06, before any
+  decision but approval; an older database gains the status its files imply), `heldout8` again on a fresh stack
+  ([eval-heldout8-20261204T064651Z](measurements/eval-heldout8-20261204T064651Z.md)): the same counts; 0.003634 USD. The prompt is
   unchanged; no split was spent on a change.

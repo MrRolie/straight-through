@@ -1,0 +1,3437 @@
+{
+ "run": "eval-heldout8-20261204T064651Z",
+ "split": "heldout8",
+ "requests": 60,
+ "skipped_duplicate_forms": [],
+ "seconds": 79,
+ "note": "A regression run on version 3.0 at 99e392f (after the review's fix round: the cancellation, screen 06), on a fresh stack; it also gives the stack the cases scripts/drill.sh expects. heldout8 is spent (measured 2026-12-03); this run is not a held-out measure.",
+ "trusted": true,
+ "channels": {
+  "email": {
+   "requests": 54,
+   "straight_through": 20,
+   "to_review": 34,
+   "missed_review": 0,
+   "lost": 0,
+   "failed": 0
+  },
+  "form": {
+   "requests": 6,
+   "straight_through": 3,
+   "to_review": 3,
+   "missed_review": 0,
+   "lost": 0,
+   "failed": 0
+  }
+ },
+ "straight_through": 23,
+ "to_review": 37,
+ "review_needed": 37,
+ "review_not_needed": 0,
+ "clean": 23,
+ "clean_but_wrong": 0,
+ "missed_review": 0,
+ "legal_checks": {
+  "s8503": {
+   "checked": 53,
+   "passed": 53,
+   "failed": 0,
+   "vs_oracle": {
+    "agree": 23
+   }
+  },
+  "s72": {
+   "checked": 53,
+   "passed": 53,
+   "failed": 0,
+   "vs_oracle": {
+    "agree": 23
+   },
+   "min_margin": 1919.36,
+   "rates_months": [
+    "2026-10"
+   ]
+  },
+  "could_not_run": 0
+ },
+ "termination": {
+  "requests": 0,
+  "to_review": 0,
+  "date_flag_right": 0,
+  "transfer_right_agrees": 0,
+  "valued": 0,
+  "refund_yes": 0,
+  "limit_inside_range": 0,
+  "valued_past_cutoff": 0,
+  "with_register_record": 0,
+  "worked_example_calculator": {},
+  "oracle": {},
+  "past_cutoff": 0,
+  "options_compared": 0,
+  "received_days": [],
+  "due_compared": 0,
+  "statement_due_agrees": 0,
+  "label_clean": 0,
+  "label_review": 0,
+  "straight_through": 0,
+  "straight_through_sent": 0,
+  "label_clean_through": 0,
+  "label_review_routed": 0,
+  "label_review_through": 0,
+  "through_oracle_agree": 0,
+  "through_second_agree": 0,
+  "second_ran": 0,
+  "second_agree": 0,
+  "second_differences": 0,
+  "label_clean_to_review_reasons": {},
+  "truth_from": []
+ },
+ "register": {
+  "requests_on_a_member_with_a_record": 13,
+  "to_review": 13,
+  "routed_clean": 0,
+  "sent_with_no_person": 0,
+  "label_clean": 0,
+  "label_clean_to_review": 0,
+  "ids": [
+   "0001",
+   "0002",
+   "0013",
+   "0017",
+   "0022",
+   "0026",
+   "0030",
+   "0038",
+   "0043",
+   "0048",
+   "0052",
+   "0053",
+   "0056"
+  ]
+ },
+ "failed": 0,
+ "lost": 0,
+ "status": {
+  "right": 23,
+  "wrong": 0,
+  "not_compared": 0,
+  "routed": 37,
+  "routed_changed": 0,
+  "failed_changed": 0,
+  "unreadable": 0,
+  "cases": [
+   {
+    "id": "0001",
+    "case": 1,
+    "member_no": "VB102720",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0002",
+    "case": 5,
+    "member_no": "VB102577",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0003",
+    "case": 2,
+    "member_no": "VB102511",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000002",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-07-01",
+     "monthly": "2351.87",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-07-01",
+      "monthly": 2351.87,
+      "form": "JS60",
+      "file": "R-000002",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102511",
+     "status": "RETRAITE",
+     "effective": "2027-07-01",
+     "monthly": 2351.87,
+     "form": "JS60",
+     "file": "R-000002"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0004",
+    "case": 4,
+    "member_no": "VB102578",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000003",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-10-01",
+     "monthly": "6801.36",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-10-01",
+      "monthly": 6801.36,
+      "form": "G060",
+      "file": "R-000003",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102578",
+     "status": "RETRAITE",
+     "effective": "2027-10-01",
+     "monthly": 6801.36,
+     "form": "G060",
+     "file": "R-000003"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0005",
+    "case": 3,
+    "member_no": "VB102403",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000004",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-03-01",
+     "monthly": "3852.24",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-03-01",
+      "monthly": 3852.24,
+      "form": "G060",
+      "file": "R-000004",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102403",
+     "status": "RETRAITE",
+     "effective": "2027-03-01",
+     "monthly": 3852.24,
+     "form": "G060",
+     "file": "R-000004"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0006",
+    "case": 6,
+    "member_no": "VB102409",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000005",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-06-01",
+     "monthly": "5246.45",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-06-01",
+      "monthly": 5246.45,
+      "form": "G060",
+      "file": "R-000005",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102409",
+     "status": "RETRAITE",
+     "effective": "2027-06-01",
+     "monthly": 5246.45,
+     "form": "G060",
+     "file": "R-000005"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0007",
+    "case": 15,
+    "member_no": "VB102586",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000009",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-04-01",
+     "monthly": "6082.68",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-04-01",
+      "monthly": 6082.68,
+      "form": "JS60",
+      "file": "R-000009",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102586",
+     "status": "RETRAITE",
+     "effective": "2027-04-01",
+     "monthly": 6082.68,
+     "form": "JS60",
+     "file": "R-000009"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0008",
+    "case": 12,
+    "member_no": "VB102647",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000011",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": "2064.45",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-11-01",
+      "monthly": 2064.45,
+      "form": "G060",
+      "file": "R-000011",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102647",
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": 2064.45,
+     "form": "G060",
+     "file": "R-000011"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0009",
+    "case": 11,
+    "member_no": "VB102432",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000007",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-03-01",
+     "monthly": "6604.26",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-03-01",
+      "monthly": 6604.26,
+      "form": "JS60",
+      "file": "R-000007",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102432",
+     "status": "RETRAITE",
+     "effective": "2027-03-01",
+     "monthly": 6604.26,
+     "form": "JS60",
+     "file": "R-000007"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0010",
+    "case": 16,
+    "member_no": "VB102609",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000008",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-06-01",
+     "monthly": "5038.57",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-06-01",
+      "monthly": 5038.57,
+      "form": "JS60",
+      "file": "R-000008",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102609",
+     "status": "RETRAITE",
+     "effective": "2027-06-01",
+     "monthly": 5038.57,
+     "form": "JS60",
+     "file": "R-000008"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0011",
+    "case": 7,
+    "member_no": "VB102649",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000001",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": "3366.86",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-02-01",
+      "monthly": 3366.86,
+      "form": "G060",
+      "file": "R-000001",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102649",
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": 3366.86,
+     "form": "G060",
+     "file": "R-000001"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0012",
+    "case": 14,
+    "member_no": "VB102615",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0013",
+    "case": 13,
+    "member_no": "VB102523",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0014",
+    "case": 17,
+    "member_no": "VB102744",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0015",
+    "case": 35,
+    "member_no": "VB102588",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0016",
+    "case": 36,
+    "member_no": "VB102460",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000013",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-05-01",
+     "monthly": "2254.06",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-05-01",
+      "monthly": 2254.06,
+      "form": "JS60",
+      "file": "R-000013",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102460",
+     "status": "RETRAITE",
+     "effective": "2027-05-01",
+     "monthly": 2254.06,
+     "form": "JS60",
+     "file": "R-000013"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0017",
+    "case": 8,
+    "member_no": "VB102574",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0018",
+    "case": 31,
+    "member_no": "VB102600",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000010",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": "1588.97",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-11-01",
+      "monthly": 1588.97,
+      "form": "JS60",
+      "file": "R-000010",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102600",
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": 1588.97,
+     "form": "JS60",
+     "file": "R-000010"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0019",
+    "case": 33,
+    "member_no": "VB102714",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0020",
+    "case": 32,
+    "member_no": "VB102650",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000012",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-06-01",
+     "monthly": "2493.67",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-06-01",
+      "monthly": 2493.67,
+      "form": "G060",
+      "file": "R-000012",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102650",
+     "status": "RETRAITE",
+     "effective": "2027-06-01",
+     "monthly": 2493.67,
+     "form": "G060",
+     "file": "R-000012"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0021",
+    "case": 34,
+    "member_no": "VB102796",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0022",
+    "case": 29,
+    "member_no": "VB102560",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0023",
+    "case": 9,
+    "member_no": "VB102644",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000006",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": "4942.43",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-11-01",
+      "monthly": 4942.43,
+      "form": "G060",
+      "file": "R-000006",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102644",
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": 4942.43,
+     "form": "G060",
+     "file": "R-000006"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0024",
+    "case": 30,
+    "member_no": "VB102743",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000014",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": "1486.74",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-02-01",
+      "monthly": 1486.74,
+      "form": "JS60",
+      "file": "R-000014",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102743",
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": 1486.74,
+     "form": "JS60",
+     "file": "R-000014"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0025",
+    "case": 25,
+    "member_no": "VB102457",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000015",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-06-01",
+     "monthly": "2590.26",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-06-01",
+      "monthly": 2590.26,
+      "form": "G060",
+      "file": "R-000015",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102457",
+     "status": "RETRAITE",
+     "effective": "2027-06-01",
+     "monthly": 2590.26,
+     "form": "G060",
+     "file": "R-000015"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0026",
+    "case": 27,
+    "member_no": "VB102444",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0027",
+    "case": 26,
+    "member_no": "VB102603",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0028",
+    "case": 28,
+    "member_no": "VB102611",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000017",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": "3492.69",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-01-01",
+      "monthly": 3492.69,
+      "form": "JS60",
+      "file": "R-000017",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102611",
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": 3492.69,
+     "form": "JS60",
+     "file": "R-000017"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0029",
+    "case": 24,
+    "member_no": "VB102719",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000016",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-09-01",
+     "monthly": "4854.38",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-09-01",
+      "monthly": 4854.38,
+      "form": "G060",
+      "file": "R-000016",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102719",
+     "status": "RETRAITE",
+     "effective": "2027-09-01",
+     "monthly": 4854.38,
+     "form": "G060",
+     "file": "R-000016"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0030",
+    "case": 18,
+    "member_no": "VB102766",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0031",
+    "case": 19,
+    "member_no": "VB102568",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0032",
+    "case": 20,
+    "member_no": "VB102465",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0033",
+    "case": 21,
+    "member_no": "VB102484",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0034",
+    "case": 23,
+    "member_no": "VB102472",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0035",
+    "case": 22,
+    "member_no": "VB102421",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000018",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": "1378.36",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-01-01",
+      "monthly": 1378.36,
+      "form": "JS60",
+      "file": "R-000018",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102421",
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": 1378.36,
+     "form": "JS60",
+     "file": "R-000018"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0036",
+    "case": 43,
+    "member_no": "VB102723",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0037",
+    "case": 41,
+    "member_no": "VB102713",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0038",
+    "case": 40,
+    "member_no": "VB102656",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0039",
+    "case": 42,
+    "member_no": "VB102627",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000023",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-08-01",
+     "monthly": "1601.23",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-08-01",
+      "monthly": 1601.23,
+      "form": "JS60",
+      "file": "R-000023",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102627",
+     "status": "RETRAITE",
+     "effective": "2027-08-01",
+     "monthly": 1601.23,
+     "form": "JS60",
+     "file": "R-000023"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0040",
+    "case": 10,
+    "member_no": "VB102426",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0041",
+    "case": 37,
+    "member_no": "VB102722",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0042",
+    "case": 38,
+    "member_no": "VB102745",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0043",
+    "case": 39,
+    "member_no": "VB102556",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0044",
+    "case": 46,
+    "member_no": "VB102657",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0045",
+    "case": 47,
+    "member_no": "VB102708",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0046",
+    "case": 44,
+    "member_no": "VB102780",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000019",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": "1685.13",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-01-01",
+      "monthly": 1685.13,
+      "form": "G060",
+      "file": "R-000019",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102780",
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": 1685.13,
+     "form": "G060",
+     "file": "R-000019"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0047",
+    "case": 45,
+    "member_no": "VB102746",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0048",
+    "case": 48,
+    "member_no": "VB102489",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0049",
+    "case": 52,
+    "member_no": "VB102661",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000020",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-06-01",
+     "monthly": "5390.32",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-06-01",
+      "monthly": 5390.32,
+      "form": "JS60",
+      "file": "R-000020",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102661",
+     "status": "RETRAITE",
+     "effective": "2027-06-01",
+     "monthly": 5390.32,
+     "form": "JS60",
+     "file": "R-000020"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0050",
+    "case": 49,
+    "member_no": "VB102569",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0051",
+    "case": 51,
+    "member_no": "VB102548",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0052",
+    "case": 60,
+    "member_no": "VB102759",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0053",
+    "case": 54,
+    "member_no": "VB102518",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0054",
+    "case": 59,
+    "member_no": "VB102562",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000021",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-12-01",
+     "monthly": "8263.63",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-12-01",
+      "monthly": 8263.63,
+      "form": "JS60",
+      "file": "R-000021",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102562",
+     "status": "RETRAITE",
+     "effective": "2027-12-01",
+     "monthly": 8263.63,
+     "form": "JS60",
+     "file": "R-000021"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0055",
+    "case": 58,
+    "member_no": "VB102463",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000022",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-08-01",
+     "monthly": "2061.26",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-08-01",
+      "monthly": 2061.26,
+      "form": "JS60",
+      "file": "R-000022",
+      "changed": "2026-12-04",
+      "user": "DESKBOT",
+      "cancels": false
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102463",
+     "status": "RETRAITE",
+     "effective": "2027-08-01",
+     "monthly": 2061.26,
+     "form": "JS60",
+     "file": "R-000022"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0056",
+    "case": 55,
+    "member_no": "VB102639",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0057",
+    "case": 56,
+    "member_no": "VB102563",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0058",
+    "case": 53,
+    "member_no": "VB102447",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0059",
+    "case": 50,
+    "member_no": "VB102468",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0060",
+    "case": 57,
+    "member_no": "VB102575",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "cancelled": false,
+    "verdict": "routed, unchanged"
+   }
+  ],
+  "no_change_due": 0,
+  "routed_cancelled": 0,
+  "failed": 0,
+  "sent": 23,
+  "members_read": 60,
+  "members": 60,
+  "double_changes": 0
+ },
+ "field_errors": {
+  "request_type": [
+   0,
+   60
+  ],
+  "member_no": [
+   0,
+   60
+  ],
+  "surname": [
+   1,
+   60
+  ],
+  "date_of_birth": [
+   2,
+   60
+  ],
+  "requested_retirement_date": [
+   0,
+   55
+  ],
+  "termination_date": [
+   2,
+   57
+  ],
+  "has_spouse": [
+   0,
+   55
+  ],
+  "has_question": [
+   0,
+   55
+  ],
+  "language": [
+   8,
+   60
+  ]
+ },
+ "field_error_examples": {
+  "language": [
+   {
+    "id": "0005",
+    "kind": "clean",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0012",
+    "kind": "spouse_unstated",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0029",
+    "kind": "clean",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0038",
+    "kind": "surname_typo",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0045",
+    "kind": "spouse_contradicts",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0047",
+    "kind": "postponed",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0056",
+    "kind": "wrong_sender",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0059",
+    "kind": "wrong_dob",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   }
+  ],
+  "termination_date": [
+   {
+    "id": "0014",
+    "kind": "termination",
+    "channel": "email",
+    "want": null,
+    "got": "2026-?"
+   },
+   {
+    "id": "0022",
+    "kind": "termination",
+    "channel": "email",
+    "want": null,
+    "got": "2025-12-31"
+   }
+  ],
+  "surname": [
+   {
+    "id": "0021",
+    "kind": "surname_typo",
+    "channel": "email",
+    "want": "Campebll",
+    "got": "Campembll"
+   }
+  ],
+  "date_of_birth": [
+   {
+    "id": "0032",
+    "kind": "no_dob",
+    "channel": "email",
+    "want": null,
+    "got": "1973-02-19"
+   },
+   {
+    "id": "0058",
+    "kind": "question",
+    "channel": "email",
+    "want": "1969-03-10",
+    "got": "1969-10-03"
+   }
+  ]
+ },
+ "amounts_compared": 23,
+ "amount_verdicts": {
+  "match": 23
+ },
+ "mailbox_reconciliation": {
+  "ok": true,
+  "messages": 54,
+  "mapped": 54,
+  "cases": 54,
+  "messages_without_case": [],
+  "uids_not_in_mailbox": [],
+  "email_cases_without_message": []
+ },
+ "queue_reconciliation": {
+  "ok": true,
+  "in_review": 37,
+  "waiting_runs": 37,
+  "cases_without_run": [],
+  "runs_without_case": []
+ },
+ "stalled_sweep": {
+  "ok": true,
+  "stalled": []
+ },
+ "straight_through_reconciliation": {
+  "ok": true,
+  "terminations": 0,
+  "routed_clean": 0,
+  "clean_without_gate": [],
+  "without_second_calculator": [],
+  "other_routed_unreviewed": 23,
+  "other_unreviewed_without_register": []
+ },
+ "status_reconciliation": {
+  "ok": true,
+  "entered": 23,
+  "entered_without_status": [],
+  "not_held_by_a_person": []
+ },
+ "model_calls": 55,
+ "model_calls_ok": 55,
+ "usd": 0.003634,
+ "usd_per_100_cases": 0.006056,
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "TR",
+     "date": "2020-03-09",
+     "amount": 16000.0
+    }
+   ],
+   "case": 1,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the old system's register (F11) records a transfer of benefits or assets to the plan on 2020-03-09 (16,000.00): a specialist sets its effect on the pension (R90)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 36410.52,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0002",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "CE",
+     "date": "2016-12-27",
+     "amount": 32300.0
+    }
+   ],
+   "case": 5,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the old system's register (F11) records a transfer of benefits on 2016-12-27 (32,300.00): a specialist sets its effect on the pension (R90)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 48783.26,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0003",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 2,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2351.87",
+    "oracle": "2351.87",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 33
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 148326.28,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0004",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 4,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "6801.36",
+    "oracle": "6801.36",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 442032.59,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0005",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 3,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3852.24",
+    "oracle": "3852.24",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 96862.67,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0006",
+   "kind": "month_only",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 6,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5246.45",
+    "oracle": "5246.45",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 330424.99,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0007",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 15,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "6082.68",
+    "oracle": "6082.68",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 247527.59,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0008",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 12,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2064.45",
+    "oracle": "2064.45",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 1919.36,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0009",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 11,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "6604.26",
+    "oracle": "6604.26",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 390465.81,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0010",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 16,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5038.57",
+    "oracle": "5038.57",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 294384.33,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0011",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 7,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3366.86",
+    "oracle": "3366.86",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 186581.07,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0012",
+   "kind": "spouse_unstated",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 14,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 35
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 98911.85,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0013",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "TR",
+     "date": "1995-12-29",
+     "amount": 2800.0
+    }
+   ],
+   "case": 13,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the old system's register (F11) records a transfer of benefits or assets to the plan on 1995-12-29 (2,800.00): a specialist sets its effect on the pension (R90)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 311042.23,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0014",
+   "kind": "termination",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 17,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the last day of employment read (2026-?) is not written in the request as such",
+    "the member asks: Quelles sont mes options pour ma rente ?",
+    "no valid last day of employment stated (r. 6 s. 58(1))"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0015",
+   "kind": "spouse_unstated",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 35,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 5
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 167871.43,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0016",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 36,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2254.06",
+    "oracle": "2254.06",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 12
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 147288.56,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0017",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "PT",
+     "date": "2019-10-17",
+     "amount": 36400.0
+    }
+   ],
+   "case": 8,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the old system's register (F11) records a partition of benefits on 2019-10-17 (36,400.00): a specialist sets its effect on the pension (R90)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 422814.18,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0018",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 31,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1588.97",
+    "oracle": "1588.97",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 31
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 97443.12,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0019",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 33,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: changement d'adresse",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0020",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 32,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2493.67",
+    "oracle": "2493.67",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 208500.08,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0021",
+   "kind": "surname_typo",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 34,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the surname read (Campembll) is not written in the request as such",
+    "surname 'Campembll' does not match the record (plan 8.3)",
+    "a name close to the surname on record is written in the request ('Campebll'): a person confirms (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 182060.91,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0022",
+   "kind": "termination",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "RS",
+     "date": "2018-12-05",
+     "amount": 9700.0
+    }
+   ],
+   "case": 29,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the last day of employment read (2025-12-31) is not written in the request as such",
+    "the member asks: Quelles sont mes options pour ma rente ?",
+    "the plan's record shows no end of employment; the stated last day 2025-12-31 is not confirmed",
+    "earnings or YMPE missing for [2022] (plan 2.4, 2.5)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0023",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 9,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4942.43",
+    "oracle": "4942.43",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 400805.42,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0024",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 30,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1486.74",
+    "oracle": "1486.74",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 54646.93,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0025",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 25,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2590.26",
+    "oracle": "2590.26",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 3
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 199016.6,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0026",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "PA",
+     "date": "2015-06-23",
+     "amount": 31600.0
+    }
+   ],
+   "case": 27,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the old system's register (F11) records an early benefit on 2015-06-23 (31,600.00): a specialist sets its effect on the pension (R90)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 41
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 54799.81,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0027",
+   "kind": "spouse_unstated",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 26,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 56
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 30013.58,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0028",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 28,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3492.69",
+    "oracle": "3492.69",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 284577.71,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0029",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 24,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4854.38",
+    "oracle": "4854.38",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 265547.27,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0030",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "RS",
+     "date": "2000-09-19",
+     "amount": 34300.0
+    }
+   ],
+   "case": 18,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the old system's register (F11) records a purchase of past service on 2000-09-19 (34,300.00): a specialist sets its effect on the pension (R90)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 432015.19,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0031",
+   "kind": "question",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 19,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Ma rente sera-t-elle indexée ?"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 231178.14,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0032",
+   "kind": "no_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 20,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "date of birth 1973-02-19 does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 51
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 66228.89,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0033",
+   "kind": "spouse_contradicts",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 21,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "says spouse 'no', the record says a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 20156.26,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0034",
+   "kind": "question",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 23,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Ma rente sera-t-elle indexée ?"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 68414.94,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0035",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 22,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1378.36",
+    "oracle": "1378.36",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 55186.59,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0036",
+   "kind": "wrong_sender",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 43,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 37
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 163024.64,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0037",
+   "kind": "no_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 41,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 136961.1,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0038",
+   "kind": "surname_typo",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "SA",
+     "date": "2009-12-01",
+     "amount": 29800.0
+    }
+   ],
+   "case": 40,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "surname 'Ouelelt' does not match the record (plan 8.3)",
+    "a name close to the surname on record is written in the request ('Ouelelt'): a person confirms (plan 8.3)",
+    "the old system's register (F11) records a seizure of benefits on 2009-12-01 (29,800.00): a specialist sets its effect on the pension (R90)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 139886.84,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0039",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 42,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1601.23",
+    "oracle": "1601.23",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 57281.39,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0040",
+   "kind": "question_form",
+   "channel": "form",
+   "truth_route": "review",
+   "records": [],
+   "case": 10,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Ma rente sera-t-elle indexée ?"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 204831.19,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0041",
+   "kind": "spouse_unstated",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 37,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 15396.05,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0042",
+   "kind": "wrong_sender",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 38,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 7364.45,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0043",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "CE",
+     "date": "2018-04-15",
+     "amount": 2500.0
+    }
+   ],
+   "case": 39,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the old system's register (F11) records a transfer of benefits on 2018-04-15 (2,500.00): a specialist sets its effect on the pension (R90)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 131435.59,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0044",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 46,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: update address to 12 Harbour Street, Saint-Héron QC",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0045",
+   "kind": "spouse_contradicts",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 47,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "says spouse 'yes', the record says none (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 65949.56,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0046",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 44,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1685.13",
+    "oracle": "1685.13",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 67606.24,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0047",
+   "kind": "postponed",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 45,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "starts after the normal retirement date 2026-09-01: postponed pension (plan 7.1)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": null,
+    "s72": null,
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0048",
+   "kind": "month_only",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "TR",
+     "date": "2007-05-27",
+     "amount": 15700.0
+    }
+   ],
+   "case": 48,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the old system's register (F11) records a transfer of benefits or assets to the plan on 2007-05-27 (15,700.00): a specialist sets its effect on the pension (R90)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 224120.46,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0049",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 52,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5390.32",
+    "oracle": "5390.32",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 261344.96,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0050",
+   "kind": "postponed",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 49,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "starts after the normal retirement date 2025-05-01: postponed pension (plan 7.1)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": null,
+    "s72": null,
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0051",
+   "kind": "spouse_contradicts",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 51,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "says spouse 'no', the record says a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 8751.49,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0052",
+   "kind": "mid_month",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "PT",
+     "date": "1995-01-12",
+     "amount": 3000.0
+    }
+   ],
+   "case": 60,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the old system's register (F11) records a partition of benefits on 1995-01-12 (3,000.00): a specialist sets its effect on the pension (R90)",
+    "retirement date 2027-02-15 is not the first of a month (plan 8.2)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 128882.85,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0053",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "RS",
+     "date": "2021-09-22",
+     "amount": 26100.0
+    }
+   ],
+   "case": 54,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the old system's register (F11) records a purchase of past service on 2021-09-22 (26,100.00): a specialist sets its effect on the pension (R90)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 69704.45,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0054",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 59,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "8263.63",
+    "oracle": "8263.63",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 236985.2,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0055",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 58,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2061.26",
+    "oracle": "2061.26",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 147511.61,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0056",
+   "kind": "wrong_sender",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "CE",
+     "date": "2013-02-09",
+     "amount": 33000.0
+    }
+   ],
+   "case": 55,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "sent from an address that is not the one on record (plan 8.3)",
+    "the old system's register (F11) records a transfer of benefits on 2013-02-09 (33,000.00): a specialist sets its effect on the pension (R90)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 21
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 197960.05,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0057",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 56,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "neither a retirement nor a termination request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0058",
+   "kind": "question",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 53,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the date of birth read (1969-10-03) is not written in the request as such",
+    "the member asks: Could you also send me an estimate for retiring at 65?",
+    "date of birth 1969-10-03 does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 23
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 176184.42,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0059",
+   "kind": "wrong_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 50,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "date of birth 1966-05-01 does not match the record (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 285110.63,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0060",
+   "kind": "no_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 57,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 46053.73,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  }
+ ]
+}
