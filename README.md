@@ -129,20 +129,23 @@ it before the desk starts. With the switch off, the routes and the counts are ve
 it off too: a case the old system's entry would refuse now goes back to the reviewer before the robot writes, where
 before it was refused only at the desk's record of the entry, after the write.
 Measured on `heldout8`, a spent set, with the switch on and no reviewer acting, on the final code
-([eval-heldout8-20261204T094939Z](docs/measurements/eval-heldout8-20261204T094939Z.md), trusted):
+([eval-heldout8-20261204T111429Z](docs/measurements/eval-heldout8-20261204T111429Z.md), trusted):
 
 | With `SIGN_OFF_EVERY_CASE=1`, no reviewer acting | Count |
 |---|---|
 | **Sent with no person** / entered or mailed with no person (the desk's reconciliation) | **0** / 0 of 60 |
 | Cases waiting for the reviewer with the sign-off reason | 60 of 60 |
-| &nbsp; with no other reason, drafted "approve" | 22 |
-| Labelled clean (the 23 cases that go straight through with the switch off) drafted "approve" | 22 of 23 |
+| &nbsp; with no other reason, drafted "approve" | 23 |
+| Labelled clean (the 23 cases that go straight through with the switch off) drafted "approve" | 23 of 23 |
 
 The drafts are counted from the desk's database as the run left it
-([signoff-eval-heldout8-20261204T094939Z](docs/measurements/signoff-eval-heldout8-20261204T094939Z.md)). The 23rd clean
-case, 0007, carried a second reason from the model's read, that the request does not say whether there is a spouse,
-and its draft asks the member. All 23 amounts equal the separate calculator's. Model use: 55 calls, 0.003649 USD.
-The run before it, on the first build of 3.1
+([signoff-eval-heldout8-20261204T111429Z](docs/measurements/signoff-eval-heldout8-20261204T111429Z.md)). All 23
+amounts equal the separate calculator's. Model use: 55 calls, 0.003624 USD. The counts move with the model's reads
+from run to run: on the code before the settling window
+([eval-heldout8-20261204T094939Z](docs/measurements/eval-heldout8-20261204T094939Z.md)), one clean case, 0007,
+carried a second reason from the model's read (that the request does not say whether there is a spouse) and was
+drafted to ask the member, so 22 of 23.
+The first run, on the first build of 3.1
 ([eval-heldout8-20261204T080843Z](docs/measurements/eval-heldout8-20261204T080843Z.md); drafts on
 [signoff-eval-heldout8-20261204T080843Z](docs/measurements/signoff-eval-heldout8-20261204T080843Z.md)), gave the same
 counts with a different 23rd case: a misreading. The member wrote "01/06/2027" (1 June), and that time the model read
@@ -153,11 +156,12 @@ After that run, a script stood in for the reviewer on the same stack; no person 
 the label's date. It then accepted the "approve" draft. The case was entered, its status read back as RETRAITE from
 2027-06-01 at 2,590.26, and the statement was mailed. On the database afterwards, the straight-through reconciliation
 (none entered or mailed with no person) and the status reconciliation pass (the same page).
-With the switch off, on fresh stacks of the final code
-([eval-heldout8-20261204T095205Z](docs/measurements/eval-heldout8-20261204T095205Z.md),
-[eval-heldout8-20261204T095943Z](docs/measurements/eval-heldout8-20261204T095943Z.md), both trusted), the counts are
+With the switch off, on a fresh stack of the final code
+([eval-heldout8-20261204T111641Z](docs/measurements/eval-heldout8-20261204T111641Z.md), trusted), the counts are
 those of version 3.0: 23 of 60 sent with no person, 0 of the 37 needing a person, 23 of 23 amounts equal to the
-separate calculator's, and the status right on all 23; 0.003641 and 0.003640 USD. The 23 entries passed the desk's
+separate calculator's, and the status right on all 23; 0.003653 USD. The same counts on the code just before
+([eval-heldout8-20261204T095205Z](docs/measurements/eval-heldout8-20261204T095205Z.md),
+[eval-heldout8-20261204T095943Z](docs/measurements/eval-heldout8-20261204T095943Z.md)). The 23 entries passed the desk's
 check before the entry, the only way to the robot's entry in the exported workflow. The same counts on the first
 build ([eval-heldout8-20261204T081220Z](docs/measurements/eval-heldout8-20261204T081220Z.md),
 [eval-heldout8-20261204T082219Z](docs/measurements/eval-heldout8-20261204T082219Z.md)). No run exercises the
@@ -867,7 +871,10 @@ items below does not hold; the unit tests (`tests/test_gateway.py`) and the chec
   ([drill-20261204T095325Z](docs/measurements/drill-20261204T095325Z.md),
   [drill-20261204T100105Z](docs/measurements/drill-20261204T100105Z.md)); every step before it held, approve
   included. The queue reconciliation marked one of the two cases the step before had just made, which its pass had
-  queued at the desk in that same second but not yet parked in n8n's Wait (a Limit below).
+  queued at the desk in that same second but not yet parked in n8n's Wait. The run that held on 5816faf had asked
+  before those two cases were queued, so it never checked them. With a settling window in the reconciliation (Limits)
+  the drill held whole on the final code, its reconciliation counting all 39 cases in review against 39 waiting runs
+  ([drill-20261204T111756Z](docs/measurements/drill-20261204T111756Z.md)).
 - **Lost cases are found.** Every email maps to exactly one case, every case waiting for the reviewer has a waiting
   n8n run, and a case with no progress for ten minutes is marked failed.
 

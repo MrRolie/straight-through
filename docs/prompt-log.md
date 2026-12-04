@@ -414,4 +414,9 @@ were tuned on the same runs, and each run is in `docs/measurements/`.
   carried a spouse question from the model's read. 55 model calls, 0.003649 USD. With the switch off, on fresh stacks
   ([eval-heldout8-20261204T095205Z](measurements/eval-heldout8-20261204T095205Z.md),
   [eval-heldout8-20261204T095943Z](measurements/eval-heldout8-20261204T095943Z.md)): version 3.0's counts, 0.003641
-  and 0.003640 USD.
+  and 0.003640 USD. On the final code (the queue reconciliation's settling window added), switch on
+  ([eval-heldout8-20261204T111429Z](measurements/eval-heldout8-20261204T111429Z.md)): 0 of 60 sent with no person,
+  23 of 23 labelled clean drafted "approve"
+  ([signoff-eval-heldout8-20261204T111429Z](measurements/signoff-eval-heldout8-20261204T111429Z.md)), 0.003624 USD;
+  switch off ([eval-heldout8-20261204T111641Z](measurements/eval-heldout8-20261204T111641Z.md)): version 3.0's counts,
+  0.003653 USD.
