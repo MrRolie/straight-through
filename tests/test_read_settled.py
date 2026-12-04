@@ -297,9 +297,18 @@ class Settled(Desk):
         text = email(m).replace(f"Member number {TERM}", "Member number VB1OO311")      # letters O for zeros
         cid = self.add(m, x, text)
         self.assertIn(("member_no", TERM), self.desk.reads_standing(self.desk.get(cid)))
+        before = self.desk.get(cid)
         got = self.act(cid, field="member_no", act="correct", value="VB100312", read=TERM)
         self.assertEqual(got["status"], 409)
         self.assertIn("is another member, whose record was never read", got["body"])
+        # the refusal enters nothing and mails nothing: no decision, n8n not resumed, no old-system file, the case and
+        # its fields as they were, no act kept
+        c = self.desk.get(cid)
+        self.assertEqual((got["resumed"], c["state"], c["decision"], c["legacy_no"], c["read_acts"]),
+                         (0, "in_review", None, None, None))
+        self.assertEqual((c["extracted"], c["reasons"], c["calc"]), (before["extracted"], before["reasons"], before["calc"]))
+        events = [r[0] for r in self.desk.db().execute("SELECT kind FROM events WHERE case_id=?", (cid,))]
+        self.assertFalse({"decided", "entered", "mailing", "sent", "read_corrected"} & set(events), events)
         got = self.act(cid, field="member_no", act="confirm", read=TERM)
         self.assertEqual(got["status"], 200)
         self.assertNotIn(("member_no", TERM), self.desk.reads_standing(self.desk.get(cid)))

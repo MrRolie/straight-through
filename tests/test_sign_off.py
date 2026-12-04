@@ -193,6 +193,30 @@ class Route(Flow):
             self.assertEqual(c["reasons"], ["retirement date 2027-03-15 is not the first of a month (plan 8.2)", LINE])
             self.assertEqual(c["draft"]["body"]["resolution"]["kind"], "ask")
 
+    def test_on_no_path_enters_or_mails_without_a_reviewers_act(self):
+        """Every step n8n could call to enter or mail, on a clean retirement and a clean termination with the switch on
+        and no decision: each is refused (409), before and after the queue; nothing is entered or mailed, and the
+        reconciliation counts zero cases out with no person. Then a reviewer's approval lets the entry through."""
+        with ON:
+            for cid in (self.retirement(), self.termination()):
+                st, c = self.post(f"/cases/{cid}/assess", {})
+                self.assertEqual((st, c["route"], c["next_step"]), (200, "review", "queue"))
+                for queued in (False, True):
+                    if queued:
+                        self.post(f"/cases/{cid}/queue", {"resume_url": "http://n8n:5678/webhook-waiting/1"})
+                    for step in ("entered", "release", "status", "mailing", "sent"):
+                        body = dict(self.register(cid), legacy_no="R-000077", row={}, read_back={})
+                        self.assertEqual(self.post(f"/cases/{cid}/{step}", body)[0], 409, (cid, queued, step))
+                    c = self.desk.get(cid)
+                    self.assertEqual((c["state"], c["legacy_no"], c["decision"]),
+                                     ("in_review" if queued else "assessed", None, None), (cid, queued))
+            ok, rep = self.desk.reconcile_straight_through()
+            self.assertEqual((ok, rep["out_with_no_person"], rep["sign_off_every_case"]), (True, 0, True))
+            cid = self.retirement()
+            self.assess_and_queue(cid)
+            self.assertEqual(self.decide(cid, decision="approve"), 200)
+            self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "R-000078"})[0], 200)
+
     def test_mutant_without_the_route_a_clean_case_goes_straight_through(self):
         with ON, mock.patch.object(self.desk, "signed_off", lambda route, reasons, k: (route, reasons, k)):
             c = self.assess_and_queue(self.retirement())
