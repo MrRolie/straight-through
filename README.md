@@ -203,9 +203,10 @@ member's status was read from the old system's screens and compared with the sep
 | Model cost | 0.0035 USD for 47 calls | |
 
 0 wrong in 33 sent is consistent with a true rate of up to about 9% (95% confidence), and 0 changed in 37 routed with
-one of up to about 8%; the status rule rests mainly on its unit tests and their mutants (`tests/test_status.py`). The
-3 clean terminations held went to the reviewer on the desk's other checks, not on the status. No answer asked for a
-refund that the reviewer could approve (the 2 refund answers were labelled not approvable), so REMBOURSE and a
+one of up to about 8%; the status rule rests mainly on its unit tests (`tests/test_status.py`), each guarded line with a mutant that
+makes one fail ([status-mutants-20261204](docs/measurements/status-mutants-20261204.md)). The
+3 clean terminations held went to the reviewer on the desk's other checks, not on the status. Neither refund answer
+showed the reviewer an approve control (their labels carry no approvability), so none was approved and REMBOURSE and a
 recompute's change were not exercised live; the unit tests cover both. The split and R92 were written in the same
 session, from the same generator as every earlier set. Run again on version 3.0, the spent `heldout8` (a regression,
 not held out) gave 23 sent with the status right, 0 wrong, 0 of 37 routed changed, 0 needing a person sent

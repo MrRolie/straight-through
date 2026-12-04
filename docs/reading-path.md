@@ -507,7 +507,7 @@ short videos, six stills and the two statements as mailed.
     - **`verify/status.py`**: the expected status, written from R92's text apart from the desk, with amounts from
       `oracle.py` and `termination.py`. **`tests/test_status.py`**: the screen, the robot under busy and lost answers,
       the desk's table against the separate calculator, the desk's leg, and the harness's score; each guarded line
-      has a mutant that makes a test fail (the report of version 3.0 lists them).
+      has a mutant that makes a test fail ([status-mutants-20261204](measurements/status-mutants-20261204.md)).
     - **`harness/status_run.py`**, **`harness/run.py`** `score_status`: every case's status read after the run and
       compared with the separate calculator's: right, wrong, routed and changed, a file changed twice, a member not
       read. **`labelled/generate.py`** `build_status_split`: retirements, terminations and answers on members 2801 to
