@@ -1219,7 +1219,7 @@ its regulation: the termination statement item by item, the retirement statement
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image
   builds (from PyPI), the workbook fetch, and two TCP connections to the model host, from the gateway and the edge,
   made by the network check and sending no data. Details in [docs/running.md](docs/running.md).
-- **A final sign-off is set before the desk starts.** With `SIGN_OFF_EVERY_CASE=1` the straight-through reconciliation fails on any case entered or mailed with no person's decision, one sent before the switch was turned on included; a trusted run on a desk that already sent cases with no person needs the switch off.
+- **A final sign-off is set before the desk starts.** With `SIGN_OFF_EVERY_CASE=1` the straight-through reconciliation fails on any case entered or mailed with no person's decision, one sent before the switch was turned on included; a trusted run on a desk that already sent cases with no person needs the switch off. Turned on for a running stack, a pass that had already passed the desk's check before the entry when the desk was recreated can still have its case entered, refused only at the desk's record after the robot's write: recreate the desk with no pass in flight (`docs/running.md`).
 - **A recompute recorded as unchanged fails the sign-off's reconciliation.** With `CONFIRM_UNCHANGED_BY_MAIL` off
   (not the default) and `SIGN_OFF_EVERY_CASE=1`, an unchanged recompute is recorded `confirmed` with nothing entered
   or mailed, yet the straight-through reconciliation lists it, as a case routed with no reviewer. Pinned in

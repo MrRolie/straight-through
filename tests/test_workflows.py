@@ -121,6 +121,14 @@ class WritesBehindTheirChecks(unittest.TestCase):
             self.assertFalse(((p.get("options") or {}).get("response") or {}).get("response", {}).get("neverError"),
                              check)
 
+    def test_no_other_workflow_calls_the_robot(self):
+        """The guarded writes above are the only ones: no other exported workflow calls the robot at all."""
+        wfdir = os.path.join(ROOT, "n8n", "workflows")
+        calls = {fn: open(os.path.join(wfdir, fn), encoding="utf-8").read().count("http://bot:8080")
+                 for fn in sorted(os.listdir(wfdir)) if fn.endswith(".json")}
+        self.assertEqual({fn: n for fn, n in calls.items() if n}, {"process-case.json": calls["process-case.json"]})
+        self.assertGreater(calls["process-case.json"], 0)
+
     def test_mutant_the_entry_before_its_check_is_caught(self):
         nodes, edges = self.graph()
         edges = {a: [[("Enter in the old system (screens)" if t == "Check before the entry" else t) for t in br]
