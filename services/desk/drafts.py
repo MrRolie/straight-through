@@ -23,7 +23,7 @@ import unicodedata
 import calc
 import readings
 
-VERSION = "drafts-2.10"                           # the templates, the table and the checks, frozen together
+VERSION = "drafts-3.1"                           # the templates, the table and the checks, frozen together
 PLAN_TEXT = os.environ.get("PLAN_TEXT", "/plan/plan-text.md")
 
 
@@ -73,7 +73,12 @@ def fold(s):
 # A line no pattern knows is "unknown": no draft. Statement lines ("statement") concern only the statement's figures or
 # lines; they wait under a resolution that mails no statement (readings.STATEMENT_REASONS_WAIT).
 
+# SIGN_OFF_EVERY_CASE (readings, version 3.1): the line the desk adds to every case it routes while the switch is on
+SIGN_OFF_LINE = ("the plan keeps a final sign-off: a person approves before anything is entered in the old system or "
+                 "mailed (SIGN_OFF_EVERY_CASE)")
+
 FAULT_PATTERNS = [
+    (re.escape(SIGN_OFF_LINE) + "$", "sign_off"),
     (r"surname '.*' does not match the record \(plan 8\.3\)$", "surname"),
     # R91b: a name near the record's surname written by the member, whatever the model read: the typo row (R37)
     (r"a name close to the surname on record is written in the request \(.*\): a person confirms \(plan 8\.3\)$",

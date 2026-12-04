@@ -897,6 +897,51 @@ old system (version 3.0): before it, the desk entered one benefit file per case 
   from the desk's table, and the measurement compares it with the status read from the old system's screens.
   False: no status is written, as before version 3.0.
 
+The reading below is the project's reading, adopted 2026-12-04 (version 3.1), after case 0011 of `status_heldout`: a last
+day written "02/10/2026" (2 October) was read 2026-02-10. The date check held the case for a person, but the reviewer's
+page still offered Approve, which would have mailed a statement computed on 10 February.
+
+- **R93. A read not written in the request is settled before approval** (`READ_SETTLED_BEFORE_APPROVAL = True`;
+  `calc.unwritten_reads`, `desk.reads_standing`). While a read the model made is not written in the member's own lines
+  (the line "the <field> read (X) is not written in the request as such": the retirement date, the last day of
+  employment, the date of birth, and under R91 the surname and the member number), the reviewer cannot approve: the
+  Approve button is not shown, an approval is refused whether by that button or by accepting an "approve" draft, and an
+  approval that reached the old system's entry, the release or the mailing with such a read standing is refused there.
+  The check reads the case's facts (the fields and the text the model read), not its reason lines. On the case's page,
+  each such read shows the field, the value read and the member's own lines, with two acts: correct it (the reviewer
+  types the value the member wrote, a date as YYYY-MM-DD) or confirm it as read. Each act is kept on the case
+  (`read_acts`: the field, the act, the model's read, the value, who, when) and as an event. The case is then judged
+  again on the fields as settled: the corrected value is written into the case's fields, so a later year-end recompute
+  reads it too; the rule check and the calculation run again, with the separate calculator where it runs; the draft is
+  made again, so the old one cannot be accepted. A read a person settled is not grounded again while the field still
+  holds the settled value, including when the case is judged again at mailing. The lines the desk added outside the
+  rule check (a reply linked, a send-back at mailing, a status written, a recount) and an entry already made
+  (`entered_as`) are kept. The case stays with the reviewer, and approval is offered on the reads as settled. A member
+  number can be confirmed, or corrected only to the number of the record the robot read: the record on the case was
+  looked up under the number the model read, so another number is another member, whose record was never read (answer
+  by hand or refer). The harness scores the model's read, not the person's (`harness/run.py`, `got_fields`). Tested in
+  `tests/test_read_settled.py`, each layer with its mutant. False: approval is offered whatever the reads, as before
+  version 3.1.
+
+The setting below is the plan's choice, not a reading of a rule (version 3.1, 2026-12-04): whether the plan keeps a
+final sign-off on every case.
+
+- **`SIGN_OFF_EVERY_CASE`** (`.env`, default `0`; `readings.SIGN_OFF_EVERY_CASE`, read strictly: `1` on, `0` or empty
+  off, anything else stops the desk at start). On, nothing is entered in the old system or mailed without a person's
+  approval. Every case the desk assesses (routed clean, confirm or review) goes to the reviewer with the line "the plan
+  keeps a final sign-off: a person approves before anything is entered in the old system or mailed
+  (SIGN_OFF_EVERY_CASE)" besides its own reasons (`desk.signed_off`, applied after the rule check, so a termination's
+  plan 9.12 gate record is the rules' own). The drafts read the line as a row of its own, "approve" (`sign_off`): alone,
+  the computed statement is drafted "approve"; with any other fault, that fault's row decides (R52). The reviewer's
+  approval runs the same path as a case that goes straight through: the entry, the status and its read-back (R92),
+  the mail. `desk.straight_through_holds` is false for every case, so the old system's entry and a mailing with no
+  decision refuse it (a case entered before the switch was turned on goes back to the reviewer at its mailing), and
+  `POST /reconcile/straight-through` fails while any case was entered or mailed with no person's decision. That
+  includes a case sent before the switch was turned on, so the switch is set before a desk starts. A recompute that
+  waits for its final figure, or is recorded as unchanged with nothing mailed (R32 with
+  `CONFIRM_UNCHANGED_BY_MAIL` off), enters and mails nothing and keeps its route. Off: unchanged. Tested in
+  `tests/test_sign_off.py`.
+
 ## Rounding (chosen by the author from the project's proposals on 2026-11-26; the exact arithmetic kept as drafted, the author's choice of 2026-11-27)
 
 Money is rounded half up to the cent once, then pieces are derived from the rounded amount, so that every figure

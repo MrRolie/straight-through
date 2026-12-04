@@ -7,6 +7,7 @@ The project's readings, chosen by the author from its proposals on 2026-12-01 (e
 later change of reading is a one-line change here plus its tests (tests/test_election.py) and the separate calculator's copy
 (verify/election.py), whose agreement test fails until both say the same.
 """
+import os
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -286,6 +287,37 @@ NEAR_SURNAME_SHORT_LETTERS = 5
 # from the old system equals the desk's row. False: no status is written, as before version 3.0.
 STATUS_UPDATE = True
 
+# R93 (the project's reading, adopted 2026-12-04, version 3.1): while a read the model made is not written in the request
+# (the line "the <field> read (X) is not written in the request as such": the retirement date, the last day, the date
+# of birth, and with R91 the surname and the member number; calc.unwritten_reads), the reviewer cannot approve: the
+# Approve button and an "approve" draft are refused (desk.decide), and an approval that reaches the old system's entry
+# or the mailing with such a read standing is refused there too. The reviewer first corrects the field (types the value
+# the member wrote) or confirms it as read, each recorded with who and when (the case's `read_acts`); the case is then
+# judged again on the fields as settled (the rule check, the calculation, the separate calculator where it runs, a new
+# draft) and approval is offered. A member number may only be confirmed, or corrected to the number of the record the
+# robot read: another number is another member, whose record was never read. Found on case 0011 of status_heldout: a
+# last day "02/10/2026" read as 10 February; approve would have mailed a statement computed on it. False: approval is
+# offered whatever the reads, as before version 3.1.
+READ_SETTLED_BEFORE_APPROVAL = True
+
+
+def _switch(name):
+    """A deployment switch from the desk's environment: "1" on, "0" or empty off; any other value stops the desk at
+    start (a switch misread as off would send cases out with no person)."""
+    v = os.environ.get(name, "").strip()
+    if v not in ("", "0", "1"):
+        raise ValueError(f"{name} must be 0 or 1, not {v!r}")
+    return v == "1"
+
+
+# SIGN_OFF_EVERY_CASE (version 3.1; a plan's choice, set in .env, default off): on, nothing is entered in the old system or
+# mailed without a person's approval. Every case the desk assesses goes to the reviewer with the reason "the plan keeps
+# a final sign-off" besides its own; one that would have gone straight through is drafted "approve" with its computed
+# statement ready, and the reviewer's approval runs the same path (the entry, the status, its read-back, the mail). A
+# recompute that waits for its final figure, or one recorded as unchanged with nothing to mail (R32), is not routed:
+# it enters and mails nothing. Off: unchanged.
+SIGN_OFF_EVERY_CASE = _switch("SIGN_OFF_EVERY_CASE")
+
 # R14 as chosen, "s. 66: compute value, run test" (the author's choice of 2026-12-02 from the project's proposed
 # options): past the transfer cutoff the
 # value of the deferred pension is computed (sections 5 and 6; R88 the basis) and the Act s. 66 test run on it (its
@@ -350,6 +382,9 @@ FAULT_RESOLUTIONS = {
     "no_last_day": ("ask", "last_day", True),         # R47: leaving, no last day stated
     "benefit_record": ("refer", "specialist", False),  # R-D4: a record on the old system's register (F11): the
                                                        # record changes the benefit (r. 6 s. 58(5)(b), (g))
+    "sign_off": ("approve", None, False),             # SIGN_OFF_EVERY_CASE (version 3.1): the plan keeps a final
+                                                      # sign-off; alone, the computed statement is drafted "approve";
+                                                      # with any other fault, that fault's row decides (R52)
 }
 # R-D4 (the project's reading, 2026-12-03): a record on the old system's register (an early benefit, a seizure, a
 # transfer or partition of benefits, a transfer in, a purchase of past service) is referred to the specialist, with no

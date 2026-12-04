@@ -98,6 +98,19 @@ after its entry is re-driven from the mailing's leg, never from the entry. A rec
 benefit file entered whose status is not where its decision leaves it (not set, or set and not cancelled); a status
 set and not cancelled fails it in every state but sent, a person holding the case included, and a trusted run needs
 it to pass.
+
+**A read settled before approval (version 3.1, 2026-12-04; R93, the project's reading).** When the model read a date,
+the surname or the member number that the member's own words do not write as read, the case already went to a person
+with that reason. Since 3.1 the reviewer also cannot approve it as it stands: the Approve button is not shown, an
+approval by any button is refused, and so is an approval that reaches the old system's entry or the mailing. The case's
+page shows the field, the value the model read and the member's own lines, with two choices: correct it (type what the
+member wrote) or confirm it as read. Each choice is recorded with who and when. The case is then judged again on the
+corrected fields (the checks, the calculation, the separate calculator for a termination, a new draft) before Approve
+is offered. A member number can only be confirmed, or set to the number of the record already read: another number
+is another member, whose record was never read. Found on case 0011 of `status_heldout`: a last day written
+"02/10/2026" was read as 10 February, the case was held, and Approve would have mailed a statement computed on that
+date. `tests/test_read_settled.py` takes the same shape through the correction to a statement carrying the right
+date. No live run has a reviewer correcting a read.
 The desk never routes or decides on the status: the robot's record of the member does not carry it. Every member
 starts ACTIF in the stand-in old system, even one whose employer reported an end of employment: this is the
 stand-in's simplification, its status lagging the employment record until a clerk, now the desk, updates it. An old

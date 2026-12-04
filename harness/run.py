@@ -253,12 +253,17 @@ def _mortality():
     return _MORT[0]
 
 
+SIGN_OFF = "the plan keeps a final sign-off"          # the desk's line with SIGN_OFF_EVERY_CASE on (drafts.SIGN_OFF_LINE)
+
+
 def norm(v):
     return " ".join(str(v).split()).casefold() if v is not None else None
 
 
 def got_fields(c):
-    x = c.get("extracted") or {}
+    """The model's reading as scored: the case's fields, with any read a reviewer corrected or confirmed (R93) put back
+    to what the model read, so a person's act never counts as the model's."""
+    x = dict(c.get("extracted") or {}, **{a["field"]: a["read"] for a in c.get("read_acts") or []})
     out = {k: x.get(k) for k in FIELDS if k != "has_question"}
     out["has_question"] = bool(x.get("member_questions"))
     return out
@@ -488,7 +493,8 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
             rows.append(row)
             continue
         row.update(case=c["id"], state=c["state"], failed=bool(c["failed"]), route=c["route"],
-                   reasons=c["reasons"], last_error=c["last_error"])
+                   reasons=c["reasons"], last_error=c["last_error"], decided=bool(c.get("decision")),
+                   sign_off=any(y.startswith(SIGN_OFF) for y in c.get("reasons") or []))
         g = got_fields(c)
         for k in FIELDS:
             if k in ("has_spouse", "requested_retirement_date", "has_question") and r["expect_fields"]["request_type"] != "retirement":
@@ -636,6 +642,11 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
                 "label_clean": sum(1 for x in rec if x["truth_route"] == "clean"),
                 "label_clean_to_review": sum(1 for x in over if x.get("records")),
                 "ids": [x["id"] for x in rec]}
+    # SIGN_OFF_EVERY_CASE (version 3.1): from the cases' facts, every case carrying the sign-off line, and every case
+    # entered or mailed with no person's decision (the desk's reconciliation counts the same from its own records)
+    sign_off = {"cases_with_the_line": sum(1 for x in rows if x.get("sign_off")), "cases": len(rows) - len(lost),
+                "sent_with_no_person": sum(1 for x in rows if x.get("state") == "sent" and not x.get("decided")),
+                "routed_with_the_line_only": sum(1 for x in rows if x.get("sign_off") and len(x.get("reasons") or []) == 1)}
     channels = {}
     for ch in ("email", "form"):
         rs = [x for x in rows if x["channel"] == ch]
@@ -660,7 +671,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
            "straight_through": len(stp), "to_review": len(review), "review_needed": len(review_needed),
            "review_not_needed": len(over), "clean": len(clean), "clean_but_wrong": len(clean_wrong),
            "missed_review": len(missed), "legal_checks": legal_counts, "termination": tcount, "register": register,
-           "failed": len(failed), "lost": len(lost), "status": status,
+           "failed": len(failed), "lost": len(lost), "status": status, "sign_off": sign_off,
            "field_errors": {k: [field_err[k], field_n[k]] for k in FIELDS}, "field_error_examples": field_examples,
            "amounts_compared": len(amounts), "amount_verdicts": dict(verdicts),
            "mailbox_reconciliation": mail, "queue_reconciliation": queue, "stalled_sweep": stalled,
@@ -720,6 +731,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
               f"| &nbsp; straight through: sent / every printed figure equal to the oracle on the label's inputs / both calculators agreed at run time | {tcount['straight_through_sent']} / {tcount['through_oracle_agree']} / {tcount['through_second_agree']} of {tcount['straight_through']} |",
               f"| &nbsp; the desk's run-time second calculator: ran / agreed / with a figure differing | {tcount['second_ran']} / {tcount['second_agree']} / {tcount['second_differences']} of {tcount['requests']} |",
               f"| Straight-through reconciliation (every termination sent with no reviewer carries its confirmations and both calculators' agreement; since 2.9 every other case sent with no reviewer, the register read in full and empty) | {ok(st_t)}: {straight.get('routed_clean')} terminations routed clean, without the gate {straight.get('clean_without_gate')}, without the second calculator {straight.get('without_second_calculator')}; {straight.get('other_routed_unreviewed')} other cases with no reviewer, without the register {straight.get('other_unreviewed_without_register')} |",
+              f"| Sign-off on every case (SIGN_OFF_EVERY_CASE, the desk's setting: {'on' if straight.get('sign_off_every_case') else 'off'}): cases carrying the line 'the plan keeps a final sign-off' / with no other reason / **sent with no person** (from the cases) / entered or mailed with no person (the desk's reconciliation) | {sign_off['cases_with_the_line']} / {sign_off['routed_with_the_line_only']} of {sign_off['cases']} / **{sign_off['sent_with_no_person']}** / {straight.get('out_with_no_person')} |",
               f"| Status reconciliation (R92: every case with a benefit file entered whose status is not where its decision leaves it: sent without it, set and not cancelled, or not set; only a case held by a person before any status was written passes) | {ok(st_r)}: {status_rec.get('entered')} files entered, listed {[(x['case_id'], x['state']) for x in status_rec.get('entered_without_status', [])]}, failing {status_rec.get('failing')} |",
               f"| &nbsp; stated last day flagged exactly when the record does not confirm it | {tcount['date_flag_right']}/{tcount['requests']} |",
               f"| &nbsp; transfer right as the label's rule says (s. 99, cutoff NRD - 10 years) | {tcount['transfer_right_agrees']}/{tcount['requests']} |",

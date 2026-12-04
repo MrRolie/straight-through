@@ -27,7 +27,9 @@ The desk's "today" can be set for a test run (POST /clock), only when DESK_CLOCK
 The reviewer's drafts (version 2.7, drafts.py): when a case is queued for the reviewer, the desk drafts what to do with
 it: the resolution (code, from the reasons), the letter (a code template) and, for a question the plan answers, an
 answer the model drafts and the code checks. The reviewer accepts, edits or discards it; nothing is sent without the
-reviewer's act. Their states after review: letter (an accepted letter, mailed by the statement's leg: mailing, then
+reviewer's act. A read the model made that is not written in the request is corrected or confirmed by the reviewer before
+approval is offered (R93, version 3.1). With SIGN_OFF_EVERY_CASE on (version 3.1), every case goes to the reviewer: the
+plan keeps a final sign-off. Their states after review: letter (an accepted letter, mailed by the statement's leg: mailing, then
 waiting_member for an ask or a confirmation, closed for a decline), referred (to the employer, a specialist or the
 records, a task of its own), waiting_member (the member's reply, a case of its own, is linked back to it). A case
 leaves these only by a person's act with a note. Every draft is kept with its inputs' hash, version, model, raw answer,
@@ -62,6 +64,8 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /reconcile/status            every case with a benefit file entered whose status is not where its decision
                                     leaves it (R92) is listed; a status set and not cancelled fails it in every
                                     state but sent; only a case a person holds before any status was set passes
+  POST /queue/<id>/read             the reviewer corrects or confirms a read not written in the request (R93); the
+                                    case is judged again on it, and approval is offered only once none stands
   GET|POST /clock                   the desk's "today" (set only when DESK_CLOCK_SETTABLE=1)
   GET  /report/cases                every case, for the measurement harness
 """
@@ -269,7 +273,7 @@ def init():
     for table, col in (("cases", "lease_exec TEXT"), ("cases", "lease_until REAL"), ("cases", "ref TEXT"),
                        ("messages", "uidvalidity INTEGER"), ("cases", "received_at TEXT"),
                        ("cases", "received_from TEXT"), ("cases", "received_note TEXT"), ("cases", "status_read TEXT"),
-                       ("cases", "status_cancel TEXT")):
+                       ("cases", "status_cancel TEXT"), ("cases", "read_acts TEXT")):
         try:
             con.execute(f"ALTER TABLE {table} ADD COLUMN {col}")
         except sqlite3.OperationalError:
@@ -303,7 +307,8 @@ def get(cid):
     if not r:
         return None
     c = dict(r)
-    for k in ("form_fields", "extracted", "member", "reasons", "calc", "decision", "status_read", "status_cancel"):
+    for k in ("form_fields", "extracted", "member", "reasons", "calc", "decision", "status_read", "status_cancel",
+              "read_acts"):
         c[k] = json.loads(c[k]) if c[k] else None
     c["next_step"] = next_step(c)
     # R92: the status change the case makes in the old system (None: none), and whether the robot's read-back confirms it
@@ -502,7 +507,8 @@ def desk_texts(linked):
 
 
 def assess_case(c):
-    """The rule check of one case, from what the desk holds now: (route, reasons, calc)."""
+    """The rule check of one case, from what the desk holds now: (route, reasons, calc). With SIGN_OFF_EVERY_CASE on,
+    every route that could enter or mail goes to the reviewer (`signed_off`)."""
     x = c["extracted"] or {}
     if x.get("request_type") == "election":
         # the answer's own statement is not a duplicate; other answers to it are weighed by election.assess
@@ -512,14 +518,45 @@ def assess_case(c):
         r = db().execute("SELECT id FROM cases WHERE ref=? AND id != ?", (x.get("case_ref"), c["id"])).fetchone()
         orig = get(r["id"]) if r else None
         ctx = {"original": orig, "mailed": first_event(orig["id"], "sent") if orig else None}
-        return calc.assess(x, c["member"], today(), c["source"], c["sender"], None, (), None, ctx)
+        return signed_off(*calc.assess(x, c["member"], today(), c["source"], c["sender"], None, (), None, ctx))
     else:
         others = [h for h in history(c) if h["state"] != "closed"]
         ctx = None
-    return calc.assess(c["extracted"], c["member"], date.fromisoformat(c["received"][:10]), c["source"], c["sender"],
-                       c["model_text"] if c["source"] == "email" else None, others, c["text"], ctx,
-                       receipt={"basis": c.get("received_from"), "clock_settable": CLOCK_SETTABLE},
-                       history=history(c), subject=c.get("subject"))
+    return signed_off(*calc.assess(c["extracted"], c["member"], date.fromisoformat(c["received"][:10]), c["source"],
+                                   c["sender"], read_text(c), others, c["text"], ctx,
+                                   receipt={"basis": c.get("received_from"), "clock_settable": CLOCK_SETTABLE},
+                                   history=history(c), subject=c.get("subject"), settled=settled(c)))
+
+
+def read_text(c):
+    """The text the model read and the rule check grounds its reads in: an email's subject and body; None for a form
+    (its fields are typed by the member) and a recompute."""
+    return c["model_text"] if c["source"] == "email" else None
+
+
+def signed_off(route, reasons, k):
+    """SIGN_OFF_EVERY_CASE (readings, version 3.1): on, a case that could be entered or mailed (routed clean, confirm
+    or review) goes to the reviewer with the line `drafts.SIGN_OFF_LINE` besides its own reasons; a recompute waiting
+    for its final figure, recorded unchanged (R32) or dropped enters and mails nothing and keeps its route. Applied
+    after the rule check, so a termination's gate record (plan 9.12 as amended) is the one the rules wrote."""
+    if readings.SIGN_OFF_EVERY_CASE and route in ("clean", "confirm", "review"):
+        return "review", list(reasons) + ([] if drafts.SIGN_OFF_LINE in reasons else [drafts.SIGN_OFF_LINE]), k
+    return route, reasons, k
+
+
+def settled(c):
+    """R93: the reads a person settled on the reviewer's page, field -> the value as settled (the latest act on each
+    field: a correction's typed value, or the value confirmed as read)."""
+    return {a["field"]: a["value"] for a in c.get("read_acts") or []}
+
+
+def reads_standing(c):
+    """R93: the reads (field, value) the model made that are not written in the request and that no person has
+    settled, from the case's facts (`calc.unwritten_reads` on the text the model read and the fields as they stand):
+    while one stands, approval is refused. [] with READ_SETTLED_BEFORE_APPROVAL off."""
+    if not readings.READ_SETTLED_BEFORE_APPROVAL:
+        return []
+    return calc.unwritten_reads(c.get("extracted"), read_text(c), settled(c))
 
 
 def staleness(c):
@@ -875,7 +912,10 @@ def straight_through_holds(c):
     """A case that goes out with no reviewer: a termination whose gate (straight.py) recorded every required
     confirmation and the two calculators' agreement on every figure (plan 9.12 as amended, R77 to R86); any other case
     only with the old system's register (F11) read in full and empty on the record it was decided on (R90, the same
-    test as the gate's straight.register_read), apart from the reasons that routed it."""
+    test as the gate's straight.register_read), apart from the reasons that routed it. With SIGN_OFF_EVERY_CASE on, no
+    case: the plan keeps a final sign-off."""
+    if readings.SIGN_OFF_EVERY_CASE:
+        return False
     k = c.get("calc") or {}
     if k.get("kind") != "termination":
         return register_gate_holds(c)
@@ -985,10 +1025,15 @@ def reconcile_straight_through():
             n_clean += 1
             if not straight_through_holds({"calc": k}) or r["decision"]:
                 bad.append(r["id"])
-    ok = not (bad or unchecked or other_bad)
+    # every case entered in the old system or mailed with no person's decision, whatever its route says (a letter always
+    # carries the reviewer's decision): with SIGN_OFF_EVERY_CASE on there must be none
+    out = [r["id"] for r in db().execute("SELECT id FROM cases WHERE decision IS NULL AND (state IN ('entered', "
+                                         "'mailing', 'sent') OR legacy_no IS NOT NULL) ORDER BY id").fetchall()]
+    ok = not (bad or unchecked or other_bad or (readings.SIGN_OFF_EVERY_CASE and out))
     return ok, {"terminations": n_terms, "routed_clean": n_clean, "clean_without_gate": bad,
                 "without_second_calculator": unchecked, "other_routed_unreviewed": others,
-                "other_unreviewed_without_register": other_bad}
+                "other_unreviewed_without_register": other_bad, "sign_off_every_case": readings.SIGN_OFF_EVERY_CASE,
+                "out_with_no_person": len(out), "out_with_no_person_ids": out}
 
 
 def status_possibly_written(c):
@@ -1412,6 +1457,95 @@ def draft_card(c, closed=False):
     return "".join(out) + "</div>"
 
 
+READ_LABELS = {"requested_retirement_date": "Retirement date", "termination_date": "Last day of employment",
+               "date_of_birth": "Date of birth", "surname": "Surname", "member_no": "Member number"}
+DATE_READS = ("requested_retirement_date", "termination_date", "date_of_birth")
+
+
+def member_lines(c, field):
+    """What the member wrote that bears on a read, for the reviewer's eye: the member's own lines (the subject and the
+    body less its ">" quoted lines, as the check reads them); for a date or the number, only the lines with a figure."""
+    lines = [x.strip() for x in (calc.member_words(read_text(c) or "") or "").split("\n") if x.strip()]
+    if field != "surname":
+        lines = [x for x in lines if re.search(r"\d", x)] or lines
+    return lines[:12]
+
+
+def reads_card(c):
+    """R93: each read the model made that is not written in the request, with what the member wrote and the two acts
+    (correct by typing the value, or confirm it as read), each its own form with the case's token; then the acts already
+    taken. Empty when none stands and none was settled. Every text escaped."""
+    standing, acts = (reads_standing(c) if c.get("state") == "in_review" else []), c.get("read_acts") or []
+    if not standing and not acts:
+        return ""
+    out = ["<div class='card'>"]
+    if standing:
+        out.append("<b class='failed'>Reads to settle before approval (R93)</b><p>The model read these fields, and the "
+                   "request does not write them as read. Approve is refused until each is corrected (type what the "
+                   "member wrote) or confirmed as read; the case is then judged again on it.</p>")
+    for f, v in standing:
+        kind = "date" if f in DATE_READS else "text"
+        out.append(f"<div class='card'><p><b>{esc(READ_LABELS[f])}</b>: read <b>{esc(str(v))}</b></p>"
+                   "<p>What the member wrote:</p><pre>" + esc("\n".join(member_lines(c, f))) + "</pre>"
+                   f"<form method='post' action='/queue/{c['id']}/read'><input type='hidden' name='csrf' "
+                   f"value='{csrf(c['id'])}'><input type='hidden' name='field' value='{esc(f)}'>"
+                   f"<input type='hidden' name='read' value='{esc(str(v))}'>"
+                   f"Correct to <input name='value' type='{kind}' size='20'> "
+                   "<button name='act' value='correct'>Correct</button> "
+                   f"<button name='act' value='confirm'>Confirm as read ({esc(str(v))})</button></form></div>")
+    if acts:
+        out.append("<p><b>Reads settled by the reviewer</b></p><ul>" + "".join(
+            f"<li>{esc(READ_LABELS.get(a['field'], a['field']))}: {esc(a['act'])}ed by {esc(a['by'])} at {esc(a['at'])}"
+            + (f", read {esc(str(a['read']))}, now {esc(str(a['value']))}" if a["act"] == "correct" else
+               f", as read: {esc(str(a['value']))}") + "</li>" for a in acts) + "</ul>")
+    return "".join(out) + "</div>"
+
+
+def settle_value(c, field, act, typed, read):
+    """R93: the value a reviewer's act settles a read on, or (None, why) when refused. A confirmation keeps the read; a
+    correction must be a valid value of its field, differ from the read, and, for the member number, be the number of
+    the record the robot read: another number is another member, whose record this case never read."""
+    if act == "confirm":
+        return read, None
+    if act != "correct":
+        return None, "unknown act"
+    typed = " ".join((typed or "").split())
+    if not typed:
+        return None, "type the value the member wrote"
+    if field in DATE_READS:
+        if not calc.d(typed):
+            return None, "a date is typed as YYYY-MM-DD"
+        typed = calc.d(typed).isoformat()
+    elif field == "member_no":
+        typed = typed.replace(" ", "").upper()
+        held = (c.get("member") or {}).get("member_no")
+        if not same_member(typed, held):
+            return None, (f"the record on this case is {held or 'none'}'s, read under the number the model read; "
+                          f"{typed} is another member, whose record was never read: answer by hand or refer")
+    elif not re.search(r"[^\W\d_]", typed) or len(typed) > 80 or any(ord(ch) < 32 for ch in typed):
+        return None, "a surname has letters, at most 80 characters"
+    if typed == read:
+        return None, "the value typed is the value read: confirm it as read instead"
+    return typed, None
+
+
+def rejudged(c, acts):
+    """R93: the case judged again on its reads as settled (`acts`, the case's read acts with the new one), as at
+    assessment: the corrected field written into the fields (so a later recompute reads it too), the rule check and the
+    calculation run again, the separate calculator where it runs. The lines the desk added to the reasons outside the
+    rule check (a reply linked, a send-back at mailing, a status written, a recount) are kept, and so are a calculation's
+    entry in the old system (entered_as) and its send-back (sent_back_by). The route stays the reviewer's.
+    (extracted, reasons, calc)."""
+    x = dict(c.get("extracted") or {}, **{a["field"]: a["value"] for a in acts})
+    _, before, _ = assess_case(c)
+    _, after, k = assess_case(dict(c, extracted=x, read_acts=acts))
+    kept = [r for r in c.get("reasons") or [] if r not in before and r not in after]
+    old = c.get("calc") or {}
+    if k is not None:
+        k = dict(k, **{f: old[f] for f in ("entered_as", "sent_back_by") if old.get(f)})
+    return x, list(after) + kept, k
+
+
 def tasks_card(c):
     """The case's open and closed tasks (a referral, the member's reply awaited, a question for a person), with the
     form a person closes a task by, a note required."""
@@ -1521,7 +1655,9 @@ class H(BaseHTTPRequestHandler):
             act = ("<form method='post' action='/queue/{0}/decide'><input type='hidden' name='csrf' "
                    "value='{1}'>".format(c["id"], csrf(c["id"])) + draft_card(c) + count
                    + "<p>Note (required to answer by hand): <input name='note' size='50'></p>"
-                   + ("<button name='decision' value='approve'>Approve: enter and send</button> " if drafted(c) else
+                   + ("<p><b>Approve is offered once each read above is corrected or confirmed</b> (R93).</p>"
+                      if drafted(c) and reads_standing(c) else
+                      "<button name='decision' value='approve'>Approve: enter and send</button> " if drafted(c) else
                       "<p>No statement drafted: answer by hand.</p>")
                    + "".join(f"<button name='decision' value='refer_{q}'>Refer to the {q}</button> "
                              for q in readings.REFER_ORDER)
@@ -1581,7 +1717,8 @@ class H(BaseHTTPRequestHandler):
                     f"<pre>{html.escape(c['model_text'] or json.dumps(c['form_fields'], ensure_ascii=False, indent=1))}</pre></div>"
                     f"<div class='card'><b>Fields read</b><pre>{html.escape(json.dumps(c['extracted'], indent=1, ensure_ascii=False))}</pre></div>"
                     f"<div class='card'><b>Record in the old system (read through its screens)</b><pre>{html.escape(json.dumps(c['member'], indent=1, ensure_ascii=False))}</pre></div>"
-                    f"<div class='card'><b>Calculation</b>{stm}<pre>{html.escape(json.dumps(c['calc'], indent=1))}</pre></div><div class='card'>{act}</div>")
+                    f"<div class='card'><b>Calculation</b>{stm}<pre>{html.escape(json.dumps(c['calc'], indent=1))}</pre></div>"
+                    + reads_card(c) + f"<div class='card'>{act}</div>")
             return self.html(200, f"Case {c['id']}", body)
         if len(parts) == 3 and parts[0] == "cases" and parts[2] == "statement":
             c = get(int(parts[1]))
@@ -1641,6 +1778,8 @@ class H(BaseHTTPRequestHandler):
             return self.out(200, {"today": today().isoformat(), "set": bool(day)})
         if len(parts) == 3 and parts[0] == "queue" and parts[2] == "decide":
             return self.decide(int(parts[1]), b)
+        if len(parts) == 3 and parts[0] == "queue" and parts[2] == "read" and parts[1].isdigit():
+            return self.settle(int(parts[1]), b)
         if len(parts) != 3 or parts[0] != "cases" or not parts[1].isdigit():
             return self.out(404, {"error": "not found"})
         cid, step = int(parts[1]), parts[2]
@@ -1753,11 +1892,19 @@ class H(BaseHTTPRequestHandler):
             elif step == "entered":
                 if c["state"] == "assessed" and c["route"] != "clean":
                     return self.out(409, {"error": "state", "detail": "a flagged case is entered only after approval"})
+                if c["state"] == "approved" and reads_standing(c):
+                    # R93: an approval that reached the entry with a read still unsettled (it cannot be given now)
+                    return self.out(409, {"error": "reads", "detail": "approved with a read not written in the request "
+                                          "and not settled by a person (R93): not entered", "reads": reads_standing(c)})
                 if c["state"] == "assessed" and not straight_through_holds(c):
                     # plan 9.12 as amended: a termination entered with no reviewer must carry its confirmations and
-                    # the two calculators' agreement, as assessed; anything else waits for a person
-                    return self.out(409, {"error": "state", "detail": "a termination without its confirmations and "
-                                          "both calculators' agreement is entered only after approval"})
+                    # the two calculators' agreement, as assessed; anything else waits for a person (R90: the register;
+                    # SIGN_OFF_EVERY_CASE: every case)
+                    return self.out(409, {"error": "state", "detail": "the plan keeps a final sign-off "
+                                          "(SIGN_OFF_EVERY_CASE): a case is entered only after a person's approval"
+                                          if readings.SIGN_OFF_EVERY_CASE else "a termination without its "
+                                          "confirmations and both calculators' agreement is entered only after "
+                                          "approval"})
                 con = update(cid, legacy_no=b.get("legacy_no"), state="entered")
                 event(con, cid, "entered", b)
             elif step == "status":
@@ -1794,13 +1941,20 @@ class H(BaseHTTPRequestHandler):
                 event(con, cid, "status_cancelled", rec)
             elif step in ("mailing", "release"):
                 kw = {}
+                if (c.get("decision") or {}).get("decision") == "approve" and reads_standing(c):
+                    # R93: nothing is mailed on a read the member did not write and no person settled
+                    return self.out(409, {"error": "reads", "detail": "approved with a read not written in the request "
+                                          "and not settled by a person (R93): nothing is mailed",
+                                          "reads": reads_standing(c)})
                 if not c.get("decision") and not letter_mode(c) and not straight_through_holds(c):
                     # nothing goes out with no reviewer without what straight_through_holds requires (R90: the register
-                    # read in full and empty on every kind), whatever route was recorded: nothing is mailed, and the
-                    # case goes to the reviewer judged again on the register as read now (as a changed register
-                    # sends it), its entry kept; the error path queues it, not a failure
-                    why = "not confirmed to go out with no reviewer at mailing (R90: the old system's register (F11) " \
-                        "read in full and empty): the statement waits for the reviewer"
+                    # read in full and empty on every kind; SIGN_OFF_EVERY_CASE: nothing at all), whatever route was
+                    # recorded: nothing is mailed, and the case goes to the reviewer judged again on the register as
+                    # read now (as a changed register sends it), its entry kept; the error path queues it, not a failure
+                    why = ("not confirmed to go out with no reviewer at mailing (SIGN_OFF_EVERY_CASE: the plan keeps a "
+                           "final sign-off): the statement waits for the reviewer") if readings.SIGN_OFF_EVERY_CASE \
+                        else "not confirmed to go out with no reviewer at mailing (R90: the old system's register " \
+                        "(F11) read in full and empty): the statement waits for the reviewer"
                     member, route, reasons, k = judged_again(c, b.get("register"))
                     k = dict(k, entered_as=c.get("legacy_no") or (c.get("calc") or {}).get("entered_as"),
                              sent_back_by=c.get("execution_id"))
@@ -2082,6 +2236,15 @@ class H(BaseHTTPRequestHandler):
             if choice != "reject" and "question" in drafts.faults(c)[0] and not answered(c, decision):
                 question_task = drafts.question_sentences(drafts.member_text(c)) or ["(see the request)"]
             approved = state == "approved"
+            standing = reads_standing(c) if approved else []
+            if standing:
+                # R93: a statement computed on a read the member did not write is never approved: the reviewer corrects
+                # or confirms each read first, and the case is judged again on it
+                return self.html(409, "Correct or confirm first", f"<p>Case #{cid}: approval is refused while a read is "
+                                 "not written in the request: " + "; ".join(html.escape(calc.read_line(f, v))
+                                                                             for f, v in standing)
+                                 + f". Correct it or confirm it as read on <a href='/queue/{cid}'>the case's page</a>; the "
+                                 "case is then judged again and approval offered.</p>")
             if approved and (c.get("calc") or {}).get("kind") == "recompute" and c["calc"].get("changed") \
                     and c["calc"].get("monthly_difference"):        # (a change in the annual alone adjusts nothing)
                 # R33: what is approved is what is mailed. The page showed the payments counted to the day it was
@@ -2136,6 +2299,53 @@ class H(BaseHTTPRequestHandler):
                                  f"({html.escape(str(ex))}). It is marked failed; re-drive it from the desk.</p>")
         return self.html(200, "Decided", f"<p>Case #{cid}: {html.escape(decision['decision'])}. <a href='/queue'>Queue</a></p>")
 
+    def actor(self):
+        """Who acts through this port: the internal API has no sign-in (the reviewer's port overrides it)."""
+        return "the desk's internal API"
+
+    def settle(self, cid, b):
+        """R93: the reviewer corrects a read (types the value the member wrote) or confirms it as read. The act is kept
+        on the case with who and when; the case is judged again on it (outside the lock, as the rule check: kept only
+        if nothing it read has changed since) and its draft made again, so approval is offered only on the reads as
+        settled. Nothing is sent: the case stays in the reviewer's queue."""
+        field, act, page_read = b.get("field"), b.get("act"), b.get("read")
+        pre = get(cid)
+        if not pre or pre["state"] != "in_review":
+            return self.html(409, "Not waiting", f"<p>Case #{cid} is not waiting for a decision.</p>")
+        standing = dict(reads_standing(pre))
+        if field not in standing:
+            return self.html(409, "Nothing to settle", f"<p>Case #{cid}: no read of that field waits to be corrected "
+                             f"or confirmed. <a href='/queue/{cid}'>Back to the case</a></p>")
+        read = standing[field]
+        if page_read is not None and page_read != str(read):
+            return self.html(409, "Read changed", f"<p>Case #{cid}: the read is not the one the page showed. "
+                             f"<a href='/queue/{cid}'>Reload it</a>.</p>")
+        value, why = settle_value(pre, field, act, b.get("value"), read)
+        if why:
+            return self.html(409, "Refused", f"<p>Case #{cid}: {html.escape(why)}. <a href='/queue/{cid}'>Back to the "
+                             "case</a></p>")
+        rec = {"field": field, "act": act, "read": read, "value": value, "by": self.actor(), "at": now()}
+        acts = (pre.get("read_acts") or []) + [rec]
+        x, reasons, k = rejudged(pre, acts)
+        new = dict(pre, extracted=x, reasons=reasons, calc=k, route="review", read_acts=acts)
+        draft = make_draft(new) if drafts_for(new) else None
+        with LOCK:
+            c = get(cid)
+            if not c or c["state"] != "in_review" or staleness(c) != staleness(pre):
+                return self.html(409, "Case changed", f"<p>Case #{cid} changed while it was judged again. "
+                                 f"<a href='/queue/{cid}'>Reload it</a> and act again.</p>")
+            con = update(cid, extracted=x, reasons=reasons, calc=k, route="review", read_acts=acts)
+            d = c.get("draft")
+            if d and d["status"] == "proposed":
+                act_on_draft(con, d, "superseded", {"decision": "read_" + act, "field": field})
+            if draft:
+                store_draft(con, cid, draft)
+            event(con, cid, "read_corrected" if act == "correct" else "read_confirmed", rec)
+            con.commit()
+        return self.html(200, "Read settled", f"<p>Case #{cid}: {html.escape(READ_LABELS[field])} "
+                         f"{'corrected to' if act == 'correct' else 'confirmed as read:'} {html.escape(str(value))}; "
+                         f"the case was judged again. <a href='/queue/{cid}'>Back to the case</a></p>")
+
     def refused_edit(self, cid, d, action, checks):
         """An accepted letter or answer that fails a check is not sent: the reviewer's edit is recorded, refused."""
         con = db()
@@ -2173,7 +2383,11 @@ class UI(H):
     sign-in; read-only pages, plus the two actions a reviewer takes, each with a per-case token."""
     GETS = (re.compile(r"^/$"), re.compile(r"^/queue$"), re.compile(r"^/queue/\d+$"), re.compile(r"^/cases/\d+/statement$"),
             re.compile(r"^/referrals$"), re.compile(r"^/waiting$"))
-    POSTS = (re.compile(r"^/queue/(\d+)/decide$"), re.compile(r"^/cases/(\d+)/redrive$"), re.compile(r"^/cases/(\d+)/close$"))
+    POSTS = (re.compile(r"^/queue/(\d+)/decide$"), re.compile(r"^/cases/(\d+)/redrive$"), re.compile(r"^/cases/(\d+)/close$"),
+             re.compile(r"^/queue/(\d+)/read$"))
+
+    def actor(self):
+        return REVIEWER_USER                         # signed in as the reviewer (signed_in)
 
     def signed_in(self):
         """HTTP Basic sign-in as the reviewer, with the local password scripts/up.sh generates. Without it the
@@ -2221,6 +2435,8 @@ class UI(H):
             return self.html(403, "Refused", "<p>This form is stale or did not come from the desk's own page.</p>")
         if p.endswith("/decide"):
             return self.decide(int(m.group(1)), b)
+        if p.endswith("/read"):
+            return self.settle(int(m.group(1)), b)
         if p.endswith("/close"):
             return self.close(int(m.group(1)), b)
         c = get(int(m.group(1)))

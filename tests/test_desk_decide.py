@@ -62,7 +62,10 @@ class Desk(unittest.TestCase):
             "INSERT INTO cases (request_id, source, sender, subject, text, state, extracted, member, route, reasons, "
             "calc, resume_url, ref, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (f"<t{next(SEQ)}@test>", "email",
-             sender or member["email"], "Retirement", text, state,
+             # signed with the name and number the fields hold: since R91 a read the member did not write is a reason
+             # of its own, and since R93 it refuses approval (tests/test_read_settled.py)
+             sender or member["email"], "Retirement", f"{text}\n{member['given']} {member['surname']}, "
+             f"{member['member_no']}", state,
              json.dumps({"request_type": "retirement", "member_no": member["member_no"], "surname": member["surname"]}),
              json.dumps(member), "review", json.dumps(reasons), json.dumps({"monthly": 1000.0}),
              "http://n8n:5678/webhook-waiting/1", "ST-00000000000000AB", desk.now(), desk.now()))

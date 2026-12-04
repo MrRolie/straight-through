@@ -430,3 +430,18 @@ The rehearsal on a tune split found one fault in the labels, not the desk: an an
 retirement date had passed holds a postponed pension and no statement to answer, which stalled the setup; such
 members are no longer drawn as answers. R92 is the project's reading, adopted 2026-12-04; the desk does not read the
 status at assessment, so a request the old system will refuse fails at the end, its file entered, and a person takes it.
+
+## A held case is not a checked case: what case 0011 taught (2026-12-04)
+
+The held-out run of version 3.0 left one disagreement between the two calculators: case 0011, where a last day written
+"02/10/2026" was read as 10 February. Nothing went wrong in the run: the date check found the read not written and the
+case went to a person, as its label says. But the reviewer's page still offered Approve, and approve would have mailed
+a statement computed on the misread date. A reason line tells the reviewer what is wrong; it does not stop the act
+that would ship it. So the guard sits on the act (R93): while such a read stands, approval is refused, on every button
+and at the old system's entry and the mailing behind them, and the check reads the case's fields and text, not its
+lines. The reviewer settles the read on the page, by typing what the member wrote or confirming it, each kept with who
+and when, and the case is judged again, calculation and separate calculator included, before approval is offered. The
+member number is the one read that cannot simply be corrected: the record on the case was read under it, so a
+different number is a different member. The same day the plan gained a switch (`SIGN_OFF_EVERY_CASE`) for a sponsor
+who keeps a final sign-off on every case: each case then waits for a person, drafted "approve" when nothing else is
+wrong, and the approval runs the path a straight-through case runs.

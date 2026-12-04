@@ -24,7 +24,7 @@ DRAFT_TRUTH = {
     "postponed": ("refer", "specialist"), "deferred_start": ("refer", "specialist"),
     "last_day_nrd": ("refer", "specialist"), "question": ("approve", None),
     "last_day_unconfirmed": ("refer", "employer"), "address_change": ("refer", "records"),
-    "no_last_day": ("ask", "last_day"), "benefit_record": ("refer", "specialist"),
+    "no_last_day": ("ask", "last_day"), "benefit_record": ("refer", "specialist"), "sign_off": ("approve", None),
 }
 DRAFT_ORDER = ("confirm", "decline", "refer", "ask", "approve")          # R52
 DRAFT_REFER_ORDER = ("employer", "specialist", "records")                # R49, then the project's order
