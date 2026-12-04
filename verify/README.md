@@ -460,3 +460,17 @@ cent; a screen not read shows nothing final);
 `tests/test_recompute.py`, `EstimateUntilTheFinalMark`, compares it with the desk on every generated member. R31 and R32 (when the year
 closes, how an unchanged amount is confirmed) and R34 (what goes to the reviewer) decide routing, not amounts, and
 are tested on the desk only (`tests/test_recompute.py`, `Readings`).
+
+## Member status (`status.py`): what the old system must show after a case
+
+`retirement(start, monthly, form)`, `termination(termination_date, deferred_monthly)`, `answer(choice, received,
+deferred_monthly)` and `recompute(changed, start, revised_monthly, form)` give the status row R92
+(`docs/termination.md`, Readings) says the old system must show on the case's benefit file, or None for no change;
+`same(row, read)` compares a row with a read, field by field, money as two decimals. The amounts come from this
+folder's `oracle.py` and `termination.py`, never from the desk. `harness/status_run.py` and `harness/run.py` compare
+it, case by case, with the status read from the old system's screens after every run.
+
+**What it is worth.** The same agent session wrote this file, the desk's `services/desk/member_status.py` and R92.
+It shares no code with the desk, and `tests/test_status.py` (`AgreesWithTheSeparateCalculator`) compares the two on
+generated retirements and terminations, each side with its own calculator. It does not show R92 is right: the
+reading is the project's, and a fault in R92's text would be in both.

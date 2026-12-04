@@ -223,6 +223,10 @@ docker compose run --rm tools python -I harness/run.py --split heldout8 --n 60  
 docker compose run --rm tools python -I harness/run.py --split heldout7 --n 60      # retirement, an earlier set
 docker compose run --rm tools python -I harness/run.py --split term_heldout2 --n 60 # terminations
 docker compose run --rm tools python -I harness/mutated.py --split heldout7         # legal checks on a broken plan
+docker compose run --rm tools python -I harness/status_run.py --split status_heldout --phase setup  # the status (3.0)
+docker compose run --rm tools python -I harness/status_run.py --split status_heldout --phase send
+docker compose run --rm tools python -I harness/status_run.py --split status_heldout --phase approve
+docker compose run --rm tools python -I harness/status_run.py --split status_heldout --phase score
 scripts/drill.sh                                                                    # failure drill
 scripts/check-listeners.sh; scripts/check-egress.sh                                 # the two checks again
 ```
@@ -237,6 +241,12 @@ scripts/check-listeners.sh; scripts/check-egress.sh                             
 - **`heldout8` needs members 2401 to 2800** (version 2.9). A members file generated before it holds 2400, and the
   old system is seeded from it: move `data/runtime/seed/members.json` aside with the rest in an empty start (below),
   so `up.sh` generates it again. Members 1 to 2400 are unchanged.
+- **The status splits need members 2801 to 3200** (version 3.0), generated the same way; members 1 to 2800 are
+  unchanged. `harness/status_run.py` runs in four phases, each a separate command under ten minutes, its facts kept
+  in `data/runtime/status-run-<split>.json` between them: `setup` (a sent termination statement for each answering
+  member, no model call), `send` (the split, no reviewer, then every member's status read), `approve` (the harness,
+  as the reviewer, approves the answers whose page shows the approve control) and `score` (the reports
+  `eval-<split>-<time>` and `status-eval-<split>-<time>`). A split is sent once per stack; `send` refuses a second.
 - **The drill** makes its own requests, approves one case in the reviewer's queue, and runs on a stack that has run
   the splits; it does not need an empty one. It prints its steps to the terminal and writes no file. The drill
   reports in `docs/measurements/` were saved from that output.

@@ -487,3 +487,28 @@ short videos, six stills and the two statements as mailed.
       call), and on the generator's own requests for every split, counting only the fields a label carries.
       **`harness/date_check.py`** now takes only the three dates' lines as its own, since R91's lines use the same
       words.
+19. **The member's status in the old system (version 3.0, R92).** Read the section "The member's status: what the
+    build taught" in `docs/problem.md`, then R92 in `docs/termination.md` (Readings). Each case that goes out writes
+    one status change in the old system, resting on its benefit file, and nothing is mailed until it reads back.
+    - **`services/legacy/legacy.py`** `statut`, `SUIT`, `statut_errors`, `set_status`: the old system's own table and
+      screen 05 (two steps, then CONFIRMER O/N), loaded ACTIF from the seed, refusing a change that does not follow
+      from the current status (ERR 07x), and busy before the write or with the answer lost after it, like every
+      screen. Screen 01 shows the current status and its history. `LEGACY_STATUS_CONFIRM_BUSY` is the drill's knob.
+    - **`services/bot/bot.py`** `read_status`, `update_status`: reads first and writes nothing when the history
+      already holds a change on the same file (a re-drive, an answer lost after the write); otherwise fills the
+      screen, confirms, and reads back. A busy answer to the confirm raises `Busy` and is never sent again: the retry
+      starts over from the read, which is what makes it safe.
+    - **`services/desk/member_status.py`** `due`, `confirmed`: R92's table, from the case's own calculation and file.
+      A figure missing gives a row that can never be confirmed. **`desk.py`**: the `release` step runs the mailing's
+      checks before the status (a case sent back keeps its status untouched), the `status` step keeps the read and
+      refuses one that differs (409), and the mailing refuses while a due status is not confirmed.
+    - **`n8n/build_workflows.py`**: after the register's second read, "Check before the status", then "Set the status
+      (screens)" and "Save status" when one is due, then the mail.
+    - **`verify/status.py`**: the expected status, written from R92's text apart from the desk, with amounts from
+      `oracle.py` and `termination.py`. **`tests/test_status.py`**: the screen, the robot under busy and lost answers,
+      the desk's table against the separate calculator, the desk's leg, and the harness's score; each guarded line
+      has a mutant that makes a test fail (the report of version 3.0 lists them).
+    - **`harness/status_run.py`**, **`harness/run.py`** `score_status`: every case's status read after the run and
+      compared with the separate calculator's: right, wrong, routed and changed, a file changed twice, a member not
+      read. **`labelled/generate.py`** `build_status_split`: retirements, terminations and answers on members 2801 to
+      3200 ([eval-status_heldout-20261204T043925Z](measurements/status-eval-status_heldout-20261204T043925Z.md)).

@@ -410,3 +410,18 @@ measure (in-sample): within 2 letters of every surname held 26 of the generator'
 words ("Date" is 2 letters from Côté); 1 letter for a surname of 5 letters or fewer holds 2, and misses a 2-letter typo
 of a short surname ([identity-check-labels](measurements/identity-check-labels.md)). It holds none of the 42 clean
 emails of the two runs. No run contains a model that corrects a spelling, so only the unit tests show the stop.
+
+## The member's status: what the build taught (2026-12-04)
+
+A clerk who enters a retirement also changes the member's status, and the desk did not: the stand-in old system had
+no status for it to change. The status change is a write through screens that can answer busy, or lose their
+answer after the write, so it cannot be made safe by trying again: a confirm re-sent after a lost answer writes the
+change twice. What made it safe is a key the old system already holds, the benefit file's number: the robot reads
+the history first and writes nothing when a change on that file is there, and a busy answer to the confirm restarts
+from that read, never from the confirm. The second lesson is order: the status is written after the mailing's own
+checks and before the mail, and the mail waits for the status read back equal to what the desk computed, so a case
+sent back to a person, or one whose status the old system refuses, is never mailed with a status that says otherwise.
+The rehearsal on a tune split found one fault in the labels, not the desk: an answering member whose normal
+retirement date had passed holds a postponed pension and no statement to answer, which stalled the setup; such
+members are no longer drawn as answers. R92 is the project's reading, adopted 2026-12-04; the desk does not read the
+status at assessment, so a request the old system will refuse fails at the end, its file entered, and a person takes it.
