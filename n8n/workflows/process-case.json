@@ -663,7 +663,7 @@
   {
    "parameters": {
     "method": "POST",
-    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/mailing",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/release",
     "options": {
      "timeout": 60000
     },
@@ -672,11 +672,112 @@
     "specifyBody": "json",
     "jsonBody": "={{ JSON.stringify({register: {status: $json.statusCode, body: $json.body} }) }}"
    },
-   "name": "Prepare mail",
+   "name": "Check before the status",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
     3560,
+    120
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "Status to set?",
+       "leftValue": "={{ String(!!$json.status_due) }}",
+       "rightValue": "true",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "name": "Status to set?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    3680,
+    120
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://bot:8080/status",
+    "options": {
+     "timeout": 180000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json.status_due) }}"
+   },
+   "name": "Set the status (screens)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3800,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/status",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({row: $json.row, read_back: $json.read_back, created: $json.created}) }}"
+   },
+   "name": "Save status",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3920,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/mailing",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({register: {status: $('Read the register again (screens)').item.json.statusCode, body: $('Read the register again (screens)').item.json.body} }) }}"
+   },
+   "name": "Prepare mail",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    4040,
     300
    ],
    "retryOnFail": true,
@@ -705,7 +806,7 @@
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
-    3780,
+    4260,
     300
    ],
    "retryOnFail": true,
@@ -728,7 +829,7 @@
    "type": "n8n-nodes-base.emailSend",
    "typeVersion": 2.1,
    "position": [
-    4000,
+    4480,
     300
    ],
    "credentials": {
@@ -757,7 +858,7 @@
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
-    4220,
+    4700,
     300
    ],
    "retryOnFail": true,
@@ -1017,6 +1118,57 @@
    ]
   },
   "Read the register again (screens)": {
+   "main": [
+    [
+     {
+      "node": "Check before the status",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Check before the status": {
+   "main": [
+    [
+     {
+      "node": "Status to set?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Status to set?": {
+   "main": [
+    [
+     {
+      "node": "Set the status (screens)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Prepare mail",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Set the status (screens)": {
+   "main": [
+    [
+     {
+      "node": "Save status",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Save status": {
    "main": [
     [
      {

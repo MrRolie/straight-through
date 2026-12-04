@@ -184,6 +184,8 @@ services:
     environment:
       PYTHONDONTWRITEBYTECODE: "1"
       LEGACY_BUSY_RATE: ${LEGACY_BUSY_RATE:-0.05}
+      # the failure drill only (scripts/drill.sh): every status confirm busy "before" or "after" its write; empty: off
+      LEGACY_STATUS_CONFIRM_BUSY: ${LEGACY_STATUS_CONFIRM_BUSY:-}
     volumes:
       - ./services/legacy:/app:ro
       - ./data/runtime/legacy:/data

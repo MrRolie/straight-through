@@ -8,6 +8,11 @@ States: received -> read -> looked_up -> assessed -> (in_review -> approved | cl
         -> entered -> sent.   A failed step sets `failed` and leaves the state at the
         last step that completed; a re-drive clears it and resumes from there.
 
+The statement's leg (version 3.0): the register read again, the mailing's own checks run without mailing (`release`:
+a case they send back goes to the reviewer here), then the member's status set in the old system through its screens
+and read back (`status`, R92, member_status.py), then the mailing, which refuses a case whose status read back is not the
+one due. A case with no benefit file (a confirmation, a reviewer's letter) has no status to set.
+
 A member's answer to a termination statement (an election, docs/termination.md section 12) is a case of its own,
 tied to the statement by the reference the statement prints; it is checked by election.assess, from calc.assess.
 Every legal date is the Québec calendar date (readings.py, R27).
@@ -37,6 +42,8 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /cases/<id>/assess           rule check and calculation
   POST /cases/<id>/queue            park for the reviewer (n8n's resume URL)
   POST /cases/<id>/entered          the old system's case number
+  POST /cases/<id>/release          the mailing's checks, run before the status is set; nothing is mailed
+  POST /cases/<id>/status           the member's status as the robot set and read it back (R92)
   GET  /cases/<id>/mail             what to send, to whom (the address on record)
   POST /cases/<id>/sent
   POST /cases/<id>/redrive          resume a failed or orphaned case
@@ -75,6 +82,7 @@ import election
 import readings
 import recompute
 import straight
+import member_status                     # R92
 import termination
 import termination_statement
 
@@ -102,7 +110,9 @@ LOCK = threading.RLock()
 # recompute whose amount is unchanged, R32): it is mailed straight from assessed when it went out untouched, or from
 # approved after the reviewer (`expected`).
 EXPECT = {"read": {"received"}, "member": {"read"}, "assess": {"looked_up"}, "queue": {"assessed"},
-          "entered": {"assessed", "approved"}, "mailing": {"entered"}, "sent": {"mailing"}}
+          "entered": {"assessed", "approved"}, "mailing": {"entered"}, "sent": {"mailing"},
+          # the statement's leg before the mailing (version 3.0): from where the mailing may be recorded (`expected`)
+          "release": {"entered"}, "status": {"entered"}}
 ORDER = ["received", "read", "looked_up", "assessed", "in_review", "approved", "entered", "sent"]
 DONE = {"sent", "closed", "confirmed"}
 # waiting for a person, for the old system's final figure, in a referral queue, or for the member's reply to a letter
@@ -250,7 +260,7 @@ def init():
     # has them null: it was dated when the desk registered it.
     for table, col in (("cases", "lease_exec TEXT"), ("cases", "lease_until REAL"), ("cases", "ref TEXT"),
                        ("messages", "uidvalidity INTEGER"), ("cases", "received_at TEXT"),
-                       ("cases", "received_from TEXT"), ("cases", "received_note TEXT")):
+                       ("cases", "received_from TEXT"), ("cases", "received_note TEXT"), ("cases", "status_read TEXT")):
         try:
             con.execute(f"ALTER TABLE {table} ADD COLUMN {col}")
         except sqlite3.OperationalError:
@@ -284,9 +294,12 @@ def get(cid):
     if not r:
         return None
     c = dict(r)
-    for k in ("form_fields", "extracted", "member", "reasons", "calc", "decision"):
+    for k in ("form_fields", "extracted", "member", "reasons", "calc", "decision", "status_read"):
         c[k] = json.loads(c[k]) if c[k] else None
     c["next_step"] = next_step(c)
+    # R92: the status change the case makes in the old system (None: none), and whether the robot's read-back confirms it
+    c["status_due"] = member_status.due(c, letter_mode(c))
+    c["status_confirmed"] = member_status.confirmed(c["status_read"], c["status_due"]) if c["status_due"] else None
     c["draft"] = latest_draft(cid)
     c["tasks"] = [dict(t) for t in db().execute("SELECT * FROM tasks WHERE case_id=? ORDER BY id", (cid,))]
     c["needs_model"] = bool((c["text"] or "").strip())
@@ -320,6 +333,8 @@ def expected(c, step):
     `mailing`: its confirmation (no_entry) from approved, or from assessed on the untouched "confirm" route; a revised
     statement already entered and sent back to the reviewer (entered_as) from approved."""
     k = c.get("calc") or {}
+    if step in ("release", "status"):
+        step = "mailing"              # the statement's leg before the mailing starts where the mailing may be recorded
     if step == "mailing" and letter_mode(c):
         return {"letter"}             # the reviewer's letter: nothing is entered in the old system
     if step == "entered" and letter_mode(c):
@@ -1548,7 +1563,7 @@ class H(BaseHTTPRequestHandler):
         if step == "close":
             return self.close(cid, b)
         early = None
-        if step == "mailing":
+        if step in ("mailing", "release"):
             # a case whose register changed before its mailing is judged again (R90: every case that mails):
             # outside the lock, as "assess"
             pre = get(cid)
@@ -1658,7 +1673,21 @@ class H(BaseHTTPRequestHandler):
                                           "both calculators' agreement is entered only after approval"})
                 con = update(cid, legacy_no=b.get("legacy_no"), state="entered")
                 event(con, cid, "entered", b)
-            elif step == "mailing":
+            elif step == "status":
+                # R92: what the robot set and read back from the old system's screens; kept whatever it says, so a person
+                # sees it, and refused (the case fails, nothing is mailed) unless it is the change due
+                d = member_status.due(c, letter_mode(c))
+                if not d:
+                    return self.out(409, {"error": "state", "detail": "no status change is due on this case"})
+                read = {"row": b.get("row"), "read_back": b.get("read_back"), "created": b.get("created"), "at": now()}
+                con = update(cid, status_read=read)
+                ok = member_status.confirmed(read, d)
+                event(con, cid, "status_set" if ok else "status_mismatch", {"due": d, "read": read})
+                if not ok:
+                    con.commit()
+                    return self.out(409, {"error": "status", "due": d, "read": read,
+                                          "detail": "the status read back from the old system is not the one due (R92)"})
+            elif step in ("mailing", "release"):
                 kw = {}
                 if not c.get("decision") and not letter_mode(c) and not straight_through_holds(c):
                     # nothing goes out with no reviewer without what straight_through_holds requires (R90: the register
@@ -1710,6 +1739,21 @@ class H(BaseHTTPRequestHandler):
                                               "the case goes back to the reviewer"})
                     if k != c["calc"]:
                         kw["calc"] = k
+                if step == "release":
+                    # every check that could send the case back has passed: the status may now be set (R92)
+                    con = db()
+                    event(con, cid, "released", {"status_due": c.get("status_due")})
+                    con.commit()
+                    return self.out(200, get(cid))
+                d = member_status.due(c, letter_mode(c))
+                if d and not member_status.confirmed(c.get("status_read"), d):
+                    # R92: nothing is mailed until the old system shows the status due, read back
+                    con = db()
+                    event(con, cid, "status_not_confirmed", {"due": d, "read": c.get("status_read")})
+                    con.commit()
+                    return self.out(409, {"error": "status", "due": d, "read": c.get("status_read"),
+                                          "detail": "the member's status in the old system is not confirmed (R92): "
+                                                    "nothing is mailed"})
                 con = update(cid, state="mailing", **kw)
                 event(con, cid, "mailing", {"recounted": {f: kw["calc"][f] for f in (
                     "payments_at_estimate", "payments_through", "adjustment")}} if kw else "")

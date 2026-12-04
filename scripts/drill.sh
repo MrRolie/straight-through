@@ -15,6 +15,11 @@
 #                       without its token is refused and no API is served; the process-case webhook refuses a
 #                       missing or wrong token
 #   approve             a reviewer approves: n8n resumes it and it is sent; a second submit is refused
+#   status, lost        the old system writes the member's status change, then answers "busy" (R92): the robot reads
+#                       the status again, finds its change on the file and writes nothing more; one change, one statement
+#   status, busy        every status confirm answers "busy" before its write: the case fails at that step, entered,
+#                       its status unchanged and nothing mailed; re-driven once the old system answers: one change, one
+#                       statement
 #   lost message        a message the trigger skipped makes the mailbox reconciliation refuse, until taken
 #   reconcile           mailbox and reviewer's queue match the desk
 set -euo pipefail
@@ -22,7 +27,9 @@ cd "$(dirname "$0")/.."
 grep -q '^COMPOSE_PROJECT_NAME=.' .env 2>/dev/null || { echo "drill: no .env with COMPOSE_PROJECT_NAME; refusing to act on another project" >&2; exit 1; }
 t() { echo "== $*"; docker compose run --rm --no-deps -T tools python -I harness/drill.py "$@" 2>&1 | grep -v -E 'Container|^$'; }
 up() { docker compose start "$1" >/dev/null 2>&1; docker compose up -d --wait "$1" >/dev/null 2>&1; }
-trap 'docker compose start bot legacy >/dev/null 2>&1; docker compose run --rm --no-deps -T tools python -I harness/drill.py end >/dev/null 2>&1 || true' EXIT
+# the old system with the drill's status knob (services/legacy/legacy.py STATUS_CONFIRM_BUSY): "" is off
+legacy() { LEGACY_STATUS_CONFIRM_BUSY="$1" docker compose up -d --wait legacy >/dev/null 2>&1; }
+trap 'legacy ""; docker compose start bot legacy >/dev/null 2>&1; docker compose run --rm --no-deps -T tools python -I harness/drill.py end >/dev/null 2>&1 || true' EXIT
 t begin
 docker compose stop bot >/dev/null 2>&1;    t outage-send robot;  up bot;    t outage-redrive robot
 docker compose stop legacy >/dev/null 2>&1; t outage-send legacy; up legacy; t outage-redrive legacy
@@ -34,6 +41,9 @@ t lease
 t stalled
 t guards
 t approve
+legacy after;  t status-lost
+legacy before; t status-busy-send
+legacy "";     t status-busy-redrive
 t lost-message
 t reconcile
 t end

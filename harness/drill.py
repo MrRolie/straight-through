@@ -115,6 +115,12 @@ def model_calls(case_id):
                and json.loads(x).get("run_id") == run)
 
 
+def old_status(no):
+    """The member's status history as the old system's screen 01 shows it now (the robot's read)."""
+    st, body = call("GET", f"{BOT}/member/{no}/status")
+    return body.get("history") if st == 200 else None
+
+
 def check(ok, *what):
     print(("  held: " if ok else "  DID NOT HOLD: ") + " ".join(str(w) for w in what))
     return 0 if ok else 1
@@ -240,6 +246,46 @@ def main():
         return check(st == 200 and st2 == 409 and c["state"] == "sent" and got == 1,
                      f"approved {st}, second submit {st2}, case {c['id']} ({kind}) {c['state']} {c['legacy_no']}, "
                      f"statements to the member {got}")
+    if step == "status-lost":                 # R92: the status confirm writes, then answers busy (the drill's knob)
+        r = fresh_request()
+        mid = f"<drill-status-lost-{uuid.uuid4().hex[:8]}@harness.example.test>"
+        before = statements_to(r["message"]["from"])
+        send(r, mid)
+        c = wait(mid, lambda c: c["state"] in ("sent", "in_review") or c["failed"])
+        hist = old_status(r["member_no"]) or []
+        mine = [h for h in hist if h["file"] == c["legacy_no"]]
+        got = statements_to(r["message"]["from"]) - before
+        read = c.get("status_read") or {}
+        return check(c["state"] == "sent" and len(mine) == 1 and len(hist) == 2 and c.get("status_confirmed")
+                     and read.get("created") is False and got == 1,
+                     f"case {c['id']} {c['state']}, file {c['legacy_no']}: {len(mine)} change on it, {len(hist)} rows in "
+                     f"the history ({[h['status'] for h in hist]}), the robot's last try found it written "
+                     f"(created {read.get('created')}), statements {got}")
+    if step == "status-busy-send":            # R92: every status confirm busy before its write: the case fails there
+        r = fresh_request()
+        mid = f"<drill-status-busy-{uuid.uuid4().hex[:8]}@harness.example.test>"
+        save(status_busy=mid, status_busy_member=r["member_no"], status_busy_from=r["message"]["from"],
+             status_busy_before=statements_to(r["message"]["from"]))
+        send(r, mid)
+        c = wait(mid, lambda c: c["failed"] or c["state"] in ("sent", "in_review"), secs=420)
+        hist = old_status(r["member_no"]) or []
+        got = statements_to(r["message"]["from"]) - state()["status_busy_before"]
+        return check(c["failed"] and c["state"] == "entered" and bool(c["legacy_no"]) and len(hist) == 1
+                     and hist[0]["status"] == "ACTIF" and got == 0 and not c.get("status_confirmed"),
+                     f"case {c['id']} failed {bool(c['failed'])} at '{c['state']}', file {c['legacy_no']}, status "
+                     f"{[h['status'] for h in hist]}, statements {got}; {c['last_error']}")
+    if step == "status-busy-redrive":         # the old system answers again: re-driven, one change, one statement
+        mid = state()["status_busy"]
+        c = by_rid(mid)
+        st, _ = call("POST", f"{DESK}/cases/{c['id']}/redrive", {})
+        c = wait(mid, lambda c: c["state"] == "sent" or c["failed"])
+        hist = old_status(state()["status_busy_member"]) or []
+        mine = [h for h in hist if h["file"] == c["legacy_no"]]
+        got = statements_to(state()["status_busy_from"]) - state()["status_busy_before"]
+        return check(st == 202 and c["state"] == "sent" and len(mine) == 1 and len(hist) == 2
+                     and c.get("status_confirmed") and got == 1,
+                     f"re-driven {st}: case {c['id']} {c['state']}, file {c['legacy_no']}: {len(mine)} change on it, "
+                     f"history {[h['status'] for h in hist]}, statements {got}")
     if step == "lost-message":                # a message the trigger skipped: the reconciliation refuses until it is taken
         mid = f"<drill-lost-{uuid.uuid4().hex[:8]}@harness.example.test>"
         m = imaplib.IMAP4("mail", 3143)
