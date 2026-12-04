@@ -141,7 +141,8 @@ the label's date. It then accepted the "approve" draft. The case was entered, it
 With the switch off, on a fresh stack
 ([eval-heldout8-20261204T081220Z](docs/measurements/eval-heldout8-20261204T081220Z.md), trusted), the counts are those
 of version 3.0: 23 of 60 sent with no person, 0 of the 37 needing a person, 23 of 23 amounts equal to the separate
-calculator's, and the status right on all 23; 0.003626 USD.
+calculator's, and the status right on all 23; 0.003626 USD. The same again on the final code
+([eval-heldout8-20261204T082219Z](docs/measurements/eval-heldout8-20261204T082219Z.md)); 0.003628 USD.
 The desk never routes or decides on the status: the robot's record of the member does not carry it. Every member
 starts ACTIF in the stand-in old system, even one whose employer reported an end of employment: this is the
 stand-in's simplification, its status lagging the employment record until a clerk, now the desk, updates it. An old
@@ -836,6 +837,11 @@ items below does not hold; the unit tests (`tests/test_gateway.py`) and the chec
   ([drill-20261204T071523Z](docs/measurements/drill-20261204T071523Z.md)), failed at its fifth step: the model left
   a surname empty on an email that names the member only in its signature, the desk rightly sent the case to a
   person, and the drill, which needed it sent, was changed to send such steps by web form.
+  On version 3.1 the drill held whole again ([drill-20261204T082345Z](docs/measurements/drill-20261204T082345Z.md), on
+  5816faf), after one run that stopped at its approve step
+  ([drill-20261204T081348Z](docs/measurements/drill-20261204T081348Z.md)): the drill's reviewer picked a case whose
+  last day the model read as a date the request does not write, and R93 refused the approval. The drill now picks a
+  case with no such read.
 - **Lost cases are found.** Every email maps to exactly one case, every case waiting for the reviewer has a waiting
   n8n run, and a case with no progress for ten minutes is marked failed.
 
@@ -877,7 +883,8 @@ by hand), with a note.*
 Linux, with Docker and Compose, Python 3 and `curl` (the scripts use `bash`, `sha256sum` and `ss`). WSL2 is
 untested. You need a file holding an OpenAI API key with access to `gpt-5-nano`, and an absolute folder for the cost
 ledger outside the checkout; every checkout that uses the same key must name the same folder, because the month cap
-counts only that file.
+counts only that file. To keep a final sign-off on every case, set `SIGN_OFF_EVERY_CASE=1` in `.env` before the
+first start ("A final sign-off", above).
 
 ```
 cp .env.example .env
