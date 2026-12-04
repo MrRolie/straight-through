@@ -241,7 +241,10 @@ the run produced. On that final code, the spent `heldout8` (a regression on a fr
 sent with the status right, 0 wrong, 0 of 37 routed changed, 0 needing a person sent, the status reconciliation
 passing on 23 files entered ([eval-heldout8-20261204T051503Z](docs/measurements/eval-heldout8-20261204T051503Z.md)).
 After the code review, the cancellation of a written status (screen 06) was added (99e392f); `heldout8` again on
-that code, on a fresh stack, gave the same counts ([eval-heldout8-20261204T064651Z](docs/measurements/eval-heldout8-20261204T064651Z.md)). No run has yet exercised a
+that code, on a fresh stack, gave the same counts ([eval-heldout8-20261204T064651Z](docs/measurements/eval-heldout8-20261204T064651Z.md)). Then the status
+reconciliation was made to fail on a written status in every state but sent (cd84a53), and the drill's sends with
+no person became web forms (53a75f0); `heldout8` again on each gave the same counts ([eval-heldout8-20261204T071402Z](docs/measurements/eval-heldout8-20261204T071402Z.md),
+[eval-heldout8-20261204T072832Z](docs/measurements/eval-heldout8-20261204T072832Z.md)). No run has yet exercised a
 cancellation on the screens: the unit tests and their mutants do.
 
 The runs below are a reproduction of an earlier desk: a fresh clone of commit f863fc6, started and measured with the
@@ -784,8 +787,11 @@ items below does not hold; the unit tests (`tests/test_gateway.py`) and the chec
 - **A status written once.** With the old system answering busy to the status confirm before the write, the case
   fails visibly and is mailed nothing; re-driven, it gets one change. With the old system's answer lost after the
   write, the robot's next try finds the change on the case's file and writes nothing. The drill holds both, and
-  its reconciliation finds no benefit file entered without its status ([drill-20261204T064827Z](docs/measurements/drill-20261204T064827Z.md), the
-  committed `scripts/drill.sh` run whole on the final code).
+  its reconciliation finds no benefit file entered without its status ([drill-20261204T072946Z](docs/measurements/drill-20261204T072946Z.md), the
+  committed `scripts/drill.sh` run whole on the final code, 53a75f0). The whole run before it, on cd84a53
+  ([drill-20261204T071523Z](docs/measurements/drill-20261204T071523Z.md)), failed at its fifth step: the model left
+  a surname empty on an email that names the member only in its signature, the desk rightly sent the case to a
+  person, and the drill, which needed it sent, was changed to send such steps by web form.
 - **Lost cases are found.** Every email maps to exactly one case, every case waiting for the reviewer has a waiting
   n8n run, and a case with no progress for ten minutes is marked failed.
 

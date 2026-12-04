@@ -386,5 +386,9 @@ were tuned on the same runs, and each run is in `docs/measurements/`.
   ([eval-heldout8-20261204T051503Z](measurements/eval-heldout8-20261204T051503Z.md)): the same counts, the reconciliation passing; 0.003641 USD.
   After the code review (99e392f: a written status is named on a send-back and cancelled, screen 06, before any
   decision but approval; an older database gains the status its files imply), `heldout8` again on a fresh stack
-  ([eval-heldout8-20261204T064651Z](measurements/eval-heldout8-20261204T064651Z.md)): the same counts; 0.003634 USD. The prompt is
+  ([eval-heldout8-20261204T064651Z](measurements/eval-heldout8-20261204T064651Z.md)): the same counts; 0.003634 USD.
+  After the status reconciliation was made to fail on a written status in every state but sent (cd84a53), and
+  after the drill's sends with no person became web forms (53a75f0), `heldout8` again on a fresh stack each time
+  ([eval-heldout8-20261204T071402Z](measurements/eval-heldout8-20261204T071402Z.md), [eval-heldout8-20261204T072832Z](measurements/eval-heldout8-20261204T072832Z.md)): the same counts; 0.003654 and
+  0.003636 USD. The prompt is
   unchanged; no split was spent on a change.
