@@ -56,6 +56,8 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /reconcile/straight-through  every termination sent with no reviewer carries its confirmations and both
                                     calculators' agreement (plan 9.12 as amended 2026-12-02); every other
                                     case sent with no reviewer, the register read in full and empty (R90)
+  POST /reconcile/status            every case with a benefit file entered and its status change due but not set
+                                    (R92) is listed; it holds only while a person has the case
   GET|POST /clock                   the desk's "today" (set only when DESK_CLOCK_SETTABLE=1)
   GET  /report/cases                every case, for the measurement harness
 """
@@ -980,6 +982,23 @@ def reconcile_straight_through():
                 "other_unreviewed_without_register": other_bad}
 
 
+def reconcile_status():
+    """R92: every case with a benefit file entered in the old system whose status change is due and not read back
+    as set is listed, with its state. One a person holds (sent back to the reviewer after its entry, by design before
+    the status) is listed and passes; any other (failed after its entry: the old system refused the change or stayed
+    busy; declined after its entry; stalled at the status; past the mailing) fails the check: the old system holds a
+    benefit file the member's status does not show, and a person must see it."""
+    listed, entered = [], 0
+    for r in db().execute("SELECT id FROM cases WHERE legacy_no IS NOT NULL AND legacy_no != '' ORDER BY id").fetchall():
+        c = get(r["id"])
+        entered += 1
+        if c["status_due"] and not c["status_confirmed"]:
+            listed.append({"case_id": c["id"], "file": c["legacy_no"], "state": c["state"], "failed": bool(c["failed"]),
+                           "held_by_a_person": c["state"] in WAITING and not c["failed"]})
+    bad = [x["case_id"] for x in listed if not x["held_by_a_person"]]
+    return not bad, {"entered": entered, "entered_without_status": listed, "not_held_by_a_person": bad}
+
+
 def reconcile_queue_at_start():
     for _ in range(60):
         try:
@@ -1540,6 +1559,9 @@ class H(BaseHTTPRequestHandler):
             return self.out(200 if ok else 409, {"ok": ok, **rep})
         if p == "/reconcile/straight-through":
             ok, rep = reconcile_straight_through()
+            return self.out(200 if ok else 409, {"ok": ok, **rep})
+        if p == "/reconcile/status":
+            ok, rep = reconcile_status()
             return self.out(200 if ok else 409, {"ok": ok, **rep})
         if p == "/clock":
             if not CLOCK_SETTABLE:

@@ -860,12 +860,18 @@ old system (version 3.0): before it, the desk entered one benefit file per case 
   offers the member a choice (section 12) that is not yet made; the deferred pension (9.2) is carried as the amount
   the member is entitled to, with no form, since section 6 applies only when the pension starts (9.4). After a
   transfer or a refund the status carries no pension: the value replaces it (9.13, "the deferred pension ends").
-  Every member starts ACTIF, effective the day the member joined, as the old system loads its seed: the end of
-  employment the employer reported (screen F9) is not a plan status, and turning it into one is the clerk's step
-  this reading automates. The old system's own rule (FICTIONAL, its screen 05) accepts only a change that follows
+  Every member starts ACTIF, effective the day the member joined, as the old system loads its seed. This is the
+  stand-in's simplification: the old system's status lags the employment record (the end of employment the employer
+  reported, screen F9, is not a plan status) until a clerk, now the desk, updates it. The desk never routes or decides
+  on the status: the robot's record of the member does not carry it, and only the statement's leg reads it
+  (`tests/test_status.py`, `TheDeskNeverDecidesOnTheStatus` and `TheRobot.test_the_lookup_never_carries_the_status`). The old system's own rule (FICTIONAL, its screen 05) accepts only a change that follows
   from the current status, on a file of the matching type: ACTIF to RETRAITE (R) or TERMINE (T); TERMINE or DIFFERE
   to RETRAITE (R), TRANSFERE (X), REMBOURSE (B), and TERMINE to DIFFERE (D); RETRAITE to RETRAITE on a revised
-  pension (M) only. A retirement on a member already RETRAITE is refused (ERR 073).
+  pension (M) only. A retirement on a member already RETRAITE is refused (ERR 073). A case failed after its entry
+  (the change refused, or the old system busy) is re-driven from the statement's leg, never from the entry: no second
+  benefit file and no second change. `POST /reconcile/status` lists every case with a benefit file entered and its
+  change not set; it passes only while a person holds the case (sent back after its entry), and a run is trusted only
+  if it passes.
   The desk writes the change on the statement's leg, after the mailing's own checks (the register read again, R90's
   check at mailing, a recompute counted again) and before anything is mailed: a case those checks send back to the
   reviewer has its file entered and its status untouched. The robot reads the status first and writes nothing when

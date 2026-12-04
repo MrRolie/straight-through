@@ -8,14 +8,18 @@ each under ten minutes (the run's facts are kept in data/runtime/status-run-<spl
     docker compose run --rm tools python -I harness/status_run.py --split status_heldout --phase score
 
 1. setup, with no model call: a termination form for each member who answers, under a run id of its own (`setup-...`),
-   and the harness approves the ones the desk routes to a person, acting as the reviewer for these setup statements
-   only (as harness/elections.py does), so each answering member holds a sent statement and its reference.
+   and where the desk routes one to a person a scripted approval stands in for the reviewer (no person decides; as
+   harness/elections.py does), so each answering member holds a sent statement and its reference. The page counts
+   these setup statements apart from the split.
    send: the evaluation run: every request sent as it would arrive (run.py's email and web form; an answer by email
    with its statement's reference written where the label has {REF}). No reviewer acts. Waits until each case is
    sent, waiting for a reviewer, closed or failed, then reads every member's status from the old system's screens:
    the no-reviewer snapshot.
-2. approve: every answer goes to a person (EVERY_ELECTION_TO_REVIEW). The harness, acting as the reviewer, approves
-   each answer whose reviewer's page shows the approve control, and nothing else; waits until each is sent or failed.
+2. approve: every answer goes to a person (EVERY_ELECTION_TO_REVIEW). A scripted approval stands in for the
+   reviewer; no person decides: the harness approves each answer whose reviewer's page shows the approve control, and
+   nothing else, and waits until each is sent or failed. These cases are counted apart, never in the no-person counts.
+4. render (no stack): `--report docs/measurements/status-<run>.json [--note ...]` writes the page again from a saved
+   run's JSON.
 3. score: run.py's score on the retirements and terminations (its report, with its own status block), and the status
    of every case of the split and of every setup statement, read from the old system's screens through the robot,
    against the separate calculator's (verify/status.py) on the label's member and request: a case sent must show one
@@ -243,7 +247,8 @@ def phase_score(a, reqs, members):
            "sent_requests": len(sent), "missing_statements": st["missing"], "skipped_forms": st["skipped"],
            "lost": lost, "failed": failed, "trusted_retirements_terminations": trusted_rt,
            "answers": len(answers), "answers_with_approve_control": sum(st.get("approve_control", {}).values()),
-           "answers_approved_by_the_harness": len(approved),
+           "answers_in_review": len(st.get("approve_control", {})),
+           "answers_approved_by_the_harness": len(approved), "approved": sorted(approved),
            "routes": dict(Counter(f"{r['family']}: {(found.get(r['id']) or {}).get('route')}, "
                                   f"{(found.get(r['id']) or {}).get('state')}" for r in sent)),
            "no_reviewer": st["no_reviewer"], "final": final,
@@ -254,42 +259,75 @@ def phase_score(a, reqs, members):
     name = f"status-{st['run']}"
     with open(f"docs/measurements/{name}.json", "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
-    nr, fi = st["no_reviewer"], final
+    render(res)
+    return 0 if trusted else 1
 
-    def fam(s, f):
-        v = s["by_family"][f]
-        return (f"{v.get('right', 0)} / **{v.get('wrong', 0)}** / {v.get('not compared', 0)} | "
-                f"**{v.get('routed, changed', 0)}** / {v.get('routed, changed', 0) + v.get('routed, unchanged', 0)} | "
-                f"{v.get('failed, changed', 0)} / {v.get('failed, changed', 0) + v.get('failed, unchanged', 0)}")
-    lines = [f"# Member status (R92): {st['run']}", "",
-             f"Split `{a.split}`, {len(sent)} requests sent of {len(reqs)} ({len(answers)} answers to a termination "
-             f"statement). Setup run `{st['setup_run']}`: one termination form per answering member, approved by the "
-             f"harness where the desk routed it, so each holds a sent statement ({len(st['statements'])} set up, "
-             f"{len(st['missing'])} not). Each member's status was read from the old system's screens through the "
-             f"robot and compared, case by case, with the separate calculator's (verify/status.py) on the label's "
-             f"member and request. Every number below is counted from `docs/measurements/{name}.json`.", "",
-             f"**Run {'trusted' if trusted else 'NOT TRUSTED'}**: " + (
-                 "every statement was set up, no case was lost or failed, every reconciliation passed and every "
-                 "member's status was read." if trusted else
-                 f"lost {lost}, failed {failed}, not set up {st['missing']}, retirement and termination run trusted "
-                 f"{trusted_rt}, members not read {fi['unreadable']}."), "",
-             "## With no reviewer (phase 1: as every case was left by the desk)", "",
-             "| Family | sent: status right / **wrong** / not compared | **routed and changed** / routed | "
-             "failed and changed / failed |", "|---|---|---|---|"]
-    lines += [f"| {f} | {fam(nr, f)} |" for f in ("retirement", "termination", "answer", "setup statement")]
-    lines += [f"| all | {nr['right']} / **{nr['wrong']}** / {nr['not_compared']} | **{nr['routed_changed']}** / "
-              f"{nr['routed']} | {nr['failed_changed']} / {nr['failed']} |", "",
-              "## After the harness approved, as the reviewer, the answers whose page showed the approve control "
-              "(phase 2)", "",
-              f"Answers in review {len(st.get('approve_control', {}))}, with the approve control "
-              f"{res['answers_with_approve_control']}, approved {len(approved)}; no other case was touched.", "",
-              "| Family | sent: status right / **wrong** / not compared | **routed and changed** / routed | "
-              "failed and changed / failed |", "|---|---|---|---|"]
-    lines += [f"| {f} | {fam(fi, f)} |" for f in ("retirement", "termination", "answer", "setup statement")]
-    lines += [f"| all | {fi['right']} / **{fi['wrong']}** / {fi['not_compared']} | **{fi['routed_changed']}** / "
-              f"{fi['routed']} | {fi['failed_changed']} / {fi['failed']} |", "",
+
+SCRIPTED = "a scripted approval stood in for the reviewer; no person decided"
+SPLIT_FAMILIES = ("retirement", "termination", "answer")
+
+
+def counts(cases):
+    """right / wrong / not compared among the sent; routed and changed / routed; failed and changed / failed."""
+    v = Counter(x["verdict"] for x in cases)
+    return (f"{v['right']} / **{v['wrong']}** / {v['not compared']} | **{v['routed, changed']}** / "
+            f"{v['routed, changed'] + v['routed, unchanged']} | {v['failed, changed']} / "
+            f"{v['failed, changed'] + v['failed, unchanged']}")
+
+
+def render(res, note=None):
+    """The status page, from the run's status JSON alone (no stack): `--phase render` writes it again from a saved
+    run. The no-person counts hold only the split's cases as the desk left them with no reviewer; every case sent
+    after a scripted approval (an answer in phase 2, a setup statement the desk routed) is counted apart."""
+    name = f"status-{res['run']}"
+    nr, fi = res["no_reviewer"], res["final"]
+    split1 = [x for x in nr["cases"] if x["family"] in SPLIT_FAMILIES]
+    setup = [x for x in fi["cases"] if x["family"] == "setup statement"]
+    setup_none = [x for x in setup if x["route"] != "review"]
+    setup_scripted = [x for x in setup if x["route"] == "review"]
+    before = {x["id"]: x for x in nr["cases"]}
+    approved = set(res.get("approved") or [x["id"] for x in fi["cases"] if x["family"] == "answer" and
+                                           x["state"] == "sent" and before.get(x["id"], {}).get("state") != "sent"])
+    scripted = [x for x in fi["cases"] if x["id"] in approved]
+    left = [x for x in fi["cases"] if x["family"] in SPLIT_FAMILIES and x["id"] not in approved]
+    in_review = res.get("answers_in_review", sum(1 for x in nr["cases"] if x["family"] == "answer"
+                                                 and x["verdict"].startswith("routed")))
+    head = "| Cases | sent: status right / **wrong** / not compared | **routed and changed** / routed | " \
+           "failed and changed / failed |"
+    lines = [f"# Member status (R92): {res['run']}", ""]
+    if note:
+        lines += [note, ""]
+    lines += [f"Split `{res['split']}`, {res['sent_requests']} requests sent of {res['requests']} ({res['answers']} "
+              f"answers to a termination statement). Setup run `{res['setup_run']}`: one termination form per answering "
+              f"member, so each holds a sent statement to answer ({len(setup)} set up, "
+              f"{len(res['missing_statements'])} not). Each member's status was read from the old system's screens "
+              f"through the robot and compared, case by case, with the separate calculator's (verify/status.py) on the "
+              f"label's member and request. Every number below is counted from `docs/measurements/{name}.json`.", "",
+              f"**Run {'trusted' if res['trusted'] else 'NOT TRUSTED'}**: " + (
+                  "every statement was set up, no case was lost or failed, every reconciliation passed and every "
+                  "member's status was read." if res["trusted"] else
+                  f"lost {res['lost']}, failed {res['failed']}, not set up {res['missing_statements']}, retirement and "
+                  f"termination run trusted {res['trusted_retirements_terminations']}, members not read "
+                  f"{fi['unreadable']}."), "",
+              "## Phase 1: no person decided (the split's cases as the desk left them, no reviewer)", "",
+              head, "|---|---|---|---|"]
+    lines += [f"| {f} | {counts([x for x in split1 if x['family'] == f])} |" for f in SPLIT_FAMILIES]
+    lines += [f"| the split | {counts(split1)} |", "",
+              f"A benefit file with two changes on it: {nr['double_changes']}. Members whose status could not be read: "
+              f"{nr['unreadable']} of {nr['members']}.", "",
+              "## Setup statements (made by the harness for the answers; counted apart)", "",
+              head, "|---|---|---|---|",
+              f"| sent with no person (the desk routed it clean) | {counts(setup_none)} |",
+              f"| sent after the desk routed it to a person: {SCRIPTED} | {counts(setup_scripted)} |", "",
+              f"## Phase 2: {SCRIPTED}", "",
+              f"The harness approved, through the reviewer's screen, the answers whose page showed the approve control "
+              f"({res['answers_with_approve_control']} of {in_review} answers waiting), {len(scripted)} in all, and "
+              f"touched no other case. These cases are counted here only, never in the no-person counts above.", "",
+              head, "|---|---|---|---|",
+              f"| answers approved by the script | {counts(scripted)} |",
+              f"| the split's other cases, after it | {counts(left)} |", "",
               f"A benefit file with two changes on it: {fi['double_changes']}. Members whose status could not be "
-              f"read: {fi['unreadable']} of {fi['members']}. Model calls {len(spend)}, {res['usd']:.6f} USD "
+              f"read: {fi['unreadable']} of {fi['members']}. Model calls {res['model_calls']}, {res['usd']:.6f} USD "
               f"(setup and run).", "", "## Routes", ""]
     lines += [f"- {k}: {v}" for k, v in sorted(res["routes"].items())]
     lines += ["", "## Every case that was not right or unchanged", ""]
@@ -300,16 +338,20 @@ def phase_score(a, reqs, members):
                          f"{x.get('why') or ''}")
     with open(f"docs/measurements/{name}.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    print("\n".join(lines[:40]))
-    return 0 if trusted else 1
+    print("\n".join(lines[:44]))
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=SPLITS, required=True)
-    ap.add_argument("--phase", choices=["setup", "send", "approve", "score"], required=True)
+    ap.add_argument("--phase", choices=["setup", "send", "approve", "score", "render"], required=True)
     ap.add_argument("--timeout", type=int, default=420)
+    ap.add_argument("--report", help="render: the run's status JSON, docs/measurements/status-<run>.json")
+    ap.add_argument("--note", help="render: a line printed under the title")
     a = ap.parse_args()
+    if a.phase == "render":
+        render(json.load(open(a.report, encoding="utf-8")), a.note)
+        return 0
     reqs = json.load(open(f"labelled/{a.split}.json", encoding="utf-8"))["requests"]
     sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "labelled"))
     import generate as labels

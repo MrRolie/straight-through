@@ -318,7 +318,8 @@ def main():
     if step == "reconcile":
         a, ma = call("POST", f"{DESK}/reconcile/mailbox")
         b, qu = call("POST", f"{DESK}/reconcile/queue")
-        return check(a == 200 and b == 200, "mailbox", a, ma, "queue", b, qu)
+        c, sr = call("POST", f"{DESK}/reconcile/status")
+        return check(a == 200 and b == 200 and c == 200, "mailbox", a, ma, "queue", b, qu, "status", c, sr)
     print("unknown step", step)
     return 2
 

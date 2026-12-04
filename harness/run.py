@@ -636,10 +636,11 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
     st_q, queue = call("POST", f"{DESK}/reconcile/queue")
     st_s, stalled = call("POST", f"{DESK}/reconcile/stalled", {"minutes": STALL_MINUTES})
     st_t, straight = call("POST", f"{DESK}/reconcile/straight-through")
+    st_r, status_rec = call("POST", f"{DESK}/reconcile/status")
     ledger = [json.loads(x) for x in open(LEDGER, encoding="utf-8") if x.strip()]
     spend = [x for x in ledger if x.get("run_id") == run]
     usd = sum(x["usd"] for x in spend)
-    trusted = st_m == 200 and st_q == 200 and st_s == 200 and st_t == 200 and not lost and not failed \
+    trusted = st_m == 200 and st_q == 200 and st_s == 200 and st_t == 200 and st_r == 200 and not lost and not failed \
         and not legal_counts["could_not_run"] and not status["unreadable"]
     res = {"run": run, "split": split, "requests": n, "skipped_duplicate_forms": sorted(skipped), "seconds": elapsed,
            "note": note, "trusted": trusted, "channels": channels,
@@ -650,7 +651,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
            "field_errors": {k: [field_err[k], field_n[k]] for k in FIELDS}, "field_error_examples": field_examples,
            "amounts_compared": len(amounts), "amount_verdicts": dict(verdicts),
            "mailbox_reconciliation": mail, "queue_reconciliation": queue, "stalled_sweep": stalled,
-           "straight_through_reconciliation": straight,
+           "straight_through_reconciliation": straight, "status_reconciliation": status_rec,
            "model_calls": len(spend), "model_calls_ok": sum(1 for x in spend if x["outcome"] == "ok"),
            "usd": round(usd, 6), "usd_per_100_cases": round(usd / n * 100, 6) if n else None, "rows": rows}
     os.makedirs("docs/measurements", exist_ok=True)
@@ -706,6 +707,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
               f"| &nbsp; straight through: sent / every printed figure equal to the oracle on the label's inputs / both calculators agreed at run time | {tcount['straight_through_sent']} / {tcount['through_oracle_agree']} / {tcount['through_second_agree']} of {tcount['straight_through']} |",
               f"| &nbsp; the desk's run-time second calculator: ran / agreed / with a figure differing | {tcount['second_ran']} / {tcount['second_agree']} / {tcount['second_differences']} of {tcount['requests']} |",
               f"| Straight-through reconciliation (every termination sent with no reviewer carries its confirmations and both calculators' agreement; since 2.9 every other case sent with no reviewer, the register read in full and empty) | {ok(st_t)}: {straight.get('routed_clean')} terminations routed clean, without the gate {straight.get('clean_without_gate')}, without the second calculator {straight.get('without_second_calculator')}; {straight.get('other_routed_unreviewed')} other cases with no reviewer, without the register {straight.get('other_unreviewed_without_register')} |",
+              f"| Status reconciliation (R92: every case with a benefit file entered and its status change not set; it passes only while a person holds the case) | {ok(st_r)}: {status_rec.get('entered')} files entered, without the status {[(x['case_id'], x['state']) for x in status_rec.get('entered_without_status', [])]}, not held by a person {status_rec.get('not_held_by_a_person')} |",
               f"| &nbsp; stated last day flagged exactly when the record does not confirm it | {tcount['date_flag_right']}/{tcount['requests']} |",
               f"| &nbsp; transfer right as the label's rule says (s. 99, cutoff NRD - 10 years) | {tcount['transfer_right_agrees']}/{tcount['requests']} |",
               f"| &nbsp; valued (a range computed) / refund right / s. 8517 limit inside the range | {tcount['valued']} / {tcount['refund_yes']} / {tcount['limit_inside_range']} |",

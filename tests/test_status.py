@@ -9,10 +9,17 @@
 - The desk's table (services/desk/member_status.py) for every kind of case, and its agreement with the separate calculator's
   (verify/status.py) on generated members, each side computed by its own code.
 - The desk's statement leg (desk.py): nothing is mailed until the status read back is the one due; a read-back that
-  differs is refused and kept; the checks that send a case back run before the status is set.
+  differs is refused and kept; the checks that send a case back run before the status is set; a case failed at the
+  status (refused, or the old system busy) re-drives with no second benefit file and no second change; the status
+  reconciliation lists every benefit file entered with no status change.
+- The desk never routes or decides on the old system's status: the robot's record of the member does not carry it,
+  and no function of the desk's modules but the statement leg's reads it.
 """
+import ast
 import copy
+import glob
 import json
+import re
 import os
 import sys
 import tempfile
@@ -287,6 +294,32 @@ class TheRobot(Screens):
             self.bot.update_status(self.change(no="VB999999", file="R-000001"))
         self.assertEqual(len(self.rows()), 2)
 
+    def test_a_refused_change_redriven_writes_nothing(self):
+        """The case failed because the old system refused its change (a retirement on a member it shows RETRAITE,
+        ERR 073): its re-drive asks again and is refused again, at the input step: no confirm is posted, the history
+        and the benefit files are as they were."""
+        self.bot.retrying(self.bot.update_status, self.change())
+        refused = self.change()
+        files = self.legacy.db().execute("SELECT count(*) FROM dossier WHERE no=?", (MEMBER,)).fetchone()[0]
+        confirms = self.posts().count("/statut/confirm")
+        for _ in ("the pass that failed", "its re-drive"):
+            with self.assertRaisesRegex(ValueError, "ERR 073"):
+                self.bot.retrying(self.bot.update_status, dict(refused))
+        self.assertEqual(self.posts().count("/statut/confirm"), confirms)
+        self.assertEqual(len(self.rows()), 2)
+        self.assertEqual(self.legacy.db().execute("SELECT count(*) FROM dossier WHERE no=?", (MEMBER,)).fetchone()[0],
+                         files)
+
+    def test_the_lookup_never_carries_the_status(self):
+        """The record the robot reads for the desk (read_member: all the desk assesses a case on) is the same before
+        and after the member's status changes: the status cannot reach a route or a decision."""
+        before = self.bot.read_member(MEMBER)
+        self.bot.retrying(self.bot.update_status, self.change())
+        self.assertEqual(self.rows()[-1][1], "RETRAITE")
+        after = self.bot.read_member(MEMBER)
+        self.assertEqual(before, after)
+        self.assertNotIn("RETRAITE", json.dumps(after))
+
     def test_a_revised_pension_twice_is_one_change(self):
         """On a revised pension (M) the old system itself would accept the same change twice (RETRAITE to RETRAITE):
         only the robot's read keeps it to one."""
@@ -532,11 +565,87 @@ class TheDesksLeg(unittest.TestCase):
             self.assertEqual(self.post(f"/cases/{cid}/status", self.read(cid))[0], 409, state)
             self.assertIsNone(self.desk.get(cid)["status_read"], state)
 
+    def failed(self, cid, why="Set the status (screens): ERR 073 STATUT DEJA RETRAITE (RETRAITE -> RETRAITE : DOSSIER M SEULEMENT)"):
+        con = self.desk.update(cid, failed=1, last_error=why)
+        con.commit()
+
+    def test_a_refused_status_redrives_without_a_second_file_or_change(self):
+        """A case failed after its entry because the old system refused the status change: the re-drive resumes at the
+        statement's leg ("send"), never at the entry, so no second benefit file can be made; the entry step is refused,
+        no status is recorded, and nothing is mailed. The robot's side: TheRobot.test_a_refused_change_redriven_..."""
+        cid = self.add()
+        self.failed(cid)
+        hooked = []
+        with mock.patch.object(self.desk, "hook", hooked.append):
+            st, _ = self.post(f"/cases/{cid}/redrive", {})
+        self.assertEqual((st, hooked), (202, [cid]))
+        c = self.desk.get(cid)
+        self.assertEqual((c["state"], bool(c["failed"]), c["next_step"], c["legacy_no"]),
+                         ("entered", False, "send", "R-000001"))
+        self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "R-000002"})[0], 409)
+        self.assertEqual(self.desk.get(cid)["legacy_no"], "R-000001")
+        self.assertEqual(self.post(f"/cases/{cid}/mailing", self.REG)[0], 409)
+        self.assertIsNone(self.desk.get(cid)["status_read"])
+        self.failed(cid)                                    # refused again on the re-drive: failed, the same file
+        self.assertEqual(self.desk.get(cid)["legacy_no"], "R-000001")
+
+    def test_the_reconciliation_lists_a_file_with_no_status(self):
+        st, out = self.post("/reconcile/status")
+        self.assertEqual((st, out["entered_without_status"]), (200, []))
+        done = self.add()
+        self.assertEqual(self.post(f"/cases/{done}/status", self.read(done))[0], 200)
+        self.add(state="assessed", legacy_no=None)                      # no file: nothing to list
+        held = self.add(state="in_review")                              # sent back to a person after its entry
+        st, out = self.post("/reconcile/status")
+        self.assertEqual((st, [x["case_id"] for x in out["entered_without_status"]], out["entered"]), (200, [held], 2))
+        refused = self.add()
+        self.failed(refused)
+        closed = self.add(state="closed")                               # declined after its entry
+        st, out = self.post("/reconcile/status")
+        self.assertEqual(st, 409)
+        self.assertEqual([x["case_id"] for x in out["entered_without_status"]], [held, refused, closed])
+        self.assertEqual(out["not_held_by_a_person"], [refused, closed])
+        with mock.patch.object(readings, "STATUS_UPDATE", False):     # no status due: nothing to list
+            self.assertEqual(self.post("/reconcile/status")[0], 200)
+
     def test_the_setting_off(self):
         with mock.patch.object(readings, "STATUS_UPDATE", False):
             cid = self.add()
             self.assertIsNone(self.desk.get(cid)["status_due"])
             self.assertEqual(self.post(f"/cases/{cid}/mailing", self.REG)[0], 200)
+
+
+class TheDeskNeverDecidesOnTheStatus(unittest.TestCase):
+    """The old system's status is the stand-in's simplification (every member starts ACTIF; it lags the employment
+    record until a clerk, now the desk, updates it): the desk sets it and reads it back, and never routes or decides
+    on it. Every function of the desk's modules that names it is listed here; a new one makes this test fail. In
+    desk.py: init (its column), get (what is due, whether it is confirmed), do_POST (the release, status and mailing
+    steps), reconcile_status."""
+
+    WORDS = re.compile(r"member_status|status_read|status_due|status_confirmed|STATUS_UPDATE|\bstatut\b|"
+                       r"\b(?:ACTIF|RETRAITE|TERMINE|DIFFERE|TRANSFERE|REMBOURSE)\b")
+    ALLOWED = {"desk.py": {"init", "get", "do_POST", "reconcile_status"}, "member_status.py": {"due"}}
+
+    def test_only_the_statement_leg_reads_it(self):
+        found = {}
+        for p in sorted(glob.glob(os.path.join(ROOT, "services", "desk", "*.py"))):
+            src = open(p, encoding="utf-8").read()
+            names = {n.name for n in ast.walk(ast.parse(src)) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                     and self.WORDS.search(ast.get_source_segment(src, n) or "")}
+            if names:
+                found[os.path.basename(p)] = names
+        self.assertEqual(found, self.ALLOWED)
+
+    def test_in_the_step_handler_only_the_statement_legs_steps(self):
+        """do_POST names the status only from its status step on (the status step, then the release and mailing
+        branch); the steps before it (read, lookup, assess, queue, the entry) never do."""
+        src = open(os.path.join(ROOT, "services", "desk", "desk.py"), encoding="utf-8").read()
+        h = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.FunctionDef) and n.name == "do_POST")
+        lines = (ast.get_source_segment(src, h) or "").splitlines()
+        hits = [i for i, x in enumerate(lines) if self.WORDS.search(x)]
+        self.assertTrue(hits)
+        start = next(i for i, x in enumerate(lines) if x.strip() == 'elif step == "status":')
+        self.assertGreaterEqual(min(hits), start, [lines[i].strip() for i in hits if i < start])
 
 
 class TheHarnessScore(unittest.TestCase):
