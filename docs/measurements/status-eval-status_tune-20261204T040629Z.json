@@ -1,0 +1,3861 @@
+{
+ "run": "eval-status_tune-20261204T040629Z",
+ "setup_run": "setup-status_tune-20261204T040629Z",
+ "split": "status_tune",
+ "requests": 60,
+ "sent_requests": 60,
+ "missing_statements": [],
+ "skipped_forms": [],
+ "lost": [],
+ "failed": [],
+ "trusted_retirements_terminations": true,
+ "answers": 18,
+ "answers_with_approve_control": 9,
+ "answers_approved_by_the_harness": 9,
+ "routes": {
+  "answer: review, sent": 9,
+  "termination: review, in_review": 10,
+  "retirement: clean, sent": 9,
+  "retirement: review, in_review": 15,
+  "termination: clean, sent": 8,
+  "answer: review, in_review": 9
+ },
+ "no_reviewer": {
+  "right": 35,
+  "wrong": 0,
+  "not_compared": 0,
+  "routed": 43,
+  "routed_changed": 0,
+  "failed_changed": 0,
+  "unreadable": 0,
+  "cases": [
+   {
+    "id": "0001",
+    "case": 19,
+    "member_no": "VB101830",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0002",
+    "case": 20,
+    "member_no": "VB101903",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0003",
+    "case": 26,
+    "member_no": "VB102440",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000026",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": "2304.66",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-02-01",
+      "monthly": 2304.66,
+      "form": "JS60",
+      "file": "R-000026",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102440",
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": 2304.66,
+     "form": "JS60",
+     "file": "R-000026"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0004",
+    "case": 25,
+    "member_no": "VB102059",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0005",
+    "case": 24,
+    "member_no": "VB101608",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0006",
+    "case": 27,
+    "member_no": "VB101842",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0007",
+    "case": 32,
+    "member_no": "VB102789",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0008",
+    "case": 31,
+    "member_no": "VB102062",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0009",
+    "case": 21,
+    "member_no": "VB102267",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000019",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-10-26",
+     "monthly": "4353.34",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-10-26",
+      "monthly": 4353.34,
+      "form": null,
+      "file": "T-000019",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102267",
+     "status": "TERMINE",
+     "effective": "2026-10-26",
+     "monthly": 4353.34,
+     "form": null,
+     "file": "T-000019"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0010",
+    "case": 28,
+    "member_no": "VB102766",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0011",
+    "case": 45,
+    "member_no": "VB102035",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0012",
+    "case": 47,
+    "member_no": "VB101677",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0013",
+    "case": 50,
+    "member_no": "VB102595",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0014",
+    "case": 46,
+    "member_no": "VB102180",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000029",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-07-03",
+     "monthly": "217.58",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-07-03",
+      "monthly": 217.58,
+      "form": null,
+      "file": "T-000029",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102180",
+     "status": "TERMINE",
+     "effective": "2026-07-03",
+     "monthly": 217.58,
+     "form": null,
+     "file": "T-000029"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0015",
+    "case": 43,
+    "member_no": "VB101873",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0016",
+    "case": 41,
+    "member_no": "VB101652",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0017",
+    "case": 22,
+    "member_no": "VB102179",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000020",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-11-06",
+     "monthly": "1158.69",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-11-06",
+      "monthly": 1158.69,
+      "form": null,
+      "file": "T-000020",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102179",
+     "status": "TERMINE",
+     "effective": "2026-11-06",
+     "monthly": 1158.69,
+     "form": null,
+     "file": "T-000020"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0018",
+    "case": 30,
+    "member_no": "VB101957",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0019",
+    "case": 44,
+    "member_no": "VB101743",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0020",
+    "case": 51,
+    "member_no": "VB101960",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0021",
+    "case": 42,
+    "member_no": "VB102228",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0022",
+    "case": 49,
+    "member_no": "VB102039",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0023",
+    "case": 48,
+    "member_no": "VB101710",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0024",
+    "case": 29,
+    "member_no": "VB101656",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000030",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-11-01",
+     "monthly": "2685.00",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-11-01",
+      "monthly": 2685.0,
+      "form": null,
+      "file": "T-000030",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101656",
+     "status": "TERMINE",
+     "effective": "2026-11-01",
+     "monthly": 2685.0,
+     "form": null,
+     "file": "T-000030"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0025",
+    "case": 33,
+    "member_no": "VB102550",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000022",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-07-01",
+     "monthly": "3327.18",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-07-01",
+      "monthly": 3327.18,
+      "form": "JS60",
+      "file": "R-000022",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102550",
+     "status": "RETRAITE",
+     "effective": "2027-07-01",
+     "monthly": 3327.18,
+     "form": "JS60",
+     "file": "R-000022"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0026",
+    "case": 35,
+    "member_no": "VB102177",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0027",
+    "case": 37,
+    "member_no": "VB102702",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0028",
+    "case": 34,
+    "member_no": "VB101875",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000025",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-08-23",
+     "monthly": "3491.85",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-08-23",
+      "monthly": 3491.85,
+      "form": null,
+      "file": "T-000025",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101875",
+     "status": "TERMINE",
+     "effective": "2026-08-23",
+     "monthly": 3491.85,
+     "form": null,
+     "file": "T-000025"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0029",
+    "case": 36,
+    "member_no": "VB102691",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000023",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": "3831.81",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-11-01",
+      "monthly": 3831.81,
+      "form": "JS60",
+      "file": "R-000023",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102691",
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": 3831.81,
+     "form": "JS60",
+     "file": "R-000023"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0030",
+    "case": 38,
+    "member_no": "VB102605",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000024",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": "1296.97",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-11-01",
+      "monthly": 1296.97,
+      "form": "JS60",
+      "file": "R-000024",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102605",
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": 1296.97,
+     "form": "JS60",
+     "file": "R-000024"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0031",
+    "case": 23,
+    "member_no": "VB101716",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000021",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-11-12",
+     "monthly": "2549.98",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-11-12",
+      "monthly": 2549.98,
+      "form": null,
+      "file": "T-000021",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101716",
+     "status": "TERMINE",
+     "effective": "2026-11-12",
+     "monthly": 2549.98,
+     "form": null,
+     "file": "T-000021"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0032",
+    "case": 39,
+    "member_no": "VB102216",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000028",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-11-05",
+     "monthly": "3015.36",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-11-05",
+      "monthly": 3015.36,
+      "form": null,
+      "file": "T-000028",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102216",
+     "status": "TERMINE",
+     "effective": "2026-11-05",
+     "monthly": 3015.36,
+     "form": null,
+     "file": "T-000028"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0033",
+    "case": 40,
+    "member_no": "VB102004",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000027",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-08",
+     "monthly": "2294.76",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-08",
+      "monthly": 2294.76,
+      "form": null,
+      "file": "T-000027",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102004",
+     "status": "TERMINE",
+     "effective": "2026-09-08",
+     "monthly": 2294.76,
+     "form": null,
+     "file": "T-000027"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0034",
+    "case": 52,
+    "member_no": "VB101819",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0035",
+    "case": 62,
+    "member_no": "VB101876",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0036",
+    "case": 59,
+    "member_no": "VB102136",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0037",
+    "case": 55,
+    "member_no": "VB102760",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000031",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": "2138.81",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-11-01",
+      "monthly": 2138.81,
+      "form": "G060",
+      "file": "R-000031",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102760",
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": 2138.81,
+     "form": "G060",
+     "file": "R-000031"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0038",
+    "case": 61,
+    "member_no": "VB102205",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0039",
+    "case": 60,
+    "member_no": "VB102484",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000032",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-08-01",
+     "monthly": "1933.28",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-08-01",
+      "monthly": 1933.28,
+      "form": "JS60",
+      "file": "R-000032",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102484",
+     "status": "RETRAITE",
+     "effective": "2027-08-01",
+     "monthly": 1933.28,
+     "form": "JS60",
+     "file": "R-000032"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0040",
+    "case": 56,
+    "member_no": "VB102231",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0041",
+    "case": 53,
+    "member_no": "VB102715",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0042",
+    "case": 57,
+    "member_no": "VB101685",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0043",
+    "case": 54,
+    "member_no": "VB102574",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0044",
+    "case": 74,
+    "member_no": "VB102558",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000033",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-10-01",
+     "monthly": "6566.95",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-10-01",
+      "monthly": 6566.95,
+      "form": "JS60",
+      "file": "R-000033",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102558",
+     "status": "RETRAITE",
+     "effective": "2027-10-01",
+     "monthly": 6566.95,
+     "form": "JS60",
+     "file": "R-000033"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0045",
+    "case": 76,
+    "member_no": "VB102747",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0046",
+    "case": 73,
+    "member_no": "VB101933",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0047",
+    "case": 77,
+    "member_no": "VB102777",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0048",
+    "case": 78,
+    "member_no": "VB102503",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0049",
+    "case": 75,
+    "member_no": "VB102561",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0050",
+    "case": 69,
+    "member_no": "VB102054",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0051",
+    "case": 72,
+    "member_no": "VB102722",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000034",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": "2244.16",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-02-01",
+      "monthly": 2244.16,
+      "form": "JS60",
+      "file": "R-000034",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102722",
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": 2244.16,
+     "form": "JS60",
+     "file": "R-000034"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0052",
+    "case": 71,
+    "member_no": "VB102051",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0053",
+    "case": 70,
+    "member_no": "VB101994",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0054",
+    "case": 68,
+    "member_no": "VB102468",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000035",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": "6057.74",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-01-01",
+      "monthly": 6057.74,
+      "form": "G060",
+      "file": "R-000035",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102468",
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": 6057.74,
+     "form": "G060",
+     "file": "R-000035"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0055",
+    "case": 67,
+    "member_no": "VB102211",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0056",
+    "case": 58,
+    "member_no": "VB102064",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0057",
+    "case": 65,
+    "member_no": "VB102635",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0058",
+    "case": 66,
+    "member_no": "VB101781",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0059",
+    "case": 64,
+    "member_no": "VB101653",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0060",
+    "case": 63,
+    "member_no": "VB101691",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "setup-VB101830",
+    "case": 1,
+    "member_no": "VB101830",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000012",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-02",
+     "monthly": "1814.32",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-02",
+      "monthly": 1814.32,
+      "form": null,
+      "file": "T-000012",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101830",
+     "status": "TERMINE",
+     "effective": "2026-09-02",
+     "monthly": 1814.32,
+     "form": null,
+     "file": "T-000012"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101608",
+    "case": 2,
+    "member_no": "VB101608",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000001",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-07-02",
+     "monthly": "388.24",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-07-02",
+      "monthly": 388.24,
+      "form": null,
+      "file": "T-000001",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101608",
+     "status": "TERMINE",
+     "effective": "2026-07-02",
+     "monthly": 388.24,
+     "form": null,
+     "file": "T-000001"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101842",
+    "case": 3,
+    "member_no": "VB101842",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000002",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-06-18",
+     "monthly": "1295.31",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-06-18",
+      "monthly": 1295.31,
+      "form": null,
+      "file": "T-000002",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101842",
+     "status": "TERMINE",
+     "effective": "2026-06-18",
+     "monthly": 1295.31,
+     "form": null,
+     "file": "T-000002"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102062",
+    "case": 4,
+    "member_no": "VB102062",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000003",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-08-14",
+     "monthly": "1588.36",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-08-14",
+      "monthly": 1588.36,
+      "form": null,
+      "file": "T-000003",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102062",
+     "status": "TERMINE",
+     "effective": "2026-08-14",
+     "monthly": 1588.36,
+     "form": null,
+     "file": "T-000003"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101652",
+    "case": 5,
+    "member_no": "VB101652",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000004",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-10-07",
+     "monthly": "2442.46",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-10-07",
+      "monthly": 2442.46,
+      "form": null,
+      "file": "T-000004",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101652",
+     "status": "TERMINE",
+     "effective": "2026-10-07",
+     "monthly": 2442.46,
+     "form": null,
+     "file": "T-000004"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101957",
+    "case": 6,
+    "member_no": "VB101957",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000013",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-25",
+     "monthly": "108.30",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-25",
+      "monthly": 108.3,
+      "form": null,
+      "file": "T-000013",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101957",
+     "status": "TERMINE",
+     "effective": "2026-09-25",
+     "monthly": 108.3,
+     "form": null,
+     "file": "T-000013"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101960",
+    "case": 7,
+    "member_no": "VB101960",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000005",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-08-16",
+     "monthly": "2706.80",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-08-16",
+      "monthly": 2706.8,
+      "form": null,
+      "file": "T-000005",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101960",
+     "status": "TERMINE",
+     "effective": "2026-08-16",
+     "monthly": 2706.8,
+     "form": null,
+     "file": "T-000005"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102039",
+    "case": 8,
+    "member_no": "VB102039",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000014",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-07",
+     "monthly": "79.14",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-07",
+      "monthly": 79.14,
+      "form": null,
+      "file": "T-000014",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102039",
+     "status": "TERMINE",
+     "effective": "2026-09-07",
+     "monthly": 79.14,
+     "form": null,
+     "file": "T-000014"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102177",
+    "case": 9,
+    "member_no": "VB102177",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000006",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-08-10",
+     "monthly": "2149.34",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-08-10",
+      "monthly": 2149.34,
+      "form": null,
+      "file": "T-000006",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102177",
+     "status": "TERMINE",
+     "effective": "2026-08-10",
+     "monthly": 2149.34,
+     "form": null,
+     "file": "T-000006"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101819",
+    "case": 10,
+    "member_no": "VB101819",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000015",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-07-25",
+     "monthly": "7599.64",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-07-25",
+      "monthly": 7599.64,
+      "form": null,
+      "file": "T-000015",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101819",
+     "status": "TERMINE",
+     "effective": "2026-07-25",
+     "monthly": 7599.64,
+     "form": null,
+     "file": "T-000015"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102136",
+    "case": 11,
+    "member_no": "VB102136",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000016",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-10-08",
+     "monthly": "3407.85",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-10-08",
+      "monthly": 3407.85,
+      "form": null,
+      "file": "T-000016",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102136",
+     "status": "TERMINE",
+     "effective": "2026-10-08",
+     "monthly": 3407.85,
+     "form": null,
+     "file": "T-000016"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102205",
+    "case": 12,
+    "member_no": "VB102205",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000009",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-22",
+     "monthly": "1813.11",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-22",
+      "monthly": 1813.11,
+      "form": null,
+      "file": "T-000009",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102205",
+     "status": "TERMINE",
+     "effective": "2026-09-22",
+     "monthly": 1813.11,
+     "form": null,
+     "file": "T-000009"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102231",
+    "case": 13,
+    "member_no": "VB102231",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000007",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-06-11",
+     "monthly": "2163.00",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-06-11",
+      "monthly": 2163.0,
+      "form": null,
+      "file": "T-000007",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102231",
+     "status": "TERMINE",
+     "effective": "2026-06-11",
+     "monthly": 2163.0,
+     "form": null,
+     "file": "T-000007"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101994",
+    "case": 14,
+    "member_no": "VB101994",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000008",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-11-07",
+     "monthly": "200.79",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-11-07",
+      "monthly": 200.79,
+      "form": null,
+      "file": "T-000008",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101994",
+     "status": "TERMINE",
+     "effective": "2026-11-07",
+     "monthly": 200.79,
+     "form": null,
+     "file": "T-000008"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102211",
+    "case": 15,
+    "member_no": "VB102211",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000017",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-16",
+     "monthly": "5725.92",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-16",
+      "monthly": 5725.92,
+      "form": null,
+      "file": "T-000017",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102211",
+     "status": "TERMINE",
+     "effective": "2026-09-16",
+     "monthly": 5725.92,
+     "form": null,
+     "file": "T-000017"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102064",
+    "case": 16,
+    "member_no": "VB102064",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000011",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-10-14",
+     "monthly": "1846.06",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-10-14",
+      "monthly": 1846.06,
+      "form": null,
+      "file": "T-000011",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102064",
+     "status": "TERMINE",
+     "effective": "2026-10-14",
+     "monthly": 1846.06,
+     "form": null,
+     "file": "T-000011"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101653",
+    "case": 17,
+    "member_no": "VB101653",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000018",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-07-18",
+     "monthly": "55.13",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-07-18",
+      "monthly": 55.13,
+      "form": null,
+      "file": "T-000018",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101653",
+     "status": "TERMINE",
+     "effective": "2026-07-18",
+     "monthly": 55.13,
+     "form": null,
+     "file": "T-000018"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101691",
+    "case": 18,
+    "member_no": "VB101691",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000010",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-12",
+     "monthly": "3777.94",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-12",
+      "monthly": 3777.94,
+      "form": null,
+      "file": "T-000010",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101691",
+     "status": "TERMINE",
+     "effective": "2026-09-12",
+     "monthly": 3777.94,
+     "form": null,
+     "file": "T-000010"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   }
+  ],
+  "no_change_due": 0,
+  "failed": 0,
+  "sent": 35,
+  "members_read": 60,
+  "members": 60,
+  "double_changes": 0,
+  "by_family": {
+   "retirement": {
+    "right": 9,
+    "routed, unchanged": 15
+   },
+   "termination": {
+    "routed, unchanged": 10,
+    "right": 8
+   },
+   "answer": {
+    "routed, unchanged": 18
+   },
+   "setup statement": {
+    "right": 18
+   }
+  }
+ },
+ "final": {
+  "right": 44,
+  "wrong": 0,
+  "not_compared": 0,
+  "routed": 34,
+  "routed_changed": 0,
+  "failed_changed": 0,
+  "unreadable": 0,
+  "cases": [
+   {
+    "id": "0001",
+    "case": 19,
+    "member_no": "VB101830",
+    "state": "sent",
+    "route": "review",
+    "file": "D-000036",
+    "expected": {
+     "status": "DIFFERE",
+     "effective": "2026-12-03",
+     "monthly": "1814.32",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 3,
+      "status": "DIFFERE",
+      "effective": "2026-12-03",
+      "monthly": 1814.32,
+      "form": null,
+      "file": "D-000036",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101830",
+     "status": "DIFFERE",
+     "effective": "2026-12-03",
+     "monthly": 1814.32,
+     "form": null,
+     "file": "D-000036"
+    },
+    "verdict": "right",
+    "family": "answer"
+   },
+   {
+    "id": "0002",
+    "case": 20,
+    "member_no": "VB101903",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0003",
+    "case": 26,
+    "member_no": "VB102440",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000026",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": "2304.66",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-02-01",
+      "monthly": 2304.66,
+      "form": "JS60",
+      "file": "R-000026",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102440",
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": 2304.66,
+     "form": "JS60",
+     "file": "R-000026"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0004",
+    "case": 25,
+    "member_no": "VB102059",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0005",
+    "case": 24,
+    "member_no": "VB101608",
+    "state": "sent",
+    "route": "review",
+    "file": "D-000037",
+    "expected": {
+     "status": "DIFFERE",
+     "effective": "2026-12-03",
+     "monthly": "388.24",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 3,
+      "status": "DIFFERE",
+      "effective": "2026-12-03",
+      "monthly": 388.24,
+      "form": null,
+      "file": "D-000037",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101608",
+     "status": "DIFFERE",
+     "effective": "2026-12-03",
+     "monthly": 388.24,
+     "form": null,
+     "file": "D-000037"
+    },
+    "verdict": "right",
+    "family": "answer"
+   },
+   {
+    "id": "0006",
+    "case": 27,
+    "member_no": "VB101842",
+    "state": "sent",
+    "route": "review",
+    "file": "X-000038",
+    "expected": {
+     "status": "TRANSFERE",
+     "effective": "2026-12-03",
+     "monthly": "0.00",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 3,
+      "status": "TRANSFERE",
+      "effective": "2026-12-03",
+      "monthly": 0.0,
+      "form": null,
+      "file": "X-000038",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101842",
+     "status": "TRANSFERE",
+     "effective": "2026-12-03",
+     "monthly": 0.0,
+     "form": null,
+     "file": "X-000038"
+    },
+    "verdict": "right",
+    "family": "answer"
+   },
+   {
+    "id": "0007",
+    "case": 32,
+    "member_no": "VB102789",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0008",
+    "case": 31,
+    "member_no": "VB102062",
+    "state": "sent",
+    "route": "review",
+    "file": "X-000039",
+    "expected": {
+     "status": "TRANSFERE",
+     "effective": "2026-12-03",
+     "monthly": "0.00",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 3,
+      "status": "TRANSFERE",
+      "effective": "2026-12-03",
+      "monthly": 0.0,
+      "form": null,
+      "file": "X-000039",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102062",
+     "status": "TRANSFERE",
+     "effective": "2026-12-03",
+     "monthly": 0.0,
+     "form": null,
+     "file": "X-000039"
+    },
+    "verdict": "right",
+    "family": "answer"
+   },
+   {
+    "id": "0009",
+    "case": 21,
+    "member_no": "VB102267",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000019",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-10-26",
+     "monthly": "4353.34",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-10-26",
+      "monthly": 4353.34,
+      "form": null,
+      "file": "T-000019",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102267",
+     "status": "TERMINE",
+     "effective": "2026-10-26",
+     "monthly": 4353.34,
+     "form": null,
+     "file": "T-000019"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0010",
+    "case": 28,
+    "member_no": "VB102766",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0011",
+    "case": 45,
+    "member_no": "VB102035",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0012",
+    "case": 47,
+    "member_no": "VB101677",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0013",
+    "case": 50,
+    "member_no": "VB102595",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0014",
+    "case": 46,
+    "member_no": "VB102180",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000029",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-07-03",
+     "monthly": "217.58",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-07-03",
+      "monthly": 217.58,
+      "form": null,
+      "file": "T-000029",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102180",
+     "status": "TERMINE",
+     "effective": "2026-07-03",
+     "monthly": 217.58,
+     "form": null,
+     "file": "T-000029"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0015",
+    "case": 43,
+    "member_no": "VB101873",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0016",
+    "case": 41,
+    "member_no": "VB101652",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0017",
+    "case": 22,
+    "member_no": "VB102179",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000020",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-11-06",
+     "monthly": "1158.69",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-11-06",
+      "monthly": 1158.69,
+      "form": null,
+      "file": "T-000020",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102179",
+     "status": "TERMINE",
+     "effective": "2026-11-06",
+     "monthly": 1158.69,
+     "form": null,
+     "file": "T-000020"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0018",
+    "case": 30,
+    "member_no": "VB101957",
+    "state": "sent",
+    "route": "review",
+    "file": "D-000040",
+    "expected": {
+     "status": "DIFFERE",
+     "effective": "2026-12-03",
+     "monthly": "108.30",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 3,
+      "status": "DIFFERE",
+      "effective": "2026-12-03",
+      "monthly": 108.3,
+      "form": null,
+      "file": "D-000040",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101957",
+     "status": "DIFFERE",
+     "effective": "2026-12-03",
+     "monthly": 108.3,
+     "form": null,
+     "file": "D-000040"
+    },
+    "verdict": "right",
+    "family": "answer"
+   },
+   {
+    "id": "0019",
+    "case": 44,
+    "member_no": "VB101743",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0020",
+    "case": 51,
+    "member_no": "VB101960",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0021",
+    "case": 42,
+    "member_no": "VB102228",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0022",
+    "case": 49,
+    "member_no": "VB102039",
+    "state": "sent",
+    "route": "review",
+    "file": "X-000041",
+    "expected": {
+     "status": "TRANSFERE",
+     "effective": "2026-12-03",
+     "monthly": "0.00",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 3,
+      "status": "TRANSFERE",
+      "effective": "2026-12-03",
+      "monthly": 0.0,
+      "form": null,
+      "file": "X-000041",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102039",
+     "status": "TRANSFERE",
+     "effective": "2026-12-03",
+     "monthly": 0.0,
+     "form": null,
+     "file": "X-000041"
+    },
+    "verdict": "right",
+    "family": "answer"
+   },
+   {
+    "id": "0023",
+    "case": 48,
+    "member_no": "VB101710",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0024",
+    "case": 29,
+    "member_no": "VB101656",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000030",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-11-01",
+     "monthly": "2685.00",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-11-01",
+      "monthly": 2685.0,
+      "form": null,
+      "file": "T-000030",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101656",
+     "status": "TERMINE",
+     "effective": "2026-11-01",
+     "monthly": 2685.0,
+     "form": null,
+     "file": "T-000030"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0025",
+    "case": 33,
+    "member_no": "VB102550",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000022",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-07-01",
+     "monthly": "3327.18",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-07-01",
+      "monthly": 3327.18,
+      "form": "JS60",
+      "file": "R-000022",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102550",
+     "status": "RETRAITE",
+     "effective": "2027-07-01",
+     "monthly": 3327.18,
+     "form": "JS60",
+     "file": "R-000022"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0026",
+    "case": 35,
+    "member_no": "VB102177",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0027",
+    "case": 37,
+    "member_no": "VB102702",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0028",
+    "case": 34,
+    "member_no": "VB101875",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000025",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-08-23",
+     "monthly": "3491.85",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-08-23",
+      "monthly": 3491.85,
+      "form": null,
+      "file": "T-000025",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101875",
+     "status": "TERMINE",
+     "effective": "2026-08-23",
+     "monthly": 3491.85,
+     "form": null,
+     "file": "T-000025"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0029",
+    "case": 36,
+    "member_no": "VB102691",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000023",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": "3831.81",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-11-01",
+      "monthly": 3831.81,
+      "form": "JS60",
+      "file": "R-000023",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102691",
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": 3831.81,
+     "form": "JS60",
+     "file": "R-000023"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0030",
+    "case": 38,
+    "member_no": "VB102605",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000024",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": "1296.97",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-11-01",
+      "monthly": 1296.97,
+      "form": "JS60",
+      "file": "R-000024",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102605",
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": 1296.97,
+     "form": "JS60",
+     "file": "R-000024"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0031",
+    "case": 23,
+    "member_no": "VB101716",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000021",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-11-12",
+     "monthly": "2549.98",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-11-12",
+      "monthly": 2549.98,
+      "form": null,
+      "file": "T-000021",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101716",
+     "status": "TERMINE",
+     "effective": "2026-11-12",
+     "monthly": 2549.98,
+     "form": null,
+     "file": "T-000021"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0032",
+    "case": 39,
+    "member_no": "VB102216",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000028",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-11-05",
+     "monthly": "3015.36",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-11-05",
+      "monthly": 3015.36,
+      "form": null,
+      "file": "T-000028",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102216",
+     "status": "TERMINE",
+     "effective": "2026-11-05",
+     "monthly": 3015.36,
+     "form": null,
+     "file": "T-000028"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0033",
+    "case": 40,
+    "member_no": "VB102004",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000027",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-08",
+     "monthly": "2294.76",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-08",
+      "monthly": 2294.76,
+      "form": null,
+      "file": "T-000027",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102004",
+     "status": "TERMINE",
+     "effective": "2026-09-08",
+     "monthly": 2294.76,
+     "form": null,
+     "file": "T-000027"
+    },
+    "verdict": "right",
+    "family": "termination"
+   },
+   {
+    "id": "0034",
+    "case": 52,
+    "member_no": "VB101819",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0035",
+    "case": 62,
+    "member_no": "VB101876",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0036",
+    "case": 59,
+    "member_no": "VB102136",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0037",
+    "case": 55,
+    "member_no": "VB102760",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000031",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": "2138.81",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-11-01",
+      "monthly": 2138.81,
+      "form": "G060",
+      "file": "R-000031",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102760",
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": 2138.81,
+     "form": "G060",
+     "file": "R-000031"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0038",
+    "case": 61,
+    "member_no": "VB102205",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0039",
+    "case": 60,
+    "member_no": "VB102484",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000032",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-08-01",
+     "monthly": "1933.28",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-08-01",
+      "monthly": 1933.28,
+      "form": "JS60",
+      "file": "R-000032",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102484",
+     "status": "RETRAITE",
+     "effective": "2027-08-01",
+     "monthly": 1933.28,
+     "form": "JS60",
+     "file": "R-000032"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0040",
+    "case": 56,
+    "member_no": "VB102231",
+    "state": "sent",
+    "route": "review",
+    "file": "D-000042",
+    "expected": {
+     "status": "DIFFERE",
+     "effective": "2026-12-03",
+     "monthly": "2163.00",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 3,
+      "status": "DIFFERE",
+      "effective": "2026-12-03",
+      "monthly": 2163.0,
+      "form": null,
+      "file": "D-000042",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102231",
+     "status": "DIFFERE",
+     "effective": "2026-12-03",
+     "monthly": 2163.0,
+     "form": null,
+     "file": "D-000042"
+    },
+    "verdict": "right",
+    "family": "answer"
+   },
+   {
+    "id": "0041",
+    "case": 53,
+    "member_no": "VB102715",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0042",
+    "case": 57,
+    "member_no": "VB101685",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0043",
+    "case": 54,
+    "member_no": "VB102574",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0044",
+    "case": 74,
+    "member_no": "VB102558",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000033",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-10-01",
+     "monthly": "6566.95",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-10-01",
+      "monthly": 6566.95,
+      "form": "JS60",
+      "file": "R-000033",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102558",
+     "status": "RETRAITE",
+     "effective": "2027-10-01",
+     "monthly": 6566.95,
+     "form": "JS60",
+     "file": "R-000033"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0045",
+    "case": 76,
+    "member_no": "VB102747",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0046",
+    "case": 73,
+    "member_no": "VB101933",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0047",
+    "case": 77,
+    "member_no": "VB102777",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0048",
+    "case": 78,
+    "member_no": "VB102503",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0049",
+    "case": 75,
+    "member_no": "VB102561",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0050",
+    "case": 69,
+    "member_no": "VB102054",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0051",
+    "case": 72,
+    "member_no": "VB102722",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000034",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": "2244.16",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-02-01",
+      "monthly": 2244.16,
+      "form": "JS60",
+      "file": "R-000034",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102722",
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": 2244.16,
+     "form": "JS60",
+     "file": "R-000034"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0052",
+    "case": 71,
+    "member_no": "VB102051",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "termination"
+   },
+   {
+    "id": "0053",
+    "case": 70,
+    "member_no": "VB101994",
+    "state": "sent",
+    "route": "review",
+    "file": "X-000043",
+    "expected": {
+     "status": "TRANSFERE",
+     "effective": "2026-12-03",
+     "monthly": "0.00",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 3,
+      "status": "TRANSFERE",
+      "effective": "2026-12-03",
+      "monthly": 0.0,
+      "form": null,
+      "file": "X-000043",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101994",
+     "status": "TRANSFERE",
+     "effective": "2026-12-03",
+     "monthly": 0.0,
+     "form": null,
+     "file": "X-000043"
+    },
+    "verdict": "right",
+    "family": "answer"
+   },
+   {
+    "id": "0054",
+    "case": 68,
+    "member_no": "VB102468",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000035",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": "6057.74",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-01-01",
+      "monthly": 6057.74,
+      "form": "G060",
+      "file": "R-000035",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102468",
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": 6057.74,
+     "form": "G060",
+     "file": "R-000035"
+    },
+    "verdict": "right",
+    "family": "retirement"
+   },
+   {
+    "id": "0055",
+    "case": 67,
+    "member_no": "VB102211",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0056",
+    "case": 58,
+    "member_no": "VB102064",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0057",
+    "case": 65,
+    "member_no": "VB102635",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0058",
+    "case": 66,
+    "member_no": "VB101781",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "retirement"
+   },
+   {
+    "id": "0059",
+    "case": 64,
+    "member_no": "VB101653",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged",
+    "family": "answer"
+   },
+   {
+    "id": "0060",
+    "case": 63,
+    "member_no": "VB101691",
+    "state": "sent",
+    "route": "review",
+    "file": "X-000044",
+    "expected": {
+     "status": "TRANSFERE",
+     "effective": "2026-12-03",
+     "monthly": "0.00",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 3,
+      "status": "TRANSFERE",
+      "effective": "2026-12-03",
+      "monthly": 0.0,
+      "form": null,
+      "file": "X-000044",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101691",
+     "status": "TRANSFERE",
+     "effective": "2026-12-03",
+     "monthly": 0.0,
+     "form": null,
+     "file": "X-000044"
+    },
+    "verdict": "right",
+    "family": "answer"
+   },
+   {
+    "id": "setup-VB101830",
+    "case": 1,
+    "member_no": "VB101830",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000012",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-02",
+     "monthly": "1814.32",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-02",
+      "monthly": 1814.32,
+      "form": null,
+      "file": "T-000012",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101830",
+     "status": "TERMINE",
+     "effective": "2026-09-02",
+     "monthly": 1814.32,
+     "form": null,
+     "file": "T-000012"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101608",
+    "case": 2,
+    "member_no": "VB101608",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000001",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-07-02",
+     "monthly": "388.24",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-07-02",
+      "monthly": 388.24,
+      "form": null,
+      "file": "T-000001",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101608",
+     "status": "TERMINE",
+     "effective": "2026-07-02",
+     "monthly": 388.24,
+     "form": null,
+     "file": "T-000001"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101842",
+    "case": 3,
+    "member_no": "VB101842",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000002",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-06-18",
+     "monthly": "1295.31",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-06-18",
+      "monthly": 1295.31,
+      "form": null,
+      "file": "T-000002",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101842",
+     "status": "TERMINE",
+     "effective": "2026-06-18",
+     "monthly": 1295.31,
+     "form": null,
+     "file": "T-000002"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102062",
+    "case": 4,
+    "member_no": "VB102062",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000003",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-08-14",
+     "monthly": "1588.36",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-08-14",
+      "monthly": 1588.36,
+      "form": null,
+      "file": "T-000003",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102062",
+     "status": "TERMINE",
+     "effective": "2026-08-14",
+     "monthly": 1588.36,
+     "form": null,
+     "file": "T-000003"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101652",
+    "case": 5,
+    "member_no": "VB101652",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000004",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-10-07",
+     "monthly": "2442.46",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-10-07",
+      "monthly": 2442.46,
+      "form": null,
+      "file": "T-000004",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101652",
+     "status": "TERMINE",
+     "effective": "2026-10-07",
+     "monthly": 2442.46,
+     "form": null,
+     "file": "T-000004"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101957",
+    "case": 6,
+    "member_no": "VB101957",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000013",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-25",
+     "monthly": "108.30",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-25",
+      "monthly": 108.3,
+      "form": null,
+      "file": "T-000013",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101957",
+     "status": "TERMINE",
+     "effective": "2026-09-25",
+     "monthly": 108.3,
+     "form": null,
+     "file": "T-000013"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101960",
+    "case": 7,
+    "member_no": "VB101960",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000005",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-08-16",
+     "monthly": "2706.80",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-08-16",
+      "monthly": 2706.8,
+      "form": null,
+      "file": "T-000005",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101960",
+     "status": "TERMINE",
+     "effective": "2026-08-16",
+     "monthly": 2706.8,
+     "form": null,
+     "file": "T-000005"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102039",
+    "case": 8,
+    "member_no": "VB102039",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000014",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-07",
+     "monthly": "79.14",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-07",
+      "monthly": 79.14,
+      "form": null,
+      "file": "T-000014",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102039",
+     "status": "TERMINE",
+     "effective": "2026-09-07",
+     "monthly": 79.14,
+     "form": null,
+     "file": "T-000014"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102177",
+    "case": 9,
+    "member_no": "VB102177",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000006",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-08-10",
+     "monthly": "2149.34",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-08-10",
+      "monthly": 2149.34,
+      "form": null,
+      "file": "T-000006",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102177",
+     "status": "TERMINE",
+     "effective": "2026-08-10",
+     "monthly": 2149.34,
+     "form": null,
+     "file": "T-000006"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101819",
+    "case": 10,
+    "member_no": "VB101819",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000015",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-07-25",
+     "monthly": "7599.64",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-07-25",
+      "monthly": 7599.64,
+      "form": null,
+      "file": "T-000015",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101819",
+     "status": "TERMINE",
+     "effective": "2026-07-25",
+     "monthly": 7599.64,
+     "form": null,
+     "file": "T-000015"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102136",
+    "case": 11,
+    "member_no": "VB102136",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000016",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-10-08",
+     "monthly": "3407.85",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-10-08",
+      "monthly": 3407.85,
+      "form": null,
+      "file": "T-000016",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102136",
+     "status": "TERMINE",
+     "effective": "2026-10-08",
+     "monthly": 3407.85,
+     "form": null,
+     "file": "T-000016"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102205",
+    "case": 12,
+    "member_no": "VB102205",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000009",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-22",
+     "monthly": "1813.11",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-22",
+      "monthly": 1813.11,
+      "form": null,
+      "file": "T-000009",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102205",
+     "status": "TERMINE",
+     "effective": "2026-09-22",
+     "monthly": 1813.11,
+     "form": null,
+     "file": "T-000009"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102231",
+    "case": 13,
+    "member_no": "VB102231",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000007",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-06-11",
+     "monthly": "2163.00",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-06-11",
+      "monthly": 2163.0,
+      "form": null,
+      "file": "T-000007",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102231",
+     "status": "TERMINE",
+     "effective": "2026-06-11",
+     "monthly": 2163.0,
+     "form": null,
+     "file": "T-000007"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101994",
+    "case": 14,
+    "member_no": "VB101994",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000008",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-11-07",
+     "monthly": "200.79",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-11-07",
+      "monthly": 200.79,
+      "form": null,
+      "file": "T-000008",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101994",
+     "status": "TERMINE",
+     "effective": "2026-11-07",
+     "monthly": 200.79,
+     "form": null,
+     "file": "T-000008"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102211",
+    "case": 15,
+    "member_no": "VB102211",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000017",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-16",
+     "monthly": "5725.92",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-16",
+      "monthly": 5725.92,
+      "form": null,
+      "file": "T-000017",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102211",
+     "status": "TERMINE",
+     "effective": "2026-09-16",
+     "monthly": 5725.92,
+     "form": null,
+     "file": "T-000017"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB102064",
+    "case": 16,
+    "member_no": "VB102064",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000011",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-10-14",
+     "monthly": "1846.06",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-10-14",
+      "monthly": 1846.06,
+      "form": null,
+      "file": "T-000011",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102064",
+     "status": "TERMINE",
+     "effective": "2026-10-14",
+     "monthly": 1846.06,
+     "form": null,
+     "file": "T-000011"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101653",
+    "case": 17,
+    "member_no": "VB101653",
+    "state": "sent",
+    "route": "review",
+    "file": "T-000018",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-07-18",
+     "monthly": "55.13",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-07-18",
+      "monthly": 55.13,
+      "form": null,
+      "file": "T-000018",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101653",
+     "status": "TERMINE",
+     "effective": "2026-07-18",
+     "monthly": 55.13,
+     "form": null,
+     "file": "T-000018"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   },
+   {
+    "id": "setup-VB101691",
+    "case": 18,
+    "member_no": "VB101691",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000010",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-12",
+     "monthly": "3777.94",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-12",
+      "monthly": 3777.94,
+      "form": null,
+      "file": "T-000010",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB101691",
+     "status": "TERMINE",
+     "effective": "2026-09-12",
+     "monthly": 3777.94,
+     "form": null,
+     "file": "T-000010"
+    },
+    "verdict": "right",
+    "family": "setup statement"
+   }
+  ],
+  "no_change_due": 0,
+  "failed": 0,
+  "sent": 44,
+  "members_read": 60,
+  "members": 60,
+  "double_changes": 0,
+  "by_family": {
+   "retirement": {
+    "right": 9,
+    "routed, unchanged": 15
+   },
+   "termination": {
+    "routed, unchanged": 10,
+    "right": 8
+   },
+   "answer": {
+    "right": 9,
+    "routed, unchanged": 9
+   },
+   "setup statement": {
+    "right": 18
+   }
+  }
+ },
+ "model_calls": 56,
+ "usd": 0.004099,
+ "trusted": true
+}

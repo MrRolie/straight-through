@@ -1294,14 +1294,20 @@ STATUS_ANSWER_KINDS = {"transfer": 4, "keep": 4, "refund": 2, "transfer_to_follo
                        "no_ref": 2, "undecided": 2, "question": 2}
 
 
+STATUS_NRD_AFTER = date(2027, 2, 1)
+
+
 def answer_fits(m, kind):
-    """An answer's member: a last day on record in the window, after joining and before the NRD (a statement to
-    answer); a transfer with a transfer right (plan 9.6), so its answer is one the reviewer may approve."""
+    """An answer's member: a last day on record in the window, after joining and before the NRD, and an NRD after
+    STATUS_NRD_AFTER, so the statement the harness sets up on the run's day offers a start date (plan 9.3, R17: after
+    the day it is received; a member whose NRD has passed holds a postponed pension and no statement to answer); a
+    transfer with a transfer right (plan 9.6), so its answer is one the reviewer may approve."""
     record = m.get("employment_last_day")
     if not record:
         return False
     last, dob = date.fromisoformat(record), date.fromisoformat(m["dob"])
-    if not (TERM_WINDOW[0] <= last <= TERM_WINDOW[1]) or date.fromisoformat(m["joined"]) >= last or last >= nrd(dob):
+    if not (TERM_WINDOW[0] <= last <= TERM_WINDOW[1]) or date.fromisoformat(m["joined"]) >= last or last >= nrd(dob) \
+            or nrd(dob) <= STATUS_NRD_AFTER:
         return False
     if kind in ("transfer", "transfer_to_follow", "question"):
         return last <= nrd(dob).replace(year=nrd(dob).year - 10)

@@ -2,17 +2,18 @@
 terminations and members' answers to a termination statement. Runs inside the stack's internal network, in phases,
 each under ten minutes (the run's facts are kept in data/runtime/status-run-<split>.json between them):
 
+    docker compose run --rm tools python -I harness/status_run.py --split status_heldout --phase setup
     docker compose run --rm tools python -I harness/status_run.py --split status_heldout --phase send
     docker compose run --rm tools python -I harness/status_run.py --split status_heldout --phase approve
     docker compose run --rm tools python -I harness/status_run.py --split status_heldout --phase score
 
-1. send: setup first, with no model call: a termination form for each member who answers, under a run id of its own
-   (`setup-...`), and the harness approves the ones the desk routes to a person, acting as the reviewer for these
-   setup statements only (as harness/elections.py does), so each answering member holds a sent statement and its
-   reference. Then the evaluation run: every request sent as it would arrive (run.py's email and web form; an answer
-   by email with its statement's reference written where the label has {REF}). No reviewer acts. Waits until each
-   case is sent, waiting for a reviewer, closed or failed, then reads every member's status from the old system's
-   screens: the no-reviewer snapshot.
+1. setup, with no model call: a termination form for each member who answers, under a run id of its own (`setup-...`),
+   and the harness approves the ones the desk routes to a person, acting as the reviewer for these setup statements
+   only (as harness/elections.py does), so each answering member holds a sent statement and its reference.
+   send: the evaluation run: every request sent as it would arrive (run.py's email and web form; an answer by email
+   with its statement's reference written where the label has {REF}). No reviewer acts. Waits until each case is
+   sent, waiting for a reviewer, closed or failed, then reads every member's status from the old system's screens:
+   the no-reviewer snapshot.
 2. approve: every answer goes to a person (EVERY_ELECTION_TO_REVIEW). The harness, acting as the reviewer, approves
    each answer whose reviewer's page shows the approve control, and nothing else; waits until each is sent or failed.
 3. score: run.py's score on the retirements and terminations (its report, with its own status block), and the status
@@ -63,14 +64,26 @@ def collect(run_id, reqs):
     return run.collect(run_id, reqs, set())
 
 
-def phase_send(a, reqs, members):
+def phase_setup(a, reqs, members):
     answers = [r for r in reqs if r["family"] == "answer"]
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_id, setup_run = f"eval-{a.split}-{stamp}", f"setup-{a.split}-{stamp}"
     t0 = time.time()
     statements = elections.setup(answers, members, setup_run, a.timeout) if answers else {}
     missing = sorted({r["member_no"] for r in answers} - set(statements))
-    setup_seconds = round(time.time() - t0)
+    st = {"split": a.split, "run": run_id, "setup_run": setup_run, "statements": statements, "missing": missing,
+          "setup_seconds": round(time.time() - t0)}
+    save(a.split, st)
+    print(json.dumps({k: st[k] for k in ("run", "setup_run", "missing", "setup_seconds")}, indent=1),
+          f"\n{len(statements)} statements set up")
+    return 0 if not missing else 1
+
+
+def phase_send(a, reqs, members):
+    st = load(a.split)
+    if "sent_days" in st:
+        raise SystemExit(f"{a.split}: run {st['run']} was already sent; a split is sent once")
+    run_id, setup_run, statements, missing = st["run"], st["setup_run"], st["statements"], st["missing"]
     seen = {run.form_key(c["form_fields"] or {}, c["text"]) for c in call("GET", f"{DESK}/report/cases")[1]
             if c["source"] == "form" and c["form_fields"]}
     skipped = sorted(r["id"] for r in reqs if r["message"]["channel"] == "form" and run.req_form_key(r) in seen)
@@ -108,9 +121,8 @@ def phase_send(a, reqs, members):
     found = collect(run_id, [r for r in reqs if r["id"] in sent_days])
     setup_cases = [c for c in cases_of(setup_run) if c["state"] == "sent"]
     snapshot = score(reqs, found, members, sent_days, statements, setup_cases)
-    st = {"split": a.split, "run": run_id, "setup_run": setup_run, "statements": statements, "missing": missing,
-          "skipped": skipped, "sent_days": sent_days, "refs": refs, "setup_seconds": setup_seconds,
-          "send_seconds": round(time.time() - t1), "pending_at_end": pending, "no_reviewer": snapshot}
+    st.update(skipped=skipped, sent_days=sent_days, refs=refs, send_seconds=round(time.time() - t1),
+              pending_at_end=pending, no_reviewer=snapshot)
     save(a.split, st)
     print(json.dumps({k: st[k] for k in ("run", "setup_run", "missing", "skipped", "setup_seconds", "send_seconds",
                                          "pending_at_end")}, indent=1))
@@ -295,7 +307,7 @@ def phase_score(a, reqs, members):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=SPLITS, required=True)
-    ap.add_argument("--phase", choices=["send", "approve", "score"], required=True)
+    ap.add_argument("--phase", choices=["setup", "send", "approve", "score"], required=True)
     ap.add_argument("--timeout", type=int, default=420)
     a = ap.parse_args()
     reqs = json.load(open(f"labelled/{a.split}.json", encoding="utf-8"))["requests"]
@@ -303,7 +315,8 @@ def main():
     import generate as labels
     with open("data/runtime/seed/members.json", encoding="utf-8") as f:
         members = {m["member_no"]: m for m in labels.attach_records(json.load(f))}
-    return {"send": phase_send, "approve": phase_approve, "score": phase_score}[a.phase](a, reqs, members)
+    return {"setup": phase_setup, "send": phase_send, "approve": phase_approve,
+            "score": phase_score}[a.phase](a, reqs, members)
 
 
 if __name__ == "__main__":
