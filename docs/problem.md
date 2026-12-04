@@ -449,3 +449,7 @@ different number is a different member. The same day the plan gained a switch (`
 who keeps a final sign-off on every case: each case then waits for a person, drafted "approve" when nothing else is
 wrong, and the approval runs the path a straight-through case runs. The same check before the entry is what keeps a
 case assessed clean before the switch was turned on from being entered with no person when it is driven again.
+The same round's drill taught a smaller lesson of the same kind: a check that runs between two steps of someone
+else's process sees that process mid-step. The queue reconciliation compared the desk's "queued" with n8n's "waiting"
+and marked failed a case caught in the second between them; the drill that had held before had simply asked before
+the case existed. A case queued within the last minute is now "settling", and a trusted run waits for none to be.

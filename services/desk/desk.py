@@ -58,7 +58,8 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /errors                      n8n's error workflow: marks the case failed
   POST /runs/current                the evaluation run new cases belong to (or none)
   POST /reconcile/mailbox           every desk-mailbox message maps to exactly one case
-  POST /reconcile/queue             every case in review has a waiting n8n run, and back
+  POST /reconcile/queue             every case in review has a waiting n8n run, and back (a case queued in the
+                                    last QUEUE_SETTLE_SECONDS is listed as settling, and the check waits for it)
   POST /recompute/scan              open (or resume) the year-end recomputes that are due; the ids to process
   POST /reconcile/recompute         every due statement has its recompute, every overdue one its alert
   POST /reconcile/straight-through  every termination sent with no reviewer carries its confirmations and both
@@ -788,7 +789,16 @@ def reconcile_stalled(minutes):
     return not rows, {"stalled": [r["id"] for r in rows]}
 
 
+# A case the desk recorded as queued this recently may still be on its way into n8n's Wait (the step after the desk's
+# queue record, about a second on this stack): the queue reconciliation lists it as settling, neither orphaned (marked
+# failed, a person re-drives it) nor passed (version 3.1, seen in the failure drill).
+QUEUE_SETTLE_SECONDS = 60
+
+
 def reconcile_queue():
+    """Every case in review has a waiting n8n run, and every waiting run a case in review. A case in review whose run is
+    not waiting is orphaned (marked failed, to be re-driven) unless the desk queued it within QUEUE_SETTLE_SECONDS: then
+    it is settling, listed, and the reconciliation does not pass until it has settled or been orphaned."""
     import psycopg
     with open(PG["password_file"]) as f:
         pw = f.read().strip()
@@ -798,15 +808,20 @@ def reconcile_queue():
     waiting = {r[0] for r in rows}
     con = db()
     review = {r["id"]: r["execution_id"] for r in con.execute("SELECT id, execution_id FROM cases WHERE state='in_review'")}
-    orphaned = sorted(cid for cid, ex in review.items() if ex not in waiting)
+    queued = {r[0]: r[1] for r in con.execute("SELECT case_id, max(ts) FROM events WHERE kind='queued' GROUP BY case_id")}
+    recent = datetime.fromtimestamp(time.time() - QUEUE_SETTLE_SECONDS, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    missing = sorted(cid for cid, ex in review.items() if ex not in waiting)
+    settling = [cid for cid in missing if (queued.get(cid) or "") >= recent]
+    orphaned = [cid for cid in missing if cid not in settling]
     stray = sorted(waiting - set(review.values()))
     for cid in orphaned:
         con.execute("UPDATE cases SET failed=1, last_error=?, updated=? WHERE id=?",
                     ("in review but no waiting n8n run: re-drive to queue it again", now(), cid))
         event(con, cid, "orphaned_review")
     con.commit()
-    return not (orphaned or stray), {"in_review": len(review), "waiting_runs": len(waiting),
-                                     "cases_without_run": orphaned, "runs_without_case": stray}
+    return not (orphaned or stray or settling), {"in_review": len(review), "waiting_runs": len(waiting),
+                                                 "cases_without_run": orphaned, "runs_without_case": stray,
+                                                 "settling": settling}
 
 
 # ---------- the year-end recompute (plan 2.4, R30; recompute.py) ----------
@@ -1018,6 +1033,10 @@ def entry_refusal(c):
     return None
 
 
+GATE_LINE = ("not confirmed to go out with no reviewer at the old system's entry (plan 9.12 as amended for a "
+             "termination; R90: the register): the case waits for the reviewer")
+
+
 def read_lines_standing(c):
     """The reasons naming each read that stands (R93), as the rule check writes them."""
     return [calc.read_line(f, v) for f, v in reads_standing(c)]
@@ -1151,6 +1170,9 @@ def reconcile_queue_at_start():
     for _ in range(60):
         try:
             ok, rep = reconcile_queue()
+            if rep["settling"]:                  # queued just before the restart: asked again once they have settled
+                time.sleep(QUEUE_SETTLE_SECONDS + 5)
+                ok, rep = reconcile_queue()
             ok2, rep2 = reconcile_stalled(STALL_MINUTES)
             con = db()
             event(con, 0, "reconciled_at_start", {"queue": rep, "stalled": rep2})
@@ -1577,14 +1599,21 @@ def entered_on_misread(filed, field, read, before, after):
     type, date, form and monthly amount, n8n's "Enter in the old system (screens)") differs between the case's
     calculation before the correction and after it: that file carries the values computed on the misread value, so a
     person corrects it. None when they are the same (a surname, say, is not in the entry)."""
-    before, after = before or {}, after or {}
-    diff = [(n, f(before), f(after)) for n, f in ENTERED if f(before) != f(after)]
-    if not diff:
-        return None
-    was = ", ".join(f"{n} {b}" for n, b, _ in diff)
-    now_ = ", ".join(f"{n} {a}" for n, _, a in diff)
-    return (f"the old system's file {filed} was entered while the {dict(calc.GROUNDED_READS)[field]} read {read}: it "
-            f"carries {was}; corrected, the case gives {now_}: a person corrects the file in the old system (R93)")
+    show = lambda v: "none" if v is None else v
+    if not after:                      # the case judged again computes nothing: whatever was entered is in question
+        if not before:
+            return None
+        was, now_ = ", ".join(f"{n} {show(f(before))}" for n, f in ENTERED), "no calculation"
+    else:
+        before = before or {}
+        diff = [(n, f(before), f(after)) for n, f in ENTERED if f(before) != f(after)]
+        if not diff:
+            return None
+        was = ", ".join(f"{n} {show(b)}" for n, b, _ in diff)
+        now_ = ", ".join(f"{n} {show(a)}" for n, _, a in diff)
+    return (f"the old system's file {filed} was entered while the {dict(calc.GROUNDED_READS)[field]} read {read}; the "
+            f"case then gave {was}, and corrected it gives {now_}: a person checks the file in the old system and "
+            "corrects it (R93)")
 
 
 def rejudged(c, acts):
@@ -2376,7 +2405,7 @@ class H(BaseHTTPRequestHandler):
                 return self.out(200, c)
             if why[0] == "state":
                 return self.out(409, {"error": "state", "detail": why[1]})
-            add = {"sign_off": [drafts.SIGN_OFF_LINE], "reads": read_lines_standing(c)}.get(why[0], [why[1]])
+            add = {"sign_off": [drafts.SIGN_OFF_LINE], "reads": read_lines_standing(c)}.get(why[0], [GATE_LINE])
             reasons = list(c.get("reasons") or [])
             reasons += [r for r in add if r not in reasons]
             k = dict(c.get("calc") or {}, sent_back_by=c.get("execution_id"))

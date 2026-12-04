@@ -73,6 +73,23 @@ def send_day(instant=None):
     return (instant or datetime.now(timezone.utc)).astimezone(ZoneInfo("America/Toronto")).date()
 
 
+SETTLE_TIMEOUT = 180       # seconds a run waits for cases still settling into n8n's Wait (version 3.1)
+
+
+def reconcile_queue(ask=None, timeout=SETTLE_TIMEOUT, sleep=time.sleep, clock=time.time):
+    """POST /reconcile/queue, asked again every 5 s while its only fault is cases still settling (queued at the desk,
+    their n8n run not yet waiting). A trusted run needs none settling at its end: at the timeout the last answer stands,
+    and its 409 fails the run. A case orphaned, or a run with no case, answers at once. (status, body)."""
+    ask, t0 = ask or call, clock()
+    while True:
+        st, body = ask("POST", f"{DESK}/reconcile/queue")
+        b = body if isinstance(body, dict) else {}
+        if st == 200 or not b.get("settling") or b.get("cases_without_run") or b.get("runs_without_case") \
+                or clock() - t0 >= timeout:
+            return st, body
+        sleep(5)
+
+
 def call(method, url, body=None):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
@@ -657,7 +674,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
     expect = {x["id"]: expected_status(r, x, members) for r in reqs for x in rows if x["id"] == r["id"]}
     status = score_status(rows, found, expect)
     st_m, mail = call("POST", f"{DESK}/reconcile/mailbox")
-    st_q, queue = call("POST", f"{DESK}/reconcile/queue")
+    st_q, queue = reconcile_queue()
     st_s, stalled = call("POST", f"{DESK}/reconcile/stalled", {"minutes": STALL_MINUTES})
     st_t, straight = call("POST", f"{DESK}/reconcile/straight-through")
     st_r, status_rec = call("POST", f"{DESK}/reconcile/status")

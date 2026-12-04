@@ -64,11 +64,18 @@ What `up.sh` does with `.env`:
   Readings). The desk reads it at start and refuses to start on any other value. Set it before the desk takes its
   first case: the straight-through reconciliation fails on any case entered or mailed with no person's decision,
   one sent before the switch included. To change it on a running stack, edit `.env` and recreate the desk
-  (`docker compose up -d desk`). The desk checks just before the robot's entry, status and mail, so a case assessed
-  before the change and driven after it is judged by the switch as it is then; a pass that had already passed the
-  check when the desk was recreated can still enter its case, refused only at the record after the write, so
-  recreate the desk with no pass in flight: stop the intake and let the running passes reach the reviewer or their
-  end first.
+  (`docker compose up -d desk`). Turned on that way, the cases already under way go as follows (tested in
+  `tests/test_sign_off.py`, walking the exported workflow):
+  - assessed clean and not yet entered: the desk's check before the entry sends it back to the reviewer with the
+    sign-off line, drafted "approve"; the robot is not called;
+  - entered and not yet mailed: the release, before the robot sets the status, sends it back with its file kept; no
+    status is set and nothing is mailed; its draft is for a person, since it was entered with no one's approval;
+  - already mailed, or entered with no person: stays as it is, and the straight-through reconciliation lists it, so a
+    run on that desk is not trusted (set the switch before the desk takes its first case to avoid this);
+  - a pass that had passed the check before the entry when the desk was recreated: the robot may still enter its
+    case, and the desk refuses only its record after the write (the case fails, its file stands in the old system).
+    So recreate the desk with no pass in flight: stop the intake and let the running passes reach the reviewer or
+    their end first.
 - **Keys.** `.env` holds only `KEY=value` lines with the keys `.env.example` names, each once. An `export` line is
   refused by its line number; an unknown key, or a key set twice, by name.
 - **The project's volumes.** With no `.env`, `up.sh` refuses to start while the Compose project's volumes exist.

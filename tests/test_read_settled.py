@@ -385,8 +385,8 @@ class Settled(Desk):
         filed = c["reasons"][-1]
         self.assertEqual(c["reasons"], [extra, filed])
         self.assertTrue(filed.startswith("the old system's file T-000001 was entered while the last day of employment "
-                                         "read 2026-06-10: it carries date 2026-06-10"), filed)
-        self.assertIn("corrected, the case gives date 2026-10-06", filed)
+                                         "read 2026-06-10; the case then gave date 2026-06-10"), filed)
+        self.assertIn("and corrected it gives date 2026-10-06", filed)
         self.assertEqual(c["draft"]["body"]["resolution"]["kind"], "person")
         self.assertEqual((c["calc"]["entered_as"], c["calc"]["termination_date"]), ("T-000001", RIGHT))
         self.assertEqual(self.act(cid, decision="approve")["status"], 200)
@@ -414,8 +414,11 @@ class Settled(Desk):
         k = {"entry_type": "T", "entry_date": "2026-10-06", "form": None, "monthly": 812.5}
         self.assertIsNone(self.desk.entered_on_misread("T-000004", "surname", "Doe", k, dict(k)))
         line = self.desk.entered_on_misread("T-000004", "date_of_birth", "1961-04-03", k, dict(k, monthly=799.1))
-        self.assertIn("it carries monthly 812.5; corrected, the case gives monthly 799.1", line)
+        self.assertIn("the case then gave monthly 812.5, and corrected it gives monthly 799.1", line)
         self.assertNotIn("date", line.split("read 1961-04-03")[1])
+        line = self.desk.entered_on_misread("T-000004", "termination_date", "2026-06-10", k, None)
+        self.assertIn("then gave type T, date 2026-10-06, form none, monthly 812.5, and corrected it gives no "
+                      "calculation", line)
 
     def test_the_reviewers_signed_in_post_settles_it(self):
         """The reviewer's own path: a POST to the reviewer's port (UI.do_POST), signed in, with the case's token,

@@ -1224,10 +1224,12 @@ its regulation: the termination statement item by item, the retirement statement
   (not the default) and `SIGN_OFF_EVERY_CASE=1`, an unchanged recompute is recorded `confirmed` with nothing entered
   or mailed, yet the straight-through reconciliation lists it, as a case routed with no reviewer. Pinned in
   `tests/test_sign_off.py`.
-- **The queue reconciliation can mark a case in flight.** `POST /reconcile/queue` marks failed every case in review
-  whose n8n run is not yet waiting; a pass that has recorded its queueing at the desk but has not reached n8n's Wait
-  (about a second) is marked too, and then needs a person's re-drive. The drill hit it twice on version 3.1, calling
-  the reconciliation in the second its last cases were queued.
+- **A case queued in the last minute is settling.** `POST /reconcile/queue` marks failed a case in review whose n8n run
+  is not waiting, so a person re-drives it. A pass reaches n8n's Wait about a second after the desk records the
+  queueing, so a case queued in the last 60 seconds is listed as settling instead, and the reconciliation does not
+  pass until none is. The harness asks again every 5 seconds and fails the run if any is still settling after 3
+  minutes. Before this, the drill twice marked a live case failed by calling the reconciliation in the second the
+  case was queued. A pass that truly dies in its first minute in review is caught only by the next reconciliation.
 - **The election measurements describe the desk before 3.1.** R93 hides Approve on an answer whose date of birth,
   surname or number is not written in it. In the last `elect_heldout` run, answer 0050 showed the approve control,
   as its label expects, with a date of birth read not written; on 3.1 it would show none.

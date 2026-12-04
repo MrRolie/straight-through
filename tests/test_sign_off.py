@@ -316,6 +316,43 @@ class Walked(Flow):
             w = self.walk(cid)
         self.assertEqual((w.writes(), w.stopped), ([], ("waiting", "Wait for the reviewer")))
 
+    def test_on_mid_run_no_case_assessed_clean_before_is_entered_or_mailed(self):
+        """docs/running.md, turning the switch on for a running stack: passes in flight whose cases were assessed clean
+        with it off. Each pass goes on from the step it had reached once the desk is recreated with the switch on: two
+        cases just past their assessment (a retirement, a termination) reach the check before the entry; one already
+        entered reaches the release. None is entered or mailed; each goes back to the reviewer with the sign-off line.
+        The two not entered are drafted "approve"; the entered one keeps its file, and its draft is for a person (its
+        release added that it was not confirmed to go out, besides the sign-off line: it was entered with no person)."""
+        flying = []
+        for cid in (self.retirement(), self.termination()):
+            st, c = self.post(f"/cases/{cid}/assess", {})
+            self.assertEqual((st, c["next_step"]), (200, "enter"))
+            flying.append((cid, c, "Route"))
+        cid = self.retirement()
+        self.post(f"/cases/{cid}/assess", {})
+        con = self.desk.update(cid, state="entered", legacy_no="R-000032")
+        con.commit()
+        flying.append((cid, self.desk.get(cid), "Read the register again (screens)"))
+        with ON:
+            for cid, c, at in flying:
+                w = n8n_walk.Walk(self, cid, c["execution_id"])
+                w.json = c                                   # the pass's data as n8n holds it at that node
+                w.go(at)
+                self.assertEqual(w.writes(), [], cid)
+                c = self.desk.get(cid)
+                self.assertEqual((c["state"], c["route"], c["failed"], c["next_step"]),
+                                 ("assessed", "review", 0, "queue"), cid)
+                self.assertIn(LINE, c["reasons"])
+                w = self.walk(cid)                           # the pass the error path started
+                self.assertEqual((w.writes(), w.stopped), ([], ("waiting", "Wait for the reviewer")), cid)
+                self.assertEqual(self.desk.get(cid)["draft"]["body"]["resolution"]["kind"],
+                                 "person" if at.startswith("Read the register") else "approve", cid)
+            self.assertEqual(self.desk.get(flying[2][0])["calc"]["entered_as"], "R-000032")
+            # the one entered with no person before the switch was turned on is counted, and only it: nothing after
+            ok, rep = self.desk.reconcile_straight_through()
+            self.assertEqual((ok, rep["out_with_no_person_ids"]), (False, [flying[2][0]]))
+        self.assertEqual(sorted(self.resumed), sorted(x[0] for x in flying))
+
     def test_off_the_same_case_is_entered_when_re_driven(self):
         cid = self.retirement()
         self.post(f"/cases/{cid}/assess", {})
@@ -369,6 +406,25 @@ class Backstop(Flow):
             self.assertIn("the plan keeps a final sign-off", out["detail"])
             self.assertEqual(self.desk.get(cid)["state"], "assessed")
         self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "R-000009"})[0], 200)        # off
+
+    def test_off_a_case_the_gate_refuses_goes_back_before_the_entry(self):
+        """With the switch off: a termination recorded clean whose gate record no longer holds (the confirmations and
+        the two calculators' agreement) goes back to the reviewer at the check before the entry, with a neutral reason,
+        not entered; the record of the entry refuses it with the text it had before version 3.1."""
+        cid = self.forged("assessed")
+        con = self.desk.update(cid, calc={"kind": "termination", "monthly": 900.0, "entry_type": "T",
+                                          "entry_date": "2026-10-06"})
+        con.commit()
+        self.assertFalse(self.desk.straight_through_holds(self.desk.get(cid)))
+        st, out = self.post(f"/cases/{cid}/entered", {"legacy_no": "T-000009"})
+        self.assertEqual((st, out["error"], out["detail"]), (409, "state", "a termination without its confirmations "
+                                                             "and both calculators' agreement is entered only after "
+                                                             "approval"))
+        st, out = self.post(f"/cases/{cid}/enter-check", {})
+        self.assertEqual((st, out["error"]), (409, "gate"))
+        c = self.desk.get(cid)
+        self.assertEqual((c["state"], c["route"], c["reasons"], c["legacy_no"]),
+                         ("assessed", "review", [self.desk.GATE_LINE], None))
 
     def test_the_check_before_the_entry_sends_it_to_the_reviewer(self):
         cid = self.forged("assessed")

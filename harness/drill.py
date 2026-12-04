@@ -383,7 +383,7 @@ def main():
         return check(refused and st == 200, "refused while skipped:", refused, "cleared once taken:", st)
     if step == "reconcile":
         a, ma = call("POST", f"{DESK}/reconcile/mailbox")
-        b, qu = call("POST", f"{DESK}/reconcile/queue")
+        b, qu = base.reconcile_queue(lambda m, u: call(m, u))      # cases still settling: asked again (version 3.1)
         c, sr = call("POST", f"{DESK}/reconcile/status")
         return check(a == 200 and b == 200 and c == 200, "mailbox", a, ma, "queue", b, qu, "status", c, sr)
     print("unknown step", step)

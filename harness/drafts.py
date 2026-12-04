@@ -199,7 +199,7 @@ def main():
             base.call("POST", f"{DESK}/runs/current", {"run_id": None})
     rows = [score_case(r, found.get(r["id"]), members[r["member_no"]]) for r in reqs]
     st_m, mail = base.call("POST", f"{DESK}/reconcile/mailbox")
-    st_q, queue = base.call("POST", f"{DESK}/reconcile/queue")
+    st_q, queue = base.reconcile_queue()
     ledger = [json.loads(x) for x in open(LEDGER, encoding="utf-8") if x.strip()]
     spend = [x for x in ledger if x.get("run_id") == run]
     usd = sum(x["usd"] for x in spend)

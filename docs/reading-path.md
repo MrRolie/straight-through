@@ -563,6 +563,10 @@ short videos, six stills and the two statements as mailed.
       day "06/10/2026" read 2026-06-10), the correction that re-judges it and the statement that then carries the right
       date, a confirmation, the member number, the page; the switch on a clean retirement, a clean termination and a
       recompute's confirmation, the approval's path, the reconciliation; each layer with its mutant.
+    - **`services/desk/desk.py`** `reconcile_queue` with `QUEUE_SETTLE_SECONDS`: a case queued in the last minute
+      whose n8n run is not yet waiting is settling, not orphaned, and the check does not pass until none is;
+      **`harness/run.py`** `reconcile_queue` asks again until none is settling, and fails the run at its timeout
+      (`tests/test_settling.py`). The failure drill had marked a live case failed in the second it was queued.
     - **`tests/n8n_walk.py`**: a pass of the exported workflow walked against the desk, the robot's writes and the mail
       recorded, so "the robot is never called" is a test, not an argument (a workflow that calls the robot before the
       desk's check is its mutant); **`tests/test_workflows.py`** `WritesBehindTheirChecks`: each robot write is
