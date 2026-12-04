@@ -55,9 +55,27 @@ What `up.sh` does with `.env`:
   - a path, in printable ASCII without spaces or quotes;
   - a port number;
   - a project name, of `[a-z0-9_-]`;
-  - a bind address, which must be an IPv4 or IPv6 address (not `0.0.0.0` or `::`) or a host name.
+  - a bind address, which must be an IPv4 or IPv6 address (not `0.0.0.0` or `::`) or a host name;
+  - `SIGN_OFF_EVERY_CASE`, `0`, `1` or empty.
 
   Anything else is refused, and nothing is written until every value passes.
+- **`SIGN_OFF_EVERY_CASE`** (version 3.1, default `0`): `1` keeps a final sign-off on every case, so nothing is entered
+  in the old system or mailed without the reviewer's approval (README, "A final sign-off"; `docs/termination.md`,
+  Readings). The desk reads it at start and refuses to start on any other value. Set it before the desk takes its
+  first case: the straight-through reconciliation fails on any case entered or mailed with no person's decision,
+  one sent before the switch included. To change it on a running stack, edit `.env` and recreate the desk
+  (`docker compose up -d desk`). Turned on that way, the cases already under way go as follows (tested in
+  `tests/test_sign_off.py`, walking the exported workflow):
+  - assessed clean and not yet entered: the desk's check before the entry sends it back to the reviewer with the
+    sign-off line, drafted "approve"; the robot is not called;
+  - entered and not yet mailed: the release, before the robot sets the status, sends it back with its file kept; no
+    status is set and nothing is mailed; its draft is for a person, since it was entered with no one's approval;
+  - already mailed, or entered with no person: stays as it is, and the straight-through reconciliation lists it, so a
+    run on that desk is not trusted (set the switch before the desk takes its first case to avoid this);
+  - a pass that had passed the check before the entry when the desk was recreated: the robot may still enter its
+    case, and the desk refuses only its record after the write (the case fails, its file stands in the old system).
+    So recreate the desk with no pass in flight: stop the intake and let the running passes reach the reviewer or
+    their end first.
 - **Keys.** `.env` holds only `KEY=value` lines with the keys `.env.example` names, each once. An `export` line is
   refused by its line number; an unknown key, or a key set twice, by name.
 - **The project's volumes.** With no `.env`, `up.sh` refuses to start while the Compose project's volumes exist.
@@ -181,7 +199,7 @@ questions and notes: one call.
 
 The desk's list is at `http://127.0.0.1:8867/`. Each case's statement is at
 `http://127.0.0.1:8867/cases/<n>/statement`. A flagged case is in the queue (`/queue`): open it, add a note, and
-approve (the robot enters it in the old system and the statement is mailed) or reject (the case is closed, to be
+approve (the desk's check passes it, the robot enters it in the old system and the statement is mailed) or reject (the case is closed, to be
 answered by hand).
 
 The mail catcher publishes no port. `tools/fetch_mail.py` saves one member's mail and PDF statements into

@@ -64,10 +64,6 @@ class CompareLegal(unittest.TestCase):
         self.assertEqual(run.compare_legal({"s8503": DESK["s8503"]}, o)["s72"], "agree")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class CompareStartOptions(unittest.TestCase):
     """Past the transfer cutoff: every start option's date, reduction, annual and monthly amounts. The calculator
     gives no monthly amount: its exact annual / 12, rounded half up once (README fields `annual`, `annual_cents`)."""
@@ -172,3 +168,7 @@ class RescoreAsOfArrival(unittest.TestCase):
             finally:
                 os.chdir(cwd)
                 desk.DB = saved
+
+
+if __name__ == "__main__":
+    unittest.main()

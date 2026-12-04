@@ -33,7 +33,7 @@ from collections import Counter
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from run import DESK, LEDGER, STALL_MINUTES, TFORM_ORDER, call, norm, send_email, send_form  # noqa: E402
+from run import DESK, LEDGER, STALL_MINUTES, TFORM_ORDER, call, norm, reconcile_queue, send_email, send_form  # noqa: E402
 
 SPLITS = ["elect_tune", "elect_heldout", "elect_transfer", "elect_ground"]
 FIELDS = ["request_type", "case_ref", "member_no", "surname", "date_of_birth", "choice", "destination_type",
@@ -191,7 +191,7 @@ def score(run, setup_run, split, reqs, sent, found, missing, elapsed):
     failed = [x for x in scored if x["failed"]]
     pending = [x for x in scored if x["state"] not in ("in_review", "closed", "sent") and not x["failed"]]
     st_m, mail = call("POST", f"{DESK}/reconcile/mailbox")
-    st_q, queue = call("POST", f"{DESK}/reconcile/queue")
+    st_q, queue = reconcile_queue()
     st_s, stalled = call("POST", f"{DESK}/reconcile/stalled", {"minutes": STALL_MINUTES})
     ledger = [json.loads(x) for x in open(LEDGER, encoding="utf-8") if x.strip()]
     spend = [x for x in ledger if x.get("run_id") == run]

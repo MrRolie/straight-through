@@ -430,3 +430,26 @@ The rehearsal on a tune split found one fault in the labels, not the desk: an an
 retirement date had passed holds a postponed pension and no statement to answer, which stalled the setup; such
 members are no longer drawn as answers. R92 is the project's reading, adopted 2026-12-04; the desk does not read the
 status at assessment, so a request the old system will refuse fails at the end, its file entered, and a person takes it.
+
+## A held case is not a checked case: what case 0011 taught (2026-12-04)
+
+The held-out run of version 3.0 left one disagreement between the two calculators: case 0011, where a last day written
+"02/10/2026" was read as 10 February. Nothing went wrong in the run: the date check found the read not written and the
+case went to a person, as its label says. But the reviewer's page still offered Approve, and approve would have mailed
+a statement computed on the misread date. A reason line tells the reviewer what is wrong; it does not stop the act
+that would ship it. So the guard sits on the act (R93): while such a read stands, approval is refused, on every button,
+and the check reads the case's fields and text, not its lines. The first build also refused an approval at the old
+system's entry, but that refusal was the desk's record of the entry, which n8n calls after the robot has written it:
+the old system would have held the file and the desk refused only its own note of it. A guard has to stand before
+the write it guards, so the desk now answers a check n8n calls before the robot's entry (and its release before the
+status, its mailing before the mail), and a case it refuses goes back to the reviewer with the robot never called. The reviewer settles the read on the page, by typing what the member wrote or confirming it, each kept with who
+and when, and the case is judged again, calculation and separate calculator included, before approval is offered. The
+member number is the one read that cannot simply be corrected: the record on the case was read under it, so a
+different number is a different member. The same day the plan gained a switch (`SIGN_OFF_EVERY_CASE`) for a sponsor
+who keeps a final sign-off on every case: each case then waits for a person, drafted "approve" when nothing else is
+wrong, and the approval runs the path a straight-through case runs. The same check before the entry is what keeps a
+case assessed clean before the switch was turned on from being entered with no person when it is driven again.
+The same round's drill taught a smaller lesson of the same kind: a check that runs between two steps of someone
+else's process sees that process mid-step. The queue reconciliation compared the desk's "queued" with n8n's "waiting"
+and marked failed a case caught in the second between them; the drill that had held before had simply asked before
+the case existed. A case queued within the last minute is now "settling", and a trusted run waits for none to be.

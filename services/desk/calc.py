@@ -949,32 +949,55 @@ def asks_a_question(fields, said=None, member=None):
                 and statement_ask(q) and member_asks_only_for_statement(said, member))
 
 
+# The reads the model made that must be written in the member's own lines (dates since version 2.3, the surname and
+# the member number since R91), in the order their reason lines are written: field -> how the line names it.
+GROUNDED_READS = (("requested_retirement_date", "retirement date"), ("termination_date", "last day of employment"),
+                  ("date_of_birth", "date of birth"), ("surname", "surname"), ("member_no", "member number"))
+READ_LINE = "the {} read ({}) is not written in the request as such"
+
+
+def read_line(field, value):
+    """The reviewer's line for a read not written in the request (R93 refuses approval while one stands)."""
+    return READ_LINE.format(dict(GROUNDED_READS)[field], value)
+
+
+def unwritten_reads(fields, text, settled=None):
+    """The reads (field, value) the model made that are not written in the member's own lines (`member_words` of
+    `text`, the subject and body of an email; None for the form, whose fields the member typed): the three dates
+    (`written`) and, with R91, the surname (`name_written`) and the member number (`number_written`). A read a person
+    settled (R93: corrected by typing it, or confirmed as read, on the reviewer's page) is not grounded again while the
+    field still holds the value the person settled (`settled`: field -> value): the person's reading is the check."""
+    if text is None or not fields:
+        return []
+    own, settled, out = member_words(text), settled or {}, []
+    checks = {"requested_retirement_date": written, "termination_date": written, "date_of_birth": written}
+    if readings.IDENTITY_READ_WRITTEN:
+        # R91: plan 8.3 compares what the member wrote with the record, so the surname and the number the model read
+        # must be written in the member's own lines; a reading the model "corrected" to the record's spelling would
+        # otherwise pass the match below
+        checks.update(surname=name_written, member_no=number_written)
+    for k, _ in GROUNDED_READS:
+        v = fields.get(k)
+        if k in checks and v and not (k in settled and settled[k] == v) and not checks[k](own, v):
+            out.append((k, v))
+    return out
+
+
 def assess(fields, member, received, source, sender, text=None, others=(), free_text=None, election_ctx=None,
-           receipt=None, history=None, subject=None):
+           receipt=None, history=None, subject=None, settled=None):
     """fields: what the request states. member: the record read from the old system's screens (or None).
     text: the free text the model read (email), or None for the form. election_ctx: for an answer to a termination
     statement, what the desk holds about the statement it names (election.assess); for a year-end recompute, the
     retirement case it recomputes (recompute.assess), with `received` the desk's day. Every path, the election and
     the recompute included, goes through the checks below before its own. For a termination's gate (straight.py):
     receipt, how `received` was dated ({"basis", "clock_settable"}, R85); history, the member's other cases in any
-    state (R82); subject, the email's subject (R81). Returns (route, reasons, calc)."""
+    state (R82); subject, the email's subject (R81); settled, the reads a person corrected or confirmed on the
+    reviewer's page (R93, `unwritten_reads`). Returns (route, reasons, calc)."""
     reasons = []
     for o in others:                       # one member, one retirement: a second open request is never sent untouched
         reasons.append(f"possible duplicate of case #{o['id']} ({o['state']}) for the same member")
     if text is not None and fields:
-        own = member_words(text)
-        for k, what in (("requested_retirement_date", "retirement date"), ("termination_date", "last day of employment"),
-                        ("date_of_birth", "date of birth")):
-            if fields.get(k) and not written(own, fields[k]):
-                reasons.append(f"the {what} read ({fields[k]}) is not written in the request as such")
-        if readings.IDENTITY_READ_WRITTEN:
-            # R91: plan 8.3 compares what the member wrote with the record, so the surname and the number the model
-            # read must be written in the member's own lines; a reading the model "corrected" to the record's spelling
-            # would otherwise pass the match below
-            if fields.get("surname") and not name_written(own, fields["surname"]):
-                reasons.append(f"the surname read ({fields['surname']}) is not written in the request as such")
-            if fields.get("member_no") and not number_written(own, fields["member_no"]):
-                reasons.append(f"the member number read ({fields['member_no']}) is not written in the request as such")
+        reasons += [read_line(k, v) for k, v in unwritten_reads(fields, text, settled)]
         if fields.get("requested_retirement_date") and received:
             more = other_start_dates(text, fields["requested_retirement_date"], received)
             if more:

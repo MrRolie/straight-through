@@ -86,5 +86,55 @@ class SubmissionTime(unittest.TestCase):
             self.assertIn("submitted_at: item.json.submittedAt ?? null", code)
 
 
+class WritesBehindTheirChecks(unittest.TestCase):
+    """Version 3.1: the desk decides before the robot writes. In "Desk: process case", every path from the trigger to
+    the robot's entry passes the desk's check before the entry; to the robot's status, the desk's release; to the mail,
+    the desk's mailing. Each check is a node that stops the run on the desk's refusal (no neverError). Taken out of the
+    graph, the check leaves its write unreachable. (tests/n8n_walk.py walks the same export against the desk.)"""
+
+    GUARDS = {"Enter in the old system (screens)": ("Check before the entry", "/enter-check"),
+              "Set the status (screens)": ("Check before the status", "/release"),
+              "Mail statement": ("Prepare mail", "/mailing")}
+
+    def graph(self):
+        sys.path.insert(0, os.path.join(ROOT, "tests"))
+        import n8n_walk
+        return n8n_walk.load()
+
+    def reachable(self, edges, without):
+        seen, todo = set(), ["Case to process"]
+        while todo:
+            n = todo.pop()
+            if n in seen or n == without:
+                continue
+            seen.add(n)
+            todo += [t for br in edges.get(n, []) for t in br]
+        return seen
+
+    def test_each_write_is_reached_only_through_its_check(self):
+        nodes, edges = self.graph()
+        for write, (check, path) in self.GUARDS.items():
+            self.assertIn(write, self.reachable(edges, None), write)
+            self.assertNotIn(write, self.reachable(edges, check), f"{write} is reached without {check}")
+            p = nodes[check]["parameters"]
+            self.assertTrue(p["url"].startswith("=http://desk:8080/cases/") and p["url"].endswith(path), check)
+            self.assertFalse(((p.get("options") or {}).get("response") or {}).get("response", {}).get("neverError"),
+                             check)
+
+    def test_no_other_workflow_calls_the_robot(self):
+        """The guarded writes above are the only ones: no other exported workflow calls the robot at all."""
+        wfdir = os.path.join(ROOT, "n8n", "workflows")
+        calls = {fn: open(os.path.join(wfdir, fn), encoding="utf-8").read().count("http://bot:8080")
+                 for fn in sorted(os.listdir(wfdir)) if fn.endswith(".json")}
+        self.assertEqual({fn: n for fn, n in calls.items() if n}, {"process-case.json": calls["process-case.json"]})
+        self.assertGreater(calls["process-case.json"], 0)
+
+    def test_mutant_the_entry_before_its_check_is_caught(self):
+        nodes, edges = self.graph()
+        edges = {a: [[("Enter in the old system (screens)" if t == "Check before the entry" else t) for t in br]
+                     for br in out] for a, out in edges.items()}
+        self.assertIn("Enter in the old system (screens)", self.reachable(edges, "Check before the entry"))
+
+
 if __name__ == "__main__":
     unittest.main()

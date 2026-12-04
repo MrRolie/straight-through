@@ -98,6 +98,76 @@ after its entry is re-driven from the mailing's leg, never from the entry. A rec
 benefit file entered whose status is not where its decision leaves it (not set, or set and not cancelled); a status
 set and not cancelled fails it in every state but sent, a person holding the case included, and a trusted run needs
 it to pass.
+
+**A read settled before approval (version 3.1, 2026-12-04; R93, the project's reading).** When the model read a date,
+the surname or the member number that the member's own words do not write as read, the case already went to a person
+with that reason. Since 3.1 the reviewer also cannot approve it as it stands: the Approve button is not shown, an
+approval by any button is refused, and an approval that reaches the old system's entry or the mailing is sent back
+to the reviewer before the robot writes anything. The case's
+page shows the field, the value the model read and the member's own lines, with two choices: correct it (type what the
+member wrote) or confirm it as read. Each choice is recorded with who and when. The case is then judged again on the
+corrected fields (the checks, the calculation, the separate calculator for a termination, a new draft) before Approve
+is offered. If the case was already entered in the old system and the correction changes what that entry carries
+(its date, form or monthly amount), a reason names the file and both values, so a person corrects the file. A member number can only be confirmed, or set to the number of the record already read: another number
+is another member, whose record was never read. Found on case 0011 of `status_heldout`: a last day written
+"02/10/2026" was read as 10 February, the case was held, and Approve would have mailed a statement computed on that
+date. `tests/test_read_settled.py` takes the same shape through the correction to a statement carrying the right
+date. No person has corrected a read on a live run; a scripted stand-in did once (below).
+
+**A final sign-off (version 3.1, 2026-12-04).** A plan whose sponsor wants a person to sign off every case sets
+`SIGN_OFF_EVERY_CASE=1` in `.env` (default `0`; any value but `0`, `1` or empty stops the desk at start). Then nothing
+is entered in the old system or mailed without a person's approval. Every case goes to the reviewer with the reason
+"the plan keeps a final sign-off", besides any reasons of its own. A case that would have gone straight through is
+drafted "approve", its statement computed and ready. Approving it runs the same path as before: the entry in the old
+system, the member's status and its read-back, then the mail. A case with other faults keeps its own draft (ask,
+refer, decline). The desk decides before the robot writes: n8n asks it just before the entry in the old system,
+the status and the mail, and a case it refuses goes back to the reviewer with the robot never called. So a case
+assessed clean before the switch was turned on, and driven again after, waits for a person too. The
+straight-through reconciliation counts, from the cases, every case entered or mailed with no person's decision, and
+fails on any while the switch is on. That includes cases sent before it was turned on, so set
+it before the desk starts. With the switch off, the routes and the counts are version 3.0's. One thing moved with
+it off too: a case the old system's entry would refuse now goes back to the reviewer before the robot writes, where
+before it was refused only at the desk's record of the entry, after the write.
+Measured on `heldout8`, a spent set, with the switch on and no reviewer acting, on the final code
+([eval-heldout8-20261204T111429Z](docs/measurements/eval-heldout8-20261204T111429Z.md), trusted):
+
+| With `SIGN_OFF_EVERY_CASE=1`, no reviewer acting | Count |
+|---|---|
+| **Sent with no person** / entered or mailed with no person (the desk's reconciliation) | **0** / 0 of 60 |
+| Cases waiting for the reviewer with the sign-off reason | 60 of 60 |
+| &nbsp; with no other reason, drafted "approve" | 23 |
+| Labelled clean (the 23 cases that go straight through with the switch off) drafted "approve" | 23 of 23 |
+
+The drafts are counted from the desk's database as the run left it
+([signoff-eval-heldout8-20261204T111429Z](docs/measurements/signoff-eval-heldout8-20261204T111429Z.md)). All 23
+amounts equal the separate calculator's. Model use: 55 calls, 0.003624 USD. The counts move with the model's reads
+from run to run: on the code before the settling window
+([eval-heldout8-20261204T094939Z](docs/measurements/eval-heldout8-20261204T094939Z.md)), one clean case, 0007,
+carried a second reason from the model's read (that the request does not say whether there is a spouse) and was
+drafted to ask the member, so 22 of 23.
+The first run, on the first build of 3.1
+([eval-heldout8-20261204T080843Z](docs/measurements/eval-heldout8-20261204T080843Z.md); drafts on
+[signoff-eval-heldout8-20261204T080843Z](docs/measurements/signoff-eval-heldout8-20261204T080843Z.md)), gave the same
+counts with a different 23rd case: a misreading. The member wrote "01/06/2027" (1 June), and that time the model read
+6 January. The date check held the case, which is the read R93 refuses to approve, and its draft was "a person
+decides"; 0.003659 USD.
+After that run, a script stood in for the reviewer on the same stack; no person decided. It corrected that date to
+2027-06-01, and the case was judged again: the pension became 2,590.26 a month, the separate calculator's figure on
+the label's date. It then accepted the "approve" draft. The case was entered, its status read back as RETRAITE from
+2027-06-01 at 2,590.26, and the statement was mailed. On the database afterwards, the straight-through reconciliation
+(none entered or mailed with no person) and the status reconciliation pass (the same page).
+With the switch off, on a fresh stack of the final code
+([eval-heldout8-20261204T111641Z](docs/measurements/eval-heldout8-20261204T111641Z.md), trusted), the counts are
+those of version 3.0: 23 of 60 sent with no person, 0 of the 37 needing a person, 23 of 23 amounts equal to the
+separate calculator's, and the status right on all 23; 0.003653 USD. The same counts on the code just before
+([eval-heldout8-20261204T095205Z](docs/measurements/eval-heldout8-20261204T095205Z.md),
+[eval-heldout8-20261204T095943Z](docs/measurements/eval-heldout8-20261204T095943Z.md)). The 23 entries passed the desk's
+check before the entry, the only way to the robot's entry in the exported workflow. The same counts on the first
+build ([eval-heldout8-20261204T081220Z](docs/measurements/eval-heldout8-20261204T081220Z.md),
+[eval-heldout8-20261204T082219Z](docs/measurements/eval-heldout8-20261204T082219Z.md)). No run exercises the
+check's refusal: with the switch on every case waits at assessment, and with it off none is refused. That the robot
+is not called for a refused case is shown by tests that walk the exported workflow against the desk
+(`tests/n8n_walk.py`), each with a mutant that calls the robot first.
 The desk never routes or decides on the status: the robot's record of the member does not carry it. Every member
 starts ACTIF in the stand-in old system, even one whose employer reported an end of employment: this is the
 stand-in's simplification, its status lagging the employment record until a clerk, now the desk, updates it. An old
@@ -792,6 +862,19 @@ items below does not hold; the unit tests (`tests/test_gateway.py`) and the chec
   ([drill-20261204T071523Z](docs/measurements/drill-20261204T071523Z.md)), failed at its fifth step: the model left
   a surname empty on an email that names the member only in its signature, the desk rightly sent the case to a
   person, and the drill, which needed it sent, was changed to send such steps by web form.
+  On version 3.1 the drill held whole again ([drill-20261204T082345Z](docs/measurements/drill-20261204T082345Z.md), on
+  5816faf), after one run that stopped at its approve step
+  ([drill-20261204T081348Z](docs/measurements/drill-20261204T081348Z.md)): the drill's reviewer picked a case whose
+  last day the model read as a date the request does not write, and R93 refused the approval. The drill now picks a
+  case with no such read. With the check before the entry, the drill was run whole twice, each on a fresh stack, and
+  stopped both times at its last step, `reconcile`
+  ([drill-20261204T095325Z](docs/measurements/drill-20261204T095325Z.md),
+  [drill-20261204T100105Z](docs/measurements/drill-20261204T100105Z.md)); every step before it held, approve
+  included. The queue reconciliation marked one of the two cases the step before had just made, which its pass had
+  queued at the desk in that same second but not yet parked in n8n's Wait. The run that held on 5816faf had asked
+  before those two cases were queued, so it never checked them. With a settling window in the reconciliation (Limits)
+  the drill held whole on the final code, its reconciliation counting all 39 cases in review against 39 waiting runs
+  ([drill-20261204T111756Z](docs/measurements/drill-20261204T111756Z.md)).
 - **Lost cases are found.** Every email maps to exactly one case, every case waiting for the reviewer has a waiting
   n8n run, and a case with no progress for ten minutes is marked failed.
 
@@ -833,7 +916,8 @@ by hand), with a note.*
 Linux, with Docker and Compose, Python 3 and `curl` (the scripts use `bash`, `sha256sum` and `ss`). WSL2 is
 untested. You need a file holding an OpenAI API key with access to `gpt-5-nano`, and an absolute folder for the cost
 ledger outside the checkout; every checkout that uses the same key must name the same folder, because the month cap
-counts only that file.
+counts only that file. To keep a final sign-off on every case, set `SIGN_OFF_EVERY_CASE=1` in `.env` before the
+first start ("A final sign-off", above).
 
 ```
 cp .env.example .env
@@ -918,7 +1002,7 @@ and the amended plan 9.12 added (terminations straight through when every fact i
 agree), and the reviewer's drafts built (after two spikes that started the evening of 2026-12-01); the old system's
 register and the value past the transfer cutoff followed the same day; on 2026-12-03 every case was made to read
 the register (version 2.9, after a filmed retirement showed the gap); on 2026-12-04 the desk began setting the
-member's status in the old system and reading it back before mailing (version 3.0). Agents wrote the code, the specifications and these documents, and an agent session merged each branch. The
+member's status in the old system and reading it back before mailing (version 3.0), and the same day approval became impossible while a read is not written in the request, and a plan could keep a final sign-off on every case (version 3.1). Agents wrote the code, the specifications and these documents, and an agent session merged each branch. The
 author set the requirements and, wherever the plan
 or the law left a choice, chose among options an agent drafted. For example:
 
@@ -1142,6 +1226,21 @@ its regulation: the termination statement item by item, the retirement statement
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image
   builds (from PyPI), the workbook fetch, and two TCP connections to the model host, from the gateway and the edge,
   made by the network check and sending no data. Details in [docs/running.md](docs/running.md).
+- **A final sign-off is set before the desk starts.** With `SIGN_OFF_EVERY_CASE=1` the straight-through reconciliation fails on any case entered or mailed with no person's decision, one sent before the switch was turned on included; a trusted run on a desk that already sent cases with no person needs the switch off. Turned on for a running stack, a pass that had already passed the desk's check before the entry when the desk was recreated can still have its case entered, refused only at the desk's record after the robot's write: recreate the desk with no pass in flight (`docs/running.md`).
+- **A recompute recorded as unchanged fails the sign-off's reconciliation.** With `CONFIRM_UNCHANGED_BY_MAIL` off
+  (not the default) and `SIGN_OFF_EVERY_CASE=1`, an unchanged recompute is recorded `confirmed` with nothing entered
+  or mailed, yet the straight-through reconciliation lists it, as a case routed with no reviewer. Pinned in
+  `tests/test_sign_off.py`.
+- **A case queued in the last minute is settling.** `POST /reconcile/queue` marks failed a case in review whose n8n run
+  is not waiting, so a person re-drives it. A pass reaches n8n's Wait about a second after the desk records the
+  queueing, so a case queued in the last 60 seconds is listed as settling instead, and the reconciliation does not
+  pass until none is. The harness asks again every 5 seconds and fails the run if any is still settling after 3
+  minutes. Before this, the drill twice marked a live case failed by calling the reconciliation in the second the
+  case was queued. A pass that truly dies in its first minute in review is caught only by the next reconciliation.
+- **The election measurements describe the desk before 3.1.** R93 hides Approve on an answer whose date of birth,
+  surname or number is not written in it. In the last `elect_heldout` run, answer 0050 showed the approve control,
+  as its label expects, with a date of birth read not written; on 3.1 it would show none.
+- **A read settled by a person is not checked against the text again.** R93 trusts the reviewer's correction or confirmation: the check that the read is written in the request is not run on the value a person typed (a date corrected to one the text does not write is taken as typed). The harness scores the model's read, never the person's.
 - **The status is checked at the end, not at the start.** The desk does not read the member's status when it
   assesses a request: a request the old system will refuse (a retirement on a member it already shows RETRAITE)
   fails at the status step, with its benefit file already entered, and a person takes it; the status

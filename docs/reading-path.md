@@ -526,3 +526,48 @@ short videos, six stills and the two statements as mailed.
       read. Phase 2 (a scripted approval stood in for the reviewer; no person decided) and the setup statements are counted apart from the no-person counts; `--phase render`
       writes the page again from a run's JSON. **`labelled/generate.py`** `build_status_split`: retirements,
       terminations and answers on members 2801 to 3200 ([eval-status_heldout-20261204T043925Z](measurements/status-eval-status_heldout-20261204T043925Z.md)).
+20. **A read settled before approval, and a final sign-off (version 3.1).** Read the section "A held case is not a checked
+    case" in `docs/problem.md`, then R93 and `SIGN_OFF_EVERY_CASE` in `docs/termination.md` (Readings).
+    - **`services/desk/calc.py`** `unwritten_reads` (with `GROUNDED_READS`, `read_line`): the one function that finds a
+      read not written in the member's own lines (the three dates, the surname and the number). `assess` writes its
+      reason lines from it, and the desk's guard calls it on the case's facts. A read a person settled (`settled`) is
+      not grounded again while the field holds the settled value. Shaped this way so the guard cannot drift from the
+      lines, and so that a case whose lines predate a check is still caught.
+    - **`services/desk/desk.py`**: `reads_standing` (R93's guard) in `decide` (Approve and an "approve" draft's
+      Accept); `entry_refusal`, the desk's answer to `enter-check`, which n8n calls just before the robot's entry
+      (**`n8n/build_workflows.py`**, the node "Check before the entry"), so a refused case goes back to the reviewer
+      with the robot never called, and which `entered` repeats after the write as a backstop; `release` (before the
+      robot's status) and `mailing` sending back an approval with a read standing; `reads_card` on the case's
+      page (the field, what the member wrote, correct or confirm, each a form of its own outside the decision's form);
+      `settle` (`POST /queue/<id>/read`, on the reviewer's port and the internal one) with `settle_value` (a date as
+      YYYY-MM-DD, a member number only the record's) and `rejudged` (outside the lock, kept only if the case did not
+      move; the corrected value written into the fields; the lines the desk added and `entered_as` kept; a new draft;
+      on a case already entered, `entered_on_misread`, the line naming the file and what its entry carries, when the
+      correction changes it).
+      Each act is kept in `read_acts`, with who and when.
+    - **`services/desk/readings.py`** `SIGN_OFF_EVERY_CASE` (`_switch`: `1`, `0` or empty, anything else stops the
+      desk) and the drafts' row `sign_off`; **`desk.signed_off`**, applied in `assess_case` after the rule check, so
+      the termination gate's record is the rules' own; **`straight_through_holds`** false for every case while it is
+      on, so the check before the entry, the release and the mailing send a case with no decision back to the
+      reviewer before the robot writes; **`reconcile_straight_through`** counts every case
+      entered or mailed with no person's decision from the cases themselves (`out_with_no_person`), not from routes,
+      since with every route overridden a count by route would pass whatever happened.
+    - **`harness/run.py`**: the sign-off line on each case, and the cases sent with no person, counted from the cases;
+      `got_fields` scores the model's read, never a person's correction. **`harness/drill.py`** `approvable`: the drill's
+      reviewer approves only a case with no read standing (each case lists its own, `reads_standing`), because the
+      first drill on 3.1 picked a case whose last day the request does not write, and R93 refused it
+      ([drill-20261204T081348Z](measurements/drill-20261204T081348Z.md)). **`harness/signoff_page.py`**: the sign-off
+      run's page from the desk's database as the run left it (each case's draft during the run, the acts recorded
+      after it, the reconciliations computed again), so the drafts it counts come from a tracked page.
+    - **`tests/test_read_settled.py`**, **`tests/test_sign_off.py`**: case 0011's shape on a generated member (a last
+      day "06/10/2026" read 2026-06-10), the correction that re-judges it and the statement that then carries the right
+      date, a confirmation, the member number, the page; the switch on a clean retirement, a clean termination and a
+      recompute's confirmation, the approval's path, the reconciliation; each layer with its mutant.
+    - **`services/desk/desk.py`** `reconcile_queue` with `QUEUE_SETTLE_SECONDS`: a case queued in the last minute
+      whose n8n run is not yet waiting is settling, not orphaned, and the check does not pass until none is;
+      **`harness/run.py`** `reconcile_queue` asks again until none is settling, and fails the run at its timeout
+      (`tests/test_settling.py`). The failure drill had marked a live case failed in the second it was queued.
+    - **`tests/n8n_walk.py`**: a pass of the exported workflow walked against the desk, the robot's writes and the mail
+      recorded, so "the robot is never called" is a test, not an argument (a workflow that calls the robot before the
+      desk's check is its mutant); **`tests/test_workflows.py`** `WritesBehindTheirChecks`: each robot write is
+      unreachable once its check is taken out of the graph.

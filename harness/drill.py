@@ -90,6 +90,18 @@ def pick(requests, taken, channel):
     return None
 
 
+def approvable(cs):
+    """The case the drill's reviewer approves: one waiting for the reviewer with a drafted statement (a value range,
+    or past the transfer cutoff the start options of the r. 6 s. 58(5) statement), not a possible duplicate, and with
+    no read standing that is not written in the request (R93, version 3.1: approval is refused while one stands); a
+    58(5) case first when there is one. None when there is none."""
+    cs = [c for c in cs if c["state"] == "in_review" and c["calc"] and not c["failed"]
+          and (c["calc"].get("kind") != "termination" or c["calc"].get("low") is not None or c["calc"].get("immediate"))
+          and not any("possible duplicate" in x for x in c["reasons"] or [])
+          and not c.get("reads_standing")]
+    return sorted(cs, key=lambda c: not c["calc"].get("immediate"))[0] if cs else None
+
+
 def fresh_request(channel="form"):
     """A clean request from the tuning split, by web form unless the step guards the email path, whose member has no
     case on the desk, and no record on the old system's register (since version 2.9 a record sends a retirement to
@@ -288,15 +300,9 @@ def main():
                      f"screens without sign-in / wrong password / approve unsigned {st0}/{st0b}/{st0c}, signed in {st0d}; "
                      f"approve without token {st1}, API on the UI port {st2}/{st3}, webhook without/with wrong token {st4}/{st5}")
     if step == "approve":                     # a reviewer approves: n8n resumes and the statement is sent
-        # a case the reviewer can approve: one with a drafted statement (a value range, or past the transfer cutoff
-        # the start options of the r. 6 s. 58(5) statement); a 58(5) case first when there is one
-        cs = [c for c in cases() if c["state"] == "in_review" and c["calc"] and not c["failed"]
-              and (c["calc"].get("kind") != "termination" or c["calc"].get("low") is not None
-                   or c["calc"].get("immediate"))
-              and not any("possible duplicate" in x for x in c["reasons"] or [])]
-        if not cs:
+        c = approvable(cases())
+        if not c:
             return check(False, "no reviewable case with a calculation")
-        c = sorted(cs, key=lambda c: not c["calc"].get("immediate"))[0]
         addr = (c.get("member") or {}).get("email")
         before = statements_to(addr) if addr else None
         st, _ = call("POST", f"{DESK}/queue/{c['id']}/decide", form="decision=approve&note=drill")
@@ -377,7 +383,7 @@ def main():
         return check(refused and st == 200, "refused while skipped:", refused, "cleared once taken:", st)
     if step == "reconcile":
         a, ma = call("POST", f"{DESK}/reconcile/mailbox")
-        b, qu = call("POST", f"{DESK}/reconcile/queue")
+        b, qu = base.reconcile_queue(lambda m, u: call(m, u))      # cases still settling: asked again (version 3.1)
         c, sr = call("POST", f"{DESK}/reconcile/status")
         return check(a == 200 and b == 200 and c == 200, "mailbox", a, ma, "queue", b, qu, "status", c, sr)
     print("unknown step", step)

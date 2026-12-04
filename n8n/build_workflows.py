@@ -274,7 +274,11 @@ proc_nodes = [
     http("Save cancellation", [3340, 760], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/cancelled",
          "={{ JSON.stringify($json) }}"),
     switch("After cancellation", [3560, 760], "={{ $json.next_step }}", ["send"]),
-    # enter
+    # enter: the desk's check runs first and hands the robot the case; a case the desk would refuse (a final sign-off
+    # kept, SIGN_OFF_EVERY_CASE; a read unsettled, R93; the no-reviewer gate) goes back to the reviewer and the robot
+    # is not called (version 3.1)
+    http("Check before the entry", [2980, 300], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/enter-check",
+         "={{ JSON.stringify({}) }}"),
     http("Enter in the old system (screens)", [3120, 300], "POST", f"{BOT}/case",
          "={{ JSON.stringify({member_no: $json.member.member_no, type: $json.calc.entry_type || 'R', "
          "retirement_date: $json.calc.entry_date || $json.calc.retirement_date, "
@@ -315,19 +319,20 @@ proc_nodes = [
 proc_edges = [("Case to process", "Start", 0), ("Start", "Next step", 0)]
 proc_edges += [("Next step", t, i) for i, t in enumerate(
     ["Free text to read?", "Read the record (screens)", "Check and calculate", "Queue for the reviewer",
-     "Enter in the old system (screens)", "Read the register again (screens)", "Cancel the status (screens)"])]
+     "Check before the entry", "Read the register again (screens)", "Cancel the status (screens)"])]
 proc_edges += [("Free text to read?", "Read with the model", 0), ("Free text to read?", "Save form fields", 1),
                ("Read with the model", "Save reading", 0), ("Save reading", "Read the record (screens)", 0),
                ("Save form fields", "Read the record (screens)", 0), ("Read the record (screens)", "Save the record", 0),
                ("Save the record", "Check and calculate", 0), ("Check and calculate", "Route", 0),
-               ("Route", "Enter in the old system (screens)", 0), ("Route", "Queue for the reviewer", 1),
+               ("Route", "Check before the entry", 0), ("Route", "Queue for the reviewer", 1),
                ("Route", "Read the register again (screens)", 2),
                ("Queue for the reviewer", "Wait for the reviewer", 0), ("Wait for the reviewer", "Reload case", 0),
-               ("Reload case", "After review", 0), ("After review", "Enter in the old system (screens)", 0),
+               ("Reload case", "After review", 0), ("After review", "Check before the entry", 0),
                ("After review", "Read the register again (screens)", 1),
                ("After review", "Cancel the status (screens)", 2),
                ("Cancel the status (screens)", "Save cancellation", 0), ("Save cancellation", "After cancellation", 0),
                ("After cancellation", "Read the register again (screens)", 0),
+               ("Check before the entry", "Enter in the old system (screens)", 0),
                ("Enter in the old system (screens)", "Save entry", 0),
                ("Save entry", "Read the register again (screens)", 0),
                ("Read the register again (screens)", "Check before the status", 0),

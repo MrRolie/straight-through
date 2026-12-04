@@ -211,6 +211,8 @@ services:
       CPM2014_XLSX: /sources/cpm2014-tables1.xlsx       # the separate calculator, run by the desk (second.py)
       UI_PORT: "8090"
       DESK_PUBLIC_URL: http://${BIND_ADDR}:${DESK_PORT}
+      # 1: the plan keeps a final sign-off, every case to the reviewer (readings.SIGN_OFF_EVERY_CASE); 0: off
+      SIGN_OFF_EVERY_CASE: ${SIGN_OFF_EVERY_CASE:-0}
     volumes:
       - ./services/desk:/app:ro
       # the separate calculator (verify/), run on every termination in a process of its own (plan 9.12 as amended);
