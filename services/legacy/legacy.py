@@ -23,6 +23,9 @@ DB = os.environ.get("LEGACY_DB", "/data/legacy.sqlite")
 SEED = os.environ.get("LEGACY_SEED", "/seed/members.json")
 USERS = {os.environ.get("LEGACY_USER", "DESKBOT"): os.environ.get("LEGACY_PASSWORD", "local-test")}
 BUSY_RATE = float(os.environ.get("LEGACY_BUSY_RATE", "0.05"))
+# A test knob for the failure drill (scripts/drill.sh) only: "before" answers every status confirm (screen 05) busy
+# without writing it, "after" writes it and then answers busy (an answer lost after the write). Empty: as BUSY_RATE.
+STATUS_CONFIRM_BUSY = os.environ.get("LEGACY_STATUS_CONFIRM_BUSY", "")
 SESSION_SECONDS = 300
 SESSIONS = {}   # sid -> (user, expires)
 TOKENS = set()  # one-time form tokens
@@ -51,7 +54,11 @@ def init():
     CREATE TABLE IF NOT EXISTS inscription (no TEXT, seq INTEGER, code TEXT, dinscr TEXT, montant REAL,
         PRIMARY KEY (no, seq));
     CREATE TABLE IF NOT EXISTS registre_charge (dcharge TEXT, n INTEGER);
+    CREATE TABLE IF NOT EXISTS statut (no TEXT, seq INTEGER, code TEXT, deff TEXT, rente REAL, forme TEXT,
+        dossier TEXT, dchg TEXT, usager TEXT, annule TEXT NOT NULL DEFAULT '', PRIMARY KEY (no, seq));
     """)
+    if "annule" not in [r[1] for r in con.execute("PRAGMA table_info(statut)")]:     # a table made before screen 06
+        con.execute("ALTER TABLE statut ADD COLUMN annule TEXT NOT NULL DEFAULT ''")
     if con.execute("SELECT COUNT(*) FROM mbr").fetchone()[0] == 0 and os.path.exists(SEED):
         for m in json.load(open(SEED, encoding="utf-8"))["members"]:
             sp = m.get("spouse") or {}
@@ -94,6 +101,24 @@ def init():
                                 (no, i, r["code"], ddmmyyyy(r["date"]), r.get("amount") or 0.0))
                     n += 1
             con.execute("INSERT INTO registre_charge VALUES (?,?)", (time.strftime("%d%m%Y"), n))
+    # The member's status (screen 05, shown on screen 01; FICTIONAL), in its own table so an older database gains it:
+    # every member loaded starts ACTIF, effective the day the member joined, recorded by the load (CHARGEMENT). This
+    # is the stand-in's simplification: the status lags the employment record (the end of employment on F9 is the
+    # employer's report) until a clerk, now the desk, updates it. A database that already holds benefit files gains
+    # the status each file implies, in the order entered (FICHIER_STATUT), so a member retired before the table
+    # existed loads RETRAITE, not ACTIF.
+    today = time.strftime("%d%m%Y")
+    new = [r[0] for r in con.execute("SELECT no FROM mbr WHERE no NOT IN (SELECT DISTINCT no FROM statut) ORDER BY no")]
+    for no in new:
+        rows = [("ACTIF", con.execute("SELECT dadh FROM mbr WHERE no=?", (no,)).fetchone()[0], 0.0, "", "")]
+        for d in con.execute("SELECT id, type, dretr, forme, rente FROM dossier WHERE no=? ORDER BY id", (no,)):
+            code = FICHIER_STATUT.get(d[1])
+            if code:
+                rows.append((code, d[2], 0.0 if code in SANS_RENTE else d[4], d[3] if code in AVEC_FORME else "",
+                             f"{d[1]}-{d[0]:06d}"))
+        for seq, (code, deff, rente, forme, dos) in enumerate(rows, 1):
+            con.execute("INSERT INTO statut (no, seq, code, deff, rente, forme, dossier, dchg, usager) "
+                        "VALUES (?,?,?,?,?,?,?,?,?)", (no, seq, code, deff, rente, forme, dos, today, "CHARGEMENT"))
     con.commit()
     con.close()
 
@@ -102,6 +127,118 @@ def init():
 INSCRIPTIONS = {"PA": "PRESTATION ANTICIPEE", "SA": "SAISIE DE DROITS", "CE": "CESSION DE DROITS ENTRE CONJOINTS",
                 "PT": "PARTAGE DE DROITS ENTRE CONJOINTS", "TR": "TRANSFERT RECU AU REGIME",
                 "RS": "RACHAT DE SERVICE PASSE"}
+
+
+# Screen 05's statuses, and the changes it accepts: (current, new) -> the type of benefit file the change rests on
+# (screen 02's F02). Anything else does not follow from the current status and is refused (ERR 073).
+STATUTS = ("ACTIF", "RETRAITE", "TERMINE", "DIFFERE", "TRANSFERE", "REMBOURSE")
+SUIT = {("ACTIF", "RETRAITE"): "R", ("ACTIF", "TERMINE"): "T", ("TERMINE", "RETRAITE"): "R",
+        ("DIFFERE", "RETRAITE"): "R", ("TERMINE", "DIFFERE"): "D", ("TERMINE", "TRANSFERE"): "X",
+        ("DIFFERE", "TRANSFERE"): "X", ("TERMINE", "REMBOURSE"): "B", ("DIFFERE", "REMBOURSE"): "B",
+        ("RETRAITE", "RETRAITE"): "M"}
+SANS_RENTE = ("TRANSFERE", "REMBOURSE")         # no pension remains: the amount is 0,00
+# The status a benefit file implies (screen 02's F02), for a database loaded before screen 05 existed.
+FICHIER_STATUT = {"R": "RETRAITE", "M": "RETRAITE", "T": "TERMINE", "D": "DIFFERE", "X": "TRANSFERE", "B": "REMBOURSE"}
+AVEC_FORME = ("RETRAITE",)                      # a pension in pay has its form; no other status carries one
+
+
+def statut_rows(con, no):
+    return con.execute("SELECT * FROM statut WHERE no=? ORDER BY seq", (no,)).fetchall()
+
+
+def statut_table(tid, rows):
+    head = ("SEQ", "STATUT", "DATE EFFET (JJMMAAAA)", "RENTE MENSUELLE ($)", "FORME", "DOSSIER",
+            "DATE CHANGEMENT (JJMMAAAA)", "USAGER", "ANNULATION")
+    out = f'<table class="scr" id="{tid}"><tr>' + "".join(f'<td class="lbl">{h}</td>' for h in head) + "</tr>"
+    out += "".join(f"<tr><td>{r['seq']}</td><td>{r['code']}</td><td>{r['deff']}</td><td>{money(r['rente'])}</td>"
+                   f"<td>{html.escape(r['forme'] or '-')}</td><td>{html.escape(r['dossier'] or '-')}</td>"
+                   f"<td>{r['dchg']}</td><td>{html.escape(r['usager'])}</td>"
+                   f"<td>{'O' if r['annule'] else '-'}</td></tr>" for r in rows)
+    return out + "</table>"
+
+
+def statut_errors(con, f):
+    """Screen 05's checks of a change (F21 member, F22 status, F23 effective date, F24 monthly pension, F25 form,
+    F26 benefit file), each an ERR line; the change must follow from the member's current status."""
+    errs = []
+    no, code, forme, dos = f.get("F21", "").upper(), f.get("F22", "").upper(), f.get("F25", "").upper(), f.get("F26", "")
+    if not con.execute("SELECT 1 FROM mbr WHERE no=?", (no,)).fetchone():
+        return ["ERR 004 PARTICIPANT INEXISTANT"]
+    if code not in STATUTS:
+        errs.append("ERR 070 STATUT INVALIDE")
+    if not valid_ddmmyyyy(f.get("F23", "")):
+        errs.append("ERR 017 DATE INVALIDE")
+    try:
+        rente = parse_money(f.get("F24", ""))
+        if rente < 0:
+            errs.append("ERR 030 MONTANT INVALIDE")
+        elif code in SANS_RENTE and rente != 0:
+            errs.append("ERR 031 AUCUNE RENTE POUR CE STATUT")
+        elif code in STATUTS and code not in SANS_RENTE and rente == 0:
+            errs.append("ERR 032 RENTE OBLIGATOIRE POUR CE STATUT")
+    except ValueError:
+        errs.append("ERR 030 MONTANT INVALIDE")
+    if code in AVEC_FORME and forme not in ("JS60", "G060"):
+        errs.append("ERR 021 FORME INVALIDE")
+    elif code not in AVEC_FORME and forme:
+        errs.append("ERR 022 AUCUNE FORME POUR CE STATUT")
+    d = None
+    if len(dos) == 8 and dos[1] == "-" and dos[2:].isdigit():
+        d = con.execute("SELECT * FROM dossier WHERE id=? AND type=?", (int(dos[2:]), dos[0])).fetchone()
+    if not d:
+        errs.append("ERR 071 DOSSIER INEXISTANT")
+    elif d["no"] != no:
+        errs.append("ERR 072 DOSSIER D'UN AUTRE PARTICIPANT")
+    cur = statut_rows(con, no)
+    cur = cur[-1]["code"] if cur else None
+    if code in STATUTS:
+        need = SUIT.get((cur, code))
+        if not need:
+            errs.append(f"ERR 073 CHANGEMENT NON PERMIS ({cur} -> {code})")
+        elif d and d["type"] != need and cur == code:    # the same status again: only on a revised pension's file
+            errs.append(f"ERR 073 CHANGEMENT NON PERMIS ({cur} -> {code} : DOSSIER {need} SEULEMENT)")
+        elif d and d["type"] != need:
+            errs.append(f"ERR 074 TYPE DE DOSSIER {d['type']} INCOMPATIBLE ({cur} -> {code} : TYPE {need})")
+    return errs
+
+
+def standing_changes(rows):
+    """The member's status history read as a stack: the load's first row at the bottom, each change pushed, each
+    cancellation (annule O) popping the change it undid. The top is the change the current status rests on."""
+    stack = []
+    for r in rows:
+        if r["annule"]:
+            if stack and stack[-1]["dossier"] == r["dossier"]:
+                stack.pop()
+        else:
+            stack.append(r)
+    return stack
+
+
+def annul_errors(con, f):
+    """Screen 06's checks of a cancellation (F31 member, F32 benefit file): the file is the member's, a change rests
+    on it that is not already cancelled, and it is the change the current status rests on (a later one is cancelled
+    first). Returns (errors, the change, the row whose status it replaced)."""
+    no, dos = f.get("F31", "").upper(), f.get("F32", "")
+    if not con.execute("SELECT 1 FROM mbr WHERE no=?", (no,)).fetchone():
+        return ["ERR 004 PARTICIPANT INEXISTANT"], None, None
+    d = None
+    if len(dos) == 8 and dos[1] == "-" and dos[2:].isdigit():
+        d = con.execute("SELECT * FROM dossier WHERE id=? AND type=?", (int(dos[2:]), dos[0])).fetchone()
+    if not d:
+        return ["ERR 071 DOSSIER INEXISTANT"], None, None
+    if d["no"] != no:
+        return ["ERR 072 DOSSIER D'UN AUTRE PARTICIPANT"], None, None
+    rows = statut_rows(con, no)
+    if not any(r["dossier"] == dos and not r["annule"] for r in rows):
+        return ["ERR 075 AUCUN CHANGEMENT DE STATUT SUR CE DOSSIER"], None, None
+    stack = standing_changes(rows)
+    if not any(r["dossier"] == dos for r in stack[1:]):
+        return ["ERR 076 CHANGEMENT DEJA ANNULE"], None, None
+    if stack[-1]["dossier"] != dos or len(stack) < 2:
+        return [f"ERR 077 CHANGEMENT NON COURANT (STATUT ACTUEL {stack[-1]['code']} SUR "
+                f"{stack[-1]['dossier'] or 'CHARGEMENT'})"], None, None
+    return [], stack[-1], stack[-2]
 
 
 def ddmmyyyy(iso):
@@ -184,6 +321,10 @@ class H(BaseHTTPRequestHandler):
             return True
         return False
 
+    def answer_lost(self):
+        """After a status change is written: the answer is lost to a "system busy" screen (the change stands)."""
+        return STATUS_CONFIRM_BUSY == "after" or random.random() < BUSY_RATE
+
     def do_GET(self):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
@@ -201,6 +342,8 @@ class H(BaseHTTPRequestHandler):
  02  <a href="/dos/new">SAISIE DOSSIER DE PRESTATION</a>
  03  <a href="/dos/find">RECHERCHE DOSSIER PAR REFERENCE EXTERNE</a>
  04  <a href="/paie/cloture">CLOTURE ANNUELLE DES GAINS (FICHIER DE PAIE)</a>
+ 05  <a href="/statut/new">MISE A JOUR STATUT PARTICIPANT</a>
+ 06  <a href="/statut/annul">ANNULATION D'UN CHANGEMENT DE STATUT</a>
 </pre>""")
         if u.path == "/paie/cloture":
             return self.send("CLOTURE ANNUELLE", f"""<form method="post" action="/paie/cloture">{self.token()}
@@ -235,7 +378,10 @@ class H(BaseHTTPRequestHandler):
                     ("CONJOINT", r["conj_nom"] or "*AUCUN*"), ("DATE NAISS CONJ", r["conj_dnais"] or "")]
             body = '<table class="scr" id="mbr">' + "".join(
                 f'<tr><td class="lbl">{html.escape(k)}</td><td>{html.escape(v)}</td></tr>' for k, v in rows)
-            body += (f'</table><p><a href="/mbr/gains?MBRNO={r["no"]}">F8=GAINS ADMISSIBLES</a> &nbsp; '
+            hist = statut_rows(db(), r["no"])
+            body += '</table><p>STATUT ACTUEL</p>' + statut_table("statut", hist[-1:])
+            body += '<p>HISTORIQUE DES STATUTS</p>' + statut_table("histo", hist)
+            body += (f'<p><a href="/mbr/gains?MBRNO={r["no"]}">F8=GAINS ADMISSIBLES</a> &nbsp; '
                      f'<a href="/mbr/emploi?MBRNO={r["no"]}">F9=EMPLOI</a> &nbsp; '
                      f'<a href="/mbr/cloture?MBRNO={r["no"]}">F10=GAINS DEFINITIFS</a> &nbsp; '
                      f'<a href="/mbr/inscr?MBRNO={r["no"]}">F11=INSCRIPTIONS</a></p>')
@@ -292,6 +438,22 @@ class H(BaseHTTPRequestHandler):
 <tr><td class="lbl">F05 RENTE MENSUELLE</td><td><input name="F05" maxlength="12"></td></tr>
 <tr><td class="lbl">F06 REF EXTERNE</td><td><input name="F06" maxlength="40"></td></tr></table>
 <input type="submit" value="ENTREE"></form>""")
+        if u.path == "/statut/new":
+            return self.send("MISE A JOUR STATUT", f"""<form method="post" action="/statut/new">{self.token()}
+<table class="scr">
+<tr><td class="lbl">F21 NO PARTICIPANT</td><td><input name="F21" maxlength="8"></td></tr>
+<tr><td class="lbl">F22 STATUT (ACTIF RETRAITE TERMINE DIFFERE TRANSFERE REMBOURSE)</td><td><input name="F22" maxlength="9"></td></tr>
+<tr><td class="lbl">F23 DATE EFFET (JJMMAAAA)</td><td><input name="F23" maxlength="8"></td></tr>
+<tr><td class="lbl">F24 RENTE MENSUELLE (0,00 SI AUCUNE)</td><td><input name="F24" maxlength="12"></td></tr>
+<tr><td class="lbl">F25 FORME (JS60 / G060 ; RETRAITE SEULEMENT)</td><td><input name="F25" maxlength="4"></td></tr>
+<tr><td class="lbl">F26 NO DOSSIER (EX. R-000123)</td><td><input name="F26" maxlength="8"></td></tr></table>
+<input type="submit" value="ENTREE"></form>""")
+        if u.path == "/statut/annul":
+            return self.send("ANNULATION STATUT", f"""<form method="post" action="/statut/annul">{self.token()}
+<table class="scr">
+<tr><td class="lbl">F31 NO PARTICIPANT</td><td><input name="F31" maxlength="8"></td></tr>
+<tr><td class="lbl">F32 NO DOSSIER DU CHANGEMENT (EX. R-000123)</td><td><input name="F32" maxlength="8"></td></tr></table>
+<input type="submit" value="ENTREE"></form>""")
         if u.path == "/dos/find":
             if "REF" not in q:
                 return self.send("RECHERCHE DOSSIER", """<form method="get" action="/dos/find"><table class="scr">
@@ -322,6 +484,10 @@ class H(BaseHTTPRequestHandler):
         TOKENS.discard(f["TKN"])
         if u.path in ("/paie/cloture", "/paie/confirm"):
             return self.close_year(u.path, f)
+        if u.path in ("/statut/new", "/statut/confirm"):
+            return self.set_status(u.path, f)
+        if u.path in ("/statut/annul", "/statut/annul/confirm"):
+            return self.cancel_status(u.path, f)
         if u.path == "/dos/new":
             errs = []
             con = db()
@@ -367,6 +533,87 @@ class H(BaseHTTPRequestHandler):
             return self.send("CONFIRMATION",
                              f'<p id="result">DOSSIER <span id="dosno">{f["F02"]}-{cur.lastrowid:06d}</span> CREE</p>')
         return self.send("ERREUR", '<p class="err">ERR 404 ECRAN INCONNU</p>', status=404)
+
+    def set_status(self, path, f):
+        """Screen 05: a change of the member's status, resting on a benefit file. Input, then CONFIRMER O/N; checked
+        again at the confirm, inside the write (the current status may have changed in between). A "system busy"
+        answer to the confirm comes before the write, or (STATUS_CONFIRM_BUSY "after", or at random) after it: the
+        change then stands although the answer was lost."""
+        con = db()
+        errs = statut_errors(con, f)
+        if errs:
+            return self.send("MISE A JOUR STATUT", "".join(f'<p class="err">{html.escape(e)}</p>' for e in errs) +
+                             '<p><a href="/statut/new">RECOMMENCER</a></p>')
+        if path == "/statut/new":
+            hidden = "".join(f'<input type="hidden" name="{k}" value="{html.escape(v)}">'
+                             for k, v in f.items() if k.startswith("F"))
+            return self.send("CONFIRMATION", f"""<form method="post" action="/statut/confirm">{self.token()}{hidden}
+<pre>CONFIRMER LE CHANGEMENT DE STATUT ?
+ PARTICIPANT {html.escape(f['F21'].upper())}  STATUT {html.escape(f['F22'].upper())}  EFFET {html.escape(f['F23'])}  RENTE {html.escape(f['F24'])}  FORME {html.escape(f['F25'].upper() or '-')}  DOSSIER {html.escape(f['F26'])}
+</pre><table class="scr"><tr><td class="lbl">CONFIRMER (O/N)</td><td><input name="CONF" maxlength="1"></td></tr></table>
+<input type="submit" value="ENTREE"></form>""")
+        if f.get("CONF", "").upper() != "O":
+            return self.send("CONFIRMATION", "<p>CHANGEMENT ANNULE</p>")
+        if STATUS_CONFIRM_BUSY == "before":
+            return self.send("ERREUR", '<p class="err">SYS-503 SYSTEME OCCUPE - REESSAYER PLUS TARD</p>', status=503)
+        if self.busy():
+            return
+        no = f["F21"].upper()
+        with con:                                 # checked and written in one transaction
+            con.execute("BEGIN IMMEDIATE")
+            errs = statut_errors(con, f)
+            if not errs:
+                seq = con.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM statut WHERE no=?", (no,)).fetchone()[0]
+                con.execute("INSERT INTO statut (no, seq, code, deff, rente, forme, dossier, dchg, usager) "
+                            "VALUES (?,?,?,?,?,?,?,?,?)",
+                            (no, seq, f["F22"].upper(), f["F23"], parse_money(f["F24"]), f["F25"].upper(), f["F26"],
+                             time.strftime("%d%m%Y"), self.user() or "?"))
+        if errs:
+            return self.send("CONFIRMATION", "".join(f'<p class="err">{html.escape(e)}</p>' for e in errs))
+        if self.answer_lost():
+            return self.send("ERREUR", '<p class="err">SYS-503 SYSTEME OCCUPE - REESSAYER PLUS TARD</p>', status=503)
+        return self.send("CONFIRMATION", f'<p id="result">PARTICIPANT {html.escape(no)} STATUT <span id="statno">'
+                         f'{html.escape(f["F22"].upper())}-{seq}</span> ENREGISTRE</p>')
+
+    def cancel_status(self, path, f):
+        """Screen 06: a status change cancelled, by the benefit file it rests on, back to the status it replaced.
+        Recorded as a row of its own in the history (ANNULATION O: the replaced status again, on the same file), never
+        a deletion. Input, then CONFIRMER O/N; checked again inside the write; "system busy" before the write, or
+        after it with the answer lost (the cancellation then stands), like every screen."""
+        con = db()
+        errs, change, before = annul_errors(con, f)
+        if errs:
+            return self.send("ANNULATION STATUT", "".join(f'<p class="err">{html.escape(e)}</p>' for e in errs) +
+                             '<p><a href="/statut/annul">RECOMMENCER</a></p>')
+        if path == "/statut/annul":
+            hidden = "".join(f'<input type="hidden" name="{k}" value="{html.escape(v)}">'
+                             for k, v in f.items() if k.startswith("F"))
+            return self.send("CONFIRMATION", f"""<form method="post" action="/statut/annul/confirm">{self.token()}{hidden}
+<pre>CONFIRMER L'ANNULATION DU CHANGEMENT DE STATUT ?
+ PARTICIPANT {html.escape(f['F31'].upper())}  DOSSIER {html.escape(f['F32'])}  STATUT {html.escape(change['code'])} SEQ {change['seq']}
+ RETOUR A {html.escape(before['code'])}  EFFET {html.escape(before['deff'])}  RENTE {money(before['rente'])}
+</pre><table class="scr"><tr><td class="lbl">CONFIRMER (O/N)</td><td><input name="CONF" maxlength="1"></td></tr></table>
+<input type="submit" value="ENTREE"></form>""")
+        if f.get("CONF", "").upper() != "O":
+            return self.send("CONFIRMATION", "<p>ANNULATION ABANDONNEE</p>")
+        if self.busy():
+            return
+        no = f["F31"].upper()
+        with con:                                 # checked and written in one transaction
+            con.execute("BEGIN IMMEDIATE")
+            errs, change, before = annul_errors(con, f)
+            if not errs:
+                seq = con.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM statut WHERE no=?", (no,)).fetchone()[0]
+                con.execute("INSERT INTO statut (no, seq, code, deff, rente, forme, dossier, dchg, usager, annule) "
+                            "VALUES (?,?,?,?,?,?,?,?,?,?)",
+                            (no, seq, before["code"], before["deff"], before["rente"], before["forme"], f["F32"],
+                             time.strftime("%d%m%Y"), self.user() or "?", "O"))
+        if errs:
+            return self.send("CONFIRMATION", "".join(f'<p class="err">{html.escape(e)}</p>' for e in errs))
+        if self.answer_lost():
+            return self.send("ERREUR", '<p class="err">SYS-503 SYSTEME OCCUPE - REESSAYER PLUS TARD</p>', status=503)
+        return self.send("CONFIRMATION", f'<p id="result">PARTICIPANT {html.escape(no)} STATUT <span id="statno">'
+                         f'{html.escape(before["code"])}-{seq}</span> RETABLI (ANNULATION)</p>')
 
     def close_year(self, path, f):
         """Screen 04: the payroll's year-end file is posted for a whole year at once. Each member's earnings for the

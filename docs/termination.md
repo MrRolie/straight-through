@@ -839,6 +839,64 @@ Ouellet) was read "Ouillet", and the reviewer's line quoted the model's spelling
   the record's spelling ("Ouelet-Ouellet", pinned: the compound holds the surname, so it is skipped). False: R91
   alone.
 
+The reading below is the project's reading, adopted 2026-12-04, when the desk took on the member-status update in the
+old system (version 3.0): before it, the desk entered one benefit file per case and changed nothing else.
+
+- **R92. What each case sets as the member's status in the old system** (`STATUS_UPDATE = True`;
+  `services/desk/member_status.py`). The old system (FICTIONAL) keeps, per member, a status and its history (screen 05, shown on
+  screen 01). Each change rests on the case's benefit file and carries the file's date as its effective date:
+
+  | The case (its benefit file) | Status | Effective | Monthly pension | Form | The plan says |
+  |---|---|---|---|---|---|
+  | retirement (R) | RETRAITE | the pension's start date | the pension in pay | JS60 or G060 | 4, 5, 6, 8.2 |
+  | termination (T) | TERMINE | the termination date | the deferred pension, not in pay | none | 9.1, 9.2, 9.4 |
+  | answer: keep (D) | DIFFERE | the day the answer was received | the deferred pension | none | 9.2, section 12.7 |
+  | answer: transfer (X) | TRANSFERE | the day the answer was received | none | none | 9.6, 9.13 |
+  | answer: refund (B) | REMBOURSE | the day the answer was received | none | none | 9.10 |
+  | year-end recompute that changes the pension (M) | RETRAITE, unchanged | the pension's start date | the revised pension | JS60 or G060 | 2.4 (R30) |
+  | recompute that confirms the pension (no file, R32); a reviewer's letter; a referral; a case not approved | no change | | | | |
+
+  A termination is TERMINE, not DIFFERE: plan 9.1 ends active membership on the termination date, and the statement
+  offers the member a choice (section 12) that is not yet made; the deferred pension (9.2) is carried as the amount
+  the member is entitled to, with no form, since section 6 applies only when the pension starts (9.4). After a
+  transfer or a refund the status carries no pension: the value replaces it (9.13, "the deferred pension ends").
+  Every member starts ACTIF, effective the day the member joined, as the old system loads its seed. This is the
+  stand-in's simplification: the old system's status lags the employment record (the end of employment the employer
+  reported, screen F9, is not a plan status) until a clerk, now the desk, updates it. The desk never routes or decides
+  on the status: the robot's record of the member does not carry it, and only the statement's leg reads it
+  (`tests/test_status.py`, `TheDeskNeverDecidesOnTheStatus` and `TheRobot.test_the_lookup_never_carries_the_status`).
+  An old system's database that already holds benefit files when the status table is created gains, per member,
+  ACTIF and then the status each file implies, in the order entered (R and M: RETRAITE; T: TERMINE; D: DIFFERE; X:
+  TRANSFERE; B: REMBOURSE). The old system's own rule (FICTIONAL, its screen 05) accepts only a change that follows
+  from the current status, on a file of the matching type: ACTIF to RETRAITE (R) or TERMINE (T); TERMINE or DIFFERE
+  to RETRAITE (R), TRANSFERE (X), REMBOURSE (B), and TERMINE to DIFFERE (D); RETRAITE to RETRAITE on a revised
+  pension (M) only. A retirement on a member already RETRAITE is refused (ERR 073). A case failed after its entry
+  (the change refused, or the old system busy) is re-driven from the statement's leg, never from the entry: no second
+  benefit file and no second change. `POST /reconcile/status` lists every case with a benefit file entered whose
+  status is not where its decision leaves it (sent without it; set on a case not sent and not cancelled; entered and
+  not set, failed or stalled). A status set and not cancelled fails it in every state but sent, a person holding the
+  case included; only a case a person holds before any status was written passes, listed. A run is trusted only if
+  it passes.
+  The desk writes the change on the statement's leg, after the mailing's own checks (the register read again, R90's
+  check at mailing, a recompute counted again) and before anything is mailed: on a case's first pass, a case those
+  checks send back to the reviewer has its file entered and its status untouched. A re-drive's pass (a failure
+  between the status and the mail) or a recount can send back a case whose status an earlier pass wrote (or may
+  have written: a pass went past the checks): it carries a reason naming the status written, and any decision but
+  approval cancels the change first, through the old system's screen 06 (FICTIONAL), back to the status it
+  replaced, by the file it rests on, recorded in the history (ANNULATION O) and never deleted; the decision takes
+  effect only once the robot reads back no change standing on the file, and a cancellation that fails leaves the
+  case failed (`cancelling`) and re-drivable. Approval keeps the change: the robot finds it on the file and writes
+  nothing. When the re-judged figures differ from the change written, the robot refuses the case (a change on the
+  same file with other values is not its to overwrite), the case fails, the status reconciliation lists it, and a
+  person cancels the change on screen 06. The robot reads the status first and writes nothing when
+  a change resting on the same file is already there (a re-drive, a busy answer after the write); the mailing
+  requires the status read back from the old system equal, field by field, to the desk's row of this table, and a
+  case whose read-back differs fails and is never mailed. The desk does not read the status at assessment: a request
+  the old system will refuse (a retirement on a member it shows RETRAITE) fails at this step, its file entered, and
+  a person takes it. The separate calculator (`verify/status.py`) writes the expected status from this text, apart
+  from the desk's table, and the measurement compares it with the status read from the old system's screens.
+  False: no status is written, as before version 3.0.
+
 ## Rounding (chosen by the author from the project's proposals on 2026-11-26; the exact arithmetic kept as drafted, the author's choice of 2026-11-27)
 
 Money is rounded half up to the cent once, then pieces are derived from the rounded amount, so that every figure

@@ -8,6 +8,11 @@ States: received -> read -> looked_up -> assessed -> (in_review -> approved | cl
         -> entered -> sent.   A failed step sets `failed` and leaves the state at the
         last step that completed; a re-drive clears it and resumes from there.
 
+The statement's leg (version 3.0): the register read again, the mailing's own checks run without mailing (`release`:
+a case they send back goes to the reviewer here), then the member's status set in the old system through its screens
+and read back (`status`, R92, member_status.py), then the mailing, which refuses a case whose status read back is not the
+one due. A case with no benefit file (a confirmation, a reviewer's letter) has no status to set.
+
 A member's answer to a termination statement (an election, docs/termination.md section 12) is a case of its own,
 tied to the statement by the reference the statement prints; it is checked by election.assess, from calc.assess.
 Every legal date is the Québec calendar date (readings.py, R27).
@@ -37,6 +42,11 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /cases/<id>/assess           rule check and calculation
   POST /cases/<id>/queue            park for the reviewer (n8n's resume URL)
   POST /cases/<id>/entered          the old system's case number
+  POST /cases/<id>/release          the mailing's checks, run before the status is set; nothing is mailed
+  POST /cases/<id>/status           the member's status as the robot set and read it back (R92)
+  POST /cases/<id>/cancelled        the status change on the case's file cancelled through the old system's screen 06,
+                                    as the robot read it back: a decision other than approval on a case whose status
+                                    was (or may have been) written takes effect only then (R92)
   GET  /cases/<id>/mail             what to send, to whom (the address on record)
   POST /cases/<id>/sent
   POST /cases/<id>/redrive          resume a failed or orphaned case
@@ -49,6 +59,9 @@ API (JSON, called by n8n and the harness; the reviewer's pages are HTML):
   POST /reconcile/straight-through  every termination sent with no reviewer carries its confirmations and both
                                     calculators' agreement (plan 9.12 as amended 2026-12-02); every other
                                     case sent with no reviewer, the register read in full and empty (R90)
+  POST /reconcile/status            every case with a benefit file entered whose status is not where its decision
+                                    leaves it (R92) is listed; a status set and not cancelled fails it in every
+                                    state but sent; only a case a person holds before any status was set passes
   GET|POST /clock                   the desk's "today" (set only when DESK_CLOCK_SETTABLE=1)
   GET  /report/cases                every case, for the measurement harness
 """
@@ -75,6 +88,7 @@ import election
 import readings
 import recompute
 import straight
+import member_status                     # R92
 import termination
 import termination_statement
 
@@ -102,7 +116,11 @@ LOCK = threading.RLock()
 # recompute whose amount is unchanged, R32): it is mailed straight from assessed when it went out untouched, or from
 # approved after the reviewer (`expected`).
 EXPECT = {"read": {"received"}, "member": {"read"}, "assess": {"looked_up"}, "queue": {"assessed"},
-          "entered": {"assessed", "approved"}, "mailing": {"entered"}, "sent": {"mailing"}}
+          "entered": {"assessed", "approved"}, "mailing": {"entered"}, "sent": {"mailing"},
+          # the statement's leg before the mailing (version 3.0): from where the mailing may be recorded (`expected`)
+          "release": {"entered"}, "status": {"entered"},
+          # a decision other than approval on a case whose status was written: the change is cancelled first (R92)
+          "cancelled": {"cancelling"}}
 ORDER = ["received", "read", "looked_up", "assessed", "in_review", "approved", "entered", "sent"]
 DONE = {"sent", "closed", "confirmed"}
 # waiting for a person, for the old system's final figure, in a referral queue, or for the member's reply to a letter
@@ -250,7 +268,8 @@ def init():
     # has them null: it was dated when the desk registered it.
     for table, col in (("cases", "lease_exec TEXT"), ("cases", "lease_until REAL"), ("cases", "ref TEXT"),
                        ("messages", "uidvalidity INTEGER"), ("cases", "received_at TEXT"),
-                       ("cases", "received_from TEXT"), ("cases", "received_note TEXT")):
+                       ("cases", "received_from TEXT"), ("cases", "received_note TEXT"), ("cases", "status_read TEXT"),
+                       ("cases", "status_cancel TEXT")):
         try:
             con.execute(f"ALTER TABLE {table} ADD COLUMN {col}")
         except sqlite3.OperationalError:
@@ -284,9 +303,12 @@ def get(cid):
     if not r:
         return None
     c = dict(r)
-    for k in ("form_fields", "extracted", "member", "reasons", "calc", "decision"):
+    for k in ("form_fields", "extracted", "member", "reasons", "calc", "decision", "status_read", "status_cancel"):
         c[k] = json.loads(c[k]) if c[k] else None
     c["next_step"] = next_step(c)
+    # R92: the status change the case makes in the old system (None: none), and whether the robot's read-back confirms it
+    c["status_due"] = member_status.due(c, letter_mode(c))
+    c["status_confirmed"] = member_status.confirmed(c["status_read"], c["status_due"]) if c["status_due"] else None
     c["draft"] = latest_draft(cid)
     c["tasks"] = [dict(t) for t in db().execute("SELECT * FROM tasks WHERE case_id=? ORDER BY id", (cid,))]
     c["needs_model"] = bool((c["text"] or "").strip())
@@ -320,6 +342,8 @@ def expected(c, step):
     `mailing`: its confirmation (no_entry) from approved, or from assessed on the untouched "confirm" route; a revised
     statement already entered and sent back to the reviewer (entered_as) from approved."""
     k = c.get("calc") or {}
+    if step in ("release", "status"):
+        step = "mailing"              # the statement's leg before the mailing starts where the mailing may be recorded
     if step == "mailing" and letter_mode(c):
         return {"letter"}             # the reviewer's letter: nothing is entered in the old system
     if step == "entered" and letter_mode(c):
@@ -359,6 +383,8 @@ def next_step(c):
         return "hold"          # the statement may already be out: a person decides before it is sent again
     if s == "letter":
         return "send"          # the accepted letter goes out by the statement's leg (print, mail, sent)
+    if s == "cancelling":
+        return "cancel"        # a decision other than approval: the status written on its file is cancelled first
     k = c.get("calc") or {}
     # a confirmation has nothing to enter in the old system; a revised statement sent back to the reviewer after its
     # entry (entered_as) is not entered twice
@@ -965,6 +991,79 @@ def reconcile_straight_through():
                 "other_unreviewed_without_register": other_bad}
 
 
+def status_possibly_written(c):
+    """Whether the old system's status may rest on this case's file: its read-back is recorded, or a pass has gone
+    past the mailing's checks (`released`), after which the robot may have written it before anything was saved."""
+    return bool(c.get("status_read")) or first_event(c["id"], "released") is not None
+
+
+def status_written_reason(c):
+    """The reason a case sent back to the reviewer carries when its status was (or may have been) written (R92): a
+    re-drive's pass, or a recount, can send back a case whose status an earlier pass set."""
+    if not c.get("legacy_no") or not member_status.due(c) or not status_possibly_written(c):
+        return []
+    row = (c.get("status_read") or {}).get("row") or {}
+    if row.get("status"):
+        return [f"the old system's status was set to {row['status']} on {row.get('changed') or '?'} (effective "
+                f"{row.get('effective')}, monthly {row.get('monthly')}, file {row.get('file')}); deciding otherwise "
+                "than approving cancels it (R92)"]
+    return [f"the old system's status on file {c['legacy_no']} may have been set by an earlier pass; deciding "
+            "otherwise than approving cancels any change resting on it (R92)"]
+
+
+def cancel_due(c):
+    """A decision other than approval on this case cancels the status change on its file first (R92)."""
+    return bool(c.get("legacy_no")) and bool(member_status.due(c)) and status_possibly_written(c)
+
+
+def standing_on_file(history, file):
+    """The changes on `file` still standing in a status history as the robot read it: each cancellation (screen 06)
+    undoes the latest change."""
+    changes = [r for r in history or [] if r.get("file") == file and not r.get("cancels")]
+    undone = sum(1 for r in history or [] if r.get("file") == file and r.get("cancels"))
+    return changes[:max(len(changes) - undone, 0)]
+
+
+def reconcile_status():
+    """R92: every case with a benefit file entered in the old system whose status is not where its decision leaves it
+    is listed, with its state:
+    - sent (or mailing) without the status read back as set: never expected (the mailing refuses it);
+    - a status written (or possibly written) on a case not sent, and not cancelled, in any state (in review, referred,
+      waiting for the member, closed, failed or stalled at the cancellation): fails, even while a person holds it;
+    - entered and not yet sent, failed or stalled (the old system refused the change or stayed busy): fails;
+    - entered and held by a person before any status was written: listed, and passes.
+    A case decided otherwise before its status was ever written (no read-back, never released) is not listed: its
+    file is entered and its status rightly untouched. A failing check means the old system's status and the case
+    disagree, and a person must see it."""
+    listed, entered = [], 0
+    for r in db().execute("SELECT id FROM cases WHERE legacy_no IS NOT NULL AND legacy_no != '' ORDER BY id").fetchall():
+        c = get(r["id"])
+        entered += 1
+        if not member_status.due(c):
+            continue
+        written, cancelled = status_possibly_written(c), bool((c.get("status_cancel") or {}).get("ok"))
+        held = c["state"] in WAITING and not c["failed"]
+        passes = False
+        if c["state"] in ("sent", "mailing") and not letter_mode(c):
+            if c["status_confirmed"]:
+                continue
+            why = "sent without its status read back"
+        elif cancelled:
+            continue
+        elif written:
+            why = "status written, not cancelled" + (", held by a person" if held else "")
+        elif held:
+            why, passes = "entered, held by a person", True
+        elif c["state"] in DONE | {"letter"}:
+            continue
+        else:
+            why = "entered, its status not set"
+        listed.append({"case_id": c["id"], "file": c["legacy_no"], "state": c["state"], "failed": bool(c["failed"]),
+                       "why": why, "held_by_a_person": held, "passes": passes})
+    bad = [x["case_id"] for x in listed if not x["passes"]]
+    return not bad, {"entered": entered, "entered_without_status": listed, "failing": bad}
+
+
 def reconcile_queue_at_start():
     for _ in range(60):
         try:
@@ -1526,6 +1625,9 @@ class H(BaseHTTPRequestHandler):
         if p == "/reconcile/straight-through":
             ok, rep = reconcile_straight_through()
             return self.out(200 if ok else 409, {"ok": ok, **rep})
+        if p == "/reconcile/status":
+            ok, rep = reconcile_status()
+            return self.out(200 if ok else 409, {"ok": ok, **rep})
         if p == "/clock":
             if not CLOCK_SETTABLE:
                 return self.out(403, {"error": "the desk's clock is set only when DESK_CLOCK_SETTABLE=1 (a test run)"})
@@ -1548,7 +1650,7 @@ class H(BaseHTTPRequestHandler):
         if step == "close":
             return self.close(cid, b)
         early = None
-        if step == "mailing":
+        if step in ("mailing", "release"):
             # a case whose register changed before its mailing is judged again (R90: every case that mails):
             # outside the lock, as "assess"
             pre = get(cid)
@@ -1658,7 +1760,39 @@ class H(BaseHTTPRequestHandler):
                                           "both calculators' agreement is entered only after approval"})
                 con = update(cid, legacy_no=b.get("legacy_no"), state="entered")
                 event(con, cid, "entered", b)
-            elif step == "mailing":
+            elif step == "status":
+                # R92: what the robot set and read back from the old system's screens; kept whatever it says, so a person
+                # sees it, and refused (the case fails, nothing is mailed) unless it is the change due
+                d = member_status.due(c, letter_mode(c))
+                if not d:
+                    return self.out(409, {"error": "state", "detail": "no status change is due on this case"})
+                read = {"row": b.get("row"), "read_back": b.get("read_back"), "created": b.get("created"), "at": now()}
+                con = update(cid, status_read=read)
+                ok = member_status.confirmed(read, d)
+                event(con, cid, "status_set" if ok else "status_mismatch", {"due": d, "read": read})
+                if not ok:
+                    con.commit()
+                    return self.out(409, {"error": "status", "due": d, "read": read,
+                                          "detail": "the status read back from the old system is not the one due (R92)"})
+            elif step == "cancelled":
+                # R92: the robot cancelled the change on the case's file (screen 06) and read the status back; the
+                # reviewer's decision takes effect only when no change stands on the file
+                hist = b.get("history")
+                standing = standing_on_file(hist, c["legacy_no"])
+                ok = isinstance(hist, list) and bool(hist) and not standing and not b.get("standing")
+                rec = {"cancelled": b.get("cancelled"), "was_set": b.get("was_set"), "read_back": b.get("read_back"),
+                       "standing": standing, "ok": ok, "at": now()}
+                if not ok:
+                    con = update(cid, status_cancel=rec)
+                    event(con, cid, "status_cancel_refused", rec)
+                    con.commit()
+                    return self.out(409, {"error": "status", "detail": "a status change still stands on the case's "
+                                          "file: the decision does not take effect (R92)", "standing": standing})
+                then = (c.get("decision") or {}).get("then") or "closed"
+                con = update(cid, status_cancel=rec, state=then,
+                             **({"lease_exec": None} if then != "letter" else {}))
+                event(con, cid, "status_cancelled", rec)
+            elif step in ("mailing", "release"):
                 kw = {}
                 if not c.get("decision") and not letter_mode(c) and not straight_through_holds(c):
                     # nothing goes out with no reviewer without what straight_through_holds requires (R90: the register
@@ -1671,7 +1805,7 @@ class H(BaseHTTPRequestHandler):
                     k = dict(k, entered_as=c.get("legacy_no") or (c.get("calc") or {}).get("entered_as"),
                              sent_back_by=c.get("execution_id"))
                     con = update(cid, state="assessed", route=route, calc=k, member=member, lease_exec=None,
-                                 reasons=reasons + [why])
+                                 reasons=reasons + [why] + status_written_reason(c))
                     event(con, cid, "unconfirmed_at_mailing", {"reason": why})
                     con.commit()
                     return self.out(409, {"error": "state", "detail": why})
@@ -1686,7 +1820,7 @@ class H(BaseHTTPRequestHandler):
                         k = dict(k, entered_as=c.get("legacy_no") or (c.get("calc") or {}).get("entered_as"),
                                  sent_back_by=c.get("execution_id"))
                         con = update(cid, state="assessed", route=route, calc=k, member=member, lease_exec=None,
-                                     reasons=reasons + [why])
+                                     reasons=reasons + [why] + status_written_reason(c))
                         event(con, cid, "register_changed_before_mailing", {"reason": why})
                         con.commit()
                         return self.out(409, {"error": "register", "detail": why})
@@ -1702,7 +1836,8 @@ class H(BaseHTTPRequestHandler):
                                      reasons=(c.get("reasons") or []) + [
                                          f"counted again on {k['payments_through']}: {k['payments_at_estimate']} payments "
                                          f"made at the estimate since approval counted {c['calc']['payments_at_estimate']}; "
-                                         "the revised statement waits for a new approval (R33)"])
+                                         "the revised statement waits for a new approval (R33)"]
+                                     + status_written_reason(c))
                         event(con, cid, "recount_changed_since_approval",
                               {"approved": c["calc"]["payments_at_estimate"], "now": k["payments_at_estimate"]})
                         con.commit()
@@ -1710,6 +1845,21 @@ class H(BaseHTTPRequestHandler):
                                               "the case goes back to the reviewer"})
                     if k != c["calc"]:
                         kw["calc"] = k
+                if step == "release":
+                    # every check that could send the case back has passed: the status may now be set (R92)
+                    con = db()
+                    event(con, cid, "released", {"status_due": c.get("status_due")})
+                    con.commit()
+                    return self.out(200, get(cid))
+                d = member_status.due(c, letter_mode(c))
+                if d and not member_status.confirmed(c.get("status_read"), d):
+                    # R92: nothing is mailed until the old system shows the status due, read back
+                    con = db()
+                    event(con, cid, "status_not_confirmed", {"due": d, "read": c.get("status_read")})
+                    con.commit()
+                    return self.out(409, {"error": "status", "due": d, "read": c.get("status_read"),
+                                          "detail": "the member's status in the old system is not confirmed (R92): "
+                                                    "nothing is mailed"})
                 con = update(cid, state="mailing", **kw)
                 event(con, cid, "mailing", {"recounted": {f: kw["calc"][f] for f in (
                     "payments_at_estimate", "payments_through", "adjustment")}} if kw else "")
@@ -1957,8 +2107,13 @@ class H(BaseHTTPRequestHandler):
             kw = {}
             if approved and k.get("kind") == "recompute":       # R33: the payments counted to the approval day
                 kw["calc"] = recompute.recount(k, today())
+            target = state
+            if state not in ("approved", "confirmed") and cancel_due(c):
+                # R92: the old system's status was (or may have been) set on this case's file by an earlier pass;
+                # any decision but approval cancels it through screen 06 before it takes effect
+                decision["then"], state = target, "cancelling"
             con = update(cid, decision=decision, state=state, **kw)
-            if state == "referred":
+            if target == "referred":
                 open_task(con, cid, "refer", decision["queue"])
             if question_task:
                 open_task(con, cid, "question", "person", {"sentences": question_task})
@@ -1973,7 +2128,8 @@ class H(BaseHTTPRequestHandler):
                 urllib.request.urlopen(urllib.request.Request(f"{N8N}/{path}", data=json.dumps(decision).encode(),
                                                               headers={"Content-Type": "application/json"}), timeout=30).read()
             except Exception as ex:
-                con = update(cid, failed=1 if state in ("approved", "letter") else 0, last_error=f"resume failed: {ex}")
+                con = update(cid, failed=1 if state in ("approved", "letter", "cancelling") else 0,
+                             last_error=f"resume failed: {ex}")
                 event(con, cid, "resume_failed", str(ex))
                 con.commit()
                 return self.html(502, "Resume failed", f"<p>Case #{cid}: decision recorded, but n8n did not resume it "

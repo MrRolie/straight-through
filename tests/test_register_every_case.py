@@ -329,6 +329,11 @@ class Backstop(unittest.TestCase):
         # approved by a person, the same register read again: mailed
         cid = self.add("entered", PA, route="review", decision={"decision": "approve"})
         with mock.patch.object(self.desk.H, "mail", lambda h, c: {"case_id": c["id"]}, create=True):
+            # R92 (version 3.0): not before the member's status is read back from the old system as due
+            self.assertEqual(self.post(f"/cases/{cid}/mailing", whole)[0], 409)
+            due = self.desk.get(cid)["status_due"]
+            row = dict(due, seq=2, changed="2026-12-04", user="DESKBOT")
+            self.assertEqual(self.post(f"/cases/{cid}/status", {"row": row, "read_back": row, "created": True})[0], 200)
             self.assertEqual(self.post(f"/cases/{cid}/mailing", whole)[0], 200)
 
     def test_a_letter_is_held_by_a_changed_register(self):

@@ -536,7 +536,7 @@ class DeskFlow(unittest.TestCase):
         h = self.desk.H.__new__(self.desk.H)
         body = dict(body or {})
         parts = path.strip("/").split("/")
-        if parts[-1] == "mailing" and "register" not in body and self.desk.get(int(parts[1])):
+        if parts[-1] in ("mailing", "release") and "register" not in body and self.desk.get(int(parts[1])):
             # as n8n does before every mailing (R90): the robot reads the register again, here as the case holds it
             m = self.desk.get(int(parts[1]))["member"] or {}
             body["register"] = {"status": 200, "body": {"member_no": m.get("member_no"), "records": m.get("records"),
@@ -548,6 +548,14 @@ class DeskFlow(unittest.TestCase):
         h.html = lambda status, title, b: h.got.update(status=status, body=b)
         h.do_POST()
         return h.got["status"], h.got["body"]
+
+    def status_back(self, cid):
+        """R92 (version 3.0): the robot's read-back of the status due, as the old system would show it, so the mailing
+        can go on (nothing is mailed before it)."""
+        due = self.desk.get(cid)["status_due"]
+        self.assertIsNotNone(due)
+        row = dict(due, seq=3, changed="2027-01-20", user="DESKBOT")
+        self.assertEqual(self.post(f"/cases/{cid}/status", {"row": row, "read_back": row, "created": True})[0], 200)
 
     def test_a_record_on_the_register_holds_the_confirmation(self):
         """R90 (2026-12-03): an unchanged recompute goes out by mail with no reviewer (R32) only with the register
@@ -661,6 +669,12 @@ class DeskFlow(unittest.TestCase):
         self.assertEqual((status, c["state"], c["next_step"]), (200, "approved", "enter"))
         self.assertEqual((c["calc"]["entry_type"], c["calc"]["entry_date"], c["calc"]["monthly"]), ("M", "2027-01-01", 2445.08))
         self.assertEqual(self.post(f"/cases/{rid}/entered", {"legacy_no": "M-000002"})[0], 200)
+        self.assertEqual(self.post(f"/cases/{rid}/mailing", {})[0], 409)      # R92: not before the status
+        due = self.desk.get(rid)["status_due"]
+        self.assertEqual({k: due[k] for k in ("status", "effective", "monthly", "form", "file")},
+                         {"status": "RETRAITE", "effective": "2027-01-01", "monthly": 2445.08,
+                          "form": c["calc"]["form"], "file": "M-000002"})
+        self.status_back(rid)
         status, mail = self.post(f"/cases/{rid}/mailing", {})
         self.assertEqual((status, mail["subject"]), (200, "Your revised retirement pension statement"))
 
@@ -718,6 +732,7 @@ class DeskFlow(unittest.TestCase):
         self.assertIn("at most 611.27 $ a payment", shown)
         self.assertEqual(self.approve(rid), 200)
         self.assertEqual(self.post(f"/cases/{rid}/entered", {"legacy_no": "M-000002"})[0], 200)
+        self.status_back(rid)
         self.assertEqual(self.post(f"/cases/{rid}/mailing", {})[0], 200)
         mailed = self.desk.get(rid)
         self.assertEqual(self.payments_row(self.desk.statement(mailed)), shown)    # approved = mailed
@@ -737,6 +752,7 @@ class DeskFlow(unittest.TestCase):
         self.assertEqual(self.approve(rid, count=1), 200)
         self.assertEqual(self.post(f"/cases/{rid}/entered", {"legacy_no": "M-000004"})[0], 200)
         self.post("/clock", {"today": "2027-03-02"})
+        self.status_back(rid)
         self.assertEqual(self.post(f"/cases/{rid}/mailing", {})[0], 200)
 
     def test_a_payment_after_approval_sends_it_back_to_the_reviewer(self):
@@ -752,14 +768,18 @@ class DeskFlow(unittest.TestCase):
         self.assertEqual(self.approve(rid), 200)
         self.assertEqual(self.post(f"/cases/{rid}/entered", {"legacy_no": "M-000002"})[0], 200)
         self.post("/clock", {"today": "2027-03-02"})
-        self.assertEqual(self.post(f"/cases/{rid}/mailing", {})[0], 409)
+        # the mailing's own checks run before the status (R92, `release`): the payment since approval sends it back
+        # with the member's status untouched
+        self.assertEqual(self.post(f"/cases/{rid}/release", {})[0], 409)
+        self.assertIsNone(self.desk.get(rid)["status_read"])
         c = self.desk.get(rid)
         self.assertEqual((c["state"], c["route"], c["next_step"], c["calc"]["entered_as"]),
                          ("assessed", "review", "queue", "M-000002"))
         self.assertTrue(any("counted again on 2027-03-02: 3 payments" in r for r in c["reasons"]), c["reasons"])
-        # as it happens live: the 409 fails n8n's "Prepare mail" node, its error path marks the case failed, and the
-        # next morning's scan resumes it into the reviewer's queue
-        self.assertTrue(self.post("/errors", {"execution_id": "e1", "node": "Prepare mail", "message": "409"})[1]
+        # as it happens live: the 409 fails n8n's "Check before the status" node, its error path marks the case
+        # failed, and the next morning's scan resumes it into the reviewer's queue
+        self.assertTrue(self.post("/errors", {"execution_id": "e1", "node": "Check before the status",
+                                              "message": "409"})[1]
                         ["marked_failed"])
         self.assertTrue(self.desk.get(rid)["failed"])
         self.assertIn(rid, self.post("/recompute/scan")[1]["resumed"])
@@ -775,6 +795,7 @@ class DeskFlow(unittest.TestCase):
         # nor can a late or stray call enter it again: its old-system number stays the first entry's
         self.assertEqual(self.post(f"/cases/{rid}/entered", {"legacy_no": "M-000099"})[0], 409)
         self.assertEqual((self.desk.get(rid)["legacy_no"], self.desk.get(rid)["state"]), ("M-000002", "approved"))
+        self.status_back(rid)
         self.assertEqual(self.post(f"/cases/{rid}/mailing", {})[0], 200)
         self.assertEqual(self.payments_row(self.desk.statement(self.desk.get(rid))), shown)
 
@@ -788,7 +809,8 @@ class DeskFlow(unittest.TestCase):
         self.assertEqual((c["route"], c["calc"]["adjustment"]), ("clean", 26.72))
         self.assertEqual(self.post(f"/cases/{rid}/entered", {"legacy_no": "M-000003"})[0], 200)
         self.post("/clock", {"today": "2027-02-02"})
-        self.post(f"/cases/{rid}/mailing", {})
+        self.status_back(rid)
+        self.assertEqual(self.post(f"/cases/{rid}/mailing", {})[0], 200)
         self.assertIn("2 monthly payments made at the estimate to 2027-02-02: the difference, 53.44 $, is owed to you",
                       self.desk.statement(self.desk.get(rid)))
 
@@ -1143,15 +1165,27 @@ class Workflows(unittest.TestCase):
         again = "Read the register again (screens)"
         self.assertEqual(outs, [["Enter in the old system (screens)"], ["Queue for the reviewer"], [again]])
         outs = [[e["node"] for e in o] for o in wf["connections"]["After review"]["main"]]
-        self.assertEqual(outs, [["Enter in the old system (screens)"], [again]])
-        # every way to the mail passes through the register's second read, and only it leads to "Prepare mail"
-        into = sorted(src for src, c in wf["connections"].items() for o in c["main"] for e in o
-                      if e["node"] == "Prepare mail")
-        self.assertEqual(into, [again])
-        self.assertEqual(sorted(src for src, c in wf["connections"].items() for o in c["main"] for e in o
-                                if e["node"] == again), ["After review", "Next step", "Route", "Save entry"])
-        self.assertIn("register: {status: $json.statusCode, body: $json.body} }",
+        # R92 (after review): "cancel", any decision but approval on a case whose status an earlier pass wrote
+        self.assertEqual(outs, [["Enter in the old system (screens)"], [again], ["Cancel the status (screens)"]])
+        # every way to the mail passes through the register's second read, then the mailing's own checks (R92,
+        # version 3.0: before the status is set), then the status set and read back where one is due
+        def into(node):
+            return sorted(src for src, c in wf["connections"].items() for o in c["main"] for e in o if e["node"] == node)
+        check, ask = "Check before the status", "Status to set?"
+        self.assertEqual(into(check), [again])
+        self.assertEqual(into(ask), [check])
+        self.assertEqual(into("Set the status (screens)"), [ask])
+        self.assertEqual(into("Save status"), ["Set the status (screens)"])
+        self.assertEqual(into("Prepare mail"), ["Save status", ask])
+        self.assertEqual([[e["node"] for e in o] for o in wf["connections"][ask]["main"]],
+                         [["Set the status (screens)"], ["Prepare mail"]])
+        self.assertEqual(into(again), ["After cancellation", "After review", "Next step", "Route", "Save entry"])
+        self.assertIn("register: {status: $json.statusCode, body: $json.body} }", names[check]["parameters"]["jsonBody"])
+        self.assertIn("register: {status: $('Read the register again (screens)').item.json.statusCode, "
+                      "body: $('Read the register again (screens)').item.json.body} }",
                       names["Prepare mail"]["parameters"]["jsonBody"])
+        self.assertTrue(names["Check before the status"]["parameters"]["url"].endswith("/release"))
+        self.assertEqual(names["Set the status (screens)"]["parameters"]["url"], "http://bot:8080/status")
 
     def test_recompute_workflow(self):
         wf = self.load("recompute.json")

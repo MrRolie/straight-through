@@ -48,6 +48,13 @@ Generated after the code that runs it was frozen, and run once.
 `draft_tune` (seed 1919) and `draft_heldout2` (seed 2222; `draft_heldout`, seed 2020, superseded unrun), version 2.7: requests the desk routes to a person, each with
 the draft it should get (labelled/draft_cases.py), from members 1601-2000 and 2001-2400, unseen by every earlier split.
 
+`status_tune` (seed 3131) and `status_heldout` (seed 3030), version 3.0, measure the member-status update (R92): 60
+requests mixing retirements, terminations and members' answers to a termination statement (`build_status_split`,
+`STATUS_COUNTS`), each request with its `family`. `status_tune` draws from spent members (terminations and answers
+from 1601-2400, retirements from 2401-2800) to rehearse the harness (harness/status_run.py); `status_heldout` draws from
+members 2801-3200, unseen by every earlier split, and was generated after the code that runs it was frozen, and run
+once. The expected status of each case is not here: it comes from the separate calculator (verify/status.py).
+
 Retirement dates are in 2027: the published figures cover a 2027 start only.
 """
 import argparse
@@ -60,7 +67,8 @@ from decimal import Decimal
 SEEDS = {"tune": 101, "heldout": 202, "heldout2": 303, "heldout3": 404, "heldout4": 505, "heldout5": 606, "heldout6": 707, "heldout7": 808,
          "term_tune": 909, "term_heldout": 1010, "term_heldout2": 1111, "elect_tune": 1212, "elect_heldout": 1313, "elect_transfer": 1414,
          "elect_ground": 1515, "hard_dates": 1616, "term_heldout3": 1717, "term_ask": 1818, "term_heldout4": 1919,
-         "draft_tune": 1919, "draft_heldout": 2020, "draft_heldout2": 2222, "heldout8": 2929}
+         "draft_tune": 1919, "draft_heldout": 2020, "draft_heldout2": 2222, "heldout8": 2929, "status_heldout": 3030,
+         "status_tune": 3131}
 # Which members a split may draw from, by member number: every split before heldout7 used the first 200.
 # The termination splits draw from the termination pools (members 301-400 and 401-500, see members/generate.py),
 # in disjoint parts: no earlier split has seen any of them, and the held-out parts are never used to tune.
@@ -70,7 +78,8 @@ POOLS = {"heldout7": (201, 300), "term_tune": (301, 340), "term_heldout": (341, 
          "elect_ground": (381, 500), "term_heldout3": (501, 800),
          "term_ask": (801, 1600), "term_heldout4": (1601, 2400),
          "draft_tune": (1601, 2000), "draft_heldout": (2001, 2400),
-         "draft_heldout2": (2001, 2400), "heldout8": (2401, 2800)}
+         "draft_heldout2": (2001, 2400), "heldout8": (2401, 2800), "status_tune": (1601, 2800),
+         "status_heldout": (2801, 3200)}
 # The retirement splits labelled with the old system's register (R90, version 2.9): a member carrying a record needs a
 # person. Earlier retirement splits keep the labels they were generated with (test_splits: byte for byte).
 REGISTER_SPLITS = ("heldout8",)
@@ -1274,6 +1283,63 @@ def build_hard(m, kind, rng, n):
             "said": {"retirement": say_ret, "date_of_birth": said_dob}}
 
 
+# ---------- the member-status splits (version 3.0, R92) ----------
+# 24 retirements (heldout8's kinds, labelled with the register, R90), 18 terminations (labelled by term_route) and 18
+# answers to a termination statement (build_elect's kinds; the harness sets up each member's statement first).
+STATUS_COUNTS = {"retirement": 24, "termination": 18, "answer": 18}
+STATUS_TERM_KINDS = {"term_confirmed": 6, "term_form": 3, "term_past_cutoff": 3, "term_past_cutoff_form": 1,
+                     "term_record": 1, "term_unconfirmed": 1, "term_no_record": 1, "term_question": 1,
+                     "term_wrong_dob": 1}
+STATUS_ANSWER_KINDS = {"transfer": 4, "keep": 4, "refund": 2, "transfer_to_follow": 1, "transfer_no_destination": 1,
+                       "no_ref": 2, "undecided": 2, "question": 2}
+
+
+STATUS_NRD_AFTER = date(2027, 2, 1)
+
+
+def answer_fits(m, kind):
+    """An answer's member: a last day on record in the window, after joining and before the NRD, and an NRD after
+    STATUS_NRD_AFTER, so the statement the harness sets up on the run's day offers a start date (plan 9.3, R17: after
+    the day it is received; a member whose NRD has passed holds a postponed pension and no statement to answer); a
+    transfer with a transfer right (plan 9.6), so its answer is one the reviewer may approve."""
+    record = m.get("employment_last_day")
+    if not record:
+        return False
+    last, dob = date.fromisoformat(record), date.fromisoformat(m["dob"])
+    if not (TERM_WINDOW[0] <= last <= TERM_WINDOW[1]) or date.fromisoformat(m["joined"]) >= last or last >= nrd(dob) \
+            or nrd(dob) <= STATUS_NRD_AFTER:
+        return False
+    if kind in ("transfer", "transfer_to_follow", "question"):
+        return last <= nrd(dob).replace(year=nrd(dob).year - 10)
+    return True
+
+
+def build_status_split(members, rng):
+    """The kinds of the three families, shuffled together, each on a member of its own: a retirement on a member with
+    no last day on record; a termination on the member term4_fits admits; an answer on a member answer_fits admits."""
+    _REGISTER[0] = True                              # the retirements are labelled with the register (R90)
+    kinds = [("retirement", rng.choice(KINDS)) for _ in range(STATUS_COUNTS["retirement"])]
+    kinds += [("termination", k) for k, n in STATUS_TERM_KINDS.items() for _ in range(n)]
+    kinds += [("answer", k) for k, n in STATUS_ANSWER_KINDS.items() for _ in range(n)]
+    rng.shuffle(kinds)
+    used, out = set(), []
+    for family, kind in kinds:
+        fits = {"retirement": lambda m: not m.get("employment_last_day"),
+                "termination": lambda m: term4_fits(m, kind), "answer": lambda m: answer_fits(m, kind)}[family]
+        pool = [m for m in members if m["member_no"] not in used and fits(m)]
+        rng.shuffle(pool)
+        for m in pool:
+            r = {"retirement": build, "termination": build_term3, "answer": build_elect}[family](m, kind, rng,
+                                                                                                 len(out) + 1)
+            if r:
+                used.add(m["member_no"])
+                out.append(dict(r, family=family))
+                break
+        else:
+            raise SystemExit(f"no member left for {family} {kind}: widen the pool")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--members", required=True, help="members.json the old system is seeded with")
@@ -1304,6 +1370,15 @@ def main():
                       ensure_ascii=False, indent=1)
         print(f"{a.split}: {len(out)} requests; drafts expected: " + ", ".join(
             f"{v} {k}" for k, v in sorted(Counter(r["expect_draft"]["kind"] for r in out).items())))
+        return
+    if a.split in ("status_tune", "status_heldout"):   # R92 (version 3.0): retirements, terminations and answers
+        out = build_status_split(members, rng)
+        with open(a.out, "w", encoding="utf-8") as f:
+            json.dump({"_fictional": "Invented requests; no real person.", "split": a.split, "seed": SEEDS[a.split],
+                       "requests": out}, f, ensure_ascii=False, indent=1)
+        print(f"{a.split}: {len(out)} requests; " + ", ".join(
+            f"{v} {k}" for k, v in sorted(Counter(r["family"] for r in out).items())) +
+            f"; {sum(r.get('expect_route') == 'clean' for r in out)} labelled clean")
         return
     if a.split in ("term_heldout3", "term_ask", "term_heldout4"):   # plan 9.12 as amended: kinds by count, truth by term_route
         out = {"term_heldout3": build_term3_split, "term_ask": build_ask_split,

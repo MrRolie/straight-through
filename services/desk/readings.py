@@ -278,6 +278,14 @@ NEAR_SURNAME_MIN_LETTERS = 4
 # this holds 2, catches the same typos, and misses a 2-letter typo of a short surname ("Mroni" for Morin).
 NEAR_SURNAME_SHORT_LETTERS = 5
 
+# R92 (the project's reading, adopted 2026-12-04, version 3.0): each case that enters a benefit file sets the member's
+# status in the old system on that file (screen 05; member_status.py, docs/termination.md R92): a retirement RETRAITE with
+# the pension in pay and its form, a termination TERMINE with the deferred pension, an answer DIFFERE, TRANSFERE or
+# REMBOURSE, a recompute that changes the pension RETRAITE with the revised amount; a case with no file changes
+# nothing. Written on the statement's leg after the mailing's own checks; nothing is mailed until the status read back
+# from the old system equals the desk's row. False: no status is written, as before version 3.0.
+STATUS_UPDATE = True
+
 # R14 as chosen, "s. 66: compute value, run test" (the author's choice of 2026-12-02 from the project's proposed
 # options): past the transfer cutoff the
 # value of the deferred pension is computed (sections 5 and 6; R88 the basis) and the Act s. 66 test run on it (its

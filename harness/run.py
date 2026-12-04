@@ -10,6 +10,10 @@
 3. Waits until each case is sent, waiting for a reviewer, closed or failed. No reviewer acts.
 4. Scores against the generator's truth and the separate calculator (verify/oracle.py), runs
    every reconciliation, prices the run from the cost ledger, and writes a report.
+5. Reads each member's status in the old system from its screens (through the robot) and compares
+   it, case by case, with the separate calculator's expected status (verify/status.py, R92): a
+   case sent must show exactly one change on its benefit file, equal to it; a case routed to a
+   person must have changed nothing.
 
 `--rescore` scores a run already made, from the desk's records, without sending anything.
 
@@ -36,7 +40,7 @@ import oracle  # noqa: E402  (the separate calculator; shares no code with the d
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "labelled"))
 
-DESK, N8N = "http://desk:8080", "http://n8n:5678"
+DESK, N8N, BOT = "http://desk:8080", "http://n8n:5678", "http://bot:8080"
 LEDGER = os.environ.get("LEDGER", "/ledger/ledger.jsonl")
 SPLITS = ["tune", "heldout", "heldout2", "heldout3", "heldout4", "heldout5", "heldout6", "heldout7",
           "term_tune", "term_heldout", "term_heldout2", "hard_dates", "term_heldout3", "term_ask", "term_heldout4",
@@ -48,6 +52,19 @@ TFORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "terminati
 FORM_ORDER = ["member_no", "given_name", "surname", "date_of_birth", "retirement_date", "spouse", "spouse_name",
               "spouse_date_of_birth", "email", "language", "comments"]
 STALL_MINUTES = 10
+
+
+def _verify_status():
+    """verify/status.py, the separate calculator's status table (R92), loaded under a name of its own."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("verify_status", os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "..", "verify", "status.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+VSTATUS = _verify_status()
 
 
 def send_day(instant=None):
@@ -324,6 +341,122 @@ def compare_legal(desk_calc, o):
     return out
 
 
+def expected_status(r, row, members):
+    """The separate calculator's status for a case of the labelled set, on the label's member and request, never the
+    desk's inputs (verify/status.py, R92): a retirement RETRAITE from the label's start date with the oracle's pension
+    and form; a termination TERMINE from the label's last day with the oracle's deferred pension. (None, why) when
+    the separate calculator gives no figure."""
+    m = members.get(r["member_no"]) or {}
+    try:
+        if r.get("pension_start"):
+            o = oracle.expected({"dob": m["dob"], "joined": m["joined"], "earnings": m["earnings"],
+                                 "spouse": m["spouse"], "sex": m["sex"]}, r["pension_start"])
+            if o["monthly"] is None:
+                return None, "the oracle gives no pension"
+            return VSTATUS.retirement(r["pension_start"], o["monthly"], o["form_code"]), None
+        if r.get("request"):
+            o = ((row.get("termination") or {}).get("oracle") or {}).get("oracle") or {}
+            if o.get("deferred_monthly_cents") is None:
+                return None, "the oracle gives no deferred pension"
+            return VSTATUS.termination(r["request"]["termination_date"], o["deferred_monthly_cents"]), None
+    except Exception as e:                         # the oracle refuses what it was not given: not compared
+        return None, f"{e.__class__.__name__}: {e}"
+    return None, "no expected status for this kind of request"
+
+
+def old_system_status(nos):
+    """Each member's status history as the old system's screen 01 shows it now, read through the robot: {no: [rows]}
+    or {no: None} when it could not be read (after three tries)."""
+    out = {}
+    for no in sorted(n for n in nos if n):
+        for _ in range(3):
+            st, body = call("GET", f"{BOT}/member/{no}/status")
+            if st in (200, 404):
+                break
+            time.sleep(5)
+        out[no] = body.get("history") if st == 200 else None
+    return out
+
+
+def standing(h, file):
+    """The changes resting on `file` that still stand in history `h`: each cancellation (screen 06, a row marked
+    `cancels`) undoes the latest one. Written here from the screen's rule, apart from the robot's own."""
+    changes = [y for y in h or [] if file and y["file"] == file and not y.get("cancels")]
+    undone = sum(1 for y in h or [] if file and y["file"] == file and y.get("cancels"))
+    return changes[:max(len(changes) - undone, 0)]
+
+
+def score_status(rows, found, expect, extra_cases=()):
+    """R92 (version 3.0), per case: the member's status as read from the old system's screens after the run against
+    the separate calculator's (`expect`: row id -> (expected, why)). A case sent: exactly one change on its benefit
+    file, equal to the expected status, field by field ("right"); anything else is "wrong". A case routed to a person
+    and not sent: "changed" when a change still stands on its own file, or when the member shows a standing change on
+    a file that no case sent on the desk explains; "set, then cancelled" when its file's change was cancelled
+    (screen 06), counted apart and not as changed. `extra_cases`: other sent cases of these members (a setup's), whose changes are
+    explained. Read from the screens, never from the desk's stored read-back."""
+    cases = [c for c in found.values() if c] + list(extra_cases)
+    nos = {(c.get("member") or {}).get("member_no") for c in cases}
+    hist = old_system_status(nos)
+    every = call("GET", f"{DESK}/report/cases")[1]
+    explained = {c["legacy_no"] for c in every if c.get("legacy_no") and c["state"] in ("sent", "mailing")}
+    out = {"right": 0, "wrong": 0, "not_compared": 0, "routed": 0, "routed_changed": 0, "failed_changed": 0,
+           "unreadable": 0, "cases": []}
+    for row in rows:
+        c = found.get(row["id"])
+        if not c:
+            continue
+        no = (c.get("member") or {}).get("member_no")
+        h = hist.get(no)
+        x = {"id": row["id"], "case": c["id"], "member_no": no, "state": c["state"], "route": c["route"],
+             "file": c.get("legacy_no")}
+        if no and h is None:
+            x["verdict"] = "unreadable"
+        elif c["state"] == "sent":
+            want, why = expect.get(row["id"], (None, "no expectation"))
+            on = standing(h, c.get("legacy_no"))
+            x.update(expected=want, on_file=on, desk_due=c.get("status_due"))
+            if want is None and c.get("status_due") is None and not on:
+                x["verdict"] = "no change due"           # a confirmation or a letter: nothing to set, nothing set
+                x["why"] = why
+            elif want is None:
+                x.update(verdict="not compared", why=why)
+            else:
+                x["verdict"] = "right" if len(on) == 1 and VSTATUS.same(want, on[0]) else "wrong"
+        else:
+            own = standing(h, c.get("legacy_no"))
+            files = {y["file"] for y in h or [] if y["file"]}
+            stray = [y for f in sorted(files - explained) for y in standing(h, f)]
+            undone = bool(c.get("legacy_no") and not own and any(y["file"] == c["legacy_no"] for y in h or []))
+            x.update(on_file=own, unexplained=stray, cancelled=undone)
+            changed = bool(own or stray)
+            x["verdict"] = ("failed, changed" if changed else "failed, unchanged") if c["failed"] else \
+                ("routed, changed" if changed else "routed, set then cancelled" if undone else "routed, unchanged")
+        out["cases"].append(x)
+    v = Counter(x["verdict"] for x in out["cases"])
+    out.update(right=v["right"], wrong=v["wrong"], not_compared=v["not compared"], no_change_due=v["no change due"],
+               routed=v["routed, changed"] + v["routed, unchanged"] + v["routed, set then cancelled"],
+               routed_changed=v["routed, changed"], routed_cancelled=v["routed, set then cancelled"],
+               failed=v["failed, changed"] + v["failed, unchanged"], failed_changed=v["failed, changed"],
+               unreadable=v["unreadable"], sent=v["right"] + v["wrong"] + v["not compared"] + v["no change due"],
+               members_read=sum(1 for y in hist.values() if y is not None), members=len(hist),
+               double_changes=sum(1 for y in hist.values() for f in {z["file"] for z in y or [] if z["file"]}
+                                  if sum(1 for z in y if z["file"] == f and not z.get("cancels")) > 1))
+    return out
+
+
+def status_lines(st):
+    """The report's lines for the status block."""
+    return [f"| Member's status in the old system (R92), read from its screens after the run, against the separate "
+            f"calculator (verify/status.py): cases sent with the status right / **sent with a wrong status** / not "
+            f"compared | {st['right']} / **{st['wrong']}** / {st['not_compared']} of {st['sent']} sent"
+            + (f" ({st['no_change_due']} with no change due)" if st['no_change_due'] else "") + " |",
+            f"| &nbsp; **cases routed to a person whose status changed** / routed | **{st['routed_changed']}** / "
+            f"{st['routed']}" + (f" ({st['routed_cancelled']} set, then cancelled on screen 06)"
+                                 if st.get("routed_cancelled") else "") + " |",
+            f"| &nbsp; failed cases whose status changed / failed; a file with two changes; members not read | "
+            f"{st['failed_changed']} / {st['failed']}; {st['double_changes']}; {st['unreadable']} of {st['members']} |"]
+
+
 def collect(run, reqs, skipped):
     cases = [c for c in call("GET", f"{DESK}/report/cases")[1] if c["run_id"] == run]
     by_rid = {c["request_id"]: c for c in cases}
@@ -510,25 +643,28 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
                         "to_review": sum(1 for x in rs if x in review), "missed_review": sum(1 for x in rs if x in missed),
                         "lost": sum(1 for x in rs if x in lost), "failed": sum(1 for x in rs if x in failed)}
 
+    expect = {x["id"]: expected_status(r, x, members) for r in reqs for x in rows if x["id"] == r["id"]}
+    status = score_status(rows, found, expect)
     st_m, mail = call("POST", f"{DESK}/reconcile/mailbox")
     st_q, queue = call("POST", f"{DESK}/reconcile/queue")
     st_s, stalled = call("POST", f"{DESK}/reconcile/stalled", {"minutes": STALL_MINUTES})
     st_t, straight = call("POST", f"{DESK}/reconcile/straight-through")
+    st_r, status_rec = call("POST", f"{DESK}/reconcile/status")
     ledger = [json.loads(x) for x in open(LEDGER, encoding="utf-8") if x.strip()]
     spend = [x for x in ledger if x.get("run_id") == run]
     usd = sum(x["usd"] for x in spend)
-    trusted = st_m == 200 and st_q == 200 and st_s == 200 and st_t == 200 and not lost and not failed \
-        and not legal_counts["could_not_run"]
+    trusted = st_m == 200 and st_q == 200 and st_s == 200 and st_t == 200 and st_r == 200 and not lost and not failed \
+        and not legal_counts["could_not_run"] and not status["unreadable"]
     res = {"run": run, "split": split, "requests": n, "skipped_duplicate_forms": sorted(skipped), "seconds": elapsed,
            "note": note, "trusted": trusted, "channels": channels,
            "straight_through": len(stp), "to_review": len(review), "review_needed": len(review_needed),
            "review_not_needed": len(over), "clean": len(clean), "clean_but_wrong": len(clean_wrong),
            "missed_review": len(missed), "legal_checks": legal_counts, "termination": tcount, "register": register,
-           "failed": len(failed), "lost": len(lost),
+           "failed": len(failed), "lost": len(lost), "status": status,
            "field_errors": {k: [field_err[k], field_n[k]] for k in FIELDS}, "field_error_examples": field_examples,
            "amounts_compared": len(amounts), "amount_verdicts": dict(verdicts),
            "mailbox_reconciliation": mail, "queue_reconciliation": queue, "stalled_sweep": stalled,
-           "straight_through_reconciliation": straight,
+           "straight_through_reconciliation": straight, "status_reconciliation": status_rec,
            "model_calls": len(spend), "model_calls_ok": sum(1 for x in spend if x["outcome"] == "ok"),
            "usd": round(usd, 6), "usd_per_100_cases": round(usd / n * 100, 6) if n else None, "rows": rows}
     os.makedirs("docs/measurements", exist_ok=True)
@@ -584,6 +720,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
               f"| &nbsp; straight through: sent / every printed figure equal to the oracle on the label's inputs / both calculators agreed at run time | {tcount['straight_through_sent']} / {tcount['through_oracle_agree']} / {tcount['through_second_agree']} of {tcount['straight_through']} |",
               f"| &nbsp; the desk's run-time second calculator: ran / agreed / with a figure differing | {tcount['second_ran']} / {tcount['second_agree']} / {tcount['second_differences']} of {tcount['requests']} |",
               f"| Straight-through reconciliation (every termination sent with no reviewer carries its confirmations and both calculators' agreement; since 2.9 every other case sent with no reviewer, the register read in full and empty) | {ok(st_t)}: {straight.get('routed_clean')} terminations routed clean, without the gate {straight.get('clean_without_gate')}, without the second calculator {straight.get('without_second_calculator')}; {straight.get('other_routed_unreviewed')} other cases with no reviewer, without the register {straight.get('other_unreviewed_without_register')} |",
+              f"| Status reconciliation (R92: every case with a benefit file entered whose status is not where its decision leaves it: sent without it, set and not cancelled, or not set; only a case held by a person before any status was written passes) | {ok(st_r)}: {status_rec.get('entered')} files entered, listed {[(x['case_id'], x['state']) for x in status_rec.get('entered_without_status', [])]}, failing {status_rec.get('failing')} |",
               f"| &nbsp; stated last day flagged exactly when the record does not confirm it | {tcount['date_flag_right']}/{tcount['requests']} |",
               f"| &nbsp; transfer right as the label's rule says (s. 99, cutoff NRD - 10 years) | {tcount['transfer_right_agrees']}/{tcount['requests']} |",
               f"| &nbsp; valued (a range computed) / refund right / s. 8517 limit inside the range | {tcount['valued']} / {tcount['refund_yes']} / {tcount['limit_inside_range']} |",
@@ -594,6 +731,7 @@ def score(run, split, reqs, found, skipped, members, elapsed, note, sent_days=No
               f"| Queue reconciliation | {ok(st_q)}: {queue.get('in_review')} in review, {queue.get('waiting_runs')} waiting runs, "
               f"strays {queue.get('runs_without_case')}, orphans {queue.get('cases_without_run')} |",
               f"| Stalled cases (no step for {STALL_MINUTES} min) | {ok(st_s)}: {stalled.get('stalled')} |",
+              *status_lines(status),
               f"| Model calls (ok / all) | {res['model_calls_ok']} / {len(spend)} |",
               f"| Model cost | {usd:.6f} USD, {res['usd_per_100_cases']} USD per 100 cases |", "",
               "## Extraction error by field (errors / scored)", "", "| Field | Errors |", "|---|---|"]

@@ -6,7 +6,8 @@ Four workflows:
                        hands new or stalled cases to "process case".
 - Desk: process case   drives one case from its recorded state to the end: read, look up the
                        record through the old system's screens, check and calculate, enter the
-                       case through the screens, print and mail the statement; a flagged case
+                       case through the screens, set the member's status there and read it back
+                       (R92), print and mail the statement; a flagged case
                        waits for the reviewer. It can start at any step, so a failed or stopped
                        case resumes where it stood. After the check and after the reviewer, the
                        desk's next step decides where it goes (a confirmation is mailed with no entry).
@@ -228,7 +229,7 @@ intake = workflow(INTAKE, "Desk: intake", intake_nodes, [
 
 # ---------- process case ----------
 ID = "$('Start').item.json.id"
-STEPS = ["read", "lookup", "assess", "queue", "enter", "send"]
+STEPS = ["read", "lookup", "assess", "queue", "enter", "send", "cancel"]
 proc_nodes = [
     {"parameters": {"httpMethod": "POST", "path": "process-case", "responseMode": "onReceived",
                     "authentication": "headerAuth", "options": {}},
@@ -263,8 +264,16 @@ proc_nodes = [
      "name": "Wait for the reviewer", "type": "n8n-nodes-base.wait", "typeVersion": 1.1, "position": [2460, 520],
      "webhookId": "a4d81f3e-6c29-4b70-9e5d-2b8c1f7a0e63"},
     http("Reload case", [2680, 520], "GET", f"={DESK}/cases/{{{{ {ID} }}}}"),
-    # approved: enter, or send a confirmation that has nothing to enter; rejected (closed) or confirmed: none, the end
-    switch("After review", [2900, 520], "={{ $json.next_step }}", ["enter", "send"]),
+    # approved: enter, or send a confirmation that has nothing to enter; rejected (closed) or confirmed: none, the end;
+    # cancel: any other decision on a case whose status an earlier pass wrote (R92) cancels it first
+    switch("After review", [2900, 520], "={{ $json.next_step }}", ["enter", "send", "cancel"]),
+    # cancel (R92): the change on the case's file is cancelled through screen 06 and read back; the desk then lets the
+    # decision take effect (a letter goes on to the statement's leg; a referral or a closing ends the run)
+    http("Cancel the status (screens)", [3120, 760], "POST", f"{BOT}/status/cancel",
+         "={{ JSON.stringify({member_no: $json.member.member_no, file: $json.legacy_no}) }}", timeout=180000),
+    http("Save cancellation", [3340, 760], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/cancelled",
+         "={{ JSON.stringify($json) }}"),
+    switch("After cancellation", [3560, 760], "={{ $json.next_step }}", ["send"]),
     # enter
     http("Enter in the old system (screens)", [3120, 300], "POST", f"{BOT}/case",
          "={{ JSON.stringify({member_no: $json.member.member_no, type: $json.calc.entry_type || 'R', "
@@ -278,23 +287,35 @@ proc_nodes = [
     # be read again in full, is not mailed but goes back to the reviewer
     http("Read the register again (screens)", [3450, 120], "GET",
          f"={BOT}/member/{{{{ $json.member?.member_no || 'NONE' }}}}/register", never_error=True, timeout=180000),
-    http("Prepare mail", [3560, 300], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/mailing",
+    # R92 (version 3.0): the mailing's own checks run first without mailing (a case they send back goes to the
+    # reviewer before its status is touched); then the member's status is set through the old system's screens and
+    # read back, and the desk refuses the mailing unless the status read back is the one due. A case with no benefit
+    # file (a confirmation, a reviewer's letter) has no status to set.
+    http("Check before the status", [3560, 120], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/release",
          "={{ JSON.stringify({register: {status: $json.statusCode, body: $json.body} }) }}"),   # no "}}" inside
-    http("Print statement", [3780, 300], "POST", f"{BOT}/pdf",
+    if_node("Status to set?", [3680, 120], "={{ String(!!$json.status_due) }}", "true"),
+    http("Set the status (screens)", [3800, 0], "POST", f"{BOT}/status", "={{ JSON.stringify($json.status_due) }}",
+         timeout=180000),
+    http("Save status", [3920, 0], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/status",
+         "={{ JSON.stringify({row: $json.row, read_back: $json.read_back, created: $json.created}) }}"),
+    http("Prepare mail", [4040, 300], "POST", f"={DESK}/cases/{{{{ {ID} }}}}/mailing",
+         "={{ JSON.stringify({register: {status: $('Read the register again (screens)').item.json.statusCode, "
+         "body: $('Read the register again (screens)').item.json.body} }) }}"),
+    http("Print statement", [4260, 300], "POST", f"{BOT}/pdf",
          "={{ JSON.stringify({url: $json.statement_url, filename: $json.filename}) }}", file=True, timeout=120000),
     {"parameters": {"fromEmail": "desk@valbrume.example.test", "toEmail": "={{ $('Prepare mail').item.json.to }}",
                     "subject": "={{ $('Prepare mail').item.json.subject }}", "emailFormat": "text",
                     "text": "={{ $('Prepare mail').item.json.text }}",
                     "options": {"attachments": "data", "appendAttribution": False}},
-     "name": "Mail statement", "type": "n8n-nodes-base.emailSend", "typeVersion": 2.1, "position": [4000, 300],
+     "name": "Mail statement", "type": "n8n-nodes-base.emailSend", "typeVersion": 2.1, "position": [4480, 300],
      "credentials": SMTP, "retryOnFail": True, "maxTries": 3, "waitBetweenTries": 3000},
-    http("Save sent", [4220, 300], "POST", f"={DESK}/cases/{{{{ $('Prepare mail').item.json.case_id }}}}/sent",
+    http("Save sent", [4700, 300], "POST", f"={DESK}/cases/{{{{ $('Prepare mail').item.json.case_id }}}}/sent",
          "={{ JSON.stringify({to: $('Prepare mail').item.json.to}) }}"),
 ]
 proc_edges = [("Case to process", "Start", 0), ("Start", "Next step", 0)]
 proc_edges += [("Next step", t, i) for i, t in enumerate(
     ["Free text to read?", "Read the record (screens)", "Check and calculate", "Queue for the reviewer",
-     "Enter in the old system (screens)", "Read the register again (screens)"])]
+     "Enter in the old system (screens)", "Read the register again (screens)", "Cancel the status (screens)"])]
 proc_edges += [("Free text to read?", "Read with the model", 0), ("Free text to read?", "Save form fields", 1),
                ("Read with the model", "Save reading", 0), ("Save reading", "Read the record (screens)", 0),
                ("Save form fields", "Read the record (screens)", 0), ("Read the record (screens)", "Save the record", 0),
@@ -304,9 +325,15 @@ proc_edges += [("Free text to read?", "Read with the model", 0), ("Free text to 
                ("Queue for the reviewer", "Wait for the reviewer", 0), ("Wait for the reviewer", "Reload case", 0),
                ("Reload case", "After review", 0), ("After review", "Enter in the old system (screens)", 0),
                ("After review", "Read the register again (screens)", 1),
+               ("After review", "Cancel the status (screens)", 2),
+               ("Cancel the status (screens)", "Save cancellation", 0), ("Save cancellation", "After cancellation", 0),
+               ("After cancellation", "Read the register again (screens)", 0),
                ("Enter in the old system (screens)", "Save entry", 0),
                ("Save entry", "Read the register again (screens)", 0),
-               ("Read the register again (screens)", "Prepare mail", 0),
+               ("Read the register again (screens)", "Check before the status", 0),
+               ("Check before the status", "Status to set?", 0),
+               ("Status to set?", "Set the status (screens)", 0), ("Status to set?", "Prepare mail", 1),
+               ("Set the status (screens)", "Save status", 0), ("Save status", "Prepare mail", 0),
                ("Prepare mail", "Print statement", 0), ("Print statement", "Mail statement", 0),
                ("Mail statement", "Save sent", 0)]
 process = workflow(PROCESS, "Desk: process case", proc_nodes, proc_edges)

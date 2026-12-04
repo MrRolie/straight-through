@@ -195,6 +195,30 @@
        },
        "renameOutput": true,
        "outputKey": "send"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "Next step-cancel",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "cancel",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "cancel"
       }
      ]
     },
@@ -576,6 +600,30 @@
        },
        "renameOutput": true,
        "outputKey": "send"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "After review-cancel",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "cancel",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "cancel"
       }
      ]
     },
@@ -587,6 +635,92 @@
    "position": [
     2900,
     520
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://bot:8080/status/cancel",
+    "options": {
+     "timeout": 180000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({member_no: $json.member.member_no, file: $json.legacy_no}) }}"
+   },
+   "name": "Cancel the status (screens)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3120,
+    760
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/cancelled",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json) }}"
+   },
+   "name": "Save cancellation",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3340,
+    760
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "After cancellation-send",
+          "leftValue": "={{ $json.next_step }}",
+          "rightValue": "send",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "send"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "name": "After cancellation",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    3560,
+    760
    ]
   },
   {
@@ -663,7 +797,7 @@
   {
    "parameters": {
     "method": "POST",
-    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/mailing",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/release",
     "options": {
      "timeout": 60000
     },
@@ -672,11 +806,112 @@
     "specifyBody": "json",
     "jsonBody": "={{ JSON.stringify({register: {status: $json.statusCode, body: $json.body} }) }}"
    },
-   "name": "Prepare mail",
+   "name": "Check before the status",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
     3560,
+    120
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "Status to set?",
+       "leftValue": "={{ String(!!$json.status_due) }}",
+       "rightValue": "true",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "name": "Status to set?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    3680,
+    120
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://bot:8080/status",
+    "options": {
+     "timeout": 180000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json.status_due) }}"
+   },
+   "name": "Set the status (screens)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3800,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/status",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({row: $json.row, read_back: $json.read_back, created: $json.created}) }}"
+   },
+   "name": "Save status",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3920,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=http://desk:8080/cases/{{ $('Start').item.json.id }}/mailing",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({register: {status: $('Read the register again (screens)').item.json.statusCode, body: $('Read the register again (screens)').item.json.body} }) }}"
+   },
+   "name": "Prepare mail",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    4040,
     300
    ],
    "retryOnFail": true,
@@ -705,7 +940,7 @@
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
-    3780,
+    4260,
     300
    ],
    "retryOnFail": true,
@@ -728,7 +963,7 @@
    "type": "n8n-nodes-base.emailSend",
    "typeVersion": 2.1,
    "position": [
-    4000,
+    4480,
     300
    ],
    "credentials": {
@@ -757,7 +992,7 @@
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
-    4220,
+    4700,
     300
    ],
    "retryOnFail": true,
@@ -828,6 +1063,13 @@
     [
      {
       "node": "Read the register again (screens)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Cancel the status (screens)",
       "type": "main",
       "index": 0
      }
@@ -991,6 +1233,46 @@
       "type": "main",
       "index": 0
      }
+    ],
+    [
+     {
+      "node": "Cancel the status (screens)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cancel the status (screens)": {
+   "main": [
+    [
+     {
+      "node": "Save cancellation",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Save cancellation": {
+   "main": [
+    [
+     {
+      "node": "After cancellation",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "After cancellation": {
+   "main": [
+    [
+     {
+      "node": "Read the register again (screens)",
+      "type": "main",
+      "index": 0
+     }
     ]
    ]
   },
@@ -1017,6 +1299,57 @@
    ]
   },
   "Read the register again (screens)": {
+   "main": [
+    [
+     {
+      "node": "Check before the status",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Check before the status": {
+   "main": [
+    [
+     {
+      "node": "Status to set?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Status to set?": {
+   "main": [
+    [
+     {
+      "node": "Set the status (screens)",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Prepare mail",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Set the status (screens)": {
+   "main": [
+    [
+     {
+      "node": "Save status",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Save status": {
    "main": [
     [
      {

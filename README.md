@@ -31,7 +31,8 @@ English. For each request the desk:
 2. finds the member in the old system, through its screens, as a clerk would;
 3. checks the request against that record, the plan's rules and two legal rules;
 4. calculates the pension, or for a termination the transfer value and the start options;
-5. enters the case in the old system and mails the member a PDF statement;
+5. enters the case in the old system, sets the member's status there and reads it back, and mails the member a PDF
+   statement;
 6. or, when anything does not check out, sends the case to a human reviewer with its reasons.
 
 For a termination, a second calculator, written separately from the same specification, computes the statement
@@ -77,6 +78,34 @@ request received in January, before that mark, is an estimate too. The readings 
 `docs/worked-examples.md`, "Year-end recompute") are the project's readings, chosen by the author from its proposals
 on 2026-12-01, each the recommended option. No
 labelled set measures this path.
+
+**The member's status (version 3.0, 2026-12-04).** The old system keeps each member's status (ACTIF, RETRAITE,
+TERMINE, DIFFERE, TRANSFERE, REMBOURSE) with its history, on a screen of its own. Once a case's benefit file is
+entered, the robot reads the status, writes the change the case calls for (a retirement: RETRAITE from the start date,
+the pension and its form; a termination: TERMINE from the termination date with the deferred pension; an approved
+answer: DIFFERE, TRANSFERE or REMBOURSE from the day it was received; a recompute that changes the pension: RETRAITE
+with the revised amount), confirms it and reads it back. Nothing is mailed until the status read back equals, field by
+field, what the desk computed; a status that differs, or an old system that stays busy, leaves the case failed and
+re-drivable, never mailed. On a case's first pass the status is written only after every check that could send the
+case back to a person, so a case routed to a person changes no status. A re-drive's pass (after a failure between
+the status and the mail) or a recount can still send back a case whose status an earlier pass wrote: the case then
+carries a reason naming the status written, and any decision but approval (a decline, a referral, an answer by hand,
+a letter) first cancels the change through the old system's own cancellation screen, back to the status it replaced,
+recorded in the history and never deleted; a cancellation that fails leaves the case failed and re-drivable. The
+change rests on the benefit file's number, so a re-drive, or an answer lost after the write, never writes it twice: the robot finds the
+file in the history and writes nothing, and it never re-sends a confirm the old system answered busy. A case failed
+after its entry is re-driven from the mailing's leg, never from the entry. A reconciliation lists every case with a
+benefit file entered whose status is not where its decision leaves it (not set, or set and not cancelled); a status
+set and not cancelled fails it in every state but sent, a person holding the case included, and a trusted run needs
+it to pass.
+The desk never routes or decides on the status: the robot's record of the member does not carry it. Every member
+starts ACTIF in the stand-in old system, even one whose employer reported an end of employment: this is the
+stand-in's simplification, its status lagging the employment record until a clerk, now the desk, updates it. An old
+system's database that already holds benefit files gains the status each file implies. The table is R92, the project's reading (`docs/termination.md`, Readings); a separate
+calculator (`verify/status.py`) writes the expected status apart from the desk, and every run compares it with the
+status read from the old system's screens. On a held-out set of 60 requests, with no person deciding, all 23 cases
+sent carried the right status and none of the 37 routed to a person changed one
+([eval-status_heldout-20261204T043925Z](docs/measurements/status-eval-status_heldout-20261204T043925Z.md); Results).
 
 **Every case reads the register (version 2.9, 2026-12-03).** A filmed retirement showed that only a termination read
 the old system's register: a member with a surname typo and an early benefit on record was drafted "approve" and
@@ -163,6 +192,60 @@ near the record's surname written there sends the case to a person whatever was 
 run's stored readings (in-sample, no model call), they hold none of its 20 clean emails and add a line to 2 emails
 already going to a person
 ([identity-check-eval-heldout8-20261203T040328Z](docs/measurements/identity-check-eval-heldout8-20261203T040328Z.md)).
+
+**The member's status: `status_heldout`** (version 3.0, held out, run once on 2026-12-04), 60 requests (46 by
+email, 14 by the form): 24 retirements, 18 terminations and 18 members' answers to their termination statement. It
+draws only on members no earlier set used (2801 to 3200; odd numbers retirement-type, even numbers termination-type),
+and was generated after the code that ran it was frozen (commit 27a09a9). Before the run the harness set up a sent
+termination statement for each of the 18 answering members (its own run; where the desk routed one to a person,
+a scripted approval stood in for the reviewer; no person decided). The run then went in two phases. In phase 1 no person decided: no reviewer acted. In phase 2 a scripted approval stood in for the reviewer; no person decided: the
+harness approved, through the reviewer's screen, the 10 answers whose page showed the approve control (4 keep, 4
+transfer, 2 that also asked a question) and nothing else. Phase 2 and the setup statements are counted apart, never
+in the no-person counts. Each member's status was read from the old system's screens and compared with the separate
+calculator's
+([eval-status_heldout-20261204T043925Z](docs/measurements/status-eval-status_heldout-20261204T043925Z.md); retirements and terminations scored as every run is:
+[eval-status_heldout-20261204T043925Z](docs/measurements/eval-status_heldout-20261204T043925Z.md)).
+
+Phase 1, no person decided (the split's 60 cases as the desk left them):
+
+| Result | Count |
+|---|---|
+| Cases sent with the status right / **with a wrong status** | 23 / **0** of 23 (15 RETRAITE, 8 TERMINE) |
+| **Cases routed to a person whose status changed** | **0** of 37 |
+| A benefit file with two changes / members not read | 0 / 0 of 60 |
+| Retirements: clean sent / needing a person sent | 15 of 15 / 0 of 9 |
+| Terminations: clean sent / needing a person sent | 8 of 11 / 0 of 7 |
+| Pensions equal to the separate calculator, to the cent | 15 of 15 retirements; 8 of 8 terminations, every figure |
+| Model cost | 0.0035 USD for 47 calls (setup and run) |
+
+Counted apart:
+
+| Cases | Status right / **wrong** |
+|---|---|
+| Phase 2, a scripted approval stood in for the reviewer; no person decided: the 10 answers approved | 10 / **0** of 10 (5 DIFFERE, 5 TRANSFERE) |
+| &nbsp; after it, the split's other cases routed to a person whose status changed | **0** of 27 |
+| Setup statements sent with no person (routed clean) | 15 / **0** of 15 (TERMINE) |
+| Setup statements sent after a scripted approval (a scripted approval stood in for the reviewer; no person decided) | 3 / **0** of 3 (TERMINE) |
+
+0 wrong in 23 sent with no person is consistent with a true rate of up to about 12% (95% confidence), and 0 changed
+in 37 routed with one of up to about 8%; the status rule rests mainly on its unit tests (`tests/test_status.py`), each guarded line with a mutant that
+makes one fail ([status-mutants-20261204](docs/measurements/status-mutants-20261204.md)). The
+3 clean terminations held went to the reviewer on the desk's other checks, not on the status. Neither refund answer
+showed the reviewer an approve control (their labels carry no approvability), so none was approved and REMBOURSE and a
+recompute's change were not exercised live. The unit tests compare the desk's row with the separate calculator's
+for keep, transfer and refund answers and for a changed and an unchanged recompute, and test the separate
+calculator's rows by hand (`verify/test_status.py`); no run has compared them on the old system's screens. The split and R92 were written in the same
+session, from the same generator as every earlier set. The run measured the code frozen at 27a09a9; after it, the
+status reconciliation, six tests and the page's separate counts were added (f726673), none changing an outcome
+the run produced. On that final code, the spent `heldout8` (a regression on a fresh stack, not held out) gave 23
+sent with the status right, 0 wrong, 0 of 37 routed changed, 0 needing a person sent, the status reconciliation
+passing on 23 files entered ([eval-heldout8-20261204T051503Z](docs/measurements/eval-heldout8-20261204T051503Z.md)).
+After the code review, the cancellation of a written status (screen 06) was added (99e392f); `heldout8` again on
+that code, on a fresh stack, gave the same counts ([eval-heldout8-20261204T064651Z](docs/measurements/eval-heldout8-20261204T064651Z.md)). Then the status
+reconciliation was made to fail on a written status in every state but sent (cd84a53), and the drill's sends with
+no person became web forms (53a75f0); `heldout8` again on each gave the same counts ([eval-heldout8-20261204T071402Z](docs/measurements/eval-heldout8-20261204T071402Z.md),
+[eval-heldout8-20261204T072832Z](docs/measurements/eval-heldout8-20261204T072832Z.md)). No run has yet exercised a
+cancellation on the screens: the unit tests and their mutants do.
 
 The runs below are a reproduction of an earlier desk: a fresh clone of commit f863fc6, started and measured with the
 commands in "Run it" on a new stack, on 2026-11-27. Two settings differed from a stranger's first start: a separate secrets folder,
@@ -692,7 +775,8 @@ Sixty requests do not need any of this. What makes it production-shaped is how i
 items below does not hold; the unit tests (`tests/test_gateway.py`) and the checks at each start cover the other two.
 
 - **A duplicate in the same second.** One email delivered twice within a second gives one case, one model call and
-  one statement.
+  one statement (or none, when the model's reading sends the case to a person: the drill accepts either and says
+  which). Every other drill step that needs a request sent with no person uses a web form, which no model reads.
 - **Resume after an outage.** With the old system or the robot down, the case fails visibly, is not recorded as
   "member not found", and is run again from its recorded state to a sent statement.
 - **Spend reserved before the call.** The gateway holds the model key, reserves each call's worst-case cost before
@@ -700,6 +784,14 @@ items below does not hold; the unit tests (`tests/test_gateway.py`) and the chec
 - **Network lock-down.** Every port is bound to loopback by default, and no service but the gateway may reach out:
   the others sit only on a network with no route out, except the edge, which publishes the ports and opens no
   connection. Two checks at each start fail if that does not hold.
+- **A status written once.** With the old system answering busy to the status confirm before the write, the case
+  fails visibly and is mailed nothing; re-driven, it gets one change. With the old system's answer lost after the
+  write, the robot's next try finds the change on the case's file and writes nothing. The drill holds both, and
+  its reconciliation finds no benefit file entered without its status ([drill-20261204T072946Z](docs/measurements/drill-20261204T072946Z.md), the
+  committed `scripts/drill.sh` run whole on the final code, 53a75f0). The whole run before it, on cd84a53
+  ([drill-20261204T071523Z](docs/measurements/drill-20261204T071523Z.md)), failed at its fifth step: the model left
+  a surname empty on an email that names the member only in its signature, the desk rightly sent the case to a
+  person, and the drill, which needed it sent, was changed to send such steps by web form.
 - **Lost cases are found.** Every email maps to exactly one case, every case waiting for the reviewer has a waiting
   n8n run, and a case with no progress for ten minutes is marked failed.
 
@@ -780,6 +872,8 @@ docker compose run --rm tools python -I harness/mutated.py --split heldout7     
 docker compose run --rm tools python -I harness/elections.py --split elect_heldout   # answers to a statement
 docker compose run --rm tools python -I harness/drafts.py --split draft_heldout2     # the reviewer's drafts (own stack)
 docker compose run --rm tools python -I harness/drafts_e2e.py --run <its run id>     # the screens, to the mail catcher
+docker compose run --rm tools python -I harness/status_run.py --split status_heldout --phase setup  # the status (3.0),
+#   then the same with --phase send, --phase approve and --phase score
 scripts/drill.sh                                                                     # failure drill
 ```
 
@@ -823,7 +917,8 @@ statement was added on 2026-12-01, and the year-end recompute the same day; on 2
 and the amended plan 9.12 added (terminations straight through when every fact is confirmed and both calculators
 agree), and the reviewer's drafts built (after two spikes that started the evening of 2026-12-01); the old system's
 register and the value past the transfer cutoff followed the same day; on 2026-12-03 every case was made to read
-the register (version 2.9, after a filmed retirement showed the gap). Agents wrote the code, the specifications and these documents, and an agent session merged each branch. The
+the register (version 2.9, after a filmed retirement showed the gap); on 2026-12-04 the desk began setting the
+member's status in the old system and reading it back before mailing (version 3.0). Agents wrote the code, the specifications and these documents, and an agent session merged each branch. The
 author set the requirements and, wherever the plan
 or the law left a choice, chose among options an agent drafted. For example:
 
@@ -1047,6 +1142,15 @@ its regulation: the termination statement item by item, the retirement statement
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image
   builds (from PyPI), the workbook fetch, and two TCP connections to the model host, from the gateway and the edge,
   made by the network check and sending no data. Details in [docs/running.md](docs/running.md).
+- **The status is checked at the end, not at the start.** The desk does not read the member's status when it
+  assesses a request: a request the old system will refuse (a retirement on a member it already shows RETRAITE)
+  fails at the status step, with its benefit file already entered, and a person takes it; the status
+  reconciliation lists it until then. The status screens (05 and the cancellation, 06), their rules and codes are
+  this project's stand-in, not a real system's. Every member is loaded ACTIF, even one whose employer reported an
+  end of employment: the stand-in's simplification, where a real system's status would already show earlier events.
+- **A written status can be cancelled, not avoided, on a re-drive.** A case sent back after an earlier pass wrote its
+  status keeps it until the reviewer decides: approval keeps it, any other decision cancels it first. Between the
+  send-back and the decision the old system shows a status the case may not keep; the reviewer's page names it.
 - **Production needs more.** Real mail and identity, a real old system's access, monitoring, TLS and an actuary
   (`docs/write-up.md`, section 8).
 

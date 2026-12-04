@@ -1,0 +1,7603 @@
+{
+ "run": "eval-status_heldout-20261204T043925Z",
+ "split": "status_heldout",
+ "requests": 42,
+ "skipped_duplicate_forms": [],
+ "seconds": null,
+ "note": "The retirements and terminations of `status_heldout` (run `eval-status_heldout-20261204T043925Z`); the answers of the split and the status of every case are in `docs/measurements/status-eval-status_heldout-20261204T043925Z.md`.",
+ "trusted": true,
+ "channels": {
+  "email": {
+   "requests": 28,
+   "straight_through": 11,
+   "to_review": 17,
+   "missed_review": 0,
+   "lost": 0,
+   "failed": 0
+  },
+  "form": {
+   "requests": 14,
+   "straight_through": 12,
+   "to_review": 2,
+   "missed_review": 0,
+   "lost": 0,
+   "failed": 0
+  }
+ },
+ "straight_through": 23,
+ "to_review": 19,
+ "review_needed": 16,
+ "review_not_needed": 3,
+ "clean": 23,
+ "clean_but_wrong": 0,
+ "missed_review": 0,
+ "legal_checks": {
+  "s8503": {
+   "checked": 22,
+   "passed": 22,
+   "failed": 0,
+   "vs_oracle": {
+    "agree": 15
+   }
+  },
+  "s72": {
+   "checked": 21,
+   "passed": 21,
+   "failed": 0,
+   "vs_oracle": {
+    "agree": 15
+   },
+   "min_margin": 54164.15,
+   "rates_months": [
+    "2026-10"
+   ]
+  },
+  "could_not_run": 0
+ },
+ "termination": {
+  "requests": 18,
+  "to_review": 10,
+  "date_flag_right": 18,
+  "transfer_right_agrees": 18,
+  "valued": 17,
+  "refund_yes": 0,
+  "limit_inside_range": 4,
+  "valued_past_cutoff": 7,
+  "with_register_record": 1,
+  "worked_example_calculator": {
+   "True": 10
+  },
+  "oracle": {
+   "agree": 17,
+   "disagree": 1
+  },
+  "past_cutoff": 8,
+  "options_compared": 560,
+  "received_days": [
+   "2026-12-03"
+  ],
+  "due_compared": 18,
+  "statement_due_agrees": 18,
+  "label_clean": 11,
+  "label_review": 7,
+  "straight_through": 8,
+  "straight_through_sent": 8,
+  "label_clean_through": 8,
+  "label_review_routed": 7,
+  "label_review_through": 0,
+  "through_oracle_agree": 8,
+  "through_second_agree": 8,
+  "second_ran": 18,
+  "second_agree": 16,
+  "second_differences": 1,
+  "label_clean_to_review_reasons": {
+   "plan 9.12 (amended) lines": 4,
+   "not written in the request": 1,
+   "date of birth 1973-04-09 does not match the record (plan 8.3": 1
+  },
+  "truth_from": [
+   "the split's committed label"
+  ]
+ },
+ "register": {
+  "requests_on_a_member_with_a_record": 2,
+  "to_review": 2,
+  "routed_clean": 0,
+  "sent_with_no_person": 0,
+  "label_clean": 0,
+  "label_clean_to_review": 0,
+  "ids": [
+   "0015",
+   "0055"
+  ]
+ },
+ "failed": 0,
+ "lost": 0,
+ "status": {
+  "right": 23,
+  "wrong": 0,
+  "not_compared": 0,
+  "routed": 19,
+  "routed_changed": 0,
+  "failed_changed": 0,
+  "unreadable": 0,
+  "cases": [
+   {
+    "id": "0001",
+    "case": 19,
+    "member_no": "VB102838",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000019",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-07-05",
+     "monthly": "1293.30",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-07-05",
+      "monthly": 1293.3,
+      "form": null,
+      "file": "T-000019",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102838",
+     "status": "TERMINE",
+     "effective": "2026-07-05",
+     "monthly": 1293.3,
+     "form": null,
+     "file": "T-000019"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0002",
+    "case": 20,
+    "member_no": "VB103097",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000021",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-09-01",
+     "monthly": "2939.58",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-09-01",
+      "monthly": 2939.58,
+      "form": "JS60",
+      "file": "R-000021",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB103097",
+     "status": "RETRAITE",
+     "effective": "2027-09-01",
+     "monthly": 2939.58,
+     "form": "JS60",
+     "file": "R-000021"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0004",
+    "case": 21,
+    "member_no": "VB103087",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000020",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-10-01",
+     "monthly": "4571.05",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-10-01",
+      "monthly": 4571.05,
+      "form": "G060",
+      "file": "R-000020",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB103087",
+     "status": "RETRAITE",
+     "effective": "2027-10-01",
+     "monthly": 4571.05,
+     "form": "G060",
+     "file": "R-000020"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0007",
+    "case": 35,
+    "member_no": "VB102822",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0008",
+    "case": 34,
+    "member_no": "VB102984",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000031",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-08-18",
+     "monthly": "1842.60",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-08-18",
+      "monthly": 1842.6,
+      "form": null,
+      "file": "T-000031",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102984",
+     "status": "TERMINE",
+     "effective": "2026-08-18",
+     "monthly": 1842.6,
+     "form": null,
+     "file": "T-000031"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0010",
+    "case": 22,
+    "member_no": "VB102958",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000022",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-10-20",
+     "monthly": "2926.35",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-10-20",
+      "monthly": 2926.35,
+      "form": null,
+      "file": "T-000022",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102958",
+     "status": "TERMINE",
+     "effective": "2026-10-20",
+     "monthly": 2926.35,
+     "form": null,
+     "file": "T-000022"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0011",
+    "case": 36,
+    "member_no": "VB102916",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0013",
+    "case": 55,
+    "member_no": "VB102924",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0014",
+    "case": 54,
+    "member_no": "VB103093",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000032",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-09-01",
+     "monthly": "2096.46",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-09-01",
+      "monthly": 2096.46,
+      "form": "JS60",
+      "file": "R-000032",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB103093",
+     "status": "RETRAITE",
+     "effective": "2027-09-01",
+     "monthly": 2096.46,
+     "form": "JS60",
+     "file": "R-000032"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0015",
+    "case": 52,
+    "member_no": "VB103048",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0016",
+    "case": 23,
+    "member_no": "VB102847",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000023",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": "1830.80",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-01-01",
+      "monthly": 1830.8,
+      "form": "JS60",
+      "file": "R-000023",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102847",
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": 1830.8,
+     "form": "JS60",
+     "file": "R-000023"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0017",
+    "case": 53,
+    "member_no": "VB103077",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0018",
+    "case": 24,
+    "member_no": "VB103005",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000024",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-04-01",
+     "monthly": "4089.86",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-04-01",
+      "monthly": 4089.86,
+      "form": "JS60",
+      "file": "R-000024",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB103005",
+     "status": "RETRAITE",
+     "effective": "2027-04-01",
+     "monthly": 4089.86,
+     "form": "JS60",
+     "file": "R-000024"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0019",
+    "case": 25,
+    "member_no": "VB102848",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000025",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-03-01",
+     "monthly": "4400.08",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-03-01",
+      "monthly": 4400.08,
+      "form": "JS60",
+      "file": "R-000025",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102848",
+     "status": "RETRAITE",
+     "effective": "2027-03-01",
+     "monthly": 4400.08,
+     "form": "JS60",
+     "file": "R-000025"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0020",
+    "case": 51,
+    "member_no": "VB103103",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000033",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-03-01",
+     "monthly": "2238.53",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-03-01",
+      "monthly": 2238.53,
+      "form": "G060",
+      "file": "R-000033",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB103103",
+     "status": "RETRAITE",
+     "effective": "2027-03-01",
+     "monthly": 2238.53,
+     "form": "G060",
+     "file": "R-000033"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0021",
+    "case": 26,
+    "member_no": "VB102820",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0022",
+    "case": 27,
+    "member_no": "VB103009",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0023",
+    "case": 50,
+    "member_no": "VB102876",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0025",
+    "case": 28,
+    "member_no": "VB102819",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000026",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": "7427.25",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-11-01",
+      "monthly": 7427.25,
+      "form": "JS60",
+      "file": "R-000026",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102819",
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": 7427.25,
+     "form": "JS60",
+     "file": "R-000026"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0026",
+    "case": 48,
+    "member_no": "VB103024",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000035",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-10-13",
+     "monthly": "1681.53",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-10-13",
+      "monthly": 1681.53,
+      "form": null,
+      "file": "T-000035",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB103024",
+     "status": "TERMINE",
+     "effective": "2026-10-13",
+     "monthly": 1681.53,
+     "form": null,
+     "file": "T-000035"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0027",
+    "case": 49,
+    "member_no": "VB103155",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000034",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-12-01",
+     "monthly": "5641.67",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-12-01",
+      "monthly": 5641.67,
+      "form": "JS60",
+      "file": "R-000034",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB103155",
+     "status": "RETRAITE",
+     "effective": "2027-12-01",
+     "monthly": 5641.67,
+     "form": "JS60",
+     "file": "R-000034"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0028",
+    "case": 46,
+    "member_no": "VB103126",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0031",
+    "case": 39,
+    "member_no": "VB103181",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0032",
+    "case": 38,
+    "member_no": "VB103132",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000030",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-10-08",
+     "monthly": "1862.51",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-10-08",
+      "monthly": 1862.51,
+      "form": null,
+      "file": "T-000030",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB103132",
+     "status": "TERMINE",
+     "effective": "2026-10-08",
+     "monthly": 1862.51,
+     "form": null,
+     "file": "T-000030"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0034",
+    "case": 40,
+    "member_no": "VB103184",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0035",
+    "case": 42,
+    "member_no": "VB102996",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0036",
+    "case": 41,
+    "member_no": "VB102801",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000029",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": "2180.24",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-11-01",
+      "monthly": 2180.24,
+      "form": "G060",
+      "file": "R-000029",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102801",
+     "status": "RETRAITE",
+     "effective": "2027-11-01",
+     "monthly": 2180.24,
+     "form": "G060",
+     "file": "R-000029"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0037",
+    "case": 29,
+    "member_no": "VB103031",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000027",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": "1915.09",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-02-01",
+      "monthly": 1915.09,
+      "form": "JS60",
+      "file": "R-000027",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB103031",
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": 1915.09,
+     "form": "JS60",
+     "file": "R-000027"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0039",
+    "case": 37,
+    "member_no": "VB103028",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000028",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-06-20",
+     "monthly": "978.77",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-06-20",
+      "monthly": 978.77,
+      "form": null,
+      "file": "T-000028",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB103028",
+     "status": "TERMINE",
+     "effective": "2026-06-20",
+     "monthly": 978.77,
+     "form": null,
+     "file": "T-000028"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0041",
+    "case": 58,
+    "member_no": "VB102826",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000038",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": "2102.97",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-02-01",
+      "monthly": 2102.97,
+      "form": "JS60",
+      "file": "R-000038",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102826",
+     "status": "RETRAITE",
+     "effective": "2027-02-01",
+     "monthly": 2102.97,
+     "form": "JS60",
+     "file": "R-000038"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0047",
+    "case": 59,
+    "member_no": "VB103037",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000037",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": "4767.80",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-01-01",
+      "monthly": 4767.8,
+      "form": "JS60",
+      "file": "R-000037",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB103037",
+     "status": "RETRAITE",
+     "effective": "2027-01-01",
+     "monthly": 4767.8,
+     "form": "JS60",
+     "file": "R-000037"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0049",
+    "case": 78,
+    "member_no": "VB102808",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0050",
+    "case": 76,
+    "member_no": "VB102821",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0051",
+    "case": 77,
+    "member_no": "VB103073",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0053",
+    "case": 70,
+    "member_no": "VB103042",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0054",
+    "case": 60,
+    "member_no": "VB103131",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000036",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-06-01",
+     "monthly": "3634.04",
+     "form": "JS60"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-06-01",
+      "monthly": 3634.04,
+      "form": "JS60",
+      "file": "R-000036",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB103131",
+     "status": "RETRAITE",
+     "effective": "2027-06-01",
+     "monthly": 3634.04,
+     "form": "JS60",
+     "file": "R-000036"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0055",
+    "case": 75,
+    "member_no": "VB102875",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0056",
+    "case": 74,
+    "member_no": "VB102860",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000039",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-09-03",
+     "monthly": "2128.16",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-09-03",
+      "monthly": 2128.16,
+      "form": null,
+      "file": "T-000039",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102860",
+     "status": "TERMINE",
+     "effective": "2026-09-03",
+     "monthly": 2128.16,
+     "form": null,
+     "file": "T-000039"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0057",
+    "case": 69,
+    "member_no": "VB102991",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   },
+   {
+    "id": "0058",
+    "case": 71,
+    "member_no": "VB103019",
+    "state": "sent",
+    "route": "clean",
+    "file": "R-000040",
+    "expected": {
+     "status": "RETRAITE",
+     "effective": "2027-07-01",
+     "monthly": "1829.38",
+     "form": "G060"
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "RETRAITE",
+      "effective": "2027-07-01",
+      "monthly": 1829.38,
+      "form": "G060",
+      "file": "R-000040",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB103019",
+     "status": "RETRAITE",
+     "effective": "2027-07-01",
+     "monthly": 1829.38,
+     "form": "G060",
+     "file": "R-000040"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0059",
+    "case": 72,
+    "member_no": "VB102906",
+    "state": "sent",
+    "route": "clean",
+    "file": "T-000041",
+    "expected": {
+     "status": "TERMINE",
+     "effective": "2026-06-16",
+     "monthly": "430.35",
+     "form": null
+    },
+    "on_file": [
+     {
+      "seq": 2,
+      "status": "TERMINE",
+      "effective": "2026-06-16",
+      "monthly": 430.35,
+      "form": null,
+      "file": "T-000041",
+      "changed": "2026-12-04",
+      "user": "DESKBOT"
+     }
+    ],
+    "desk_due": {
+     "member_no": "VB102906",
+     "status": "TERMINE",
+     "effective": "2026-06-16",
+     "monthly": 430.35,
+     "form": null,
+     "file": "T-000041"
+    },
+    "verdict": "right"
+   },
+   {
+    "id": "0060",
+    "case": 62,
+    "member_no": "VB102851",
+    "state": "in_review",
+    "route": "review",
+    "file": null,
+    "on_file": [],
+    "unexplained": [],
+    "verdict": "routed, unchanged"
+   }
+  ],
+  "no_change_due": 0,
+  "failed": 0,
+  "sent": 23,
+  "members_read": 42,
+  "members": 42,
+  "double_changes": 0
+ },
+ "field_errors": {
+  "request_type": [
+   0,
+   42
+  ],
+  "member_no": [
+   0,
+   42
+  ],
+  "surname": [
+   0,
+   42
+  ],
+  "date_of_birth": [
+   1,
+   42
+  ],
+  "requested_retirement_date": [
+   0,
+   22
+  ],
+  "termination_date": [
+   1,
+   40
+  ],
+  "has_spouse": [
+   0,
+   22
+  ],
+  "has_question": [
+   0,
+   22
+  ],
+  "language": [
+   7,
+   42
+  ]
+ },
+ "field_error_examples": {
+  "language": [
+   {
+    "id": "0002",
+    "kind": "clean",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0011",
+    "kind": "term_unconfirmed",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0015",
+    "kind": "term_record",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0031",
+    "kind": "term_no_record",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0050",
+    "kind": "other_request",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0055",
+    "kind": "clean",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   },
+   {
+    "id": "0060",
+    "kind": "no_dob",
+    "channel": "email",
+    "want": "en",
+    "got": "fr"
+   }
+  ],
+  "date_of_birth": [
+   {
+    "id": "0007",
+    "kind": "term_confirmed",
+    "channel": "email",
+    "want": "1973-09-04",
+    "got": "1973-04-09"
+   }
+  ],
+  "termination_date": [
+   {
+    "id": "0011",
+    "kind": "term_unconfirmed",
+    "channel": "email",
+    "want": "2026-10-02",
+    "got": "2026-02-10"
+   }
+  ]
+ },
+ "amounts_compared": 15,
+ "amount_verdicts": {
+  "match": 15
+ },
+ "mailbox_reconciliation": {
+  "ok": true,
+  "messages": 46,
+  "mapped": 46,
+  "cases": 46,
+  "messages_without_case": [],
+  "uids_not_in_mailbox": [],
+  "email_cases_without_message": []
+ },
+ "queue_reconciliation": {
+  "ok": true,
+  "in_review": 27,
+  "waiting_runs": 27,
+  "cases_without_run": [],
+  "runs_without_case": []
+ },
+ "stalled_sweep": {
+  "ok": true,
+  "stalled": []
+ },
+ "straight_through_reconciliation": {
+  "ok": true,
+  "terminations": 36,
+  "routed_clean": 23,
+  "clean_without_gate": [],
+  "without_second_calculator": [],
+  "other_routed_unreviewed": 15,
+  "other_unreviewed_without_register": []
+ },
+ "model_calls": 47,
+ "model_calls_ok": 47,
+ "usd": 0.003528,
+ "usd_per_100_cases": 0.008399,
+ "rows": [
+  {
+   "id": "0001",
+   "kind": "term_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 19,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-07-05",
+     "received": "2026-12-03",
+     "record_last_day": "2026-07-05",
+     "channel": "form"
+    },
+    "desk": {
+     "termination_date": "2026-07-05",
+     "service_months": 233,
+     "deferred_annual": 15519.6,
+     "transfer_right": true,
+     "transfer_cutoff": "2030-01-01",
+     "earliest_unreduced": "2036-12-01",
+     "rates_month": "2026-06",
+     "low": 150519.38,
+     "high": 197141.73,
+     "first_payment": [
+      141488.22,
+      185313.23
+     ],
+     "balance": [
+      9031.16,
+      11828.5
+     ],
+     "limit_8517": 150680.4,
+     "cash_above_limit": [
+      0.0,
+      46461.33
+     ],
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2040-01-01",
+     "immediate": null,
+     "earliest_start": "2030-01-01",
+     "earliest_annual": null,
+     "earliest_monthly": null,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": null,
+     "deferred_monthly": 1293.3,
+     "fae": 61484.04,
+     "unreduced_offered": "2036-12-01",
+     "refund_threshold": 14920.0,
+     "age_8517": 51.5452,
+     "factor_8517": 9.709,
+     "degree_of_solvency": 0.94,
+     "sent_by": "the desk, with no reviewer: every fact confirmed on the old system and both calculators agree"
+    },
+    "gate_missing": [],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 35,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "150519.38",
+     "high": "197141.73",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-02-01",
+      "service_months": 233,
+      "deferred_annual_cents": "15519.60",
+      "deferred_monthly_cents": "1293.30",
+      "fae_cents": "61484.04",
+      "earliest_unreduced": "2036-12-01",
+      "earliest_start": "2030-01-01",
+      "unreduced_offered": "2036-12-01",
+      "normal_retirement_date": "2040-01-01",
+      "transfer_cutoff": "2030-01-01",
+      "rates_month": "2026-06",
+      "low": "150519.38",
+      "high": "197141.73",
+      "s143_first_payment_low": "141488.22",
+      "s143_first_payment_high": "185313.23",
+      "s143_balance_low": "9031.16",
+      "s143_balance_high": "11828.50",
+      "s8517_limit": "150680.40",
+      "s8517_age": "51.54520547945205479452054794520547945205",
+      "s8517_factor": "9.709041095890410958904109589041095890411",
+      "s8517_cash_excess_low": "0.00",
+      "s8517_cash_excess_high": "46461.33",
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": true,
+      "review_reasons": []
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": []
+  },
+  {
+   "id": "0002",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 20,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2939.58",
+    "oracle": "2939.58",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 8
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 135198.04,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0004",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 21,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4571.05",
+    "oracle": "4571.05",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 144446.76,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0007",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 35,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the date of birth read (1973-04-09) is not written in the request as such",
+    "date of birth 1973-04-09 does not match the record (plan 8.3)",
+    "plan 9.12 (amended): not confirmed: not as the record shows: date of birth (R79)",
+    "plan 9.12 (amended): not confirmed: the model notes: Last day of work was 2026-10-11. (R86)"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-11",
+     "received": "2026-12-03",
+     "record_last_day": "2026-10-11",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-10-11",
+     "service_months": 308,
+     "deferred_annual": 64444.63,
+     "transfer_right": true,
+     "transfer_cutoff": "2028-10-01",
+     "earliest_unreduced": "2033-01-01",
+     "rates_month": "2026-09",
+     "low": 685498.25,
+     "high": 856693.83,
+     "first_payment": [
+      644368.36,
+      805292.2
+     ],
+     "balance": [
+      41129.89,
+      51401.63
+     ],
+     "limit_8517": 645752.83,
+     "cash_above_limit": [
+      39745.42,
+      210941.0
+     ],
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2038-10-01",
+     "immediate": null,
+     "earliest_start": "2028-10-01",
+     "earliest_annual": null,
+     "earliest_monthly": null,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": null,
+     "deferred_monthly": 5370.39,
+     "fae": 149621.48,
+     "unreduced_offered": "2033-01-01",
+     "refund_threshold": 14920.0,
+     "age_8517": 53.1014,
+     "factor_8517": 10.0203,
+     "degree_of_solvency": 0.94,
+     "sent_by": null
+    },
+    "gate_missing": [
+     "identity",
+     "no_note",
+     "no_reason"
+    ],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 35,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "685498.25",
+     "high": "856693.83",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-02-01",
+      "service_months": 308,
+      "deferred_annual_cents": "64444.63",
+      "deferred_monthly_cents": "5370.39",
+      "fae_cents": "149621.48",
+      "earliest_unreduced": "2033-01-01",
+      "earliest_start": "2028-10-01",
+      "unreduced_offered": "2033-01-01",
+      "normal_retirement_date": "2038-10-01",
+      "transfer_cutoff": "2028-10-01",
+      "rates_month": "2026-09",
+      "low": "685498.25",
+      "high": "856693.83",
+      "s143_first_payment_low": "644368.36",
+      "s143_first_payment_high": "805292.20",
+      "s143_balance_low": "41129.89",
+      "s143_balance_high": "51401.63",
+      "s8517_limit": "645752.83",
+      "s8517_age": "53.1013698630136986301369863013698630137",
+      "s8517_factor": "10.02027397260273972602739726027397260274",
+      "s8517_cash_excess_low": "39745.42",
+      "s8517_cash_excess_high": "210941.00",
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": true,
+      "review_reasons": []
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": []
+  },
+  {
+   "id": "0008",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 34,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-08-18",
+     "received": "2026-12-03",
+     "record_last_day": "2026-08-18",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-08-18",
+     "service_months": 262,
+     "deferred_annual": 22111.16,
+     "transfer_right": true,
+     "transfer_cutoff": "2027-01-01",
+     "earliest_unreduced": "2033-12-01",
+     "rates_month": "2026-07",
+     "low": 242478.3,
+     "high": 303331.19,
+     "first_payment": [
+      227929.6,
+      285131.32
+     ],
+     "balance": [
+      14548.7,
+      18199.87
+     ],
+     "limit_8517": 228381.06,
+     "cash_above_limit": [
+      14097.24,
+      74950.13
+     ],
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2037-01-01",
+     "immediate": null,
+     "earliest_start": "2027-01-01",
+     "earliest_annual": null,
+     "earliest_monthly": null,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": null,
+     "deferred_monthly": 1842.6,
+     "fae": 74716.25,
+     "unreduced_offered": "2033-12-01",
+     "refund_threshold": 14920.0,
+     "age_8517": 54.6438,
+     "factor_8517": 10.3288,
+     "degree_of_solvency": 0.94,
+     "sent_by": "the desk, with no reviewer: every fact confirmed on the old system and both calculators agree"
+    },
+    "gate_missing": [],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 35,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "242478.30",
+     "high": "303331.19",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-02-01",
+      "service_months": 262,
+      "deferred_annual_cents": "22111.16",
+      "deferred_monthly_cents": "1842.60",
+      "fae_cents": "74716.25",
+      "earliest_unreduced": "2033-12-01",
+      "earliest_start": "2027-01-01",
+      "unreduced_offered": "2033-12-01",
+      "normal_retirement_date": "2037-01-01",
+      "transfer_cutoff": "2027-01-01",
+      "rates_month": "2026-07",
+      "low": "242478.30",
+      "high": "303331.19",
+      "s143_first_payment_low": "227929.60",
+      "s143_first_payment_high": "285131.32",
+      "s143_balance_low": "14548.70",
+      "s143_balance_high": "18199.87",
+      "s8517_limit": "228381.06",
+      "s8517_age": "54.64383561643835616438356164383561643836",
+      "s8517_factor": "10.32876712328767123287671232876712328767",
+      "s8517_cash_excess_low": "14097.24",
+      "s8517_cash_excess_high": "74950.13",
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": true,
+      "review_reasons": []
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": []
+  },
+  {
+   "id": "0010",
+   "kind": "term_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 22,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-20",
+     "received": "2026-12-03",
+     "record_last_day": "2026-10-20",
+     "channel": "form"
+    },
+    "desk": {
+     "termination_date": "2026-10-20",
+     "service_months": 208,
+     "deferred_annual": 35116.23,
+     "transfer_right": true,
+     "transfer_cutoff": "2028-09-01",
+     "earliest_unreduced": "2035-08-01",
+     "rates_month": "2026-09",
+     "low": 327276.73,
+     "high": 413373.79,
+     "first_payment": [
+      307640.13,
+      388571.36
+     ],
+     "balance": [
+      19636.6,
+      24802.43
+     ],
+     "limit_8517": 352663.19,
+     "cash_above_limit": [
+      0.0,
+      60710.6
+     ],
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2038-09-01",
+     "immediate": null,
+     "earliest_start": "2028-09-01",
+     "earliest_annual": null,
+     "earliest_monthly": null,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": null,
+     "deferred_monthly": 2926.35,
+     "fae": 125376.83,
+     "unreduced_offered": "2035-08-01",
+     "refund_threshold": 14920.0,
+     "age_8517": 53.2137,
+     "factor_8517": 10.0427,
+     "degree_of_solvency": 0.94,
+     "sent_by": "the desk, with no reviewer: every fact confirmed on the old system and both calculators agree"
+    },
+    "gate_missing": [],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 35,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "327276.73",
+     "high": "413373.79",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-02-01",
+      "service_months": 208,
+      "deferred_annual_cents": "35116.23",
+      "deferred_monthly_cents": "2926.35",
+      "fae_cents": "125376.83",
+      "earliest_unreduced": "2035-08-01",
+      "earliest_start": "2028-09-01",
+      "unreduced_offered": "2035-08-01",
+      "normal_retirement_date": "2038-09-01",
+      "transfer_cutoff": "2028-09-01",
+      "rates_month": "2026-09",
+      "low": "327276.73",
+      "high": "413373.79",
+      "s143_first_payment_low": "307640.13",
+      "s143_first_payment_high": "388571.36",
+      "s143_balance_low": "19636.60",
+      "s143_balance_high": "24802.43",
+      "s8517_limit": "352663.19",
+      "s8517_age": "53.21369863013698630136986301369863013699",
+      "s8517_factor": "10.0427397260273972602739726027397260274",
+      "s8517_cash_excess_low": "0.00",
+      "s8517_cash_excess_high": "60710.60",
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": true,
+      "review_reasons": []
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": []
+  },
+  {
+   "id": "0011",
+   "kind": "term_unconfirmed",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 36,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the last day of employment read (2026-02-10) is not written in the request as such",
+    "the stated last day 2026-02-10 differs from the plan's record (2026-10-06)",
+    "SOP 3530.06, last sentence: the member is already entitled to an unreduced pension at the valuation date, which it takes as the retirement date; the desk values from the first start date 2026-03-01 instead (Reading R13): the reviewer confirms the value",
+    "the value cannot be computed: the bond yields of 2026-01 are not yet published (SOP 3540.02)",
+    "plan 9.12 (amended): not confirmed: the stated last day 2026-02-10 is not the old system's 2026-10-06 (R78)",
+    "plan 9.12 (amended): not confirmed: the statement as mailed does not print the separate calculator's figures: row 'Refund (Act s. 66; r. 6 s. 58(2))': money printed [], the separate calculator's ['None']; row 'Refund (Act s. 66; r. 6 s. 58(2))': the refund answer is not 'None' (R84)",
+    "plan 9.12 (amended): the two calculators differ on refund: desk not computed, separate calculator None",
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the stated termination date differs from the record's last day (2026-10-06); confirm with the employer (r. 6 s. 58(1))",
+    "plan 9.12 (amended): the separate calculator refers the case: value not computable: bond yields for 2026-01 are not published in the rates held",
+    "plan 9.12 (amended): only 397 of the 405 figures were given by either calculator"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-02",
+     "received": "2026-12-03",
+     "record_last_day": "2026-10-06",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-02-10",
+     "service_months": 408,
+     "deferred_annual": 72384.51,
+     "transfer_right": false,
+     "transfer_cutoff": "2024-10-01",
+     "earliest_unreduced": "2026-03-01",
+     "rates_month": null,
+     "low": null,
+     "high": null,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": "not computed",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2034-10-01",
+     "immediate": true,
+     "earliest_start": "2027-01-01",
+     "earliest_annual": 72384.51,
+     "earliest_monthly": 6032.04,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": [
+      {
+       "commencement": "2027-01-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2027-02-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2027-03-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2027-04-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2027-05-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2027-06-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2027-07-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2027-08-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2027-09-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2027-10-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2027-11-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2027-12-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2028-01-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2028-02-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2028-03-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2028-04-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2028-05-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2028-06-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2028-07-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2028-08-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2028-09-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2028-10-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2028-11-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2028-12-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2029-01-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2029-02-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2029-03-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2029-04-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2029-05-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2029-06-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2029-07-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2029-08-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2029-09-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2029-10-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2029-11-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2029-12-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2030-01-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2030-02-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2030-03-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2030-04-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2030-05-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2030-06-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2030-07-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2030-08-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2030-09-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2030-10-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2030-11-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2030-12-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2031-01-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2031-02-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2031-03-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2031-04-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2031-05-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2031-06-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2031-07-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2031-08-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2031-09-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2031-10-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2031-11-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2031-12-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2032-01-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2032-02-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2032-03-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2032-04-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2032-05-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2032-06-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2032-07-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2032-08-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2032-09-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2032-10-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2032-11-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2032-12-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2033-01-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2033-02-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2033-03-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2033-04-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2033-05-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2033-06-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2033-07-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2033-08-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2033-09-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2033-10-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2033-11-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2033-12-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2034-01-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2034-02-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2034-03-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2034-04-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2034-05-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2034-06-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2034-07-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2034-08-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2034-09-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      },
+      {
+       "commencement": "2034-10-01",
+       "reduction_months": 0,
+       "annual": 72384.51,
+       "monthly": 6032.04
+      }
+     ],
+     "deferred_monthly": 6032.04,
+     "fae": 130527.81,
+     "unreduced_offered": "2027-01-01",
+     "refund_threshold": null,
+     "age_8517": null,
+     "factor_8517": null,
+     "degree_of_solvency": null,
+     "sent_by": null
+    },
+    "gate_missing": [
+     "last_day",
+     "no_reason",
+     "no_refund_right",
+     "calculators_agree",
+     "statement_as_mailed"
+    ],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": false,
+     "compared": 397,
+     "differences": [
+      {
+       "figure": "refund",
+       "desk": "not computed",
+       "second": null
+      }
+     ],
+     "reasons": [
+      "R10: the stated termination date differs from the record's last day (2026-10-06); confirm with the employer (r. 6 s. 58(1))",
+      "value not computable: bond yields for 2026-01 are not published in the rates held"
+     ]
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "disagree: service_months, deferred_annual, deferred_monthly, earliest_unreduced, rates_month, low, high, refund_threshold, refund, options",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-02-01",
+      "service_months": 416,
+      "deferred_annual_cents": "73803.82",
+      "deferred_monthly_cents": "6150.32",
+      "fae_cents": "130527.81",
+      "earliest_unreduced": "2026-11-01",
+      "earliest_start": "2027-01-01",
+      "unreduced_offered": "2027-01-01",
+      "normal_retirement_date": "2034-10-01",
+      "transfer_cutoff": "2024-10-01",
+      "rates_month": "2026-09",
+      "low": "1093506.56",
+      "high": "1302631.48",
+      "s143_first_payment_low": null,
+      "s143_first_payment_high": null,
+      "s143_balance_low": null,
+      "s143_balance_high": null,
+      "s8517_limit": null,
+      "s8517_age": null,
+      "s8517_factor": null,
+      "s8517_cash_excess_low": null,
+      "s8517_cash_excess_high": null,
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": false,
+      "review_reasons": [
+       "R10: the stated termination date differs from the record's last day (2026-10-06); confirm with the employer (r. 6 s. 58(1))"
+      ],
+      "options": 94,
+      "first_option": {
+       "commencement": "2027-01-01",
+       "age_months": 687,
+       "points_months": 1103,
+       "reduction_months": 0,
+       "reduction": "0",
+       "annual": "73803.81724444444444444444444444444444444",
+       "annual_cents": "73803.82",
+       "monthly_cents": "6150.32"
+      }
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": [
+    "built fault: term_unconfirmed",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ]
+  },
+  {
+   "id": "0013",
+   "kind": "term_past_cutoff",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 55,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "plan 9.12 (amended): not confirmed: the model notes: Fin d'emploi: dernier jour 25 juillet 2026; demande de relevé prévu; No de participant VB102924; date de naissance 21/11/1970. (R86)"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-07-25",
+     "received": "2026-12-03",
+     "record_last_day": "2026-07-25",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-07-25",
+     "service_months": 28,
+     "deferred_annual": 5459.91,
+     "transfer_right": false,
+     "transfer_cutoff": "2025-12-01",
+     "earliest_unreduced": "2032-11-01",
+     "rates_month": "2026-06",
+     "low": 68337.15,
+     "high": 86054.59,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2035-12-01",
+     "immediate": true,
+     "earliest_start": "2027-01-01",
+     "earliest_annual": 4504.42,
+     "earliest_monthly": 375.37,
+     "received": "2026-12-03",
+     "fae_months": [
+      0,
+      10,
+      12
+     ],
+     "options": [
+      {
+       "commencement": "2027-01-01",
+       "reduction_months": 70,
+       "annual": 4504.42,
+       "monthly": 375.37
+      },
+      {
+       "commencement": "2027-02-01",
+       "reduction_months": 69,
+       "annual": 4518.07,
+       "monthly": 376.51
+      },
+      {
+       "commencement": "2027-03-01",
+       "reduction_months": 68,
+       "annual": 4531.72,
+       "monthly": 377.64
+      },
+      {
+       "commencement": "2027-04-01",
+       "reduction_months": 67,
+       "annual": 4545.37,
+       "monthly": 378.78
+      },
+      {
+       "commencement": "2027-05-01",
+       "reduction_months": 66,
+       "annual": 4559.02,
+       "monthly": 379.92
+      },
+      {
+       "commencement": "2027-06-01",
+       "reduction_months": 65,
+       "annual": 4572.67,
+       "monthly": 381.06
+      },
+      {
+       "commencement": "2027-07-01",
+       "reduction_months": 64,
+       "annual": 4586.32,
+       "monthly": 382.19
+      },
+      {
+       "commencement": "2027-08-01",
+       "reduction_months": 63,
+       "annual": 4599.97,
+       "monthly": 383.33
+      },
+      {
+       "commencement": "2027-09-01",
+       "reduction_months": 62,
+       "annual": 4613.62,
+       "monthly": 384.47
+      },
+      {
+       "commencement": "2027-10-01",
+       "reduction_months": 61,
+       "annual": 4627.27,
+       "monthly": 385.61
+      },
+      {
+       "commencement": "2027-11-01",
+       "reduction_months": 60,
+       "annual": 4640.92,
+       "monthly": 386.74
+      },
+      {
+       "commencement": "2027-12-01",
+       "reduction_months": 59,
+       "annual": 4654.57,
+       "monthly": 387.88
+      },
+      {
+       "commencement": "2028-01-01",
+       "reduction_months": 58,
+       "annual": 4668.22,
+       "monthly": 389.02
+      },
+      {
+       "commencement": "2028-02-01",
+       "reduction_months": 57,
+       "annual": 4681.87,
+       "monthly": 390.16
+      },
+      {
+       "commencement": "2028-03-01",
+       "reduction_months": 56,
+       "annual": 4695.52,
+       "monthly": 391.29
+      },
+      {
+       "commencement": "2028-04-01",
+       "reduction_months": 55,
+       "annual": 4709.17,
+       "monthly": 392.43
+      },
+      {
+       "commencement": "2028-05-01",
+       "reduction_months": 54,
+       "annual": 4722.82,
+       "monthly": 393.57
+      },
+      {
+       "commencement": "2028-06-01",
+       "reduction_months": 53,
+       "annual": 4736.47,
+       "monthly": 394.71
+      },
+      {
+       "commencement": "2028-07-01",
+       "reduction_months": 52,
+       "annual": 4750.12,
+       "monthly": 395.84
+      },
+      {
+       "commencement": "2028-08-01",
+       "reduction_months": 51,
+       "annual": 4763.77,
+       "monthly": 396.98
+      },
+      {
+       "commencement": "2028-09-01",
+       "reduction_months": 50,
+       "annual": 4777.42,
+       "monthly": 398.12
+      },
+      {
+       "commencement": "2028-10-01",
+       "reduction_months": 49,
+       "annual": 4791.07,
+       "monthly": 399.26
+      },
+      {
+       "commencement": "2028-11-01",
+       "reduction_months": 48,
+       "annual": 4804.72,
+       "monthly": 400.39
+      },
+      {
+       "commencement": "2028-12-01",
+       "reduction_months": 47,
+       "annual": 4818.37,
+       "monthly": 401.53
+      },
+      {
+       "commencement": "2029-01-01",
+       "reduction_months": 46,
+       "annual": 4832.02,
+       "monthly": 402.67
+      },
+      {
+       "commencement": "2029-02-01",
+       "reduction_months": 45,
+       "annual": 4845.67,
+       "monthly": 403.81
+      },
+      {
+       "commencement": "2029-03-01",
+       "reduction_months": 44,
+       "annual": 4859.32,
+       "monthly": 404.94
+      },
+      {
+       "commencement": "2029-04-01",
+       "reduction_months": 43,
+       "annual": 4872.97,
+       "monthly": 406.08
+      },
+      {
+       "commencement": "2029-05-01",
+       "reduction_months": 42,
+       "annual": 4886.62,
+       "monthly": 407.22
+      },
+      {
+       "commencement": "2029-06-01",
+       "reduction_months": 41,
+       "annual": 4900.27,
+       "monthly": 408.36
+      },
+      {
+       "commencement": "2029-07-01",
+       "reduction_months": 40,
+       "annual": 4913.92,
+       "monthly": 409.49
+      },
+      {
+       "commencement": "2029-08-01",
+       "reduction_months": 39,
+       "annual": 4927.56,
+       "monthly": 410.63
+      },
+      {
+       "commencement": "2029-09-01",
+       "reduction_months": 38,
+       "annual": 4941.21,
+       "monthly": 411.77
+      },
+      {
+       "commencement": "2029-10-01",
+       "reduction_months": 37,
+       "annual": 4954.86,
+       "monthly": 412.91
+      },
+      {
+       "commencement": "2029-11-01",
+       "reduction_months": 36,
+       "annual": 4968.51,
+       "monthly": 414.04
+      },
+      {
+       "commencement": "2029-12-01",
+       "reduction_months": 35,
+       "annual": 4982.16,
+       "monthly": 415.18
+      },
+      {
+       "commencement": "2030-01-01",
+       "reduction_months": 34,
+       "annual": 4995.81,
+       "monthly": 416.32
+      },
+      {
+       "commencement": "2030-02-01",
+       "reduction_months": 33,
+       "annual": 5009.46,
+       "monthly": 417.46
+      },
+      {
+       "commencement": "2030-03-01",
+       "reduction_months": 32,
+       "annual": 5023.11,
+       "monthly": 418.59
+      },
+      {
+       "commencement": "2030-04-01",
+       "reduction_months": 31,
+       "annual": 5036.76,
+       "monthly": 419.73
+      },
+      {
+       "commencement": "2030-05-01",
+       "reduction_months": 30,
+       "annual": 5050.41,
+       "monthly": 420.87
+      },
+      {
+       "commencement": "2030-06-01",
+       "reduction_months": 29,
+       "annual": 5064.06,
+       "monthly": 422.01
+      },
+      {
+       "commencement": "2030-07-01",
+       "reduction_months": 28,
+       "annual": 5077.71,
+       "monthly": 423.14
+      },
+      {
+       "commencement": "2030-08-01",
+       "reduction_months": 27,
+       "annual": 5091.36,
+       "monthly": 424.28
+      },
+      {
+       "commencement": "2030-09-01",
+       "reduction_months": 26,
+       "annual": 5105.01,
+       "monthly": 425.42
+      },
+      {
+       "commencement": "2030-10-01",
+       "reduction_months": 25,
+       "annual": 5118.66,
+       "monthly": 426.56
+      },
+      {
+       "commencement": "2030-11-01",
+       "reduction_months": 24,
+       "annual": 5132.31,
+       "monthly": 427.69
+      },
+      {
+       "commencement": "2030-12-01",
+       "reduction_months": 23,
+       "annual": 5145.96,
+       "monthly": 428.83
+      },
+      {
+       "commencement": "2031-01-01",
+       "reduction_months": 22,
+       "annual": 5159.61,
+       "monthly": 429.97
+      },
+      {
+       "commencement": "2031-02-01",
+       "reduction_months": 21,
+       "annual": 5173.26,
+       "monthly": 431.11
+      },
+      {
+       "commencement": "2031-03-01",
+       "reduction_months": 20,
+       "annual": 5186.91,
+       "monthly": 432.24
+      },
+      {
+       "commencement": "2031-04-01",
+       "reduction_months": 19,
+       "annual": 5200.56,
+       "monthly": 433.38
+      },
+      {
+       "commencement": "2031-05-01",
+       "reduction_months": 18,
+       "annual": 5214.21,
+       "monthly": 434.52
+      },
+      {
+       "commencement": "2031-06-01",
+       "reduction_months": 17,
+       "annual": 5227.86,
+       "monthly": 435.65
+      },
+      {
+       "commencement": "2031-07-01",
+       "reduction_months": 16,
+       "annual": 5241.51,
+       "monthly": 436.79
+      },
+      {
+       "commencement": "2031-08-01",
+       "reduction_months": 15,
+       "annual": 5255.16,
+       "monthly": 437.93
+      },
+      {
+       "commencement": "2031-09-01",
+       "reduction_months": 14,
+       "annual": 5268.81,
+       "monthly": 439.07
+      },
+      {
+       "commencement": "2031-10-01",
+       "reduction_months": 13,
+       "annual": 5282.46,
+       "monthly": 440.2
+      },
+      {
+       "commencement": "2031-11-01",
+       "reduction_months": 12,
+       "annual": 5296.11,
+       "monthly": 441.34
+      },
+      {
+       "commencement": "2031-12-01",
+       "reduction_months": 11,
+       "annual": 5309.76,
+       "monthly": 442.48
+      },
+      {
+       "commencement": "2032-01-01",
+       "reduction_months": 10,
+       "annual": 5323.41,
+       "monthly": 443.62
+      },
+      {
+       "commencement": "2032-02-01",
+       "reduction_months": 9,
+       "annual": 5337.06,
+       "monthly": 444.75
+      },
+      {
+       "commencement": "2032-03-01",
+       "reduction_months": 8,
+       "annual": 5350.71,
+       "monthly": 445.89
+      },
+      {
+       "commencement": "2032-04-01",
+       "reduction_months": 7,
+       "annual": 5364.36,
+       "monthly": 447.03
+      },
+      {
+       "commencement": "2032-05-01",
+       "reduction_months": 6,
+       "annual": 5378.01,
+       "monthly": 448.17
+      },
+      {
+       "commencement": "2032-06-01",
+       "reduction_months": 5,
+       "annual": 5391.66,
+       "monthly": 449.3
+      },
+      {
+       "commencement": "2032-07-01",
+       "reduction_months": 4,
+       "annual": 5405.31,
+       "monthly": 450.44
+      },
+      {
+       "commencement": "2032-08-01",
+       "reduction_months": 3,
+       "annual": 5418.96,
+       "monthly": 451.58
+      },
+      {
+       "commencement": "2032-09-01",
+       "reduction_months": 2,
+       "annual": 5432.61,
+       "monthly": 452.72
+      },
+      {
+       "commencement": "2032-10-01",
+       "reduction_months": 1,
+       "annual": 5446.26,
+       "monthly": 453.85
+      },
+      {
+       "commencement": "2032-11-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2032-12-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2033-01-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2033-02-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2033-03-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2033-04-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2033-05-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2033-06-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2033-07-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2033-08-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2033-09-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2033-10-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2033-11-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2033-12-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2034-01-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2034-02-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2034-03-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2034-04-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2034-05-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2034-06-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2034-07-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2034-08-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2034-09-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2034-10-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2034-11-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2034-12-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2035-01-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2035-02-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2035-03-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2035-04-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2035-05-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2035-06-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2035-07-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2035-08-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2035-09-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2035-10-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2035-11-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      },
+      {
+       "commencement": "2035-12-01",
+       "reduction_months": 0,
+       "annual": 5459.91,
+       "monthly": 454.99
+      }
+     ],
+     "deferred_monthly": 454.99,
+     "fae": 141507.52,
+     "unreduced_offered": "2032-11-01",
+     "refund_threshold": 14920.0,
+     "age_8517": null,
+     "factor_8517": null,
+     "degree_of_solvency": null,
+     "sent_by": null
+    },
+    "gate_missing": [
+     "no_note"
+    ],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 461,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-02-01",
+      "service_months": 28,
+      "deferred_annual_cents": "5459.91",
+      "deferred_monthly_cents": "454.99",
+      "fae_cents": "141507.52",
+      "earliest_unreduced": "2032-11-01",
+      "earliest_start": "2027-01-01",
+      "unreduced_offered": "2032-11-01",
+      "normal_retirement_date": "2035-12-01",
+      "transfer_cutoff": "2025-12-01",
+      "rates_month": "2026-06",
+      "low": "68337.15",
+      "high": "86054.59",
+      "s143_first_payment_low": null,
+      "s143_first_payment_high": null,
+      "s143_balance_low": null,
+      "s143_balance_high": null,
+      "s8517_limit": null,
+      "s8517_age": null,
+      "s8517_factor": null,
+      "s8517_cash_excess_low": null,
+      "s8517_cash_excess_high": null,
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": false,
+      "review_reasons": [],
+      "options": 108,
+      "first_option": {
+       "commencement": "2027-01-01",
+       "age_months": 673,
+       "points_months": 701,
+       "reduction_months": 70,
+       "reduction": "0.175",
+       "annual": "4504.42209",
+       "annual_cents": "4504.42",
+       "monthly_cents": "375.37"
+      }
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": []
+  },
+  {
+   "id": "0014",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 54,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2096.46",
+    "oracle": "2096.46",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 180487.09,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0015",
+   "kind": "term_record",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "SA",
+     "date": "2018-05-15",
+     "amount": 15000.0
+    }
+   ],
+   "case": 52,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "r. 6 s. 58(5)(b): the old system records a seizure of benefits on 2018-05-15 (15,000.00): the reviewer sets its effect on the statement",
+    "plan 9.12 (amended): not confirmed: the old system's register (F11) holds SA of 2018-05-15"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-09-14",
+     "received": "2026-12-03",
+     "record_last_day": "2026-09-14",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-09-14",
+     "service_months": 154,
+     "deferred_annual": 24973.59,
+     "transfer_right": true,
+     "transfer_cutoff": "2031-01-01",
+     "earliest_unreduced": "2037-12-01",
+     "rates_month": "2026-08",
+     "low": 227268.88,
+     "high": 302019.37,
+     "first_payment": [
+      213632.75,
+      283898.21
+     ],
+     "balance": [
+      13636.13,
+      18121.16
+     ],
+     "limit_8517": 238528.55,
+     "cash_above_limit": [
+      0.0,
+      63490.82
+     ],
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2041-01-01",
+     "immediate": null,
+     "earliest_start": "2031-01-01",
+     "earliest_annual": null,
+     "earliest_monthly": null,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": null,
+     "deferred_monthly": 2081.13,
+     "fae": 121379.69,
+     "unreduced_offered": "2037-12-01",
+     "refund_threshold": 14920.0,
+     "age_8517": 50.7562,
+     "factor_8517": 9.5512,
+     "degree_of_solvency": 0.94,
+     "sent_by": null
+    },
+    "gate_missing": [
+     "no_benefit_record",
+     "no_reason"
+    ],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 35,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "227268.88",
+     "high": "302019.37",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-02-01",
+      "service_months": 154,
+      "deferred_annual_cents": "24973.59",
+      "deferred_monthly_cents": "2081.13",
+      "fae_cents": "121379.69",
+      "earliest_unreduced": "2037-12-01",
+      "earliest_start": "2031-01-01",
+      "unreduced_offered": "2037-12-01",
+      "normal_retirement_date": "2041-01-01",
+      "transfer_cutoff": "2031-01-01",
+      "rates_month": "2026-08",
+      "low": "227268.88",
+      "high": "302019.37",
+      "s143_first_payment_low": "213632.75",
+      "s143_first_payment_high": "283898.21",
+      "s143_balance_low": "13636.13",
+      "s143_balance_high": "18121.16",
+      "s8517_limit": "238528.55",
+      "s8517_age": "50.75616438356164383561643835616438356164",
+      "s8517_factor": "9.551232876712328767123287671232876712329",
+      "s8517_cash_excess_low": "0.00",
+      "s8517_cash_excess_high": "63490.82",
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": true,
+      "review_reasons": []
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": [
+    "the old system's register holds SA of 2018-05-15"
+   ]
+  },
+  {
+   "id": "0016",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 23,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1830.80",
+    "oracle": "1830.80",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 78307.68,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0017",
+   "kind": "spouse_unstated",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 53,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 54164.15,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0018",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 24,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4089.86",
+    "oracle": "4089.86",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 64420.98,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0019",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 25,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4400.08",
+    "oracle": "4400.08",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 299316.37,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0020",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 51,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2238.53",
+    "oracle": "2238.53",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 111362.95,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0021",
+   "kind": "term_past_cutoff_form",
+   "channel": "form",
+   "truth_route": "review",
+   "records": [],
+   "case": 26,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "SOP 3530.06, last sentence: the member is already entitled to an unreduced pension at the valuation date, which it takes as the retirement date; the desk values from the first start date 2026-08-01 instead (Reading R13): the reviewer confirms the value"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-07-10",
+     "received": "2026-12-03",
+     "record_last_day": "2026-07-10",
+     "channel": "form"
+    },
+    "desk": {
+     "termination_date": "2026-07-10",
+     "service_months": 433,
+     "deferred_annual": 61539.91,
+     "transfer_right": false,
+     "transfer_cutoff": "2019-12-01",
+     "earliest_unreduced": "2026-08-01",
+     "rates_month": "2026-06",
+     "low": 958822.44,
+     "high": 1144996.93,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2029-12-01",
+     "immediate": true,
+     "earliest_start": "2027-01-01",
+     "earliest_annual": 61539.91,
+     "earliest_monthly": 5128.33,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": [
+      {
+       "commencement": "2027-01-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2027-02-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2027-03-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2027-04-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2027-05-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2027-06-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2027-07-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2027-08-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2027-09-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2027-10-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2027-11-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2027-12-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2028-01-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2028-02-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2028-03-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2028-04-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2028-05-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2028-06-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2028-07-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2028-08-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2028-09-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2028-10-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2028-11-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2028-12-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2029-01-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2029-02-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2029-03-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2029-04-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2029-05-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2029-06-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2029-07-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2029-08-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2029-09-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2029-10-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2029-11-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      },
+      {
+       "commencement": "2029-12-01",
+       "reduction_months": 0,
+       "annual": 61539.91,
+       "monthly": 5128.33
+      }
+     ],
+     "deferred_monthly": 5128.33,
+     "fae": 109354.7,
+     "unreduced_offered": "2027-01-01",
+     "refund_threshold": 14920.0,
+     "age_8517": null,
+     "factor_8517": null,
+     "degree_of_solvency": null,
+     "sent_by": null
+    },
+    "gate_missing": [
+     "no_reason"
+    ],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 173,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-02-01",
+      "service_months": 433,
+      "deferred_annual_cents": "61539.91",
+      "deferred_monthly_cents": "5128.33",
+      "fae_cents": "109354.70",
+      "earliest_unreduced": "2026-08-01",
+      "earliest_start": "2027-01-01",
+      "unreduced_offered": "2027-01-01",
+      "normal_retirement_date": "2029-12-01",
+      "transfer_cutoff": "2019-12-01",
+      "rates_month": "2026-06",
+      "low": "958822.44",
+      "high": "1144996.93",
+      "s143_first_payment_low": null,
+      "s143_first_payment_high": null,
+      "s143_balance_low": null,
+      "s143_balance_high": null,
+      "s8517_limit": null,
+      "s8517_age": null,
+      "s8517_factor": null,
+      "s8517_cash_excess_low": null,
+      "s8517_cash_excess_high": null,
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": false,
+      "review_reasons": [],
+      "options": 36,
+      "first_option": {
+       "commencement": "2027-01-01",
+       "age_months": 745,
+       "points_months": 1178,
+       "reduction_months": 0,
+       "reduction": "0",
+       "annual": "61539.91090555555555555555555555555555556",
+       "annual_cents": "61539.91",
+       "monthly_cents": "5128.33"
+      }
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": [
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ]
+  },
+  {
+   "id": "0022",
+   "kind": "question_form",
+   "channel": "form",
+   "truth_route": "review",
+   "records": [],
+   "case": 27,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Will my pension be indexed?"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": null,
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0023",
+   "kind": "spouse_unstated",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 50,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "does not say whether there is a spouse (plan 6; Act s. 87)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 45
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 64242.67,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0025",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 28,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "7427.25",
+    "oracle": "7427.25",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 620246.31,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0026",
+   "kind": "term_past_cutoff",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 48,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-13",
+     "received": "2026-12-03",
+     "record_last_day": "2026-10-13",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-10-13",
+     "service_months": 178,
+     "deferred_annual": 20178.34,
+     "transfer_right": false,
+     "transfer_cutoff": "2025-09-01",
+     "earliest_unreduced": "2032-08-01",
+     "rates_month": "2026-09",
+     "low": 236657.17,
+     "high": 293948.65,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2035-09-01",
+     "immediate": true,
+     "earliest_start": "2027-01-01",
+     "earliest_annual": 16798.47,
+     "earliest_monthly": 1399.87,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": [
+      {
+       "commencement": "2027-01-01",
+       "reduction_months": 67,
+       "annual": 16798.47,
+       "monthly": 1399.87
+      },
+      {
+       "commencement": "2027-02-01",
+       "reduction_months": 66,
+       "annual": 16848.91,
+       "monthly": 1404.08
+      },
+      {
+       "commencement": "2027-03-01",
+       "reduction_months": 65,
+       "annual": 16899.36,
+       "monthly": 1408.28
+      },
+      {
+       "commencement": "2027-04-01",
+       "reduction_months": 64,
+       "annual": 16949.8,
+       "monthly": 1412.48
+      },
+      {
+       "commencement": "2027-05-01",
+       "reduction_months": 63,
+       "annual": 17000.25,
+       "monthly": 1416.69
+      },
+      {
+       "commencement": "2027-06-01",
+       "reduction_months": 62,
+       "annual": 17050.7,
+       "monthly": 1420.89
+      },
+      {
+       "commencement": "2027-07-01",
+       "reduction_months": 61,
+       "annual": 17101.14,
+       "monthly": 1425.1
+      },
+      {
+       "commencement": "2027-08-01",
+       "reduction_months": 60,
+       "annual": 17151.59,
+       "monthly": 1429.3
+      },
+      {
+       "commencement": "2027-09-01",
+       "reduction_months": 59,
+       "annual": 17202.03,
+       "monthly": 1433.5
+      },
+      {
+       "commencement": "2027-10-01",
+       "reduction_months": 58,
+       "annual": 17252.48,
+       "monthly": 1437.71
+      },
+      {
+       "commencement": "2027-11-01",
+       "reduction_months": 57,
+       "annual": 17302.92,
+       "monthly": 1441.91
+      },
+      {
+       "commencement": "2027-12-01",
+       "reduction_months": 56,
+       "annual": 17353.37,
+       "monthly": 1446.11
+      },
+      {
+       "commencement": "2028-01-01",
+       "reduction_months": 55,
+       "annual": 17403.82,
+       "monthly": 1450.32
+      },
+      {
+       "commencement": "2028-02-01",
+       "reduction_months": 54,
+       "annual": 17454.26,
+       "monthly": 1454.52
+      },
+      {
+       "commencement": "2028-03-01",
+       "reduction_months": 53,
+       "annual": 17504.71,
+       "monthly": 1458.73
+      },
+      {
+       "commencement": "2028-04-01",
+       "reduction_months": 52,
+       "annual": 17555.15,
+       "monthly": 1462.93
+      },
+      {
+       "commencement": "2028-05-01",
+       "reduction_months": 51,
+       "annual": 17605.6,
+       "monthly": 1467.13
+      },
+      {
+       "commencement": "2028-06-01",
+       "reduction_months": 50,
+       "annual": 17656.05,
+       "monthly": 1471.34
+      },
+      {
+       "commencement": "2028-07-01",
+       "reduction_months": 49,
+       "annual": 17706.49,
+       "monthly": 1475.54
+      },
+      {
+       "commencement": "2028-08-01",
+       "reduction_months": 48,
+       "annual": 17756.94,
+       "monthly": 1479.74
+      },
+      {
+       "commencement": "2028-09-01",
+       "reduction_months": 47,
+       "annual": 17807.38,
+       "monthly": 1483.95
+      },
+      {
+       "commencement": "2028-10-01",
+       "reduction_months": 46,
+       "annual": 17857.83,
+       "monthly": 1488.15
+      },
+      {
+       "commencement": "2028-11-01",
+       "reduction_months": 45,
+       "annual": 17908.28,
+       "monthly": 1492.36
+      },
+      {
+       "commencement": "2028-12-01",
+       "reduction_months": 44,
+       "annual": 17958.72,
+       "monthly": 1496.56
+      },
+      {
+       "commencement": "2029-01-01",
+       "reduction_months": 43,
+       "annual": 18009.17,
+       "monthly": 1500.76
+      },
+      {
+       "commencement": "2029-02-01",
+       "reduction_months": 42,
+       "annual": 18059.61,
+       "monthly": 1504.97
+      },
+      {
+       "commencement": "2029-03-01",
+       "reduction_months": 41,
+       "annual": 18110.06,
+       "monthly": 1509.17
+      },
+      {
+       "commencement": "2029-04-01",
+       "reduction_months": 40,
+       "annual": 18160.5,
+       "monthly": 1513.38
+      },
+      {
+       "commencement": "2029-05-01",
+       "reduction_months": 39,
+       "annual": 18210.95,
+       "monthly": 1517.58
+      },
+      {
+       "commencement": "2029-06-01",
+       "reduction_months": 38,
+       "annual": 18261.4,
+       "monthly": 1521.78
+      },
+      {
+       "commencement": "2029-07-01",
+       "reduction_months": 37,
+       "annual": 18311.84,
+       "monthly": 1525.99
+      },
+      {
+       "commencement": "2029-08-01",
+       "reduction_months": 36,
+       "annual": 18362.29,
+       "monthly": 1530.19
+      },
+      {
+       "commencement": "2029-09-01",
+       "reduction_months": 35,
+       "annual": 18412.73,
+       "monthly": 1534.39
+      },
+      {
+       "commencement": "2029-10-01",
+       "reduction_months": 34,
+       "annual": 18463.18,
+       "monthly": 1538.6
+      },
+      {
+       "commencement": "2029-11-01",
+       "reduction_months": 33,
+       "annual": 18513.63,
+       "monthly": 1542.8
+      },
+      {
+       "commencement": "2029-12-01",
+       "reduction_months": 32,
+       "annual": 18564.07,
+       "monthly": 1547.01
+      },
+      {
+       "commencement": "2030-01-01",
+       "reduction_months": 31,
+       "annual": 18614.52,
+       "monthly": 1551.21
+      },
+      {
+       "commencement": "2030-02-01",
+       "reduction_months": 30,
+       "annual": 18664.96,
+       "monthly": 1555.41
+      },
+      {
+       "commencement": "2030-03-01",
+       "reduction_months": 29,
+       "annual": 18715.41,
+       "monthly": 1559.62
+      },
+      {
+       "commencement": "2030-04-01",
+       "reduction_months": 28,
+       "annual": 18765.85,
+       "monthly": 1563.82
+      },
+      {
+       "commencement": "2030-05-01",
+       "reduction_months": 27,
+       "annual": 18816.3,
+       "monthly": 1568.03
+      },
+      {
+       "commencement": "2030-06-01",
+       "reduction_months": 26,
+       "annual": 18866.75,
+       "monthly": 1572.23
+      },
+      {
+       "commencement": "2030-07-01",
+       "reduction_months": 25,
+       "annual": 18917.19,
+       "monthly": 1576.43
+      },
+      {
+       "commencement": "2030-08-01",
+       "reduction_months": 24,
+       "annual": 18967.64,
+       "monthly": 1580.64
+      },
+      {
+       "commencement": "2030-09-01",
+       "reduction_months": 23,
+       "annual": 19018.08,
+       "monthly": 1584.84
+      },
+      {
+       "commencement": "2030-10-01",
+       "reduction_months": 22,
+       "annual": 19068.53,
+       "monthly": 1589.04
+      },
+      {
+       "commencement": "2030-11-01",
+       "reduction_months": 21,
+       "annual": 19118.98,
+       "monthly": 1593.25
+      },
+      {
+       "commencement": "2030-12-01",
+       "reduction_months": 20,
+       "annual": 19169.42,
+       "monthly": 1597.45
+      },
+      {
+       "commencement": "2031-01-01",
+       "reduction_months": 19,
+       "annual": 19219.87,
+       "monthly": 1601.66
+      },
+      {
+       "commencement": "2031-02-01",
+       "reduction_months": 18,
+       "annual": 19270.31,
+       "monthly": 1605.86
+      },
+      {
+       "commencement": "2031-03-01",
+       "reduction_months": 17,
+       "annual": 19320.76,
+       "monthly": 1610.06
+      },
+      {
+       "commencement": "2031-04-01",
+       "reduction_months": 16,
+       "annual": 19371.2,
+       "monthly": 1614.27
+      },
+      {
+       "commencement": "2031-05-01",
+       "reduction_months": 15,
+       "annual": 19421.65,
+       "monthly": 1618.47
+      },
+      {
+       "commencement": "2031-06-01",
+       "reduction_months": 14,
+       "annual": 19472.1,
+       "monthly": 1622.67
+      },
+      {
+       "commencement": "2031-07-01",
+       "reduction_months": 13,
+       "annual": 19522.54,
+       "monthly": 1626.88
+      },
+      {
+       "commencement": "2031-08-01",
+       "reduction_months": 12,
+       "annual": 19572.99,
+       "monthly": 1631.08
+      },
+      {
+       "commencement": "2031-09-01",
+       "reduction_months": 11,
+       "annual": 19623.43,
+       "monthly": 1635.29
+      },
+      {
+       "commencement": "2031-10-01",
+       "reduction_months": 10,
+       "annual": 19673.88,
+       "monthly": 1639.49
+      },
+      {
+       "commencement": "2031-11-01",
+       "reduction_months": 9,
+       "annual": 19724.33,
+       "monthly": 1643.69
+      },
+      {
+       "commencement": "2031-12-01",
+       "reduction_months": 8,
+       "annual": 19774.77,
+       "monthly": 1647.9
+      },
+      {
+       "commencement": "2032-01-01",
+       "reduction_months": 7,
+       "annual": 19825.22,
+       "monthly": 1652.1
+      },
+      {
+       "commencement": "2032-02-01",
+       "reduction_months": 6,
+       "annual": 19875.66,
+       "monthly": 1656.31
+      },
+      {
+       "commencement": "2032-03-01",
+       "reduction_months": 5,
+       "annual": 19926.11,
+       "monthly": 1660.51
+      },
+      {
+       "commencement": "2032-04-01",
+       "reduction_months": 4,
+       "annual": 19976.55,
+       "monthly": 1664.71
+      },
+      {
+       "commencement": "2032-05-01",
+       "reduction_months": 3,
+       "annual": 20027.0,
+       "monthly": 1668.92
+      },
+      {
+       "commencement": "2032-06-01",
+       "reduction_months": 2,
+       "annual": 20077.45,
+       "monthly": 1673.12
+      },
+      {
+       "commencement": "2032-07-01",
+       "reduction_months": 1,
+       "annual": 20127.89,
+       "monthly": 1677.32
+      },
+      {
+       "commencement": "2032-08-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2032-09-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2032-10-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2032-11-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2032-12-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2033-01-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2033-02-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2033-03-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2033-04-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2033-05-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2033-06-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2033-07-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2033-08-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2033-09-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2033-10-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2033-11-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2033-12-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2034-01-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2034-02-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2034-03-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2034-04-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2034-05-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2034-06-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2034-07-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2034-08-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2034-09-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2034-10-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2034-11-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2034-12-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2035-01-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2035-02-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2035-03-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2035-04-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2035-05-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2035-06-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2035-07-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2035-08-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      },
+      {
+       "commencement": "2035-09-01",
+       "reduction_months": 0,
+       "annual": 20178.34,
+       "monthly": 1681.53
+      }
+     ],
+     "deferred_monthly": 1681.53,
+     "fae": 92096.87,
+     "unreduced_offered": "2032-08-01",
+     "refund_threshold": 14920.0,
+     "age_8517": null,
+     "factor_8517": null,
+     "degree_of_solvency": null,
+     "sent_by": "the desk, with no reviewer: every fact confirmed on the old system and both calculators agree"
+    },
+    "gate_missing": [],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 449,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-02-01",
+      "service_months": 178,
+      "deferred_annual_cents": "20178.34",
+      "deferred_monthly_cents": "1681.53",
+      "fae_cents": "92096.87",
+      "earliest_unreduced": "2032-08-01",
+      "earliest_start": "2027-01-01",
+      "unreduced_offered": "2032-08-01",
+      "normal_retirement_date": "2035-09-01",
+      "transfer_cutoff": "2025-09-01",
+      "rates_month": "2026-09",
+      "low": "236657.17",
+      "high": "293948.65",
+      "s143_first_payment_low": null,
+      "s143_first_payment_high": null,
+      "s143_balance_low": null,
+      "s143_balance_high": null,
+      "s8517_limit": null,
+      "s8517_age": null,
+      "s8517_factor": null,
+      "s8517_cash_excess_low": null,
+      "s8517_cash_excess_high": null,
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": false,
+      "review_reasons": [],
+      "options": 105,
+      "first_option": {
+       "commencement": "2027-01-01",
+       "age_months": 676,
+       "points_months": 854,
+       "reduction_months": 67,
+       "reduction": "0.1675",
+       "annual": "16798.46646825",
+       "annual_cents": "16798.47",
+       "monthly_cents": "1399.87"
+      }
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": []
+  },
+  {
+   "id": "0027",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 49,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "5641.67",
+    "oracle": "5641.67",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 374541.65,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0028",
+   "kind": "term_question",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 46,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the member asks: Est-ce que ma rente sera indexée ?",
+    "SOP 3530.06, last sentence: the member is already entitled to an unreduced pension at the valuation date, which it takes as the retirement date; the desk values from the first start date 2026-07-01 instead (Reading R13): the reviewer confirms the value",
+    "plan 9.12 (amended): not confirmed: the member asks a question (R81)"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-06-22",
+     "received": "2026-12-03",
+     "record_last_day": "2026-06-22",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-06-22",
+     "service_months": 410,
+     "deferred_annual": 50081.74,
+     "transfer_right": false,
+     "transfer_cutoff": "2020-03-01",
+     "earliest_unreduced": "2026-07-01",
+     "rates_month": "2026-05",
+     "low": 704579.81,
+     "high": 825020.37,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2030-03-01",
+     "immediate": true,
+     "earliest_start": "2027-01-01",
+     "earliest_annual": 50081.74,
+     "earliest_monthly": 4173.48,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": [
+      {
+       "commencement": "2027-01-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2027-02-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2027-03-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2027-04-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2027-05-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2027-06-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2027-07-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2027-08-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2027-09-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2027-10-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2027-11-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2027-12-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2028-01-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2028-02-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2028-03-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2028-04-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2028-05-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2028-06-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2028-07-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2028-08-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2028-09-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2028-10-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2028-11-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2028-12-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2029-01-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2029-02-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2029-03-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2029-04-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2029-05-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2029-06-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2029-07-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2029-08-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2029-09-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2029-10-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2029-11-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2029-12-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2030-01-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2030-02-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      },
+      {
+       "commencement": "2030-03-01",
+       "reduction_months": 0,
+       "annual": 50081.74,
+       "monthly": 4173.48
+      }
+     ],
+     "deferred_monthly": 4173.48,
+     "fae": 97370.35,
+     "unreduced_offered": "2027-01-01",
+     "refund_threshold": 14920.0,
+     "age_8517": null,
+     "factor_8517": null,
+     "degree_of_solvency": null,
+     "sent_by": null
+    },
+    "gate_missing": [
+     "no_question",
+     "no_reason"
+    ],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 185,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-02-01",
+      "service_months": 410,
+      "deferred_annual_cents": "50081.74",
+      "deferred_monthly_cents": "4173.48",
+      "fae_cents": "97370.35",
+      "earliest_unreduced": "2026-07-01",
+      "earliest_start": "2027-01-01",
+      "unreduced_offered": "2027-01-01",
+      "normal_retirement_date": "2030-03-01",
+      "transfer_cutoff": "2020-03-01",
+      "rates_month": "2026-05",
+      "low": "704579.81",
+      "high": "825020.37",
+      "s143_first_payment_low": null,
+      "s143_first_payment_high": null,
+      "s143_balance_low": null,
+      "s143_balance_high": null,
+      "s8517_limit": null,
+      "s8517_age": null,
+      "s8517_factor": null,
+      "s8517_cash_excess_low": null,
+      "s8517_cash_excess_high": null,
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": false,
+      "review_reasons": [],
+      "options": 39,
+      "first_option": {
+       "commencement": "2027-01-01",
+       "age_months": 742,
+       "points_months": 1152,
+       "reduction_months": 0,
+       "reduction": "0",
+       "annual": "50081.74144444444444444444444444444444444",
+       "annual_cents": "50081.74",
+       "monthly_cents": "4173.48"
+      }
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": [
+    "built fault: term_question",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ]
+  },
+  {
+   "id": "0031",
+   "kind": "term_no_record",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 39,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the plan's record shows no end of employment; the stated last day 2026-11-04 is not confirmed",
+    "plan 9.12 (amended): not confirmed: the old system shows no end of employment (R78)",
+    "plan 9.12 (amended): the separate calculator refers the case: R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-11-04",
+     "received": "2026-12-03",
+     "record_last_day": null,
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-11-04",
+     "service_months": 196,
+     "deferred_annual": 13508.96,
+     "transfer_right": false,
+     "transfer_cutoff": "2020-07-01",
+     "earliest_unreduced": "2027-06-01",
+     "rates_month": "2026-10",
+     "low": 192979.82,
+     "high": 229429.48,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2030-07-01",
+     "immediate": true,
+     "earliest_start": "2027-01-01",
+     "earliest_annual": 13340.09,
+     "earliest_monthly": 1111.67,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": [
+      {
+       "commencement": "2027-01-01",
+       "reduction_months": 5,
+       "annual": 13340.09,
+       "monthly": 1111.67
+      },
+      {
+       "commencement": "2027-02-01",
+       "reduction_months": 4,
+       "annual": 13373.87,
+       "monthly": 1114.49
+      },
+      {
+       "commencement": "2027-03-01",
+       "reduction_months": 3,
+       "annual": 13407.64,
+       "monthly": 1117.3
+      },
+      {
+       "commencement": "2027-04-01",
+       "reduction_months": 2,
+       "annual": 13441.41,
+       "monthly": 1120.12
+      },
+      {
+       "commencement": "2027-05-01",
+       "reduction_months": 1,
+       "annual": 13475.18,
+       "monthly": 1122.93
+      },
+      {
+       "commencement": "2027-06-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2027-07-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2027-08-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2027-09-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2027-10-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2027-11-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2027-12-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2028-01-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2028-02-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2028-03-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2028-04-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2028-05-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2028-06-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2028-07-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2028-08-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2028-09-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2028-10-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2028-11-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2028-12-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2029-01-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2029-02-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2029-03-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2029-04-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2029-05-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2029-06-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2029-07-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2029-08-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2029-09-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2029-10-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2029-11-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2029-12-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2030-01-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2030-02-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2030-03-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2030-04-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2030-05-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2030-06-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      },
+      {
+       "commencement": "2030-07-01",
+       "reduction_months": 0,
+       "annual": 13508.96,
+       "monthly": 1125.75
+      }
+     ],
+     "deferred_monthly": 1125.75,
+     "fae": 63621.46,
+     "unreduced_offered": "2027-06-01",
+     "refund_threshold": 14920.0,
+     "age_8517": null,
+     "factor_8517": null,
+     "degree_of_solvency": null,
+     "sent_by": null
+    },
+    "gate_missing": [
+     "last_day",
+     "no_reason",
+     "calculators_agree"
+    ],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": false,
+     "compared": 201,
+     "differences": [],
+     "reasons": [
+      "R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))"
+     ]
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-02-01",
+      "service_months": 196,
+      "deferred_annual_cents": "13508.96",
+      "deferred_monthly_cents": "1125.75",
+      "fae_cents": "63621.46",
+      "earliest_unreduced": "2027-06-01",
+      "earliest_start": "2027-01-01",
+      "unreduced_offered": "2027-06-01",
+      "normal_retirement_date": "2030-07-01",
+      "transfer_cutoff": "2020-07-01",
+      "rates_month": "2026-10",
+      "low": "192979.82",
+      "high": "229429.48",
+      "s143_first_payment_low": null,
+      "s143_first_payment_high": null,
+      "s143_balance_low": null,
+      "s143_balance_high": null,
+      "s8517_limit": null,
+      "s8517_age": null,
+      "s8517_factor": null,
+      "s8517_cash_excess_low": null,
+      "s8517_cash_excess_high": null,
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": false,
+      "review_reasons": [
+       "R10: the record holds no last day of employment; confirm the termination date with the employer (r. 6 s. 58(1))"
+      ],
+      "options": 43,
+      "first_option": {
+       "commencement": "2027-01-01",
+       "age_months": 738,
+       "points_months": 934,
+       "reduction_months": 5,
+       "reduction": "0.0125",
+       "annual": "13340.09471491666666666666666666666666667",
+       "annual_cents": "13340.09",
+       "monthly_cents": "1111.67"
+      }
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": [
+    "built fault: term_no_record"
+   ]
+  },
+  {
+   "id": "0032",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 38,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-10-08",
+     "received": "2026-12-03",
+     "record_last_day": "2026-10-08",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-10-08",
+     "service_months": 282,
+     "deferred_annual": 22350.15,
+     "transfer_right": true,
+     "transfer_cutoff": "2027-10-01",
+     "earliest_unreduced": "2034-03-01",
+     "rates_month": "2026-09",
+     "low": 233029.37,
+     "high": 291538.35,
+     "first_payment": [
+      219047.61,
+      274046.05
+     ],
+     "balance": [
+      13981.76,
+      17492.3
+     ],
+     "limit_8517": 228289.97,
+     "cash_above_limit": [
+      4739.4,
+      63248.38
+     ],
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2037-10-01",
+     "immediate": null,
+     "earliest_start": "2027-10-01",
+     "earliest_annual": null,
+     "earliest_monthly": null,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": null,
+     "deferred_monthly": 1862.51,
+     "fae": 71633.52,
+     "unreduced_offered": "2034-03-01",
+     "refund_threshold": 14920.0,
+     "age_8517": 54.0712,
+     "factor_8517": 10.2142,
+     "degree_of_solvency": 0.94,
+     "sent_by": "the desk, with no reviewer: every fact confirmed on the old system and both calculators agree"
+    },
+    "gate_missing": [],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 35,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "233029.37",
+     "high": "291538.35",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-02-01",
+      "service_months": 282,
+      "deferred_annual_cents": "22350.15",
+      "deferred_monthly_cents": "1862.51",
+      "fae_cents": "71633.52",
+      "earliest_unreduced": "2034-03-01",
+      "earliest_start": "2027-10-01",
+      "unreduced_offered": "2034-03-01",
+      "normal_retirement_date": "2037-10-01",
+      "transfer_cutoff": "2027-10-01",
+      "rates_month": "2026-09",
+      "low": "233029.37",
+      "high": "291538.35",
+      "s143_first_payment_low": "219047.61",
+      "s143_first_payment_high": "274046.05",
+      "s143_balance_low": "13981.76",
+      "s143_balance_high": "17492.30",
+      "s8517_limit": "228289.97",
+      "s8517_age": "54.07123287671232876712328767123287671233",
+      "s8517_factor": "10.21424657534246575342465753424657534247",
+      "s8517_cash_excess_low": "4739.40",
+      "s8517_cash_excess_high": "63248.38",
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": true,
+      "review_reasons": []
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": []
+  },
+  {
+   "id": "0034",
+   "kind": "term_past_cutoff",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 40,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "SOP 3530.06, last sentence: the member is already entitled to an unreduced pension at the valuation date, which it takes as the retirement date; the desk values from the first start date 2026-07-01 instead (Reading R13): the reviewer confirms the value",
+    "plan 9.12 (amended): not confirmed: the model notes: Last day of employment stated as 23 juin 2026. (R86)"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-06-23",
+     "received": "2026-12-03",
+     "record_last_day": "2026-06-23",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-06-23",
+     "service_months": 311,
+     "deferred_annual": 26161.06,
+     "transfer_right": false,
+     "transfer_cutoff": "2022-01-01",
+     "earliest_unreduced": "2026-07-01",
+     "rates_month": "2026-05",
+     "low": 405927.25,
+     "high": 484376.54,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2032-01-01",
+     "immediate": true,
+     "earliest_start": "2027-01-01",
+     "earliest_annual": 26161.06,
+     "earliest_monthly": 2180.09,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": [
+      {
+       "commencement": "2027-01-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2027-02-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2027-03-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2027-04-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2027-05-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2027-06-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2027-07-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2027-08-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2027-09-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2027-10-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2027-11-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2027-12-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2028-01-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2028-02-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2028-03-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2028-04-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2028-05-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2028-06-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2028-07-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2028-08-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2028-09-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2028-10-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2028-11-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2028-12-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2029-01-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2029-02-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2029-03-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2029-04-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2029-05-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2029-06-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2029-07-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2029-08-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2029-09-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2029-10-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2029-11-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2029-12-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2030-01-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2030-02-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2030-03-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2030-04-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2030-05-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2030-06-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2030-07-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2030-08-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2030-09-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2030-10-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2030-11-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2030-12-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2031-01-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2031-02-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2031-03-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2031-04-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2031-05-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2031-06-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2031-07-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2031-08-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2031-09-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2031-10-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2031-11-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2031-12-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      },
+      {
+       "commencement": "2032-01-01",
+       "reduction_months": 0,
+       "annual": 26161.06,
+       "monthly": 2180.09
+      }
+     ],
+     "deferred_monthly": 2180.09,
+     "fae": 74551.5,
+     "unreduced_offered": "2027-01-01",
+     "refund_threshold": 14920.0,
+     "age_8517": null,
+     "factor_8517": null,
+     "degree_of_solvency": null,
+     "sent_by": null
+    },
+    "gate_missing": [
+     "no_note",
+     "no_reason"
+    ],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 273,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-02-01",
+      "service_months": 311,
+      "deferred_annual_cents": "26161.06",
+      "deferred_monthly_cents": "2180.09",
+      "fae_cents": "74551.50",
+      "earliest_unreduced": "2026-07-01",
+      "earliest_start": "2027-01-01",
+      "unreduced_offered": "2027-01-01",
+      "normal_retirement_date": "2032-01-01",
+      "transfer_cutoff": "2022-01-01",
+      "rates_month": "2026-05",
+      "low": "405927.25",
+      "high": "484376.54",
+      "s143_first_payment_low": null,
+      "s143_first_payment_high": null,
+      "s143_balance_low": null,
+      "s143_balance_high": null,
+      "s8517_limit": null,
+      "s8517_age": null,
+      "s8517_factor": null,
+      "s8517_cash_excess_low": null,
+      "s8517_cash_excess_high": null,
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": false,
+      "review_reasons": [],
+      "options": 61,
+      "first_option": {
+       "commencement": "2027-01-01",
+       "age_months": 720,
+       "points_months": 1031,
+       "reduction_months": 0,
+       "reduction": "0",
+       "annual": "26161.05910555555555555555555555555555556",
+       "annual_cents": "26161.06",
+       "monthly_cents": "2180.09"
+      }
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": [
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ]
+  },
+  {
+   "id": "0035",
+   "kind": "term_wrong_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 42,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "date of birth 1969-01-14 does not match the record (plan 8.3)",
+    "SOP 3530.06, last sentence: the member is already entitled to an unreduced pension at the valuation date, which it takes as the retirement date; the desk values from the first start date 2026-09-01 instead (Reading R13): the reviewer confirms the value",
+    "plan 9.12 (amended): not confirmed: not as the record shows: date of birth (R79)",
+    "plan 9.12 (amended): not confirmed: the model notes: Relevé de participation/fin de participation request. (R86)"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-08-22",
+     "received": "2026-12-03",
+     "record_last_day": "2026-08-22",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-08-22",
+     "service_months": 326,
+     "deferred_annual": 58665.42,
+     "transfer_right": false,
+     "transfer_cutoff": "2023-02-01",
+     "earliest_unreduced": "2026-09-01",
+     "rates_month": "2026-07",
+     "low": 918039.45,
+     "high": 1104469.23,
+     "first_payment": null,
+     "balance": null,
+     "limit_8517": null,
+     "cash_above_limit": null,
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2033-02-01",
+     "immediate": true,
+     "earliest_start": "2027-01-01",
+     "earliest_annual": 58665.42,
+     "earliest_monthly": 4888.78,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": [
+      {
+       "commencement": "2027-01-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2027-02-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2027-03-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2027-04-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2027-05-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2027-06-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2027-07-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2027-08-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2027-09-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2027-10-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2027-11-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2027-12-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2028-01-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2028-02-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2028-03-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2028-04-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2028-05-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2028-06-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2028-07-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2028-08-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2028-09-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2028-10-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2028-11-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2028-12-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2029-01-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2029-02-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2029-03-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2029-04-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2029-05-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2029-06-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2029-07-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2029-08-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2029-09-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2029-10-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2029-11-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2029-12-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2030-01-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2030-02-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2030-03-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2030-04-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2030-05-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2030-06-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2030-07-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2030-08-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2030-09-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2030-10-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2030-11-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2030-12-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2031-01-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2031-02-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2031-03-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2031-04-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2031-05-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2031-06-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2031-07-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2031-08-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2031-09-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2031-10-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2031-11-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2031-12-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2032-01-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2032-02-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2032-03-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2032-04-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2032-05-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2032-06-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2032-07-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2032-08-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2032-09-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2032-10-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2032-11-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2032-12-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2033-01-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      },
+      {
+       "commencement": "2033-02-01",
+       "reduction_months": 0,
+       "annual": 58665.42,
+       "monthly": 4888.78
+      }
+     ],
+     "deferred_monthly": 4888.78,
+     "fae": 132053.16,
+     "unreduced_offered": "2027-01-01",
+     "refund_threshold": 14920.0,
+     "age_8517": null,
+     "factor_8517": null,
+     "degree_of_solvency": null,
+     "sent_by": null
+    },
+    "gate_missing": [
+     "identity",
+     "no_note",
+     "no_reason"
+    ],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 325,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": false,
+      "statement_due": "2027-02-01",
+      "service_months": 326,
+      "deferred_annual_cents": "58665.42",
+      "deferred_monthly_cents": "4888.78",
+      "fae_cents": "132053.16",
+      "earliest_unreduced": "2026-09-01",
+      "earliest_start": "2027-01-01",
+      "unreduced_offered": "2027-01-01",
+      "normal_retirement_date": "2033-02-01",
+      "transfer_cutoff": "2023-02-01",
+      "rates_month": "2026-07",
+      "low": "918039.45",
+      "high": "1104469.23",
+      "s143_first_payment_low": null,
+      "s143_first_payment_high": null,
+      "s143_balance_low": null,
+      "s143_balance_high": null,
+      "s8517_limit": null,
+      "s8517_age": null,
+      "s8517_factor": null,
+      "s8517_cash_excess_low": null,
+      "s8517_cash_excess_high": null,
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": false,
+      "review_reasons": [],
+      "options": 74,
+      "first_option": {
+       "commencement": "2027-01-01",
+       "age_months": 707,
+       "points_months": 1033,
+       "reduction_months": 0,
+       "reduction": "0",
+       "annual": "58665.41693333333333333333333333333333333",
+       "annual_cents": "58665.42",
+       "monthly_cents": "4888.78"
+      }
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": [
+    "built fault: term_wrong_dob",
+    "already unreduced at the last day (R13; SOP 3530.06, last sentence): a person confirms the value"
+   ]
+  },
+  {
+   "id": "0036",
+   "kind": "month_only",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 41,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2180.24",
+    "oracle": "2180.24",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 25
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 112140.48,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0037",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 29,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1915.09",
+    "oracle": "1915.09",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 73653.77,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0039",
+   "kind": "term_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 37,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-06-20",
+     "received": "2026-12-03",
+     "record_last_day": "2026-06-20",
+     "channel": "form"
+    },
+    "desk": {
+     "termination_date": "2026-06-20",
+     "service_months": 80,
+     "deferred_annual": 11745.24,
+     "transfer_right": true,
+     "transfer_cutoff": "2030-07-01",
+     "earliest_unreduced": "2037-06-01",
+     "rates_month": "2026-05",
+     "low": 104604.65,
+     "high": 137054.36,
+     "first_payment": [
+      98328.37,
+      128831.1
+     ],
+     "balance": [
+      6276.28,
+      8223.26
+     ],
+     "limit_8517": 112754.29,
+     "cash_above_limit": [
+      0.0,
+      24300.07
+     ],
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2040-07-01",
+     "immediate": null,
+     "earliest_start": "2030-07-01",
+     "earliest_annual": null,
+     "earliest_monthly": null,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": null,
+     "deferred_monthly": 978.77,
+     "fae": 112169.29,
+     "unreduced_offered": "2037-06-01",
+     "refund_threshold": 14920.0,
+     "age_8517": 51.0,
+     "factor_8517": 9.6,
+     "degree_of_solvency": 0.94,
+     "sent_by": "the desk, with no reviewer: every fact confirmed on the old system and both calculators agree"
+    },
+    "gate_missing": [],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 35,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "104604.65",
+     "high": "137054.36",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-02-01",
+      "service_months": 80,
+      "deferred_annual_cents": "11745.24",
+      "deferred_monthly_cents": "978.77",
+      "fae_cents": "112169.29",
+      "earliest_unreduced": "2037-06-01",
+      "earliest_start": "2030-07-01",
+      "unreduced_offered": "2037-06-01",
+      "normal_retirement_date": "2040-07-01",
+      "transfer_cutoff": "2030-07-01",
+      "rates_month": "2026-05",
+      "low": "104604.65",
+      "high": "137054.36",
+      "s143_first_payment_low": "98328.37",
+      "s143_first_payment_high": "128831.10",
+      "s143_balance_low": "6276.28",
+      "s143_balance_high": "8223.26",
+      "s8517_limit": "112754.29",
+      "s8517_age": "51",
+      "s8517_factor": "9.6",
+      "s8517_cash_excess_low": "0.00",
+      "s8517_cash_excess_high": "24300.07",
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": true,
+      "review_reasons": []
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": []
+  },
+  {
+   "id": "0041",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 58,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "2102.97",
+    "oracle": "2102.97",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 114636.85,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0047",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 59,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "4767.80",
+    "oracle": "4767.80",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 356417.06,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0049",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 78,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "plan 9.12 (amended): not confirmed: the model notes: No de participant fourni; langage en français. (R86)"
+   ],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-08-07",
+     "received": "2026-12-03",
+     "record_last_day": "2026-08-07",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-08-07",
+     "service_months": 337,
+     "deferred_annual": 31288.35,
+     "transfer_right": true,
+     "transfer_cutoff": "2030-05-01",
+     "earliest_unreduced": "2032-03-01",
+     "rates_month": "2026-07",
+     "low": 368950.82,
+     "high": 472220.18,
+     "first_payment": [
+      346813.77,
+      443886.97
+     ],
+     "balance": [
+      22137.05,
+      28333.21
+     ],
+     "limit_8517": 302391.15,
+     "cash_above_limit": [
+      66559.67,
+      169829.03
+     ],
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2040-05-01",
+     "immediate": null,
+     "earliest_start": "2030-05-01",
+     "earliest_annual": null,
+     "earliest_monthly": null,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": null,
+     "deferred_monthly": 2607.36,
+     "fae": 79786.25,
+     "unreduced_offered": "2032-03-01",
+     "refund_threshold": 14920.0,
+     "age_8517": 51.3233,
+     "factor_8517": 9.6647,
+     "degree_of_solvency": 0.94,
+     "sent_by": null
+    },
+    "gate_missing": [
+     "no_note"
+    ],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 35,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "368950.82",
+     "high": "472220.18",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-02-01",
+      "service_months": 337,
+      "deferred_annual_cents": "31288.35",
+      "deferred_monthly_cents": "2607.36",
+      "fae_cents": "79786.25",
+      "earliest_unreduced": "2032-03-01",
+      "earliest_start": "2030-05-01",
+      "unreduced_offered": "2032-03-01",
+      "normal_retirement_date": "2040-05-01",
+      "transfer_cutoff": "2030-05-01",
+      "rates_month": "2026-07",
+      "low": "368950.82",
+      "high": "472220.18",
+      "s143_first_payment_low": "346813.77",
+      "s143_first_payment_high": "443886.97",
+      "s143_balance_low": "22137.05",
+      "s143_balance_high": "28333.21",
+      "s8517_limit": "302391.15",
+      "s8517_age": "51.32328767123287671232876712328767123288",
+      "s8517_factor": "9.664657534246575342465753424657534246575",
+      "s8517_cash_excess_low": "66559.67",
+      "s8517_cash_excess_high": "169829.03",
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": true,
+      "review_reasons": []
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": []
+  },
+  {
+   "id": "0050",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 76,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "neither a retirement nor a termination request (read as 'other')",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0051",
+   "kind": "no_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 77,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 251270.16,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0053",
+   "kind": "other_request",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 70,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "neither a retirement nor a termination request (read as 'other')",
+    "the member asks: update address to 12 Harbour Street, Saint-Héron QC",
+    "no valid retirement date stated (plan 8.1)"
+   ],
+   "last_error": null
+  },
+  {
+   "id": "0054",
+   "kind": "clean_form",
+   "channel": "form",
+   "truth_route": "clean",
+   "records": [],
+   "case": 60,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "3634.04",
+    "oracle": "3634.04",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 154755.33,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0055",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [
+    {
+     "code": "CE",
+     "date": "2016-06-17",
+     "amount": 6300.0
+    }
+   ],
+   "case": 75,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "the old system's register (F11) records a transfer of benefits on 2016-06-17 (6,300.00): a specialist sets its effect on the pension (R90)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 203037.81,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0056",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 74,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-09-03",
+     "received": "2026-12-03",
+     "record_last_day": "2026-09-03",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-09-03",
+     "service_months": 132,
+     "deferred_annual": 25537.92,
+     "transfer_right": true,
+     "transfer_cutoff": "2026-12-01",
+     "earliest_unreduced": "2033-11-01",
+     "rates_month": "2026-08",
+     "low": 280264.07,
+     "high": 349579.11,
+     "first_payment": [
+      263448.23,
+      328604.36
+     ],
+     "balance": [
+      16815.84,
+      20974.75
+     ],
+     "limit_8517": 264474.89,
+     "cash_above_limit": [
+      15789.18,
+      85104.22
+     ],
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2036-12-01",
+     "immediate": null,
+     "earliest_start": "2027-01-01",
+     "earliest_annual": null,
+     "earliest_monthly": null,
+     "received": "2026-12-03",
+     "fae_months": [
+      12,
+      12,
+      12
+     ],
+     "options": null,
+     "deferred_monthly": 2128.16,
+     "fae": 140161.45,
+     "unreduced_offered": "2033-11-01",
+     "refund_threshold": 14920.0,
+     "age_8517": 54.7808,
+     "factor_8517": 10.3562,
+     "degree_of_solvency": 0.94,
+     "sent_by": "the desk, with no reviewer: every fact confirmed on the old system and both calculators agree"
+    },
+    "gate_missing": [],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 35,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "280264.07",
+     "high": "349579.11",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-02-01",
+      "service_months": 132,
+      "deferred_annual_cents": "25537.92",
+      "deferred_monthly_cents": "2128.16",
+      "fae_cents": "140161.45",
+      "earliest_unreduced": "2033-11-01",
+      "earliest_start": "2027-01-01",
+      "unreduced_offered": "2033-11-01",
+      "normal_retirement_date": "2036-12-01",
+      "transfer_cutoff": "2026-12-01",
+      "rates_month": "2026-08",
+      "low": "280264.07",
+      "high": "349579.11",
+      "s143_first_payment_low": "263448.23",
+      "s143_first_payment_high": "328604.36",
+      "s143_balance_low": "16815.84",
+      "s143_balance_high": "20974.75",
+      "s8517_limit": "264474.89",
+      "s8517_age": "54.78082191780821917808219178082191780822",
+      "s8517_factor": "10.35616438356164383561643835616438356164",
+      "s8517_cash_excess_low": "15789.18",
+      "s8517_cash_excess_high": "85104.22",
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": true,
+      "review_reasons": []
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": []
+  },
+  {
+   "id": "0057",
+   "kind": "under_55",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 69,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "under 55 at the retirement date: no early pension (plan 5.1; Act s. 71)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 66
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 61427.35,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0058",
+   "kind": "clean",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 71,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "amount": {
+    "desk": "1829.38",
+    "oracle": "1829.38",
+    "oracle_referrals": [],
+    "oracle_eligible": true,
+    "verdict": "match"
+   },
+   "legal_vs_oracle": {
+    "s8503": "agree",
+    "s72": "agree"
+   },
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 0
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 149569.08,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  },
+  {
+   "id": "0059",
+   "kind": "term_confirmed",
+   "channel": "email",
+   "truth_route": "clean",
+   "records": [],
+   "case": 72,
+   "state": "sent",
+   "failed": false,
+   "route": "clean",
+   "reasons": [],
+   "last_error": null,
+   "termination": {
+    "request": {
+     "termination_date": "2026-06-16",
+     "received": "2026-12-03",
+     "record_last_day": "2026-06-16",
+     "channel": "email"
+    },
+    "desk": {
+     "termination_date": "2026-06-16",
+     "service_months": 24,
+     "deferred_annual": 5164.25,
+     "transfer_right": true,
+     "transfer_cutoff": "2027-01-01",
+     "earliest_unreduced": "2033-12-01",
+     "rates_month": "2026-05",
+     "low": 58782.78,
+     "high": 74161.15,
+     "first_payment": [
+      55255.81,
+      69711.48
+     ],
+     "balance": [
+      3526.97,
+      4449.67
+     ],
+     "limit_8517": 53159.21,
+     "cash_above_limit": [
+      5623.57,
+      21001.94
+     ],
+     "refund": "no",
+     "statement_due": "2027-02-01",
+     "normal_retirement_date": "2037-01-01",
+     "immediate": null,
+     "earliest_start": "2027-01-01",
+     "earliest_annual": null,
+     "earliest_monthly": null,
+     "received": "2026-12-03",
+     "fae_months": [
+      0,
+      7,
+      12
+     ],
+     "options": null,
+     "deferred_monthly": 430.35,
+     "fae": 153700.14,
+     "unreduced_offered": "2033-12-01",
+     "refund_threshold": 14920.0,
+     "age_8517": 54.4685,
+     "factor_8517": 10.2937,
+     "degree_of_solvency": 0.94,
+     "sent_by": "the desk, with no reviewer: every fact confirmed on the old system and both calculators agree"
+    },
+    "gate_missing": [],
+    "second_at_run_time": {
+     "ran": true,
+     "agree": true,
+     "compared": 35,
+     "differences": [],
+     "reasons": []
+    },
+    "date_flag_right": true,
+    "transfer_right_agrees": true,
+    "worked_example_calculator": {
+     "low": "58782.78",
+     "high": "74161.15",
+     "agrees": true
+    },
+    "oracle": {
+     "verdict": "agree",
+     "oracle": {
+      "transfer_right": true,
+      "statement_due": "2027-02-01",
+      "service_months": 24,
+      "deferred_annual_cents": "5164.25",
+      "deferred_monthly_cents": "430.35",
+      "fae_cents": "153700.14",
+      "earliest_unreduced": "2033-12-01",
+      "earliest_start": "2027-01-01",
+      "unreduced_offered": "2033-12-01",
+      "normal_retirement_date": "2037-01-01",
+      "transfer_cutoff": "2027-01-01",
+      "rates_month": "2026-05",
+      "low": "58782.78",
+      "high": "74161.15",
+      "s143_first_payment_low": "55255.81",
+      "s143_first_payment_high": "69711.48",
+      "s143_balance_low": "3526.97",
+      "s143_balance_high": "4449.67",
+      "s8517_limit": "53159.21",
+      "s8517_age": "54.46849315068493150684931506849315068493",
+      "s8517_factor": "10.29369863013698630136986301369863013699",
+      "s8517_cash_excess_low": "5623.57",
+      "s8517_cash_excess_high": "21001.94",
+      "s66_threshold": "14920.00",
+      "s66_right": "no",
+      "in_scope": true,
+      "review_reasons": []
+     }
+    },
+    "due_compared": true
+   },
+   "truth_why": []
+  },
+  {
+   "id": "0060",
+   "kind": "no_dob",
+   "channel": "email",
+   "truth_route": "review",
+   "records": [],
+   "case": 62,
+   "state": "in_review",
+   "failed": false,
+   "route": "review",
+   "reasons": [
+    "no date of birth stated (plan 8.3)"
+   ],
+   "last_error": null,
+   "legal": {
+    "s8503": {
+     "pass": true,
+     "y_months": 38
+    },
+    "s72": {
+     "pass": true,
+     "min_margin": 73001.98,
+     "rates_month": "2026-10"
+    },
+    "could_not_run": false
+   }
+  }
+ ]
+}
