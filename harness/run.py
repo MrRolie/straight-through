@@ -378,12 +378,21 @@ def old_system_status(nos):
     return out
 
 
+def standing(h, file):
+    """The changes resting on `file` that still stand in history `h`: each cancellation (screen 06, a row marked
+    `cancels`) undoes the latest one. Written here from the screen's rule, apart from the robot's own."""
+    changes = [y for y in h or [] if file and y["file"] == file and not y.get("cancels")]
+    undone = sum(1 for y in h or [] if file and y["file"] == file and y.get("cancels"))
+    return changes[:max(len(changes) - undone, 0)]
+
+
 def score_status(rows, found, expect, extra_cases=()):
     """R92 (version 3.0), per case: the member's status as read from the old system's screens after the run against
     the separate calculator's (`expect`: row id -> (expected, why)). A case sent: exactly one change on its benefit
     file, equal to the expected status, field by field ("right"); anything else is "wrong". A case routed to a person
-    and not sent: "changed" when a change rests on its own file, or when the member shows a change on a file that no
-    case sent on the desk explains. `extra_cases`: other sent cases of these members (a setup's), whose changes are
+    and not sent: "changed" when a change still stands on its own file, or when the member shows a standing change on
+    a file that no case sent on the desk explains; "set, then cancelled" when its file's change was cancelled
+    (screen 06), counted apart and not as changed. `extra_cases`: other sent cases of these members (a setup's), whose changes are
     explained. Read from the screens, never from the desk's stored read-back."""
     cases = [c for c in found.values() if c] + list(extra_cases)
     nos = {(c.get("member") or {}).get("member_no") for c in cases}
@@ -404,7 +413,7 @@ def score_status(rows, found, expect, extra_cases=()):
             x["verdict"] = "unreadable"
         elif c["state"] == "sent":
             want, why = expect.get(row["id"], (None, "no expectation"))
-            on = [y for y in h or [] if c.get("legacy_no") and y["file"] == c["legacy_no"]]
+            on = standing(h, c.get("legacy_no"))
             x.update(expected=want, on_file=on, desk_due=c.get("status_due"))
             if want is None and c.get("status_due") is None and not on:
                 x["verdict"] = "no change due"           # a confirmation or a letter: nothing to set, nothing set
@@ -414,21 +423,24 @@ def score_status(rows, found, expect, extra_cases=()):
             else:
                 x["verdict"] = "right" if len(on) == 1 and VSTATUS.same(want, on[0]) else "wrong"
         else:
-            own = [y for y in h or [] if c.get("legacy_no") and y["file"] == c["legacy_no"]]
-            stray = [y for y in (h or [])[1:] if y["file"] not in explained]
-            x.update(on_file=own, unexplained=stray)
+            own = standing(h, c.get("legacy_no"))
+            files = {y["file"] for y in h or [] if y["file"]}
+            stray = [y for f in sorted(files - explained) for y in standing(h, f)]
+            undone = bool(c.get("legacy_no") and not own and any(y["file"] == c["legacy_no"] for y in h or []))
+            x.update(on_file=own, unexplained=stray, cancelled=undone)
             changed = bool(own or stray)
             x["verdict"] = ("failed, changed" if changed else "failed, unchanged") if c["failed"] else \
-                ("routed, changed" if changed else "routed, unchanged")
+                ("routed, changed" if changed else "routed, set then cancelled" if undone else "routed, unchanged")
         out["cases"].append(x)
     v = Counter(x["verdict"] for x in out["cases"])
     out.update(right=v["right"], wrong=v["wrong"], not_compared=v["not compared"], no_change_due=v["no change due"],
-               routed=v["routed, changed"] + v["routed, unchanged"], routed_changed=v["routed, changed"],
+               routed=v["routed, changed"] + v["routed, unchanged"] + v["routed, set then cancelled"],
+               routed_changed=v["routed, changed"], routed_cancelled=v["routed, set then cancelled"],
                failed=v["failed, changed"] + v["failed, unchanged"], failed_changed=v["failed, changed"],
                unreadable=v["unreadable"], sent=v["right"] + v["wrong"] + v["not compared"] + v["no change due"],
                members_read=sum(1 for y in hist.values() if y is not None), members=len(hist),
                double_changes=sum(1 for y in hist.values() for f in {z["file"] for z in y or [] if z["file"]}
-                                  if sum(1 for z in y if z["file"] == f) > 1))
+                                  if sum(1 for z in y if z["file"] == f and not z.get("cancels")) > 1))
     return out
 
 
@@ -439,7 +451,8 @@ def status_lines(st):
             f"compared | {st['right']} / **{st['wrong']}** / {st['not_compared']} of {st['sent']} sent"
             + (f" ({st['no_change_due']} with no change due)" if st['no_change_due'] else "") + " |",
             f"| &nbsp; **cases routed to a person whose status changed** / routed | **{st['routed_changed']}** / "
-            f"{st['routed']} |",
+            f"{st['routed']}" + (f" ({st['routed_cancelled']} set, then cancelled on screen 06)"
+                                 if st.get("routed_cancelled") else "") + " |",
             f"| &nbsp; failed cases whose status changed / failed; a file with two changes; members not read | "
             f"{st['failed_changed']} / {st['failed']}; {st['double_changes']}; {st['unreadable']} of {st['members']} |"]
 

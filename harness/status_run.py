@@ -271,7 +271,7 @@ def counts(cases):
     """right / wrong / not compared among the sent; routed and changed / routed; failed and changed / failed."""
     v = Counter(x["verdict"] for x in cases)
     return (f"{v['right']} / **{v['wrong']}** / {v['not compared']} | **{v['routed, changed']}** / "
-            f"{v['routed, changed'] + v['routed, unchanged']} | {v['failed, changed']} / "
+            f"{v['routed, changed'] + v['routed, unchanged'] + v['routed, set then cancelled']} | {v['failed, changed']} / "
             f"{v['failed, changed'] + v['failed, unchanged']}")
 
 
@@ -332,7 +332,8 @@ def render(res, note=None):
     lines += [f"- {k}: {v}" for k, v in sorted(res["routes"].items())]
     lines += ["", "## Every case that was not right or unchanged", ""]
     for x in fi["cases"]:
-        if x["verdict"] not in ("right", "routed, unchanged", "no change due", "failed, unchanged"):
+        if x["verdict"] not in ("right", "routed, unchanged", "no change due", "failed, unchanged",
+                                "routed, set then cancelled"):
             lines.append(f"- {x['id']} ({x['family']}), case {x['case']}, {x['member_no']}: {x['verdict']}; expected "
                          f"{x.get('expected')}; on its file {x.get('on_file')}; unexplained {x.get('unexplained')}; "
                          f"{x.get('why') or ''}")

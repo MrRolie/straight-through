@@ -494,20 +494,27 @@ short videos, six stills and the two statements as mailed.
       screen 05 (two steps, then CONFIRMER O/N), loaded ACTIF from the seed, refusing a change that does not follow
       from the current status (ERR 07x), and busy before the write or with the answer lost after it, like every
       screen. Screen 01 shows the current status and its history. `LEGACY_STATUS_CONFIRM_BUSY` is the drill's knob.
+      `annul_errors`, `standing_changes`, `cancel_status`: screen 06 cancels the change the current status rests on,
+      by its file, back to the status it replaced, as a row of its own (ANNULATION O), in two steps, busy like the
+      rest (ERR 075 to 077). `init`'s `FICHIER_STATUT`: an older database gains the status its files imply.
     - **`services/bot/bot.py`** `read_status`, `update_status`: reads first and writes nothing when the history
       already holds a change on the same file (a re-drive, an answer lost after the write); otherwise fills the
       screen, confirms, and reads back. A busy answer to the confirm raises `Busy` and is never sent again: the retry
-      starts over from the read, which is what makes it safe.
+      starts over from the read, which is what makes it safe. `on_file`, `cancel_status`: a change cancelled on its
+      file no longer stands; the cancellation reads first, writes nothing when no change stands, and reads back.
     - **`services/desk/member_status.py`** `due`, `confirmed`: R92's table, from the case's own calculation and file.
       A figure missing gives a row that can never be confirmed. **`desk.py`**: the `release` step runs the mailing's
-      checks before the status (a case sent back keeps its status untouched), the `status` step keeps the read and
+      checks before the status (on a first pass, a case sent back keeps its status untouched; `status_written_reason`
+      names a status an earlier pass wrote, and `cancel_due` makes any decision but approval wait in `cancelling`
+      until the `cancelled` step records no change standing on the file), the `status` step keeps the read and
       refuses one that differs (409), and the mailing refuses while a due status is not confirmed. A case failed after
       its entry re-drives from the statement's leg (`next_step` "send"), never the entry. `reconcile_status` lists
       every benefit file entered with no status change and passes only while a person holds the case; `harness/run.py`
       needs it for a trusted run. The status is the stand-in's simplification (every member starts ACTIF) and the desk
       never routes on it: `TheDeskNeverDecidesOnTheStatus` lists every function that names it.
     - **`n8n/build_workflows.py`**: after the register's second read, "Check before the status", then "Set the status
-      (screens)" and "Save status" when one is due, then the mail.
+      (screens)" and "Save status" when one is due, then the mail. After the reviewer (or on a re-drive), "cancel" goes
+      to "Cancel the status (screens)" and "Save cancellation"; a letter then goes on to the statement's leg.
     - **`verify/status.py`**: the expected status, written from R92's text apart from the desk, with amounts from
       `oracle.py` and `termination.py`. **`tests/test_status.py`**: the screen, the robot under busy and lost answers,
       the desk's table against the separate calculator, the desk's leg, and the harness's score; each guarded line

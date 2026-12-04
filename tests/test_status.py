@@ -14,6 +14,10 @@
   reconciliation lists every benefit file entered with no status change.
 - The desk never routes or decides on the old system's status: the robot's record of the member does not carry it,
   and no function of the desk's modules but the statement leg's reads it.
+- Screen 06 (version 3.0, after review): a change cancelled, by its file, back to the status it replaced, in two
+  steps, recorded in the history and never deleted; the robot's cancel_status, idempotent by the file; the desk names
+  a status already written when it sends a case back, and any decision but approval cancels it first.
+- An older old-system database gains the status each benefit file it holds implies (L1).
 """
 import ast
 import copy
@@ -80,6 +84,22 @@ class Screens(test_records.Register):
         return [tuple(r) for r in self.legacy.db().execute(
             "SELECT seq, code, deff, rente, forme, dossier FROM statut WHERE no=? ORDER BY seq", (no,))]
 
+    def screen06(self, confirm="O", **f):
+        """Screen 06 filled by hand: the input, then the confirm unless `confirm` is None."""
+        self.page.goto(self.base + "/statut/annul")
+        for k, v in f.items():
+            self.page.fill(f"input[name={k}]", v)
+        self.page.click("input[type=submit]")
+        if confirm is None or 'name="CONF"' not in self.page.content():
+            return self.page.content()
+        self.page.fill("input[name=CONF]", confirm)
+        self.page.click("input[type=submit]")
+        return self.page.content()
+
+    def all_rows(self, no=MEMBER):
+        return [tuple(r) for r in self.legacy.db().execute(
+            "SELECT seq, code, deff, rente, forme, dossier, annule FROM statut WHERE no=? ORDER BY seq", (no,))]
+
     def screen05(self, **f):
         """Screen 05 filled by hand (the tests' page): the input, then the confirm unless `confirm` is None."""
         conf = f.pop("confirm", "O")
@@ -118,6 +138,82 @@ class TheOldSystemsScreen(Screens):
         self.legacy.init()
         self.legacy.init()
         self.assertEqual(self.legacy.db().execute("SELECT COUNT(*) FROM statut").fetchone()[0], len(self.ms))
+
+    def test_an_older_database_gains_the_status_its_files_imply(self):
+        """L1: a database loaded before screen 05 existed holds benefit files: each member gains ACTIF from the day
+        joined, then the status each file implies, in the order entered (R -> RETRAITE, T -> TERMINE, D -> DIFFERE,
+        X/B with no pension); a member with no file stays ACTIF. A table made before screen 06 gains its column."""
+        r_file = self.dossier()
+        t_file, d_file = self.dossier("VB100007", "T"), self.dossier("VB100007", "D")
+        con = self.legacy.db()
+        con.execute("DROP TABLE statut")
+        con.execute("CREATE TABLE statut (no TEXT, seq INTEGER, code TEXT, deff TEXT, rente REAL, forme TEXT, "
+                    "dossier TEXT, dchg TEXT, usager TEXT, PRIMARY KEY (no, seq))")       # before screen 06
+        con.commit()
+        self.legacy.init()
+        self.legacy.init()
+        self.assertEqual([r[1:] for r in self.all_rows()][1:], [("RETRAITE", "01032027", 1234.56, "JS60", r_file, "")])
+        self.assertEqual([(r[1], r[5]) for r in self.all_rows("VB100007")],
+                         [("ACTIF", ""), ("TERMINE", t_file), ("DIFFERE", d_file)])
+        self.assertEqual(self.all_rows("VB100007")[1][4], "")              # no form but on a pension in pay
+        self.assertEqual([r[1] for r in self.all_rows("VB100008")], ["ACTIF"])
+        self.assertEqual(self.bot.read_status(MEMBER)["current"]["status"], "RETRAITE")
+        self.assertEqual(self.legacy.db().execute("SELECT COUNT(DISTINCT no) FROM statut").fetchone()[0], len(self.ms))
+
+    def test_a_cancellation_in_two_steps(self):
+        """Screen 06: the change on a file cancelled back to the status it replaced, as a row of its own (ANNULATION
+        O), the change kept in the history; N abandons it."""
+        f = self.dossier()
+        self.screen05(F21=MEMBER, F22="RETRAITE", F23="01032027", F24="1 234,56", F25="JS60", F26=f)
+        shown = self.screen06(F31=MEMBER, F32=f, confirm=None)
+        self.assertIn("CONFIRMER L'ANNULATION", shown)
+        self.assertIn("RETOUR A ACTIF", shown)
+        self.assertEqual(len(self.rows()), 2)                       # nothing written before the confirm
+        self.assertIn("ANNULATION ABANDONNEE", self.screen06(F31=MEMBER, F32=f, confirm="N"))
+        self.assertEqual(len(self.rows()), 2)
+        out = self.screen06(F31=MEMBER, F32=f)
+        self.assertIn('STATUT <span id="statno">ACTIF-3</span> RETABLI', out)
+        joined = next(m for m in self.ms if m["member_no"] == MEMBER)["joined"]
+        rows = self.all_rows()
+        self.assertEqual(rows[1][1:], ("RETRAITE", "01032027", 1234.56, "JS60", f, ""))       # kept, never deleted
+        self.assertEqual(rows[2], (3, "ACTIF", rows[0][2], 0.0, "", f, "O"))
+        self.assertEqual(rows[0][2][4:] + rows[0][2][2:4] + rows[0][2][:2], joined.replace("-", ""))
+        r = self.bot.read_status(MEMBER)
+        self.assertEqual((r["current"]["status"], r["current"]["cancels"], r["history"][1]["cancels"]),
+                         ("ACTIF", True, False))
+        self.assertIn("06  <a href=\"/statut/annul\">", self.get("/menu"))
+
+    def test_what_the_cancellation_refuses(self):
+        t_file, d_file, r_file = self.dossier("VB100007", "T"), self.dossier("VB100007", "D"), self.dossier()
+        self.screen05(F21="VB100007", F22="TERMINE", F23="15082026", F24="500,00", F25="", F26=t_file)
+        self.screen05(F21="VB100007", F22="DIFFERE", F23="04122026", F24="500,00", F25="", F26=d_file)
+        cases = [
+            (dict(F31="VB999999", F32=t_file), "ERR 004"),
+            (dict(F31="VB100007", F32="T-999999"), "ERR 071"),
+            (dict(F31="VB100007", F32=r_file), "ERR 072"),
+            (dict(F31=MEMBER, F32=r_file), "ERR 075"),                    # no change rests on it
+            (dict(F31="VB100007", F32=t_file), "ERR 077"),                # a later change rests on the current one
+        ]
+        for f, err in cases:
+            with self.subTest(err=err):
+                out = self.screen06(**f)
+                self.assertIn(err, out)
+                self.assertNotIn("CONFIRMER", out)
+        self.assertIn("RETABLI", self.screen06(F31="VB100007", F32=d_file))
+        self.assertIn("ERR 076", self.screen06(F31="VB100007", F32=d_file))           # already cancelled
+        self.assertIn("RETABLI", self.screen06(F31="VB100007", F32=t_file))           # now the current one
+        self.assertEqual([(r[1], r[6]) for r in self.all_rows("VB100007")],
+                         [("ACTIF", ""), ("TERMINE", ""), ("DIFFERE", ""), ("TERMINE", "O"), ("ACTIF", "O")])
+
+    def test_a_cancellation_busy_before_the_write_and_after_it(self):
+        f = self.dossier()
+        self.screen05(F21=MEMBER, F22="RETRAITE", F23="01032027", F24="1 234,56", F25="JS60", F26=f)
+        with mock.patch.object(self.legacy.H, "busy", lambda h: h.send("ERREUR", "SYS-503", status=503) or True):
+            self.assertIn("SYS-503", self.screen06(F31=MEMBER, F32=f))
+        self.assertEqual(len(self.rows()), 2)
+        with mock.patch.object(self.legacy.H, "answer_lost", lambda h: True):
+            self.assertIn("SYS-503", self.screen06(F31=MEMBER, F32=f))
+        self.assertEqual(len(self.rows()), 3)
 
     def test_a_change_in_two_steps(self):
         f = self.dossier()
@@ -320,6 +416,71 @@ class TheRobot(Screens):
         self.assertEqual(before, after)
         self.assertNotIn("RETRAITE", json.dumps(after))
 
+    def test_cancel_and_read_back(self):
+        s = self.change()
+        self.bot.retrying(self.bot.update_status, s)
+        before = self.posts()
+        out = self.bot.retrying(self.bot.cancel_status, {"member_no": MEMBER, "file": s["file"]})
+        self.assertEqual((out["cancelled"], out["standing"], out["read_back"]["status"]), (True, [], "ACTIF"))
+        self.assertEqual(self.posts()[len(before):], ["/statut/annul", "/statut/annul/confirm"])
+        self.assertEqual([r[1] for r in self.rows()], ["ACTIF", "RETRAITE", "ACTIF"])
+
+    def test_a_cancellation_again_changes_nothing(self):
+        s = self.change()
+        self.bot.retrying(self.bot.update_status, s)
+        self.bot.retrying(self.bot.cancel_status, {"member_no": MEMBER, "file": s["file"]})
+        before = self.posts()
+        out = self.bot.retrying(self.bot.cancel_status, {"member_no": MEMBER, "file": s["file"]})
+        self.assertEqual((out["cancelled"], out["was_set"]), (False, True))
+        self.assertEqual(self.posts(), before)
+        self.assertEqual(len(self.rows()), 3)
+
+    def test_nothing_set_nothing_cancelled(self):
+        f = self.dossier()
+        out = self.bot.retrying(self.bot.cancel_status, {"member_no": MEMBER, "file": f})
+        self.assertEqual((out["cancelled"], out["was_set"]), (False, False))
+        self.assertEqual(self.posts(), [])
+        self.assertEqual(len(self.rows()), 1)
+
+    def test_a_busy_cancellation_is_never_sent_again(self):
+        """Busy before the write once: one cancellation in all; the answer lost after the write: the next try reads
+        the cancellation and writes nothing."""
+        s = self.change()
+        self.bot.retrying(self.bot.update_status, s)
+        hits = {"n": 0}
+        real = self.legacy.H.busy
+
+        def busy(h):
+            if h.path == "/statut/annul/confirm" and hits["n"] < 1:
+                hits["n"] += 1
+                h.send("ERREUR", '<p class="err">SYS-503 SYSTEME OCCUPE</p>', status=503)
+                return True
+            return False
+        self.legacy.H.busy = busy
+        self.addCleanup(setattr, self.legacy.H, "busy", real)
+        out = self.bot.retrying(self.bot.cancel_status, {"member_no": MEMBER, "file": s["file"]})
+        self.assertTrue(out["cancelled"])
+        self.assertEqual(self.posts().count("/statut/annul/confirm"), 2)        # once per whole try
+        self.assertEqual(len(self.rows()), 3)
+        t = self.change()
+        self.bot.retrying(self.bot.update_status, t)
+        n = self.posts().count("/statut/annul/confirm")
+        with mock.patch.object(self.legacy.H, "answer_lost", lambda h: h.path == "/statut/annul/confirm"):
+            out = self.bot.retrying(self.bot.cancel_status, {"member_no": MEMBER, "file": t["file"]})
+        self.assertFalse(out["cancelled"])                                      # found written on the next try
+        self.assertEqual(self.posts().count("/statut/annul/confirm"), n + 1)
+        self.assertEqual([r[1] for r in self.rows()], ["ACTIF", "RETRAITE", "ACTIF", "RETRAITE", "ACTIF"])
+
+    def test_a_file_set_again_after_its_cancellation(self):
+        """A case approved after its change was cancelled sets it again on the same file: one change stands."""
+        s = self.change()
+        self.bot.retrying(self.bot.update_status, s)
+        self.bot.retrying(self.bot.cancel_status, {"member_no": MEMBER, "file": s["file"]})
+        out = self.bot.retrying(self.bot.update_status, dict(s))
+        self.assertTrue(out["created"])
+        self.assertFalse(self.bot.retrying(self.bot.update_status, dict(s))["created"])
+        self.assertEqual([r[1] for r in self.rows()], ["ACTIF", "RETRAITE", "ACTIF", "RETRAITE"])
+
     def test_a_revised_pension_twice_is_one_change(self):
         """On a revised pension (M) the old system itself would accept the same change twice (RETRAITE to RETRAITE):
         only the robot's read keeps it to one."""
@@ -405,6 +566,25 @@ class AgreesWithTheSeparateCalculator(unittest.TestCase):
     generated members: retirements on the first of March 2027 and terminations on the record's last day. Each side
     runs its own code; nothing is copied from one to the other."""
 
+
+    def test_answers_and_recomputes(self):
+        """The desk's row for each answer (keep, transfer, refund) and for a year-end recompute (changed: its M file;
+        unchanged: no file, no change) against the separate calculator's answer() and recompute(), from the same
+        case facts, each side by its own code (L2 of the review)."""
+        c = lambda k, f: {"calc": k, "legacy_no": f, "member": {"member_no": "VB100006"}}
+        base = {"kind": "election", "entry_date": "2026-12-04", "received": "2026-12-04", "termination_date": "2026-08-15",
+                "deferred_monthly": 512.34, "monthly": 512.34}
+        for choice, t in (("deferred", "D"), ("transfer", "X"), ("refund", "B")):
+            d = desk_status.due(c(dict(base, choice=choice, entry_type=t), f"{t}-000020"))
+            v = verify_status.answer(choice, base["received"], base["deferred_monthly"])
+            self.assertTrue(verify_status.same(v, d), (choice, v, d))
+        k = {"kind": "recompute", "entry_type": "M", "entry_date": "2027-03-01", "retirement_date": "2027-03-01",
+             "no_entry": False, "changed": True, "monthly": 1240.1, "form": "G060"}
+        self.assertTrue(verify_status.same(verify_status.recompute(True, "2027-03-01", 1240.1, "G060"),
+                                           desk_status.due(c(k, "M-000021"))))
+        unchanged = dict(k, no_entry=True, changed=False, entry_type=None)
+        self.assertIsNone(desk_status.due(c(unchanged, None)))
+        self.assertIsNone(verify_status.recompute(False, "2027-03-01", 1240.1, "G060"))
     def test_retirements(self):
         import oracle
         os.environ.setdefault("FIGURES", os.path.join(ROOT, "rules", "figures.json"))
@@ -594,19 +774,138 @@ class TheDesksLeg(unittest.TestCase):
         self.assertEqual((st, out["entered_without_status"]), (200, []))
         done = self.add()
         self.assertEqual(self.post(f"/cases/{done}/status", self.read(done))[0], 200)
+        self.desk.update(done, state="sent").commit()                   # sent with its status: not listed
         self.add(state="assessed", legacy_no=None)                      # no file: nothing to list
         held = self.add(state="in_review")                              # sent back to a person after its entry
+        self.add(state="closed")                                        # declined after its entry, status never set
         st, out = self.post("/reconcile/status")
-        self.assertEqual((st, [x["case_id"] for x in out["entered_without_status"]], out["entered"]), (200, [held], 2))
+        self.assertEqual((st, [x["case_id"] for x in out["entered_without_status"]], out["entered"]), (200, [held], 3))
         refused = self.add()
         self.failed(refused)
-        closed = self.add(state="closed")                               # declined after its entry
+        written = self.add()                                            # status written, then closed uncancelled
+        self.assertEqual(self.post(f"/cases/{written}/status", self.read(written))[0], 200)
+        self.desk.update(written, state="closed").commit()
+        sent_bare = self.add(state="sent")                              # sent without its status: never expected
         st, out = self.post("/reconcile/status")
         self.assertEqual(st, 409)
-        self.assertEqual([x["case_id"] for x in out["entered_without_status"]], [held, refused, closed])
-        self.assertEqual(out["not_held_by_a_person"], [refused, closed])
+        self.assertEqual([x["case_id"] for x in out["entered_without_status"]], [held, refused, written, sent_bare])
+        self.assertEqual(out["not_held_by_a_person"], [refused, written, sent_bare])
+        cancelled = self.add()                                          # status written, then cancelled: not listed
+        self.assertEqual(self.post(f"/cases/{cancelled}/status", self.read(cancelled))[0], 200)
+        self.desk.update(cancelled, state="closed", status_cancel={"ok": True}).commit()
+        self.assertNotIn(cancelled, [x["case_id"] for x in self.post("/reconcile/status")[1]["entered_without_status"]])
         with mock.patch.object(readings, "STATUS_UPDATE", False):     # no status due: nothing to list
             self.assertEqual(self.post("/reconcile/status")[0], 200)
+
+    PA = {"register": {"status": 200, "body": {"member_no": FILMED, "records": [
+        {"code": "PA", "label": "PRESTATION ANTICIPEE", "date": "2025-05-10", "amount": 38400.0}], "records_note": None}}}
+
+    def sent_back_after_the_status(self):
+        """M1: pass 1 releases the case and sets its status; a re-drive's pass finds a record on the register and
+        sends the case back to the reviewer, its status already written; it is queued for the reviewer."""
+        cid = self.add()
+        self.assertEqual(self.post(f"/cases/{cid}/release", self.REG)[0], 200)
+        self.assertEqual(self.post(f"/cases/{cid}/status", self.read(cid))[0], 200)
+        self.assertEqual(self.post(f"/cases/{cid}/release", self.PA)[0], 409)
+        self.assertEqual(self.post(f"/cases/{cid}/queue", {"resume_url": "http://n8n:5678/webhook-waiting/9"})[0], 200)
+        return cid
+
+    def test_a_send_back_names_the_status_written(self):
+        cid = self.sent_back_after_the_status()
+        c = self.desk.get(cid)
+        self.assertEqual((c["state"], c["route"]), ("in_review", "review"))
+        said = [r for r in c["reasons"] if "the old system's status was set to RETRAITE" in r]
+        self.assertEqual(len(said), 1, c["reasons"])
+        self.assertIn("effective 2027-03-01, monthly 1000.0, file R-000001", said[0])
+        self.assertIn("deciding otherwise than approving cancels it", said[0])
+
+    def test_a_send_back_before_any_status_names_none(self):
+        cid = self.add()
+        self.assertEqual(self.post(f"/cases/{cid}/release", self.PA)[0], 409)
+        self.assertFalse([r for r in self.desk.get(cid)["reasons"] if "status" in r and "R92" in r])
+
+    def test_a_released_case_with_no_read_names_a_status_that_may_be_written(self):
+        """The robot may have written the status before "Save status" failed: a pass past the mailing's checks is
+        enough to name it."""
+        cid = self.add()
+        self.assertEqual(self.post(f"/cases/{cid}/release", self.REG)[0], 200)
+        self.assertEqual(self.post(f"/cases/{cid}/release", self.PA)[0], 409)
+        said = [r for r in self.desk.get(cid)["reasons"] if "may have been set by an earlier pass" in r]
+        self.assertEqual(len(said), 1)
+
+    def test_a_recount_send_back_names_it_too(self):
+        k = {"kind": "recompute", "changed": True, "entry_type": "M", "monthly": 1000.0, "retirement_date": "2027-03-01",
+             "form": "JS60", "monthly_difference": 5.0, "payments_at_estimate": 1, "payments_through": "2027-03-01",
+             "adjustment": 5.0}
+        cid = self.add(state="entered", calc_=k, decision={"decision": "approve"})
+        count = {"n": 1}
+        with mock.patch.object(self.desk.recompute, "recount", lambda kk, day: dict(kk, payments_at_estimate=count["n"])):
+            self.assertEqual(self.post(f"/cases/{cid}/release", self.REG)[0], 200)
+            self.assertEqual(self.post(f"/cases/{cid}/status", self.read(cid))[0], 200)
+            count["n"] = 2                                  # a payment made since the approval, on a re-drive
+            st, out = self.post(f"/cases/{cid}/release", self.REG)
+        self.assertEqual((st, out["error"]), (409, "recount"))
+        self.assertTrue([r for r in self.desk.get(cid)["reasons"] if "the old system's status was set to" in r])
+
+    def decide(self, cid, body):
+        got = {}
+        h = self.desk.H.__new__(self.desk.H)
+        h.html = lambda status, title, b: got.update(status=status, body=b)
+        resumed = []
+
+        class R:
+            def read(self):
+                return b""
+        with mock.patch.object(self.desk.urllib.request, "urlopen", lambda req, timeout=None: resumed.append(req) or R()):
+            h.decide(cid, body)
+        return got["status"], resumed
+
+    def test_any_decision_but_approval_cancels_first(self):
+        """M1: on a case sent back with its status written, a decline, a referral or a closing by hand does not take
+        effect until the change on its file is cancelled (screen 06) and read back: the case waits in `cancelling`
+        (n8n's step "cancel"); a read-back with the change still standing is refused; once none stands the decision
+        takes effect."""
+        for body, then in (({"decision": "reject", "note": "answered by phone"}, "closed"),
+                           ({"decision": "refer_" + readings.REFER_ORDER[0]}, "referred")):
+            cid = self.sent_back_after_the_status()
+            st, resumed = self.decide(cid, body)
+            c = self.desk.get(cid)
+            self.assertEqual((st, c["state"], c["next_step"], c["decision"]["then"], len(resumed)),
+                             (200, "cancelling", "cancel", then, 1), body)
+            row = dict(c["status_read"]["row"], cancels=False)
+            standing = {"cancelled": True, "standing": [], "history": [dict(row, file=None, seq=1, status="ACTIF"), row]}
+            st, out = self.post(f"/cases/{cid}/cancelled", standing)
+            self.assertEqual((st, out["error"]), (409, "status"))
+            self.assertEqual(self.desk.get(cid)["state"], "cancelling")
+            undone = dict(standing, history=standing["history"] + [dict(row, seq=3, status="ACTIF", cancels=True)])
+            self.assertEqual(self.post(f"/cases/{cid}/cancelled", undone)[0], 200)
+            c = self.desk.get(cid)
+            self.assertEqual((c["state"], c["status_cancel"]["ok"]), (then, True))
+            self.assertNotIn(cid, [x["case_id"] for x in self.post("/reconcile/status")[1]["entered_without_status"]])
+
+    def test_approval_cancels_nothing(self):
+        cid = self.sent_back_after_the_status()
+        st, _ = self.decide(cid, {"decision": "approve"})
+        self.assertEqual((st, self.desk.get(cid)["state"]), (200, "approved"))
+        self.assertIsNone(self.desk.get(cid)["decision"].get("then"))
+
+    def test_a_case_never_released_is_closed_with_no_cancellation(self):
+        cid = self.add()
+        self.assertEqual(self.post(f"/cases/{cid}/release", self.PA)[0], 409)
+        self.post(f"/cases/{cid}/queue", {"resume_url": "http://n8n:5678/webhook-waiting/9"})
+        st, _ = self.decide(cid, {"decision": "reject", "note": "answered by phone"})
+        self.assertEqual((st, self.desk.get(cid)["state"]), (200, "closed"))
+
+    def test_a_failed_cancellation_redrives_to_the_cancellation(self):
+        cid = self.sent_back_after_the_status()
+        self.decide(cid, {"decision": "reject", "note": "answered by phone"})
+        self.failed(cid, "Cancel the status (screens): old system busy after 4 tries")
+        st, out = self.post("/reconcile/status")
+        self.assertEqual((st, out["not_held_by_a_person"]), (409, [cid]))
+        with mock.patch.object(self.desk, "hook", lambda i: None):
+            self.assertEqual(self.post(f"/cases/{cid}/redrive", {})[0], 202)
+        c = self.desk.get(cid)
+        self.assertEqual((c["state"], c["next_step"], bool(c["failed"])), ("cancelling", "cancel", False))
 
     def test_the_setting_off(self):
         with mock.patch.object(readings, "STATUS_UPDATE", False):
@@ -624,7 +923,12 @@ class TheDeskNeverDecidesOnTheStatus(unittest.TestCase):
 
     WORDS = re.compile(r"member_status|status_read|status_due|status_confirmed|STATUS_UPDATE|\bstatut\b|"
                        r"\b(?:ACTIF|RETRAITE|TERMINE|DIFFERE|TRANSFERE|REMBOURSE)\b")
-    ALLOWED = {"desk.py": {"init", "get", "do_POST", "reconcile_status"}, "member_status.py": {"due"}}
+    ALLOWED = {"desk.py": {"init", "get", "do_POST", "reconcile_status",
+                           # after review (M1): the reason a send-back adds (the case is already going to the
+                           # reviewer; an unknown reason leaves it with no draft, so a person decides), and the
+                           # decision's cancellation (what a decision does to the old system, not which is taken)
+                           "status_possibly_written", "status_written_reason", "cancel_due"},
+               "member_status.py": {"due"}}
 
     def test_only_the_statement_leg_reads_it(self):
         found = {}
@@ -646,6 +950,28 @@ class TheDeskNeverDecidesOnTheStatus(unittest.TestCase):
         self.assertTrue(hits)
         start = next(i for i, x in enumerate(lines) if x.strip() == 'elif step == "status":')
         self.assertGreaterEqual(min(hits), start, [lines[i].strip() for i in hits if i < start])
+
+
+class TheWorkflowsCancellation(unittest.TestCase):
+    """n8n's process-case (the exported file the stack imports): after the reviewer, "cancel" goes to the robot's
+    cancellation and the desk's record of it; a re-drive in `cancelling` starts there; a letter then goes on to the
+    statement's leg, and nothing else follows it."""
+
+    def test_the_edges(self):
+        wf = json.load(open(os.path.join(ROOT, "n8n", "workflows", "process-case.json"), encoding="utf-8"))
+        out = lambda n, i: [x["node"] for x in wf["connections"][n]["main"][i]]
+        nodes = {n["name"]: n for n in wf["nodes"]}
+        review = [r["outputKey"] for r in nodes["After review"]["parameters"]["rules"]["values"]]
+        self.assertEqual(out("After review", review.index("cancel")), ["Cancel the status (screens)"])
+        steps = [r["outputKey"] for r in nodes["Next step"]["parameters"]["rules"]["values"]]
+        self.assertEqual(out("Next step", steps.index("cancel")), ["Cancel the status (screens)"])
+        self.assertEqual(out("Cancel the status (screens)", 0), ["Save cancellation"])
+        self.assertEqual(out("Save cancellation", 0), ["After cancellation"])
+        after = [r["outputKey"] for r in nodes["After cancellation"]["parameters"]["rules"]["values"]]
+        self.assertEqual(after, ["send"])
+        self.assertEqual(out("After cancellation", 0), ["Read the register again (screens)"])
+        self.assertIn("/status/cancel", nodes["Cancel the status (screens)"]["parameters"]["url"])
+        self.assertIn("/cancelled", nodes["Save cancellation"]["parameters"]["url"])
 
 
 class TheHarnessScore(unittest.TestCase):
@@ -714,6 +1040,20 @@ class TheHarnessScore(unittest.TestCase):
         self.assertEqual(st["cases"][0]["verdict"], "routed, unchanged")
         st = self.score(hist, found, {}, [dict(setup, state="in_review")])
         self.assertEqual(st["cases"][0]["verdict"], "routed, changed")
+
+    def test_a_change_set_then_cancelled_is_counted_apart(self):
+        """A case sent back after its status was written and closed after the cancellation (screen 06): its file
+        shows the change and the cancellation; nothing stands, so it is "set then cancelled", not changed. A second
+        change on the file after it, uncancelled, stands again."""
+        undo = dict(self.ACTIF, seq=3, file="R-000001", cancels=True)
+        hist = {"VB1": [self.ACTIF, self.row(2, "RETRAITE", "R-000001", 1234.56), undo]}
+        found = {"1": self.case(1, "VB1", "closed", "review", "R-000001")}
+        st = self.score(hist, found, {}, list(found.values()))
+        self.assertEqual((st["cases"][0]["verdict"], st["routed_changed"], st["routed_cancelled"], st["double_changes"]),
+                         ("routed, set then cancelled", 0, 1, 0))
+        hist["VB1"].append(self.row(4, "RETRAITE", "R-000001", 1234.56))
+        st = self.score(hist, found, {}, list(found.values()))
+        self.assertEqual((st["cases"][0]["verdict"], st["routed_changed"]), ("routed, changed", 1))
 
 
 if __name__ == "__main__":

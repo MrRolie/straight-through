@@ -420,7 +420,12 @@ change twice. What made it safe is a key the old system already holds, the benef
 the history first and writes nothing when a change on that file is there, and a busy answer to the confirm restarts
 from that read, never from the confirm. The second lesson is order: the status is written after the mailing's own
 checks and before the mail, and the mail waits for the status read back equal to what the desk computed, so a case
-sent back to a person, or one whose status the old system refuses, is never mailed with a status that says otherwise.
+whose status the old system refuses is never mailed, and on a first pass a case sent back to a person has its
+status untouched. The review found the exception: a re-drive's pass, or a recount, can send a case back after an
+earlier pass wrote its status, and the stand-in old system had no way to undo a change. So the old system gained a
+cancellation (screen 06, by the file the change rests on, recorded and never deleted), the case names the status
+written, and any decision but approval cancels it before it takes effect. An older database also gains the status
+its benefit files imply, so a member retired before the status existed does not load ACTIF.
 The rehearsal on a tune split found one fault in the labels, not the desk: an answering member whose normal
 retirement date had passed holds a postponed pension and no statement to answer, which stalled the setup; such
 members are no longer drawn as answers. R92 is the project's reading, adopted 2026-12-04; the desk does not read the

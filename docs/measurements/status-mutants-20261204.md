@@ -28,3 +28,25 @@ Before this run, one mutant survived and one was rewritten:
 - The second entry of the change was first written as a call to `update_status` again, which reads the history
   before writing and so is not "without reading" (it was caught by one test). It is now the screen's own steps
   written again.
+
+## After the review: the cancellation (screen 06), the older database, the separate calculator's rows
+
+The code of the review's fix round, before its commit. Every mutant above was run again on it, its anchors moved
+where the code moved (the robot's idempotency now reads `on_file`; a busy confirm's lines appear twice, the first
+being `update_status`'s), and each was caught. M5, the setting off, now fails 18 tests. The new mutants:
+
+| Mutant | File: the line as it stands → as mutated | Modules run | Failing tests |
+|---|---|---|---|
+| A send-back names no status written | `desk.py` `status_written_reason`: its guard → `if True: return []` | test_status | test_a_send_back_names_the_status_written, test_a_released_case_with_no_read_names_a_status_that_may_be_written, test_a_recount_send_back_names_it_too |
+| A decision other than approval takes effect with the status standing | `desk.py` `decide`: `if state not in ("approved", "confirmed") and cancel_due(c):` → `if False:` | test_status | test_any_decision_but_approval_cancels_first, test_a_failed_cancellation_redrives_to_the_cancellation |
+| The desk records a cancellation with a change still standing | `desk.py` step `cancelled`: `ok = ... not standing ...` → `ok = True` | test_status | test_any_decision_but_approval_cancels_first |
+| The robot cancels without reading the file first | `bot.py` `cancel_status`: `if not on_file(...)` → `if False:` | test_status | test_a_cancellation_again_changes_nothing, test_nothing_set_nothing_cancelled, test_a_busy_cancellation_is_never_sent_again |
+| The robot sends a busy cancellation's confirm again | `bot.py` `cancel_status`: `page.reload()` on `SYS-503` | test_status | test_a_busy_cancellation_is_never_sent_again |
+| An older database loads every member ACTIF | `legacy.py` `init`: `code = FICHIER_STATUT.get(d[1])` → `code = None` | test_status | test_an_older_database_gains_the_status_its_files_imply |
+| A cancellation written as a plain change | `legacy.py` `cancel_status`: the row's `annule` `"O"` → `""` | test_status | 6, among them test_a_cancellation_in_two_steps, test_cancel_and_read_back, test_what_the_cancellation_refuses |
+| Screen 06 cancels a change the current status does not rest on | `legacy.py` `annul_errors`: `if stack[-1]["dossier"] != dos or len(stack) < 2:` → `if len(stack) < 2:` | test_status | test_what_the_cancellation_refuses (2) |
+| n8n: the reviewer's cancel goes straight to the statement's leg | `process-case.json`: the first edge into "Cancel the status (screens)" → "Read the register again (screens)" | test_status (TheWorkflowsCancellation) | test_the_edges |
+| The harness counts a cancelled change as standing | `harness/run.py` `standing`: returns every change | test_status (TheHarnessScore) | test_a_change_set_then_cancelled_is_counted_apart |
+| Separate calculator: a transfer or refund keeps the deferred pension (the review's R7) | `verify/status.py` `answer` | verify/test_status, test_status (AgreesWithTheSeparateCalculator) | test_answers_from_the_day_received; test_answers_and_recomputes |
+| Separate calculator: a recompute never changes the status (R8) | `verify/status.py` `recompute`: `if not changed:` → `if True:` | the same | test_recompute; test_answers_and_recomputes |
+| Separate calculator: an answer dated the first of its month (R12) | `verify/status.py` `answer`: effective → the 1st | the same | test_answers_from_the_day_received, test_same; test_answers_and_recomputes |

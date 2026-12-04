@@ -864,17 +864,27 @@ old system (version 3.0): before it, the desk entered one benefit file per case 
   stand-in's simplification: the old system's status lags the employment record (the end of employment the employer
   reported, screen F9, is not a plan status) until a clerk, now the desk, updates it. The desk never routes or decides
   on the status: the robot's record of the member does not carry it, and only the statement's leg reads it
-  (`tests/test_status.py`, `TheDeskNeverDecidesOnTheStatus` and `TheRobot.test_the_lookup_never_carries_the_status`). The old system's own rule (FICTIONAL, its screen 05) accepts only a change that follows
+  (`tests/test_status.py`, `TheDeskNeverDecidesOnTheStatus` and `TheRobot.test_the_lookup_never_carries_the_status`).
+  An old system's database that already holds benefit files when the status table is created gains, per member,
+  ACTIF and then the status each file implies, in the order entered (R and M: RETRAITE; T: TERMINE; D: DIFFERE; X:
+  TRANSFERE; B: REMBOURSE). The old system's own rule (FICTIONAL, its screen 05) accepts only a change that follows
   from the current status, on a file of the matching type: ACTIF to RETRAITE (R) or TERMINE (T); TERMINE or DIFFERE
   to RETRAITE (R), TRANSFERE (X), REMBOURSE (B), and TERMINE to DIFFERE (D); RETRAITE to RETRAITE on a revised
   pension (M) only. A retirement on a member already RETRAITE is refused (ERR 073). A case failed after its entry
   (the change refused, or the old system busy) is re-driven from the statement's leg, never from the entry: no second
-  benefit file and no second change. `POST /reconcile/status` lists every case with a benefit file entered and its
-  change not set; it passes only while a person holds the case (sent back after its entry), and a run is trusted only
-  if it passes.
+  benefit file and no second change. `POST /reconcile/status` lists every case with a benefit file entered whose
+  status is not where its decision leaves it (sent without it; set on a case not sent and not cancelled; entered and
+  not set, failed or stalled); it passes only while a person holds the case, and a run is trusted only if it passes.
   The desk writes the change on the statement's leg, after the mailing's own checks (the register read again, R90's
-  check at mailing, a recompute counted again) and before anything is mailed: a case those checks send back to the
-  reviewer has its file entered and its status untouched. The robot reads the status first and writes nothing when
+  check at mailing, a recompute counted again) and before anything is mailed: on a case's first pass, a case those
+  checks send back to the reviewer has its file entered and its status untouched. A re-drive's pass (a failure
+  between the status and the mail) or a recount can send back a case whose status an earlier pass wrote (or may
+  have written: a pass went past the checks): it carries a reason naming the status written, and any decision but
+  approval cancels the change first, through the old system's screen 06 (FICTIONAL), back to the status it
+  replaced, by the file it rests on, recorded in the history (ANNULATION O) and never deleted; the decision takes
+  effect only once the robot reads back no change standing on the file, and a cancellation that fails leaves the
+  case failed (`cancelling`) and re-drivable. Approval keeps the change: the robot finds it on the file and writes
+  nothing. The robot reads the status first and writes nothing when
   a change resting on the same file is already there (a re-drive, a busy answer after the write); the mailing
   requires the status read back from the old system equal, field by field, to the desk's row of this table, and a
   case whose read-back differs fails and is never mailed. The desk does not read the status at assessment: a request

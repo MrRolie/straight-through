@@ -86,14 +86,21 @@ the pension and its form; a termination: TERMINE from the termination date with 
 answer: DIFFERE, TRANSFERE or REMBOURSE from the day it was received; a recompute that changes the pension: RETRAITE
 with the revised amount), confirms it and reads it back. Nothing is mailed until the status read back equals, field by
 field, what the desk computed; a status that differs, or an old system that stays busy, leaves the case failed and
-re-drivable, never mailed. A case routed to a person, declined or referred changes no status. The change rests on the
-benefit file's number, so a re-drive, or an answer lost after the write, never writes it twice: the robot finds the
+re-drivable, never mailed. On a case's first pass the status is written only after every check that could send the
+case back to a person, so a case routed to a person changes no status. A re-drive's pass (after a failure between
+the status and the mail) or a recount can still send back a case whose status an earlier pass wrote: the case then
+carries a reason naming the status written, and any decision but approval (a decline, a referral, an answer by hand,
+a letter) first cancels the change through the old system's own cancellation screen, back to the status it replaced,
+recorded in the history and never deleted; a cancellation that fails leaves the case failed and re-drivable. The
+change rests on the benefit file's number, so a re-drive, or an answer lost after the write, never writes it twice: the robot finds the
 file in the history and writes nothing, and it never re-sends a confirm the old system answered busy. A case failed
 after its entry is re-driven from the mailing's leg, never from the entry. A reconciliation lists every case with a
-benefit file entered and no status change; it passes only while a person holds the case, and a trusted run needs it.
+benefit file entered whose status is not where its decision leaves it (not set, or set and not cancelled); it
+passes only while a person holds the case, and a trusted run needs it.
 The desk never routes or decides on the status: the robot's record of the member does not carry it. Every member
-starts ACTIF in the stand-in old system, a simplification: its status lags the employment record until a clerk, now
-the desk, updates it. The table is R92, the project's reading (`docs/termination.md`, Readings); a separate
+starts ACTIF in the stand-in old system, even one whose employer reported an end of employment: this is the
+stand-in's simplification, its status lagging the employment record until a clerk, now the desk, updates it. An old
+system's database that already holds benefit files gains the status each file implies. The table is R92, the project's reading (`docs/termination.md`, Readings); a separate
 calculator (`verify/status.py`) writes the expected status apart from the desk, and every run compares it with the
 status read from the old system's screens. On a held-out set of 60 requests, with no person deciding, all 23 cases
 sent carried the right status and none of the 37 routed to a person changed one
@@ -224,7 +231,9 @@ in 37 routed with one of up to about 8%; the status rule rests mainly on its uni
 makes one fail ([status-mutants-20261204](docs/measurements/status-mutants-20261204.md)). The
 3 clean terminations held went to the reviewer on the desk's other checks, not on the status. Neither refund answer
 showed the reviewer an approve control (their labels carry no approvability), so none was approved and REMBOURSE and a
-recompute's change were not exercised live; the unit tests cover both. The split and R92 were written in the same
+recompute's change were not exercised live. The unit tests compare the desk's row with the separate calculator's
+for keep, transfer and refund answers and for a changed and an unchanged recompute, and test the separate
+calculator's rows by hand (`verify/test_status.py`); no run has compared them on the old system's screens. The split and R92 were written in the same
 session, from the same generator as every earlier set. The run measured the code frozen at 27a09a9; after it, the
 status reconciliation, six tests and the page's separate counts were added (f726673), none changing an outcome
 the run produced. On that final code, the spent `heldout8` (a regression on a fresh stack, not held out) gave 23
@@ -1124,9 +1133,12 @@ its regulation: the termination statement item by item, the retirement statement
 - **The status is checked at the end, not at the start.** The desk does not read the member's status when it
   assesses a request: a request the old system will refuse (a retirement on a member it already shows RETRAITE)
   fails at the status step, with its benefit file already entered, and a person takes it; the status
-  reconciliation lists it until then. The status screen, its rules and its codes are this project's stand-in, not a
-  real system's, and every member starting ACTIF is its simplification: a real system's status would already show
-  earlier events.
+  reconciliation lists it until then. The status screens (05 and the cancellation, 06), their rules and codes are
+  this project's stand-in, not a real system's. Every member is loaded ACTIF, even one whose employer reported an
+  end of employment: the stand-in's simplification, where a real system's status would already show earlier events.
+- **A written status can be cancelled, not avoided, on a re-drive.** A case sent back after an earlier pass wrote its
+  status keeps it until the reviewer decides: approval keeps it, any other decision cancels it first. Between the
+  send-back and the decision the old system shows a status the case may not keep; the reviewer's page names it.
 - **Production needs more.** Real mail and identity, a real old system's access, monitoring, TLS and an actuary
   (`docs/write-up.md`, section 8).
 

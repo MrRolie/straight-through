@@ -471,6 +471,8 @@ folder's `oracle.py` and `termination.py`, never from the desk. `harness/status_
 it, case by case, with the status read from the old system's screens after every run.
 
 **What it is worth.** The same agent session wrote this file, the desk's `services/desk/member_status.py` and R92.
-It shares no code with the desk, and `tests/test_status.py` (`AgreesWithTheSeparateCalculator`) compares the two on
-generated retirements and terminations, each side with its own calculator. It does not show R92 is right: the
+It shares no code with the desk. `tests/test_status.py` (`AgreesWithTheSeparateCalculator`) compares the two on
+generated retirements and terminations, each side with its own calculator, and on keep, transfer and refund answers
+and a changed and an unchanged recompute from the same case facts; `verify/test_status.py` checks each row by hand
+from R92's table. It does not show R92 is right: the
 reading is the project's, and a fault in R92's text would be in both.

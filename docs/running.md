@@ -241,6 +241,9 @@ scripts/check-listeners.sh; scripts/check-egress.sh                             
 - **`heldout8` needs members 2401 to 2800** (version 2.9). A members file generated before it holds 2400, and the
   old system is seeded from it: move `data/runtime/seed/members.json` aside with the rest in an empty start (below),
   so `up.sh` generates it again. Members 1 to 2400 are unchanged.
+- **The old system's status** (version 3.0): an old system's database from before it (`data/runtime/legacy`) gains
+  the status table at the next start, each member ACTIF and then the status each benefit file already entered
+  implies. A fresh start is not needed.
 - **The status splits need members 2801 to 3200** (version 3.0), generated the same way; members 1 to 2800 are
   unchanged. `harness/status_run.py` runs in four phases, each a separate command under ten minutes, its facts kept
   in `data/runtime/status-run-<split>.json` between them: `setup` (a sent termination statement for each answering

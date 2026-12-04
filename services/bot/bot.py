@@ -9,6 +9,8 @@
 - GET  /member/<no>/status   the member's current status and its history (screen 01)
 - POST /status        set the member's status (screen 05), resting on a benefit file: reads the status first, so a
                       change on the same file already there is never made twice; then reads it back
+- POST /status/cancel cancel the change resting on a benefit file (screen 06), back to the status it replaced: reads
+                      first, so a file with no change standing is left as it is; then reads it back
 - POST /pdf           print a statement page to PDF
 
 One robot, one browser session: requests are served one at a time.
@@ -178,7 +180,7 @@ def find_case(ref):
 
 
 STATUS_HEAD = ["SEQ", "STATUT", "DATE EFFET (JJMMAAAA)", "RENTE MENSUELLE ($)", "FORME", "DOSSIER",
-               "DATE CHANGEMENT (JJMMAAAA)", "USAGER"]
+               "DATE CHANGEMENT (JJMMAAAA)", "USAGER", "ANNULATION"]
 
 
 def status_rows(rows):
@@ -187,11 +189,11 @@ def status_rows(rows):
         raise RuntimeError("the member screen shows no status table")
     out = []
     for r in rows[1:]:
-        if len(r) != 8 or not r[0].isdigit() or len(r[2]) != 8 or not r[2].isdigit():
+        if len(r) != 9 or not r[0].isdigit() or len(r[2]) != 8 or not r[2].isdigit() or r[8] not in ("O", "-"):
             raise RuntimeError(f"a status row the robot cannot read: {r}")
         out.append({"seq": int(r[0]), "status": r[1], "effective": iso(r[2]), "monthly": money(r[3]),
                     "form": None if r[4] == "-" else r[4], "file": None if r[5] == "-" else r[5],
-                    "changed": iso(r[6]), "user": r[7]})
+                    "changed": iso(r[6]), "user": r[7], "cancels": r[8] == "O"})
     return out
 
 
@@ -217,6 +219,13 @@ def status_matches(row, s):
             and (row["form"] or None) == (s.get("form") or None) and row["file"] == s["file"])
 
 
+def on_file(history, file):
+    """The changes resting on a benefit file that still stand: each cancellation (screen 06) undoes the latest one."""
+    changes = [r for r in history if r["file"] == file and not r["cancels"]]
+    undone = sum(1 for r in history if r["file"] == file and r["cancels"])
+    return changes[:max(len(changes) - undone, 0)]
+
+
 def update_status(s):
     """Screen 05: set member s["member_no"]'s status to s["status"] from s["effective"], with s["monthly"] and
     s["form"], resting on benefit file s["file"]. Idempotent by the file: the status is read first, and a change
@@ -226,7 +235,7 @@ def update_status(s):
     before = read_status(s["member_no"])
     if before is None:
         raise ValueError(f"the old system knows no member {s['member_no']} (ERR 004)")
-    mine = [r for r in before["history"] if r["file"] == s["file"]]
+    mine = on_file(before["history"], s["file"])
     if mine:
         if len(mine) > 1 or not status_matches(mine[0], s):
             raise ValueError(f"the status history already holds {len(mine)} change(s) on file {s['file']}, "
@@ -251,10 +260,46 @@ def update_status(s):
     if not page.query_selector("#statno"):
         raise RuntimeError("no status number on the confirmation screen")
     after = read_status(s["member_no"])
-    mine = [r for r in after["history"] if r["file"] == s["file"]]
+    mine = on_file(after["history"], s["file"])
     if len(mine) != 1:
         raise RuntimeError(f"after the confirm the history holds {len(mine)} change(s) on file {s['file']}")
     return {"created": True, "row": mine[0], "read_back": after["current"], "history": after["history"]}
+
+
+def cancel_status(s):
+    """Screen 06: cancel the status change resting on benefit file s["file"] of member s["member_no"], back to the
+    status it replaced (a case decided otherwise than approved, after its status was written: R92). Idempotent by the
+    file: the status is read first, and a file with no change standing (never set, or already cancelled) is left as
+    it is. A busy confirm is never sent again (`retrying` starts over from the read). Read back after the confirm:
+    the answer carries the current status and the history, which must show no change standing on the file."""
+    before = read_status(s["member_no"])
+    if before is None:
+        raise ValueError(f"the old system knows no member {s['member_no']} (ERR 004)")
+    if not on_file(before["history"], s["file"]):
+        return {"cancelled": False, "was_set": any(r["file"] == s["file"] for r in before["history"]),
+                "standing": [], "read_back": before["current"], "history": before["history"]}
+    goto(f"{LEGACY}/statut/annul")
+    page.fill("input[name=F31]", s["member_no"])
+    page.fill("input[name=F32]", s["file"])
+    page.click("input[type=submit]")
+    errs = [e.inner_text() for e in page.query_selector_all(".err")]
+    if errs:
+        raise ValueError("; ".join(errs))
+    page.fill("input[name=CONF]", "O")
+    page.click("input[type=submit]")
+    if "SYS-503" in page.content():
+        raise Busy()                  # never sent again here: `retrying` starts over from the read above
+    errs = [e.inner_text() for e in page.query_selector_all(".err")]
+    if errs:
+        raise ValueError("; ".join(errs))
+    if not page.query_selector("#statno"):
+        raise RuntimeError("no status number on the cancellation's confirmation screen")
+    after = read_status(s["member_no"])
+    standing = on_file(after["history"], s["file"])
+    if standing:
+        raise RuntimeError(f"after the cancellation a change still stands on file {s['file']}: {standing}")
+    return {"cancelled": True, "was_set": True, "standing": [], "read_back": after["current"],
+            "history": after["history"]}
 
 
 def amount_text(x):
@@ -342,6 +387,8 @@ class H(BaseHTTPRequestHandler):
                 return self.out(200, retrying(enter_case, b))
             if self.path == "/status":
                 return self.out(200, retrying(update_status, b))
+            if self.path == "/status/cancel":
+                return self.out(200, retrying(cancel_status, b))
             if self.path == "/pdf":
                 p = ctx.new_page()
                 p.goto(b["url"])

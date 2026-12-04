@@ -1165,7 +1165,8 @@ class Workflows(unittest.TestCase):
         again = "Read the register again (screens)"
         self.assertEqual(outs, [["Enter in the old system (screens)"], ["Queue for the reviewer"], [again]])
         outs = [[e["node"] for e in o] for o in wf["connections"]["After review"]["main"]]
-        self.assertEqual(outs, [["Enter in the old system (screens)"], [again]])
+        # R92 (after review): "cancel", any decision but approval on a case whose status an earlier pass wrote
+        self.assertEqual(outs, [["Enter in the old system (screens)"], [again], ["Cancel the status (screens)"]])
         # every way to the mail passes through the register's second read, then the mailing's own checks (R92,
         # version 3.0: before the status is set), then the status set and read back where one is due
         def into(node):
@@ -1178,7 +1179,7 @@ class Workflows(unittest.TestCase):
         self.assertEqual(into("Prepare mail"), ["Save status", ask])
         self.assertEqual([[e["node"] for e in o] for o in wf["connections"][ask]["main"]],
                          [["Set the status (screens)"], ["Prepare mail"]])
-        self.assertEqual(into(again), ["After review", "Next step", "Route", "Save entry"])
+        self.assertEqual(into(again), ["After cancellation", "After review", "Next step", "Route", "Save entry"])
         self.assertIn("register: {status: $json.statusCode, body: $json.body} }", names[check]["parameters"]["jsonBody"])
         self.assertIn("register: {status: $('Read the register again (screens)').item.json.statusCode, "
                       "body: $('Read the register again (screens)').item.json.body} }",
