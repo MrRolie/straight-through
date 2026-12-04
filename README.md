@@ -131,13 +131,16 @@ Measured once on `heldout8`, a spent set, with the switch on and no reviewer act
 | &nbsp; with no other reason, drafted "approve" | 22 |
 | Labelled clean (the 23 cases that go straight through with the switch off) drafted "approve" | 22 of 23 |
 
-The 23rd clean case is a misreading. The member wrote "01/06/2027" (1 June), and this time the model read 6 January.
-The date check held the case, R93 hid Approve on its page, and an approval sent to it was refused. Model use: 55
-calls, 0.003659 USD.
+The drafts are counted from the desk's database as the run left it
+([signoff-eval-heldout8-20261204T080843Z](docs/measurements/signoff-eval-heldout8-20261204T080843Z.md)). The 23rd clean
+case is a misreading. The member wrote "01/06/2027" (1 June), and this time the model read 6 January. The date check
+held the case, which is the read R93 refuses to approve, and its draft was "a person decides". Model use: 55 calls,
+0.003659 USD.
 After the run, a script stood in for the reviewer on the same stack; no person decided. It corrected that date to
 2027-06-01, and the case was judged again: the pension became 2,590.26 a month, the separate calculator's figure on
 the label's date. It then accepted the "approve" draft. The case was entered, its status read back as RETRAITE from
-2027-06-01 at 2,590.26, and the statement was mailed. Every reconciliation passed.
+2027-06-01 at 2,590.26, and the statement was mailed. On the database afterwards, the straight-through reconciliation
+(none entered or mailed with no person) and the status reconciliation pass (the same page).
 With the switch off, on a fresh stack
 ([eval-heldout8-20261204T081220Z](docs/measurements/eval-heldout8-20261204T081220Z.md), trusted), the counts are those
 of version 3.0: 23 of 60 sent with no person, 0 of the 37 needing a person, 23 of 23 amounts equal to the separate
@@ -1194,6 +1197,13 @@ its regulation: the termination statement item by item, the retirement statement
   builds (from PyPI), the workbook fetch, and two TCP connections to the model host, from the gateway and the edge,
   made by the network check and sending no data. Details in [docs/running.md](docs/running.md).
 - **A final sign-off is set before the desk starts.** With `SIGN_OFF_EVERY_CASE=1` the straight-through reconciliation fails on any case entered or mailed with no person's decision, one sent before the switch was turned on included; a trusted run on a desk that already sent cases with no person needs the switch off.
+- **A recompute recorded as unchanged fails the sign-off's reconciliation.** With `CONFIRM_UNCHANGED_BY_MAIL` off
+  (not the default) and `SIGN_OFF_EVERY_CASE=1`, an unchanged recompute is recorded `confirmed` with nothing entered
+  or mailed, yet the straight-through reconciliation lists it, as a case routed with no reviewer. Pinned in
+  `tests/test_sign_off.py`.
+- **The election measurements describe the desk before 3.1.** R93 hides Approve on an answer whose date of birth,
+  surname or number is not written in it. In the last `elect_heldout` run, answer 0050 showed the approve control,
+  as its label expects, with a date of birth read not written; on 3.1 it would show none.
 - **A read settled by a person is not checked against the text again.** R93 trusts the reviewer's correction or confirmation: the check that the read is written in the request is not run on the value a person typed (a date corrected to one the text does not write is taken as typed). The harness scores the model's read, never the person's.
 - **The status is checked at the end, not at the start.** The desk does not read the member's status when it
   assesses a request: a request the old system will refuse (a retirement on a member it already shows RETRAITE)

@@ -261,6 +261,20 @@ class Backstop(Flow):
         self.assertEqual((ok, rep["out_with_no_person"]), (True, 0))
 
 
+    def test_known_limit_a_recorded_confirmation_fails_the_reconciliation(self):
+        """Pinned as a known limit (README, Limits): with CONFIRM_UNCHANGED_BY_MAIL off, an unchanged recompute is
+        recorded `confirmed`, entering and mailing nothing; with the switch on, the reconciliation still lists it as
+        routed with no reviewer. Nothing went out: the count of cases out with no person is 0."""
+        cid = self.forged("assessed")
+        con = self.desk.update(cid, state="confirmed", route="confirmed",
+                               calc={"kind": "recompute", "no_entry": True, "monthly": 1000.0})
+        con.commit()
+        self.assertTrue(self.desk.reconcile_straight_through()[0])
+        with ON:
+            ok, rep = self.desk.reconcile_straight_through()
+        self.assertEqual((ok, rep["other_unreviewed_without_register"], rep["out_with_no_person"]), (False, [cid], 0))
+
+
 def calc_legal():
     import calc
     return calc

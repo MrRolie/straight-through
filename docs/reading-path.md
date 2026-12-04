@@ -550,7 +550,9 @@ short videos, six stills and the two statements as mailed.
       `got_fields` scores the model's read, never a person's correction. **`harness/drill.py`** `approvable`: the drill's
       reviewer approves only a case with no read standing (each case lists its own, `reads_standing`), because the
       first drill on 3.1 picked a case whose last day the request does not write, and R93 refused it
-      ([drill-20261204T081348Z](measurements/drill-20261204T081348Z.md)).
+      ([drill-20261204T081348Z](measurements/drill-20261204T081348Z.md)). **`harness/signoff_page.py`**: the sign-off
+      run's page from the desk's database as the run left it (each case's draft during the run, the acts recorded
+      after it, the reconciliations computed again), so the drafts it counts come from a tracked page.
     - **`tests/test_read_settled.py`**, **`tests/test_sign_off.py`**: case 0011's shape on a generated member (a last
       day "06/10/2026" read 2026-06-10), the correction that re-judges it and the statement that then carries the right
       date, a confirmation, the member number, the page; the switch on a clean retirement, a clean termination and a

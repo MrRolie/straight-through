@@ -939,7 +939,9 @@ final sign-off on every case.
   `POST /reconcile/straight-through` fails while any case was entered or mailed with no person's decision. That
   includes a case sent before the switch was turned on, so the switch is set before a desk starts. A recompute that
   waits for its final figure, or is recorded as unchanged with nothing mailed (R32 with
-  `CONFIRM_UNCHANGED_BY_MAIL` off), enters and mails nothing and keeps its route. Off: unchanged. Tested in
+  `CONFIRM_UNCHANGED_BY_MAIL` off), enters and mails nothing and keeps its route; the straight-through
+  reconciliation still lists such a recorded confirmation as routed with no reviewer, so with both settings so it
+  fails (a known limit, pinned in `tests/test_sign_off.py`). Off: unchanged. Tested in
   `tests/test_sign_off.py`.
 
 ## Rounding (chosen by the author from the project's proposals on 2026-11-26; the exact arithmetic kept as drafted, the author's choice of 2026-11-27)
