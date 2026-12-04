@@ -4,7 +4,7 @@
  "requests": 60,
  "skipped_duplicate_forms": [],
  "seconds": 61,
- "note": "",
+ "note": "A regression run, not a held-out measurement: heldout8 was spent by its one held-out run (eval-heldout8-20261203T040328Z). Version 3.1 with SIGN_OFF_EVERY_CASE off.",
  "trusted": true,
  "channels": {
   "email": {
