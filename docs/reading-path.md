@@ -501,7 +501,11 @@ short videos, six stills and the two statements as mailed.
     - **`services/desk/member_status.py`** `due`, `confirmed`: R92's table, from the case's own calculation and file.
       A figure missing gives a row that can never be confirmed. **`desk.py`**: the `release` step runs the mailing's
       checks before the status (a case sent back keeps its status untouched), the `status` step keeps the read and
-      refuses one that differs (409), and the mailing refuses while a due status is not confirmed.
+      refuses one that differs (409), and the mailing refuses while a due status is not confirmed. A case failed after
+      its entry re-drives from the statement's leg (`next_step` "send"), never the entry. `reconcile_status` lists
+      every benefit file entered with no status change and passes only while a person holds the case; `harness/run.py`
+      needs it for a trusted run. The status is the stand-in's simplification (every member starts ACTIF) and the desk
+      never routes on it: `TheDeskNeverDecidesOnTheStatus` lists every function that names it.
     - **`n8n/build_workflows.py`**: after the register's second read, "Check before the status", then "Set the status
       (screens)" and "Save status" when one is due, then the mail.
     - **`verify/status.py`**: the expected status, written from R92's text apart from the desk, with amounts from
@@ -510,5 +514,6 @@ short videos, six stills and the two statements as mailed.
       has a mutant that makes a test fail ([status-mutants-20261204](measurements/status-mutants-20261204.md)).
     - **`harness/status_run.py`**, **`harness/run.py`** `score_status`: every case's status read after the run and
       compared with the separate calculator's: right, wrong, routed and changed, a file changed twice, a member not
-      read. **`labelled/generate.py`** `build_status_split`: retirements, terminations and answers on members 2801 to
-      3200 ([eval-status_heldout-20261204T043925Z](measurements/status-eval-status_heldout-20261204T043925Z.md)).
+      read. Phase 2 (a scripted approval stood in for the reviewer; no person decided) and the setup statements are counted apart from the no-person counts; `--phase render`
+      writes the page again from a run's JSON. **`labelled/generate.py`** `build_status_split`: retirements,
+      terminations and answers on members 2801 to 3200 ([eval-status_heldout-20261204T043925Z](measurements/status-eval-status_heldout-20261204T043925Z.md)).

@@ -244,9 +244,11 @@ scripts/check-listeners.sh; scripts/check-egress.sh                             
 - **The status splits need members 2801 to 3200** (version 3.0), generated the same way; members 1 to 2800 are
   unchanged. `harness/status_run.py` runs in four phases, each a separate command under ten minutes, its facts kept
   in `data/runtime/status-run-<split>.json` between them: `setup` (a sent termination statement for each answering
-  member, no model call), `send` (the split, no reviewer, then every member's status read), `approve` (the harness,
-  as the reviewer, approves the answers whose page shows the approve control) and `score` (the reports
+  member, no model call), `send` (the split, no reviewer, then every member's status read), `approve` (a scripted approval stood in for the reviewer; no person decided:
+  the harness approves the answers whose page shows the approve control; counted apart) and `score` (the reports
   `eval-<split>-<time>` and `status-eval-<split>-<time>`). A split is sent once per stack; `send` refuses a second.
+  `--phase render --report docs/measurements/status-<run>.json` writes the page again from a run's JSON, with no
+  stack.
 - **The drill** makes its own requests, approves one case in the reviewer's queue, and runs on a stack that has run
   the splits; it does not need an empty one. It prints its steps to the terminal and writes no file. The drill
   reports in `docs/measurements/` were saved from that output.

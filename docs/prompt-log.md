@@ -371,13 +371,17 @@ were tuned on the same runs, and each run is in `docs/measurements/`.
 - **2026-12-04 (version 3.0), a desk change, not a prompt change.** R92 (the project's reading, adopted that day): each
   case that goes out sets the member's status in the old system and reads it back before anything is mailed. Code
   frozen at 27a09a9, after one rehearsal on the tune split `status_tune` (members 1601 to 2800, seed 3131;
-  [eval-status_tune-20261204T040629Z](measurements/status-eval-status_tune-20261204T040629Z.md): 44 sent with the status
-  right, 0 wrong, 0 of 34 routed changed; 56 model calls, 0.004099 USD). A first rehearsal on that split was not kept:
+  [eval-status_tune-20261204T040629Z](measurements/status-eval-status_tune-20261204T040629Z.md): with no person
+  deciding, 17 of 17 sent with the status right and 0 of 43 routed changed; counted apart, where a scripted approval stood in for the reviewer; no person decided, 9 of 9
+  answers and 7 of 7 setup statements right, and 0 of 34 routed changed after it; 56 model calls, 0.004099 USD). A first rehearsal on that split was not kept:
   its setup stalled on an answering member past the normal retirement date (fixed in the generator, the split
   regenerated). `status_heldout` (seed 3030, members 2801 to 3200) was generated after the freeze and run once
-  ([eval-status_heldout-20261204T043925Z](measurements/status-eval-status_heldout-20261204T043925Z.md)): with no reviewer, 23 of 23 sent with the status right and 0 of 37 routed
-  changed; after the harness approved 10 answers, 33 of 33 right and 0 of 27 routed changed; 18 of 18 setup
-  statements right; no file changed twice; 47 model calls, 0.003528 USD. `heldout8`, spent, run again as a regression
-  on the same stack ([eval-heldout8-20261204T044248Z](measurements/eval-heldout8-20261204T044248Z.md)): 23 of 60 sent,
-  0 of 37 needing a person sent, 23 with the status right, 0 of 37 routed changed; 55 model calls, 0.003620 USD. The
-  prompt is unchanged; no split was spent on a change.
+  ([eval-status_heldout-20261204T043925Z](measurements/status-eval-status_heldout-20261204T043925Z.md)): with no person deciding, 23 of 23 sent with the status right and 0 of 37
+  routed changed; counted apart, where a scripted approval stood in for the reviewer; no person decided, 10 of 10 answers right and 0 of 27 routed changed after it; setup
+  statements 15 of 15 right with no person and 3 of 3 after a scripted approval; no file changed twice; 47 model
+  calls, 0.003528 USD. `heldout8`, spent, run again as a regression on the same stack
+  ([eval-heldout8-20261204T044248Z](measurements/eval-heldout8-20261204T044248Z.md)): 23 of 60 sent, 0 of 37 needing a
+  person sent, 23 with the status right, 0 of 37 routed changed; 55 model calls, 0.003620 USD. After the run, the
+  status reconciliation and its tests (f726673); `heldout8` again on that final code, on a fresh stack
+  ([eval-heldout8-20261204T051503Z](measurements/eval-heldout8-20261204T051503Z.md)): the same counts, the reconciliation passing; 0.003641 USD. The prompt is
+  unchanged; no split was spent on a change.
