@@ -547,7 +547,10 @@ short videos, six stills and the two statements as mailed.
       entered or mailed with no person's decision from the cases themselves (`out_with_no_person`), not from routes,
       since with every route overridden a count by route would pass whatever happened.
     - **`harness/run.py`**: the sign-off line on each case, and the cases sent with no person, counted from the cases;
-      `got_fields` scores the model's read, never a person's correction.
+      `got_fields` scores the model's read, never a person's correction. **`harness/drill.py`** `approvable`: the drill's
+      reviewer approves only a case with no read standing (each case lists its own, `reads_standing`), because the
+      first drill on 3.1 picked a case whose last day the request does not write, and R93 refused it
+      ([drill-20261204T081348Z](measurements/drill-20261204T081348Z.md)).
     - **`tests/test_read_settled.py`**, **`tests/test_sign_off.py`**: case 0011's shape on a generated member (a last
       day "06/10/2026" read 2026-06-10), the correction that re-judges it and the statement that then carries the right
       date, a confirmation, the member number, the page; the switch on a clean retirement, a clean termination and a

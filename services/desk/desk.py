@@ -322,6 +322,8 @@ def get(cid):
     # statement reference) is read for its election fields; every other request with the measured prompt.
     c["model_kind"] = "election" if ((c["form_fields"] or {}).get("form") == "election"
                                      or (c["source"] == "email" and election.refs_in(c["model_text"]))) else "request"
+    # R93: the reads not written in the request that no person has settled; approval is refused while any stands
+    c["reads_standing"] = [list(x) for x in reads_standing(c)]
     if estimated(c):                     # derived from the recompute case, never stored on this one (plan 2.4, R30)
         r = db().execute("SELECT id, state, route, json_extract(calc, '$.changed') AS changed FROM cases WHERE "
                          "request_id=?", (recompute_id(c),)).fetchone()
@@ -2380,7 +2382,8 @@ class H(BaseHTTPRequestHandler):
 
 class UI(H):
     """The reviewer's screens, the only part of the desk published outside the internal network. Behind a
-    sign-in; read-only pages, plus the two actions a reviewer takes, each with a per-case token."""
+    sign-in; read-only pages, plus the reviewer's acts (decide, close a task, re-drive, settle a read), each with a
+    per-case token."""
     GETS = (re.compile(r"^/$"), re.compile(r"^/queue$"), re.compile(r"^/queue/\d+$"), re.compile(r"^/cases/\d+/statement$"),
             re.compile(r"^/referrals$"), re.compile(r"^/waiting$"))
     POSTS = (re.compile(r"^/queue/(\d+)/decide$"), re.compile(r"^/cases/(\d+)/redrive$"), re.compile(r"^/cases/(\d+)/close$"),

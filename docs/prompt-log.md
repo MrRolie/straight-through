@@ -392,3 +392,14 @@ were tuned on the same runs, and each run is in `docs/measurements/`.
   ([eval-heldout8-20261204T071402Z](measurements/eval-heldout8-20261204T071402Z.md), [eval-heldout8-20261204T072832Z](measurements/eval-heldout8-20261204T072832Z.md)): the same counts; 0.003654 and
   0.003636 USD. The prompt is
   unchanged; no split was spent on a change.
+- **2026-12-04 (version 3.1), a desk change, not a prompt change.** Prompted by `status_heldout`, case 0011 (version
+  3.0's held-out run): a last day written "02/10/2026" was read 2026-02-10. The date check held the case, but Approve
+  was offered on a statement computed on the misread date. R93 (the project's reading): approval is refused while
+  such a read stands, until the reviewer corrects it or confirms it, and the case is judged again on it. The same day,
+  the setting `SIGN_OFF_EVERY_CASE` (the plan keeps a final sign-off). No split was spent on a change and no prompt
+  changed. `heldout8`, spent, run as a regression with the switch on
+  ([eval-heldout8-20261204T080843Z](measurements/eval-heldout8-20261204T080843Z.md)): 0 of 60 sent with no person,
+  60 of 60 with the sign-off reason, 22 of the 23 cases labelled clean drafted "approve". The 23rd was read by the
+  model as 2027-01-06 for "01/06/2027" and held under R93. 55 model calls, 0.003659 USD. With the switch off, on a fresh
+  stack ([eval-heldout8-20261204T081220Z](measurements/eval-heldout8-20261204T081220Z.md)): version 3.0's counts,
+  0.003626 USD.

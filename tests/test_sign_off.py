@@ -239,7 +239,12 @@ class Backstop(Flow):
             self.assertEqual(self.post(f"/cases/{cid}/entered", {"legacy_no": "R-000009"})[0], 200)
 
     def test_the_reconciliation_counts_a_case_out_with_no_person(self):
+        """From the facts, not the route: a case sent with no decision whose route says "review" is missed by the
+        count of cases routed with no reviewer (it passes vacuously while every route is the reviewer's), and caught by
+        the count of cases entered or mailed with no person's decision."""
         sent = self.forged("sent")
+        con = self.desk.update(sent, route="review")
+        con.commit()
         approved = self.forged("sent")
         con = self.desk.update(approved, decision={"decision": "approve"}, route="review")
         con.commit()
@@ -248,6 +253,7 @@ class Backstop(Flow):
         with ON:
             ok, rep = self.desk.reconcile_straight_through()
         self.assertEqual((ok, rep["out_with_no_person"], rep["out_with_no_person_ids"]), (False, 1, [sent]))
+        self.assertEqual((rep["other_routed_unreviewed"], rep["other_unreviewed_without_register"]), (0, []))
         con = self.desk.update(sent, decision={"decision": "approve"}, route="review")
         con.commit()
         with ON:

@@ -41,6 +41,21 @@ class Pick(unittest.TestCase):
         self.assertEqual((r["message"]["channel"], r["kind"]), ("email", "clean"))
 
 
+class Approvable(unittest.TestCase):
+    """The approve step's case (version 3.1): never one with a read standing that the request does not write (R93: the
+    desk refuses its approval). Found when the drill on version 3.1 picked such a case, past the cutoff, first."""
+
+    def c(self, cid, immediate=False, reads=()):
+        return {"id": cid, "state": "in_review", "failed": 0, "reasons": [], "reads_standing": [list(x) for x in reads],
+                "calc": {"kind": "termination", "low": None if immediate else 1000.0, "immediate": immediate}}
+
+    def test_a_case_with_a_read_standing_is_never_picked(self):
+        misread = self.c(1, immediate=True, reads=[("termination_date", "2026-12-31")])
+        self.assertEqual(drill.approvable([misread, self.c(2)])["id"], 2)
+        self.assertEqual(drill.approvable([misread, self.c(2), self.c(3, immediate=True)])["id"], 3)
+        self.assertIsNone(drill.approvable([misread]))
+
+
 class EmailOutcome(unittest.TestCase):
     def test_sent(self):
         self.assertEqual(drill.email_outcome(case("sent"), EMAIL), "sent")

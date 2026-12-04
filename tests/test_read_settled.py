@@ -130,6 +130,7 @@ class ApprovalRefused(Desk):
         self.assertEqual(c["calc"]["termination_date"], MISREAD)          # computed on the misread date
         self.assertTrue(self.desk.drafted(c))                              # a statement exists, so Approve was offered
         self.assertEqual(self.desk.reads_standing(c), [("termination_date", MISREAD)])
+        self.assertEqual(c["reads_standing"], [["termination_date", MISREAD]])        # on the case, for the drill
         got = self.act(cid, decision="approve")
         self.assertEqual((got["status"], got["resumed"]), (409, 0))
         self.assertIn(LINE, got["body"])

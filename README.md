@@ -110,7 +110,38 @@ is offered. A member number can only be confirmed, or set to the number of the r
 is another member, whose record was never read. Found on case 0011 of `status_heldout`: a last day written
 "02/10/2026" was read as 10 February, the case was held, and Approve would have mailed a statement computed on that
 date. `tests/test_read_settled.py` takes the same shape through the correction to a statement carrying the right
-date. No live run has a reviewer correcting a read.
+date. No person has corrected a read on a live run; a scripted stand-in did once (below).
+
+**A final sign-off (version 3.1, 2026-12-04).** A plan whose sponsor wants a person to sign off every case sets
+`SIGN_OFF_EVERY_CASE=1` in `.env` (default `0`; any value but `0`, `1` or empty stops the desk at start). Then nothing
+is entered in the old system or mailed without a person's approval. Every case goes to the reviewer with the reason
+"the plan keeps a final sign-off", besides any reasons of its own. A case that would have gone straight through is
+drafted "approve", its statement computed and ready. Approving it runs the same path as before: the entry in the old
+system, the member's status and its read-back, then the mail. A case with other faults keeps its own draft (ask,
+refer, decline). The straight-through reconciliation counts, from the cases, every case entered or mailed with no
+person's decision, and fails on any while the switch is on. That includes cases sent before it was turned on, so set
+it before the desk starts. With the switch off, nothing changes.
+Measured once on `heldout8`, a spent set, with the switch on and no reviewer acting
+([eval-heldout8-20261204T080843Z](docs/measurements/eval-heldout8-20261204T080843Z.md), trusted):
+
+| With `SIGN_OFF_EVERY_CASE=1`, no reviewer acting | Count |
+|---|---|
+| **Sent with no person** / entered or mailed with no person (the desk's reconciliation) | **0** / 0 of 60 |
+| Cases waiting for the reviewer with the sign-off reason | 60 of 60 |
+| &nbsp; with no other reason, drafted "approve" | 22 |
+| Labelled clean (the 23 cases that go straight through with the switch off) drafted "approve" | 22 of 23 |
+
+The 23rd clean case is a misreading. The member wrote "01/06/2027" (1 June), and this time the model read 6 January.
+The date check held the case, R93 hid Approve on its page, and an approval sent to it was refused. Model use: 55
+calls, 0.003659 USD.
+After the run, a script stood in for the reviewer on the same stack; no person decided. It corrected that date to
+2027-06-01, and the case was judged again: the pension became 2,590.26 a month, the separate calculator's figure on
+the label's date. It then accepted the "approve" draft. The case was entered, its status read back as RETRAITE from
+2027-06-01 at 2,590.26, and the statement was mailed. Every reconciliation passed.
+With the switch off, on a fresh stack
+([eval-heldout8-20261204T081220Z](docs/measurements/eval-heldout8-20261204T081220Z.md), trusted), the counts are those
+of version 3.0: 23 of 60 sent with no person, 0 of the 37 needing a person, 23 of 23 amounts equal to the separate
+calculator's, and the status right on all 23; 0.003626 USD.
 The desk never routes or decides on the status: the robot's record of the member does not carry it. Every member
 starts ACTIF in the stand-in old system, even one whose employer reported an end of employment: this is the
 stand-in's simplification, its status lagging the employment record until a clerk, now the desk, updates it. An old
@@ -931,7 +962,7 @@ and the amended plan 9.12 added (terminations straight through when every fact i
 agree), and the reviewer's drafts built (after two spikes that started the evening of 2026-12-01); the old system's
 register and the value past the transfer cutoff followed the same day; on 2026-12-03 every case was made to read
 the register (version 2.9, after a filmed retirement showed the gap); on 2026-12-04 the desk began setting the
-member's status in the old system and reading it back before mailing (version 3.0). Agents wrote the code, the specifications and these documents, and an agent session merged each branch. The
+member's status in the old system and reading it back before mailing (version 3.0), and the same day approval became impossible while a read is not written in the request, and a plan could keep a final sign-off on every case (version 3.1). Agents wrote the code, the specifications and these documents, and an agent session merged each branch. The
 author set the requirements and, wherever the plan
 or the law left a choice, chose among options an agent drafted. For example:
 
@@ -1155,6 +1186,8 @@ its regulation: the termination statement item by item, the retirement statement
 - **What leaves the machine.** At run time, only the gateway's model calls. At start: the image pulls, the two image
   builds (from PyPI), the workbook fetch, and two TCP connections to the model host, from the gateway and the edge,
   made by the network check and sending no data. Details in [docs/running.md](docs/running.md).
+- **A final sign-off is set before the desk starts.** With `SIGN_OFF_EVERY_CASE=1` the straight-through reconciliation fails on any case entered or mailed with no person's decision, one sent before the switch was turned on included; a trusted run on a desk that already sent cases with no person needs the switch off.
+- **A read settled by a person is not checked against the text again.** R93 trusts the reviewer's correction or confirmation: the check that the read is written in the request is not run on the value a person typed (a date corrected to one the text does not write is taken as typed). The harness scores the model's read, never the person's.
 - **The status is checked at the end, not at the start.** The desk does not read the member's status when it
   assesses a request: a request the old system will refuse (a retirement on a member it already shows RETRAITE)
   fails at the status step, with its benefit file already entered, and a person takes it; the status
