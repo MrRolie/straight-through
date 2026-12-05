@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_sign_off as tso  # noqa: E402  (Flow: the desk's handlers on a temporary desk; the switch; the line)
 import test_straight as ts  # noqa: E402
 import test_register_every_case as tr  # noqa: E402
+import test_recompute as trc  # noqa: E402  (DeskFlow: a sent statement and its year-end recompute)
 
 import drafts  # noqa: E402
 
@@ -153,6 +154,48 @@ class Queue(tso.Flow):
         con.commit()
         self.assertNotIn("another open request", self.case_page(a))      # off: the case page is main's
 
+    def test_another_case_open_until_it_is_sent_confirmed_or_closed(self):
+        """Open means any state but sent, confirmed or closed: another case of the member that is entered or mailing
+        (in flight) keeps a ready case out of "Ready to approve" and is named; one sent, confirmed or closed does
+        not, and is not called open."""
+        with ON:
+            a = self.retirement()
+            self.assess_and_queue(a)
+            other = self.retirement()                                   # the same member, its state set below
+            line = f"another open request from this member: case #{other}"
+            for state, blocks in (("entered", True), ("mailing", True), ("waiting_member", True), ("sent", False),
+                                  ("confirmed", False), ("closed", False)):
+                con = self.desk.update(other, state=state)
+                con.commit()
+                c = self.desk.get(a)
+                self.assertEqual(self.desk.ready_to_approve(c), not blocks, state)
+                ready, rest = self.sections()
+                self.assertEqual(f"Case #{a}<" in ready, not blocks, state)
+                self.assertEqual(line in self.case_page(a), blocks, state)
+                self.assertEqual(line in rest, blocks, state)
+
+    def test_an_election_after_a_sent_statement_shows_no_line(self):
+        """An answer to a termination statement already sent: the statement's case is finished, not another open
+        request. The answer is not drafted (an election never is: desk.drafts_for), so it stays under "Needs a
+        person", with its own reasons only."""
+        with ON:
+            m = ts.record(tso.TERM)
+            base = self.looked_up(m, ts.fields(m), "email", "Subject: Termination\n\nHello.", "Termination")
+            con = self.desk.update(base, state="sent", route="clean")
+            con.commit()
+            ans = self.looked_up(m, dict(ts.fields(m), request_type="election", choice="deferred"))
+            con = self.desk.update(ans, state="in_review", route="review", reasons=[LINE],
+                                   calc={"kind": "election", "choice": "deferred"})
+            con.commit()
+            c = self.desk.get(ans)
+            self.assertEqual(self.desk.other_open(c), [])
+            self.assertFalse(self.desk.drafts_for(c))
+            self.assertFalse(self.desk.ready_to_approve(c))
+            rest = self.sections()[1]
+            card = rest.split(f"Case #{ans}<")[1].split("</div>")[0]
+            self.assertNotIn("another open request", card)
+            self.assertNotIn("another open request", self.case_page(ans))
+
     def test_the_model_note_shows_on_the_ready_row(self):
         with ON:
             m = tr.member(records=[])
@@ -250,6 +293,39 @@ class Queue(tso.Flow):
         with ON:
             self.assertFalse(self.desk.ready_to_approve(dict(c, draft=dict(d, inputs_hash="0" * 64))), "stale draft")
         self.assertFalse(self.desk.ready_to_approve(c), "switch off")
+
+
+class AfterASentStatement(unittest.TestCase):
+    """A year-end recompute in review whose statement was sent (test_recompute.DeskFlow, the s. 8503 and s. 72 checks
+    stubbed as there): the sent statement is not another open request, so the recompute's row and page carry no such
+    line. A recompute is never drafted (desk.drafts_for), so it is under "Needs a person"."""
+
+    setUp, tearDown, post, drive, sent_retirement = (trc.DeskFlow.setUp, trc.DeskFlow.tearDown, trc.DeskFlow.post,
+                                                     trc.DeskFlow.drive, trc.DeskFlow.sent_retirement)
+    M = trc.DeskFlow.M
+    page, case_page = Queue.page, Queue.case_page
+
+    def test_a_recompute_names_no_sent_statement(self):
+        oid = self.sent_retirement(self.M)
+        self.post("/clock", {"today": "2027-01-20"})
+        rid = self.post("/recompute/scan")[1]["opened"][0]
+        with ON:
+            c = self.drive(rid, trc.now_member(self.M, 64000.0, bonus=2500.0))
+            self.assertEqual((c["route"], c["reasons"]), ("review", [LINE]))
+            self.assertEqual(self.post(f"/cases/{rid}/queue", {"resume_url": "http://n8n:5678/webhook-waiting/2"})[0], 200)
+            c = self.desk.get(rid)
+            self.assertEqual(self.desk.get(oid)["state"], "sent")
+            self.assertEqual(self.desk.other_open(c), [])
+            self.assertFalse(self.desk.drafts_for(c))
+            self.assertFalse(self.desk.ready_to_approve(c))
+            ready, rest = self.page().split("<h2>Needs a person")
+            self.assertNotIn(f"Case #{rid}<", ready)
+            card = rest.split(f"Case #{rid}<")[1].split("</div>")[0]
+            self.assertNotIn("another open request", card)
+            self.assertNotIn("another open request", self.case_page(rid))
+            con = self.desk.update(oid, state="mailing")              # the statement not yet out: it is open
+            con.commit()
+            self.assertIn(f"another open request from this member: case #{oid}", self.page())
 
 
 if __name__ == "__main__":

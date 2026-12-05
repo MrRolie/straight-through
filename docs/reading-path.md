@@ -576,7 +576,9 @@ short videos, six stills and the two statements as mailed.
     - **`services/desk/desk.py`** `ready_to_approve`, a predicate that decides only what the page shows. A case is ready
       when all of these hold: it is in review and not failed; its one reason is the sign-off line; its live draft,
       made on the case as it stands, is "approve"; a statement is drafted; R93 has no read standing; and no other case of
-      the member is open now (`other_open`, the rule check's own `history` lookup).
+      the member is open now (`other_open`, the rule check's own `history` lookup). Open means any state but the
+      finished ones (`DONE`: sent, confirmed, closed). One definition serves the check and the line, so a recompute
+      or an election never names the statement it follows as an open request.
       - Why the last condition: the reasons and the draft were fixed when the case was assessed. With the switch on
         every case waits, so a second request from the same member can arrive while the first is still in the queue.
         The review found such a first case still listed as ready.

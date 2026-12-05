@@ -1663,9 +1663,12 @@ def referrals_page():
 
 
 def other_open(c):
-    """The member's other cases on the desk that are not closed, as the page finds them now (`history`, the rule
-    check's lookup): a request that arrived after this case was assessed is among them, though no reason names it."""
-    return [h for h in history(c) if h["state"] != "closed"]
+    """The member's other cases on the desk that are still open, as the page finds them now (`history`, the rule
+    check's lookup): any state but DONE (sent, confirmed, closed), so a case in review, waiting, entered or mailing
+    counts, and a request that arrived after this case was assessed is among them though no reason names it. A
+    finished case is not open: the statement a recompute or an election follows is sent. One definition for the
+    readiness check and the line."""
+    return [h for h in history(c) if h["state"] not in DONE]
 
 
 def other_open_lines(c):
