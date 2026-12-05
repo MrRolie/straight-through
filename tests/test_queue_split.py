@@ -207,7 +207,8 @@ class Queue(tso.Flow):
         self.assertEqual([(h["id"], k) for h, k in self.desk.other_linked(c)], [(b, how)])
         ready, rest = self.sections()
         self.assertNotIn(f"Case #{a}<", ready)
-        line = f"<li>another open request from this member ({how}): case #{b}</li>"
+        line = f"<li>another open request from this member ({how}): case #{b}</li>" if how != "same address" else \
+            f"<li>another open message from this address: case #{b}</li>"
         self.assertIn(line, rest.split(f"Case #{a}<")[1].split("</div>")[0])
         self.assertIn(line, self.case_page(a))
 
@@ -232,6 +233,24 @@ class Queue(tso.Flow):
             self.assess_and_queue(a)
             b = self.message(self.desk.get(a)["sender"], state="received", failed=1)
             self.linked_out(a, b, "same address")
+
+    def test_a_shared_address_names_no_member(self):
+        """Another member writes from the same mailbox (a household): linked by address alone, so the line does not
+        call the other case this member's, open or once sent."""
+        with ON:
+            a = self.retirement()
+            self.assess_and_queue(a)
+            b = self.message(self.desk.get(a)["sender"], extracted={"request_type": "retirement", "member_no": "VB100303"},
+                             reasons=[LINE])
+            self.linked_out(a, b, "same address")
+            self.assertNotIn("from this member", self.case_page(a))
+            con = self.desk.update(b, state="sent")
+            con.commit()
+            line = f"<li>another message from this address was already sent: case #{b}</li>"
+            ready, rest = self.sections()
+            self.assertNotIn(f"Case #{a}<", ready)
+            self.assertIn(line, rest.split(f"Case #{a}<")[1].split("</div>")[0])
+            self.assertIn(line, self.case_page(a))
 
     def test_another_address_with_no_number_cannot_be_linked(self):
         """The residual the README states: a message from another address that states no number is linked to nothing;

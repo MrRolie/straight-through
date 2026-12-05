@@ -1683,16 +1683,19 @@ def other_open_lines(c):
     link and the state. "another open request from this member (<link>): case #N" while it is open (any state but
     sent, confirmed, closed); "another request from this member (<link>) was already sent (confirmed): case #N" once
     it is finished, only on a case that can be drafted, a retirement or a termination (`drafts_for`: a recompute or an
-    election follows a sent statement by nature, and is never ready). So each case kept out of "Ready to approve" by
-    another case, that could be ready otherwise, says why."""
+    election follows a sent statement by nature, and is never ready). When the address is the only link, the other
+    case may be another member's (a shared mailbox), so the line does not say "this member": "another open message
+    from this address: case #N", "another message from this address was already sent: case #N". So each case kept out
+    of "Ready to approve" by another case, that could be ready otherwise, says why."""
     out, reasons = [], c.get("reasons") or []
     for h, how in other_linked(c):
         if any(f"case #{h['id']} " in r for r in reasons):
             continue
+        who = "message from this address" if how == "same address" else f"request from this member ({how})"
         if h["state"] not in DONE:          # still open: received, in review, waiting, entered, mailing
-            out.append(f"another open request from this member ({how}): case #{h['id']}")
+            out.append(f"another open {who}: case #{h['id']}")
         elif drafts_for(c):
-            out.append(f"another request from this member ({how}) was already {h['state']}: case #{h['id']}")
+            out.append(f"another {who} was already {h['state']}: case #{h['id']}")
     return out
 
 

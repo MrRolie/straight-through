@@ -127,13 +127,16 @@ The address catches a later message that states no number, or that was never rea
 when the page is shown, so a later message moves the first case out, and keeps it out once sent. Every other case is
 under "Needs a person", with its reasons. When a case's own reasons do not name such another case, a line is added
 there and on the case's page, saying how the two are linked and where the other stands. While the other case is
-open, the line reads, for example, "another open request from this member (same address): case #N"; the link is named
-"same member number", "same address", or "same member number and address". Once the other case is sent or confirmed,
-the line reads "another request from this member (same address) was already sent: case #N" (or "confirmed"). The
-second wording is shown only on a retirement or a termination: a recompute or an election follows a sent statement by
-nature and is never ready. One case cannot be linked: a message from another address that states no member number.
-Nothing ties it to the member, so the first case can still show as ready. The message itself waits under "Needs a
-person", with its own reasons. The split only changes what the reviewer sees. The reviewer opens a case either way, and the same checks apply to the approval.
+open, the line reads, for example, "another open request from this member (same member number): case #N"; the link
+is named "same member number" or "same member number and address". Once the other case is sent or confirmed, the line
+reads "another request from this member (same member number) was already sent: case #N" (or "confirmed"). When the
+address is the only link, the other case may be another member's (a shared mailbox), so the line reads "another open
+message from this address: case #N", or "another message from this address was already sent: case #N". The finished
+wording is shown only on a retirement or a termination: a recompute or an election follows a sent statement by
+nature and is never ready. Not linked: a message from another address that states no member number, or another
+member's number, or that could not be read. Nothing ties it to the member, so the first case can still show as ready.
+The message waits under "Needs a person", with its own reasons, or, if its reading failed, among the failed cases on
+"All cases". The split only changes what the reviewer sees. The reviewer opens a case either way, and the same checks apply to the approval.
 With the switch off the queue is the single list it was (`tests/test_queue_split.py`). Approving a case drafted "approve" runs the same path as before: the entry in the old
 system, the member's status and its read-back, then the mail. A case with other faults keeps its own draft (ask,
 refer, decline). The desk decides before the robot writes: n8n asks it just before the entry in the old system,

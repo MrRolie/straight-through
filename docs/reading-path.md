@@ -587,13 +587,16 @@ short videos, six stills and the two statements as mailed.
       - Why the address too: a follow-up often states no member number, and an unread message has none, so matching
         by number alone left the first case ready. The fix came after three patches of the same question ("is anything
         else on the desk about this member?"), so the question was put again as one function. What remains unlinked:
-        a message from another address with no number (the README says so).
+        a message from another address that states no number, or another member's, or that could not be read. It
+        waits under "Needs a person", or, unread, among the failed cases on "All cases" (the README says so).
       - `queue_split_page` shows the ready cases under "Ready to approve", with amount, form, a termination's start
         date and the reading model's note. Every other case goes under "Needs a person", as the queue showed it before,
         plus `other_open_lines`: for each case `other_linked` finds that no reason names, "another open request from
         this member (<link>): case #N" while it is open (not sent, confirmed or closed), or "another request from this
-        member (<link>) was already sent (confirmed): case #N" once finished, the link being "same member number",
-        "same address", or both. The second wording appears only on a
+        member (<link>) was already sent (confirmed): case #N" once finished, the link being "same member number" or
+        "same member number and address". When the address is the only link the other case may be another member's
+        (a shared mailbox), so the line names no member: "another open message from this address: case #N", "another
+        message from this address was already sent: case #N". The finished wording appears only on a
         retirement or a termination (`drafts_for`), so a recompute or an election, which follows a sent statement by
         nature and is never ready, carries no line. The case's page shows the same lines while the switch is on.
       - With the switch off, `/queue` runs version 3.1's code unchanged, and so does the case page.
