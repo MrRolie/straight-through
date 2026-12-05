@@ -118,7 +118,11 @@ date. No person has corrected a read on a live run; a scripted stand-in did once
 `SIGN_OFF_EVERY_CASE=1` in `.env` (default `0`; any value but `0`, `1` or empty stops the desk at start). Then nothing
 is entered in the old system or mailed without a person's approval. Every case goes to the reviewer with the reason
 "the plan keeps a final sign-off", besides any reasons of its own. A case that would have gone straight through is
-drafted "approve", its statement computed and ready. Approving it runs the same path as before: the entry in the old
+drafted "approve", its statement computed and ready. Since version 3.2 the reviewer's queue shows such cases apart,
+under "Ready to approve", each with its monthly amount and form: their one reason is the sign-off line, their draft
+is "approve", and no read stands unsettled. Every other case is under "Needs a person", with its reasons. The split
+only changes what the queue shows. The reviewer opens a case either way, and the same checks apply to the approval.
+With the switch off the queue is the single list it was (`tests/test_queue_split.py`). Approving a case drafted "approve" runs the same path as before: the entry in the old
 system, the member's status and its read-back, then the mail. A case with other faults keeps its own draft (ask,
 refer, decline). The desk decides before the robot writes: n8n asks it just before the entry in the old system,
 the status and the mail, and a case it refuses goes back to the reviewer with the robot never called. So a case

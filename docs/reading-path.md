@@ -571,3 +571,14 @@ short videos, six stills and the two statements as mailed.
       recorded, so "the robot is never called" is a test, not an argument (a workflow that calls the robot before the
       desk's check is its mutant); **`tests/test_workflows.py`** `WritesBehindTheirChecks`: each robot write is
       unreachable once its check is taken out of the graph.
+21. **The queue split in two (version 3.2).** With `SIGN_OFF_EVERY_CASE` on, every case waits for the reviewer, so the
+    queue mixes cases only the sign-off holds with cases that need someone's judgement.
+    - **`services/desk/desk.py`** `ready_to_approve`, a predicate that decides only what the page shows. A case is ready
+      when all of these hold: it is in review and not failed; its one reason is the sign-off line; its live draft,
+      made on the case as it stands, is "approve"; a statement is drafted; and R93 has no read standing.
+      `queue_split_page` shows those cases under "Ready to approve", with amount and form, and every other case under
+      "Needs a person", as the queue showed them before. With the switch off, `/queue` runs version 3.1's code
+      unchanged.
+    - **`tests/test_queue_split.py`**: each condition is tested alone on a case that is otherwise ready. With the switch
+      off, the page is compared with main's rendering of the same cases, copied out apart from the desk. Showing the
+      page writes nothing and changes no reconciliation, and approval runs the path it ran.

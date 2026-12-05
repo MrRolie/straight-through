@@ -1662,6 +1662,44 @@ def referrals_page():
     return body
 
 
+def ready_to_approve(c):
+    """Version 3.2, display only: a case in the reviewer's queue that only the plan's final sign-off holds
+    (SIGN_OFF_EVERY_CASE on). Its one reason is the sign-off line; its live draft, made on the case as it stands, is
+    "approve"; a statement is drafted; and no read stands that R93 would refuse. Anything else needs a person. It
+    changes no route, state or decision: the reviewer's page and its checks are the same for both sections."""
+    if not readings.SIGN_OFF_EVERY_CASE or c.get("state") != "in_review" or c.get("failed"):
+        return False
+    d = c.get("draft") or {}
+    return (c.get("reasons") or []) == [drafts.SIGN_OFF_LINE] and d.get("status") == "proposed" \
+        and ((d.get("body") or {}).get("resolution") or {}).get("kind") == "approve" \
+        and d.get("inputs_hash") == drafts.hash_of(drafts.inputs_of(c)) and drafted(c) and not reads_standing(c)
+
+
+def queue_split_page():
+    """The reviewer's queue with SIGN_OFF_EVERY_CASE on (version 3.2): "Ready to approve" (`ready_to_approve`, each with
+    its monthly amount and form) above "Needs a person" (every other case, with its reasons, as the queue showed them
+    before). With the switch off the queue is the one list it always was."""
+    cases = [get(r["id"]) for r in db().execute("SELECT id FROM cases WHERE state='in_review' ORDER BY id")]
+    ready = [c for c in cases if ready_to_approve(c)]
+    rest = [c for c in cases if not ready_to_approve(c)]
+
+    def figures(c):
+        k = c.get("calc") or {}
+        return " · ".join(x for x in (f"{money(k['monthly'])} a month" if k.get("monthly") is not None else "",
+                                      f"form {esc(k['form'])}" if k.get("form") else "") if x)
+    head = ("<h1>Reviewer's queue</h1><p><a href='/'>All cases</a> · <a href='/referrals'>Referrals</a> · "
+            "<a href='/waiting'>Waiting for the member</a></p>")
+    ready_html = (f"<h2>Ready to approve ({len(ready)})</h2><p>Only the plan's final sign-off holds these: the draft is "
+                  "\"approve\" and nothing else was found. Open each to approve it.</p>" + ("".join(
+                      f"<div class='card'><b><a href='/queue/{c['id']}'>Case #{c['id']}</a></b> · "
+                      f"{html.escape(c.get('sender') or '')} · {figures(c)}</div>" for c in ready) or "<p>None.</p>"))
+    rest_html = f"<h2>Needs a person ({len(rest)})</h2>" + ("".join(
+        f"<div class='card'><b><a href='/queue/{c['id']}'>Case #{c['id']}</a></b> · {html.escape(c.get('sender') or '')}<ul>"
+        + "".join(f"<li>{html.escape(x)}</li>" for x in c.get("reasons") or []) + "</ul></div>" for c in rest)
+        or "<p>Nothing waits.</p>")
+    return head + ready_html + rest_html
+
+
 def waiting_page():
     rs = db().execute("SELECT t.*, c.sender FROM tasks t JOIN cases c ON c.id=t.case_id WHERE t.state='open' AND "
                       "t.kind='await_member' ORDER BY t.id").fetchall()
@@ -1723,6 +1761,8 @@ class H(BaseHTTPRequestHandler):
             return self.html(200, "Referrals", referrals_page())
         if p == "/waiting":
             return self.html(200, "Waiting for the member", waiting_page())
+        if p == "/queue" and readings.SIGN_OFF_EVERY_CASE:
+            return self.html(200, "Queue", queue_split_page())  # version 3.2: ready to approve, or needs a person
         if p == "/queue":
             rs = db().execute("SELECT id, sender, reasons FROM cases WHERE state='in_review' ORDER BY id").fetchall()
             body = ("<h1>Reviewer's queue</h1><p><a href='/'>All cases</a> · <a href='/referrals'>Referrals</a> · "
