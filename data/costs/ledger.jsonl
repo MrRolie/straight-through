@@ -5501,3 +5501,5 @@
 {"ts": "2026-12-04T11:20:04Z", "run_id": "drill-20261204T111756Z", "case_id": 64, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.32e-05, "in": 480, "out": 98, "seconds": 1.01}
 {"ts": "2026-12-04T11:22:14Z", "run_id": "drill-20261204T111756Z", "case_id": 69, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 5.8e-05, "in": 440, "out": 90, "seconds": 0.99}
 {"ts": "2026-12-04T11:22:14Z", "run_id": "drill-20261204T111756Z", "case_id": 70, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.135e-05, "in": 443, "out": 98, "seconds": 1.18}
+{"ts": "2026-12-05T19:31:58Z", "run_id": "intake-2026-12-05", "case_id": 1, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 7.85e-05, "in": 482, "out": 136, "seconds": 2.18}
+{"ts": "2026-12-05T19:32:12Z", "run_id": "intake-2026-12-05", "case_id": 2, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.35e-05, "in": 478, "out": 99, "seconds": 1.15}
