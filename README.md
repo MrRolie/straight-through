@@ -118,7 +118,26 @@ date. No person has corrected a read on a live run; a scripted stand-in did once
 `SIGN_OFF_EVERY_CASE=1` in `.env` (default `0`; any value but `0`, `1` or empty stops the desk at start). Then nothing
 is entered in the old system or mailed without a person's approval. Every case goes to the reviewer with the reason
 "the plan keeps a final sign-off", besides any reasons of its own. A case that would have gone straight through is
-drafted "approve", its statement computed and ready. Approving it runs the same path as before: the entry in the old
+drafted "approve", its statement computed and ready. Since version 3.2 the reviewer's queue shows such cases apart,
+under "Ready to approve". Each row shows the monthly amount and the form; a termination's amount reads "from" its
+normal retirement date, and any note the reading model left is shown too. A case is listed there only when all of
+these hold: its one reason is the sign-off line; its draft is "approve"; no read stands unsettled; and no other
+case is on the desk under the same member number or from the same address, closed ones apart, sent ones included.
+The address catches a later message that states no number, or that was never read. That last condition is checked
+when the page is shown, so a later message moves the first case out, and keeps it out once sent. Every other case is
+under "Needs a person", with its reasons. When a case's own reasons do not name such another case, a line is added
+there and on the case's page, saying how the two are linked and where the other stands. While the other case is
+open, the line reads, for example, "another open request from this member (same member number): case #N"; the link
+is named "same member number" or "same member number and address". Once the other case is sent or confirmed, the line
+reads "another request from this member (same member number) was already sent: case #N" (or "confirmed"). When the
+address is the only link, the other case may be another member's (a shared mailbox), so the line reads "another open
+message from this address: case #N", or "another message from this address was already sent: case #N". The finished
+wording is shown only on a retirement or a termination: a recompute or an election follows a sent statement by
+nature and is never ready. Not linked: a message from another address that states no member number, or another
+member's number, or that could not be read. Nothing ties it to the member, so the first case can still show as ready.
+The message waits under "Needs a person", with its own reasons, or, if its reading failed, among the failed cases on
+"All cases". The split only changes what the reviewer sees. The reviewer opens a case either way, and the same checks apply to the approval.
+With the switch off the queue is the single list it was (`tests/test_queue_split.py`). Approving a case drafted "approve" runs the same path as before: the entry in the old
 system, the member's status and its read-back, then the mail. A case with other faults keeps its own draft (ask,
 refer, decline). The desk decides before the robot writes: n8n asks it just before the entry in the old system,
 the status and the mail, and a case it refuses goes back to the reviewer with the robot never called. So a case

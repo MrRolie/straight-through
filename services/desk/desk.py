@@ -1662,6 +1662,94 @@ def referrals_page():
     return body
 
 
+def other_linked(c):
+    """Every other case on the desk, not closed, in any state (sent and confirmed included), that is linked to this
+    one, as the page finds them now: by member number (`history`, the lookup of the rule check's own duplicate test),
+    or by the sender's address (as `address` keeps it at intake), which also reaches a message that states no number
+    or was never read. [(case, how)], how naming the link: "same member number", "same address", or both. A case is
+    ready to approve only with none (version 3.2). Not linked: a message from another address that states no number."""
+    found = {h["id"]: (h, ["same member number"]) for h in history(c) if h["state"] != "closed"}
+    key = address(c.get("sender"))
+    if key:
+        for r in db().execute("SELECT id, state FROM cases WHERE id != ? AND state != 'closed' AND lower(sender) = ? "
+                              "ORDER BY id", (c["id"], key)):
+            found.setdefault(r["id"], (dict(r), []))[1].append("same address")
+    return [(h, " and ".join(how).replace("number and same address", "number and address"))
+            for _, (h, how) in sorted(found.items())]
+
+
+def other_open_lines(c):
+    """Display only (version 3.2): a line for each case `other_linked` finds that no reason of the case names, naming the
+    link and the state. "another open request from this member (<link>): case #N" while it is open (any state but
+    sent, confirmed, closed); "another request from this member (<link>) was already sent (confirmed): case #N" once
+    it is finished, only on a case that can be drafted, a retirement or a termination (`drafts_for`: a recompute or an
+    election follows a sent statement by nature, and is never ready). When the address is the only link, the other
+    case may be another member's (a shared mailbox), so the line does not say "this member": "another open message
+    from this address: case #N", "another message from this address was already sent: case #N". So each case kept out
+    of "Ready to approve" by another case, that could be ready otherwise, says why."""
+    out, reasons = [], c.get("reasons") or []
+    for h, how in other_linked(c):
+        if any(f"case #{h['id']} " in r for r in reasons):
+            continue
+        who = "message from this address" if how == "same address" else f"request from this member ({how})"
+        if h["state"] not in DONE:          # still open: received, in review, waiting, entered, mailing
+            out.append(f"another open {who}: case #{h['id']}")
+        elif drafts_for(c):
+            out.append(f"another {who} was already {h['state']}: case #{h['id']}")
+    return out
+
+
+def ready_to_approve(c):
+    """Version 3.2, display only: a case in the reviewer's queue that only the plan's final sign-off holds
+    (SIGN_OFF_EVERY_CASE on). Its one reason is the sign-off line; its live draft, made on the case as it stands, is
+    "approve"; a statement is drafted; no read stands that R93 would refuse; and no other case under this member number
+    or from this address is on the desk, closed ones apart (`other_linked`, sent ones included: a later message is
+    seen though the case was assessed before it). Anything else needs a person.
+    It changes no route, state or decision: the reviewer's page and its checks are the same for both sections."""
+    if not readings.SIGN_OFF_EVERY_CASE or c.get("state") != "in_review" or c.get("failed"):
+        return False
+    d = c.get("draft") or {}
+    return (c.get("reasons") or []) == [drafts.SIGN_OFF_LINE] and d.get("status") == "proposed" \
+        and ((d.get("body") or {}).get("resolution") or {}).get("kind") == "approve" \
+        and d.get("inputs_hash") == drafts.hash_of(drafts.inputs_of(c)) and drafted(c) and not reads_standing(c) \
+        and not other_linked(c)
+
+
+def queue_split_page():
+    """The reviewer's queue with SIGN_OFF_EVERY_CASE on (version 3.2): "Ready to approve" (`ready_to_approve`, each with
+    its monthly amount and form) above "Needs a person" (every other case, with its reasons, as the queue showed them
+    before). With the switch off the queue is the one list it always was."""
+    cases = [get(r["id"]) for r in db().execute("SELECT id FROM cases WHERE state='in_review' ORDER BY id")]
+    ready = [c for c in cases if ready_to_approve(c)]
+    rest = [c for c in cases if not ready_to_approve(c)]
+
+    def figures(c):
+        """The monthly amount and form the approval would enter and mail; a termination's deferred pension is paid
+        from the normal retirement date, as its statement says."""
+        k = c.get("calc") or {}
+        start = f" from {esc(k['normal_retirement_date'])}" if k.get("kind") == "termination" and \
+            k.get("normal_retirement_date") else ""
+        return " · ".join(x for x in (f"{money(k['monthly'])} a month{start}" if k.get("monthly") is not None else "",
+                                      f"form {esc(k['form'])}" if k.get("form") else "") if x)
+
+    def note(c):                               # R-D3: the reading model's note, as the case page shows it
+        n = (c.get("extracted") or {}).get("notes")
+        return f"<p>The reading model notes: {esc(str(n))}</p>" if n else ""
+    head = ("<h1>Reviewer's queue</h1><p><a href='/'>All cases</a> · <a href='/referrals'>Referrals</a> · "
+            "<a href='/waiting'>Waiting for the member</a></p>")
+    ready_html = (f"<h2>Ready to approve ({len(ready)})</h2><p>Checked for each: its one reason is the plan's final "
+                  "sign-off; its draft is \"approve\" with a statement; no read waits to be settled; no other case under "
+                  "this member number or from this address, except closed ones. Open each to approve it.</p>" + ("".join(
+                      f"<div class='card'><b><a href='/queue/{c['id']}'>Case #{c['id']}</a></b> · "
+                      f"{html.escape(c.get('sender') or '')} · {figures(c)}{note(c)}</div>" for c in ready)
+                      or "<p>None.</p>"))
+    rest_html = f"<h2>Needs a person ({len(rest)})</h2>" + ("".join(
+        f"<div class='card'><b><a href='/queue/{c['id']}'>Case #{c['id']}</a></b> · {html.escape(c.get('sender') or '')}<ul>"
+        + "".join(f"<li>{html.escape(x)}</li>" for x in (c.get("reasons") or []) + other_open_lines(c)) + "</ul></div>"
+        for c in rest) or "<p>Nothing waits.</p>")
+    return head + ready_html + rest_html
+
+
 def waiting_page():
     rs = db().execute("SELECT t.*, c.sender FROM tasks t JOIN cases c ON c.id=t.case_id WHERE t.state='open' AND "
                       "t.kind='await_member' ORDER BY t.id").fetchall()
@@ -1723,6 +1811,8 @@ class H(BaseHTTPRequestHandler):
             return self.html(200, "Referrals", referrals_page())
         if p == "/waiting":
             return self.html(200, "Waiting for the member", waiting_page())
+        if p == "/queue" and readings.SIGN_OFF_EVERY_CASE:
+            return self.html(200, "Queue", queue_split_page())  # version 3.2: ready to approve, or needs a person
         if p == "/queue":
             rs = db().execute("SELECT id, sender, reasons FROM cases WHERE state='in_review' ORDER BY id").fetchall()
             body = ("<h1>Reviewer's queue</h1><p><a href='/'>All cases</a> · <a href='/referrals'>Referrals</a> · "
@@ -1798,7 +1888,9 @@ class H(BaseHTTPRequestHandler):
             if k.get("kind") == "termination" and k.get("second_calculator"):
                 stm += gate_card(c)
             body = (f"<h1>Case #{c['id']}</h1><p><a href='/queue'>Queue</a> · <a href='/'>All cases</a></p>" + stops +
-                    "<div class='card'><b>Why it needs a person</b><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in c["reasons"] or []) + "</ul></div>"
+                    "<div class='card'><b>Why it needs a person</b><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in (c["reasons"] or [])
+                                                                                    + (other_open_lines(c) if readings.SIGN_OFF_EVERY_CASE
+                                                                                       and c["state"] == "in_review" else [])) + "</ul></div>"
                     f"<div class='card'><b>Request ({c['source']}, {html.escape(c['sender'] or '')})</b>"
                     f"<p>{html.escape(received_line(c))}</p>"
                     f"<pre>{html.escape(c['model_text'] or json.dumps(c['form_fields'], ensure_ascii=False, indent=1))}</pre></div>"

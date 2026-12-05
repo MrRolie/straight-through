@@ -571,3 +571,39 @@ short videos, six stills and the two statements as mailed.
       recorded, so "the robot is never called" is a test, not an argument (a workflow that calls the robot before the
       desk's check is its mutant); **`tests/test_workflows.py`** `WritesBehindTheirChecks`: each robot write is
       unreachable once its check is taken out of the graph.
+21. **The queue split in two (version 3.2).** With `SIGN_OFF_EVERY_CASE` on, every case waits for the reviewer, so the
+    queue mixes cases only the sign-off holds with cases that need someone's judgement.
+    - **`services/desk/desk.py`** `ready_to_approve`, a predicate that decides only what the page shows. A case is ready
+      when all of these hold: it is in review and not failed; its one reason is the sign-off line; its live draft,
+      made on the case as it stands, is "approve"; a statement is drafted; R93 has no read standing; and `other_linked` is
+      empty. `other_linked` finds every other case that is not closed, in any state, linked by member number (`history`,
+      the lookup of the rule check's own duplicate test) or by the sender's address as stored at intake.
+      - Why the last condition: the reasons and the draft were fixed when the case was assessed. With the switch on
+        every case waits, so a second request from the same member can arrive while the first is still in the queue.
+        The review found such a first case still listed as ready.
+      - Why sent ones count too: a later request approved and sent would otherwise put the first back under "Ready",
+        and approving it would send the member a second statement. A round of this build counted only open cases
+        and did exactly that; the rule check's own duplicate test counts sent ones as well.
+      - Why the address too: a follow-up often states no member number, and an unread message has none, so matching
+        by number alone left the first case ready. The fix came after three patches of the same question ("is anything
+        else on the desk about this member?"), so the question was put again as one function. What remains unlinked:
+        a message from another address that states no number, or another member's, or that could not be read. It
+        waits under "Needs a person", or, unread, among the failed cases on "All cases" (the README says so).
+      - `queue_split_page` shows the ready cases under "Ready to approve", with amount, form, a termination's start
+        date and the reading model's note. Every other case goes under "Needs a person", as the queue showed it before,
+        plus `other_open_lines`: for each case `other_linked` finds that no reason names, "another open request from
+        this member (<link>): case #N" while it is open (not sent, confirmed or closed), or "another request from this
+        member (<link>) was already sent (confirmed): case #N" once finished, the link being "same member number" or
+        "same member number and address". When the address is the only link the other case may be another member's
+        (a shared mailbox), so the line names no member: "another open message from this address: case #N", "another
+        message from this address was already sent: case #N". The finished wording appears only on a
+        retirement or a termination (`drafts_for`), so a recompute or an election, which follows a sent statement by
+        nature and is never ready, carries no line. The case's page shows the same lines while the switch is on.
+      - With the switch off, `/queue` runs version 3.1's code unchanged, and so does the case page.
+    - **`tests/test_queue_split.py`**: each condition is tested alone on a case that is otherwise ready. With the switch
+      off, the page is compared with main's rendering of the same cases, copied out apart from the desk. Showing the
+      page writes nothing and changes no reconciliation, and approval runs the path it ran. Also tested: a ready
+      case, then the same member's second request, open and then sent; the other case in each state; a later message
+      from the same address with no number, and one never read; a link by number alone; another address with no
+      number, unlinked; a recompute and an election after a sent statement, with no line; a failed case, an unescaped
+      sender, and the cases the page lists after an approval.
