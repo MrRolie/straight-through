@@ -5503,3 +5503,11 @@
 {"ts": "2026-12-04T11:22:14Z", "run_id": "drill-20261204T111756Z", "case_id": 70, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.135e-05, "in": 443, "out": 98, "seconds": 1.18}
 {"ts": "2026-12-05T19:31:58Z", "run_id": "intake-2026-12-05", "case_id": 1, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 7.85e-05, "in": 482, "out": 136, "seconds": 2.18}
 {"ts": "2026-12-05T19:32:12Z", "run_id": "intake-2026-12-05", "case_id": 2, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.35e-05, "in": 478, "out": 99, "seconds": 1.15}
+{"ts": "2026-12-05T19:57:44Z", "run_id": "eval-heldout8-20261205T195731Z", "case_id": 4, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.315e-05, "in": 479, "out": 98, "seconds": 1.97}
+{"ts": "2026-12-05T19:57:44Z", "run_id": "eval-heldout8-20261205T195731Z", "case_id": 2, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.705e-05, "in": 501, "out": 105, "seconds": 2.12}
+{"ts": "2026-12-05T19:57:45Z", "run_id": "eval-heldout8-20261205T195731Z", "case_id": 3, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.85e-05, "in": 506, "out": 108, "seconds": 3.04}
+{"ts": "2026-12-05T20:29:22Z", "run_id": "eval-heldout8-20261205T202917Z", "case_id": 2, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.705e-05, "in": 501, "out": 105, "seconds": 1.76}
+{"ts": "2026-12-05T20:29:36Z", "run_id": "eval-heldout8-20261205T202917Z", "case_id": 3, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.85e-05, "in": 506, "out": 108, "seconds": 1.26}
+{"ts": "2026-12-05T20:29:37Z", "run_id": "eval-heldout8-20261205T202917Z", "case_id": 4, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.315e-05, "in": 479, "out": 98, "seconds": 1.52}
+{"ts": "2026-12-05T20:29:51Z", "run_id": "eval-heldout8-20261205T202943Z", "case_id": 5, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.705e-05, "in": 501, "out": 105, "seconds": 0.96}
+{"ts": "2026-12-05T20:29:52Z", "run_id": "eval-heldout8-20261205T202943Z", "case_id": 6, "model": "gpt-5-nano-2025-08-07", "outcome": "ok", "usd": 6.85e-05, "in": 506, "out": 108, "seconds": 1.38}
