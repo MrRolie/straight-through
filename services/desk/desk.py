@@ -1662,26 +1662,37 @@ def referrals_page():
     return body
 
 
-def other_open(c):
-    """The member's other cases on the desk that are still open, as the page finds them now (`history`, the rule
-    check's lookup): any state but DONE (sent, confirmed, closed), so a case in review, waiting, entered or mailing
-    counts, and a request that arrived after this case was assessed is among them though no reason names it. A
-    finished case is not open: the statement a recompute or an election follows is sent. One definition for the
-    readiness check and the line."""
-    return [h for h in history(c) if h["state"] not in DONE]
+def other_not_closed(c):
+    """The member's other cases on the desk that are not closed, as the page finds them now (`history`, the lookup of
+    the rule check's own duplicate test): sent and confirmed included, and a request that arrived after this case was
+    assessed, though no reason names it. A case is ready to approve only with none: a later request already sent
+    would make its approval a second statement for the member."""
+    return [h for h in history(c) if h["state"] != "closed"]
 
 
 def other_open_lines(c):
-    """Display only (version 3.2): a line for each other open case of the member that no reason of the case names."""
-    return [f"another open request from this member: case #{h['id']}" for h in other_open(c)
-            if not any(f"case #{h['id']} " in r for r in c.get("reasons") or [])]
+    """Display only (version 3.2), for each other case of the member that is not closed and that no reason of the case
+    names: "another open request ..." for one still open; for one sent or confirmed, "another request ... was already
+    sent (confirmed)", only on a case that can be drafted, a retirement or a termination (`drafts_for`; a recompute or
+    an election follows a sent statement by nature, and is never ready). Each case `other_not_closed` keeps out of
+    "Ready to approve" that can be ready otherwise thus says why."""
+    out, reasons = [], c.get("reasons") or []
+    for h in other_not_closed(c):
+        if any(f"case #{h['id']} " in r for r in reasons):
+            continue
+        if h["state"] not in DONE:          # still open: in review, waiting, entered, mailing
+            out.append(f"another open request from this member: case #{h['id']}")
+        elif drafts_for(c):
+            out.append(f"another request from this member was already {h['state']}: case #{h['id']}")
+    return out
 
 
 def ready_to_approve(c):
     """Version 3.2, display only: a case in the reviewer's queue that only the plan's final sign-off holds
     (SIGN_OFF_EVERY_CASE on). Its one reason is the sign-off line; its live draft, made on the case as it stands, is
-    "approve"; a statement is drafted; no read stands that R93 would refuse; and no other case of the member is open
-    now (`other_open`: a later request is seen though the case was assessed before it). Anything else needs a person.
+    "approve"; a statement is drafted; no read stands that R93 would refuse; and the member has no other case that is
+    not closed (`other_not_closed`, sent ones included: a later request is seen though the case was assessed before
+    it). Anything else needs a person.
     It changes no route, state or decision: the reviewer's page and its checks are the same for both sections."""
     if not readings.SIGN_OFF_EVERY_CASE or c.get("state") != "in_review" or c.get("failed"):
         return False
@@ -1689,7 +1700,7 @@ def ready_to_approve(c):
     return (c.get("reasons") or []) == [drafts.SIGN_OFF_LINE] and d.get("status") == "proposed" \
         and ((d.get("body") or {}).get("resolution") or {}).get("kind") == "approve" \
         and d.get("inputs_hash") == drafts.hash_of(drafts.inputs_of(c)) and drafted(c) and not reads_standing(c) \
-        and not other_open(c)
+        and not other_not_closed(c)
 
 
 def queue_split_page():
@@ -1715,8 +1726,8 @@ def queue_split_page():
     head = ("<h1>Reviewer's queue</h1><p><a href='/'>All cases</a> · <a href='/referrals'>Referrals</a> · "
             "<a href='/waiting'>Waiting for the member</a></p>")
     ready_html = (f"<h2>Ready to approve ({len(ready)})</h2><p>Checked for each: its one reason is the plan's final "
-                  "sign-off; its draft is \"approve\" with a statement; no read waits to be settled; no other request "
-                  "from the member is open. Open each to approve it.</p>" + ("".join(
+                  "sign-off; its draft is \"approve\" with a statement; no read waits to be settled; the member has no "
+                  "other request on the desk but closed ones. Open each to approve it.</p>" + ("".join(
                       f"<div class='card'><b><a href='/queue/{c['id']}'>Case #{c['id']}</a></b> · "
                       f"{html.escape(c.get('sender') or '')} · {figures(c)}{note(c)}</div>" for c in ready)
                       or "<p>None.</p>"))

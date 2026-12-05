@@ -122,12 +122,13 @@ drafted "approve", its statement computed and ready. Since version 3.2 the revie
 under "Ready to approve". Each row shows the monthly amount and the form; a termination's amount reads "from" its
 normal retirement date, and any note the reading model left is shown too. A case is listed there only when all of
 these hold: its one reason is the sign-off line; its draft is "approve"; no read stands unsettled; and no other
-request from the same member is open now. Open means not yet sent, confirmed or closed: a case still in review,
-waiting, entered or being mailed counts, a finished one does not, so the statement a recompute follows is not
-called open. That last condition is checked when the page is shown, so a second request that arrives later moves
-the first case out. Every other case is under "Needs a person", with its reasons. For a case
-whose own reasons do not name another open request from the member, a line naming it ("another open request from
-this member: case #N") is added there and on the case's page. The split only changes what the reviewer sees. The reviewer opens a case either way, and the same checks apply to the approval.
+case of the same member is on the desk, closed ones apart, sent ones included. That last condition is checked when
+the page is shown, so a second request that arrives later moves the first case out, and keeps it out once sent.
+Every other case is under "Needs a person", with its reasons. When a case's own reasons do not name such another
+case, a line is added there and on the case's page. While that case is open, the line reads "another open request
+from this member: case #N". Once it is sent or confirmed, it reads "another request from this member was already
+sent: case #N" (or "confirmed"). The second wording is shown only on a retirement or a termination: a recompute or an
+election follows a sent statement by nature and is never ready. The split only changes what the reviewer sees. The reviewer opens a case either way, and the same checks apply to the approval.
 With the switch off the queue is the single list it was (`tests/test_queue_split.py`). Approving a case drafted "approve" runs the same path as before: the entry in the old
 system, the member's status and its read-back, then the mail. A case with other faults keeps its own draft (ask,
 refer, decline). The desk decides before the robot writes: n8n asks it just before the entry in the old system,

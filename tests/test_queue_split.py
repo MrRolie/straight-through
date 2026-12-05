@@ -1,8 +1,9 @@
 """The reviewer's queue in two sections (version 3.2, display only): with SIGN_OFF_EVERY_CASE on, "Ready to approve"
 holds the cases that only the plan's final sign-off holds (their one reason is the sign-off line, their live draft is
-"approve", a statement is drafted, no read stands under R93, and no other case of the member is open now), each with its
-monthly amount and form; "Needs a person" holds every other case with its reasons, and a line for each other open
-request of the member that no reason names (the case's page shows it too). With the switch off the page is the one list it was, byte for byte.
+"approve", a statement is drafted, no read stands under R93, and the member has no other case but closed ones), each with its
+monthly amount and form; "Needs a person" holds every other case with its reasons, and a line for each other case of
+the member that is not closed and that no reason names (the case's page shows it too): "another open request" while
+it is open, "was already sent" (or confirmed) once finished, the latter only on a retirement or a termination. With the switch off the page is the one list it was, byte for byte.
 
 What can fail here:
 - each condition of desk.ready_to_approve, one at a time, on a case that is otherwise ready (a case with any other
@@ -117,7 +118,7 @@ class Queue(tso.Flow):
         self.assertIn(f"<li>{html.escape(LINE)}</li>", rest)
         # the sentence says what was checked, nothing more
         self.assertIn("Checked for each: its one reason is the plan's final sign-off; its draft is \"approve\" with a "
-                      "statement; no read waits to be settled; no other request from the member is open.", ready)
+                      "statement; no read waits to be settled; the member has no other request on the desk but closed ones.", ready)
         self.assertNotIn("nothing else was found", page)
         # a termination's deferred pension is paid from the normal retirement date
         k = self.desk.get(term)["calc"]
@@ -154,25 +155,59 @@ class Queue(tso.Flow):
         con.commit()
         self.assertNotIn("another open request", self.case_page(a))      # off: the case page is main's
 
-    def test_another_case_open_until_it_is_sent_confirmed_or_closed(self):
-        """Open means any state but sent, confirmed or closed: another case of the member that is entered or mailing
-        (in flight) keeps a ready case out of "Ready to approve" and is named; one sent, confirmed or closed does
-        not, and is not called open."""
+    def test_another_case_keeps_it_out_until_closed_and_says_why(self):
+        """Ready needs no other case of the member but closed ones, in any state, sent and confirmed included (the rule
+        check's duplicate test). Each state that keeps the case out names the other case on its row and its page:
+        "another open request" while that case is still open, "was already sent" or "already confirmed" once it is
+        finished. A closed one neither keeps it out nor is named."""
         with ON:
             a = self.retirement()
             self.assess_and_queue(a)
             other = self.retirement()                                   # the same member, its state set below
-            line = f"another open request from this member: case #{other}"
-            for state, blocks in (("entered", True), ("mailing", True), ("waiting_member", True), ("sent", False),
-                                  ("confirmed", False), ("closed", False)):
+            for state, line in (("in_review", f"another open request from this member: case #{other}"),
+                                ("entered", f"another open request from this member: case #{other}"),
+                                ("mailing", f"another open request from this member: case #{other}"),
+                                ("waiting_member", f"another open request from this member: case #{other}"),
+                                ("sent", f"another request from this member was already sent: case #{other}"),
+                                ("confirmed", f"another request from this member was already confirmed: case #{other}"),
+                                ("closed", None)):
                 con = self.desk.update(other, state=state)
                 con.commit()
                 c = self.desk.get(a)
-                self.assertEqual(self.desk.ready_to_approve(c), not blocks, state)
+                self.assertEqual(self.desk.ready_to_approve(c), line is None, state)
                 ready, rest = self.sections()
-                self.assertEqual(f"Case #{a}<" in ready, not blocks, state)
-                self.assertEqual(line in self.case_page(a), blocks, state)
-                self.assertEqual(line in rest, blocks, state)
+                self.assertEqual(f"Case #{a}<" in ready, line is None, state)
+                card = rest.split(f"Case #{a}<")[1].split("</div>")[0] if f"Case #{a}<" in rest else ""
+                page = self.case_page(a)
+                if line:
+                    self.assertIn(f"<li>{line}</li>", card, state)
+                    self.assertIn(f"<li>{line}</li>", page, state)
+                else:
+                    self.assertNotIn("another ", card + page.split("Why it needs a person")[1].split("</div>")[0])
+
+    def test_a_later_request_sent_keeps_the_first_out(self):
+        """A ready; B, the same member's later request, arrives; the reviewer approves B and it runs to sent. A stays
+        under "Needs a person", naming B as already sent, on its row and its page; it is never listed as ready. Only a
+        person's act on A's own page approves it, as before."""
+        with ON:
+            a = self.retirement()
+            self.assess_and_queue(a)
+            self.assertTrue(self.desk.ready_to_approve(self.desk.get(a)))
+            b = self.retirement()
+            self.assess_and_queue(b)
+            self.assertEqual(self.decide(b, decision="approve"), 200)
+            self.out_the_same_path(b)
+            self.assertEqual(self.desk.get(b)["state"], "sent")
+            c = self.desk.get(a)
+            self.assertEqual((c["state"], c["reasons"]), ("in_review", [LINE]))   # nothing about A changed
+            self.assertFalse(self.desk.ready_to_approve(c))
+            ready, rest = self.sections()
+            self.assertNotIn(f"Case #{a}<", ready)
+            line = f"<li>another request from this member was already sent: case #{b}</li>"
+            self.assertIn(line, rest.split(f"Case #{a}<")[1].split("</div>")[0])
+            self.assertIn(line, self.case_page(a))
+            self.assertEqual(self.decide(a, decision="accept", draft_hash=c["draft"]["hash"]), 200)   # a person may
+            self.assertEqual(self.desk.get(a)["state"], "approved")
 
     def test_an_election_after_a_sent_statement_shows_no_line(self):
         """An answer to a termination statement already sent: the statement's case is finished, not another open
@@ -188,12 +223,14 @@ class Queue(tso.Flow):
                                    calc={"kind": "election", "choice": "deferred"})
             con.commit()
             c = self.desk.get(ans)
-            self.assertEqual(self.desk.other_open(c), [])
+            self.assertEqual(self.desk.other_open_lines(c), [])
             self.assertFalse(self.desk.drafts_for(c))
             self.assertFalse(self.desk.ready_to_approve(c))
             rest = self.sections()[1]
             card = rest.split(f"Case #{ans}<")[1].split("</div>")[0]
+            self.assertNotIn("another request", card)
             self.assertNotIn("another open request", card)
+            self.assertNotIn("another request", self.case_page(ans))
             self.assertNotIn("another open request", self.case_page(ans))
 
     def test_the_model_note_shows_on_the_ready_row(self):
@@ -315,13 +352,15 @@ class AfterASentStatement(unittest.TestCase):
             self.assertEqual(self.post(f"/cases/{rid}/queue", {"resume_url": "http://n8n:5678/webhook-waiting/2"})[0], 200)
             c = self.desk.get(rid)
             self.assertEqual(self.desk.get(oid)["state"], "sent")
-            self.assertEqual(self.desk.other_open(c), [])
+            self.assertEqual(self.desk.other_open_lines(c), [])
             self.assertFalse(self.desk.drafts_for(c))
             self.assertFalse(self.desk.ready_to_approve(c))
             ready, rest = self.page().split("<h2>Needs a person")
             self.assertNotIn(f"Case #{rid}<", ready)
             card = rest.split(f"Case #{rid}<")[1].split("</div>")[0]
+            self.assertNotIn("another request", card)
             self.assertNotIn("another open request", card)
+            self.assertNotIn("another request", self.case_page(rid))
             self.assertNotIn("another open request", self.case_page(rid))
             con = self.desk.update(oid, state="mailing")              # the statement not yet out: it is open
             con.commit()

@@ -575,20 +575,25 @@ short videos, six stills and the two statements as mailed.
     queue mixes cases only the sign-off holds with cases that need someone's judgement.
     - **`services/desk/desk.py`** `ready_to_approve`, a predicate that decides only what the page shows. A case is ready
       when all of these hold: it is in review and not failed; its one reason is the sign-off line; its live draft,
-      made on the case as it stands, is "approve"; a statement is drafted; R93 has no read standing; and no other case of
-      the member is open now (`other_open`, the rule check's own `history` lookup). Open means any state but the
-      finished ones (`DONE`: sent, confirmed, closed). One definition serves the check and the line, so a recompute
-      or an election never names the statement it follows as an open request.
+      made on the case as it stands, is "approve"; a statement is drafted; R93 has no read standing; and the member has
+      no other case on the desk but closed ones (`other_not_closed`, the lookup of the rule check's own duplicate test).
       - Why the last condition: the reasons and the draft were fixed when the case was assessed. With the switch on
         every case waits, so a second request from the same member can arrive while the first is still in the queue.
         The review found such a first case still listed as ready.
+      - Why sent ones count too: a later request approved and sent would otherwise put the first back under "Ready",
+        and approving it would send the member a second statement. A round of this build counted only open cases
+        and did exactly that; the rule check's own duplicate test counts sent ones as well.
       - `queue_split_page` shows the ready cases under "Ready to approve", with amount, form, a termination's start
         date and the reading model's note. Every other case goes under "Needs a person", as the queue showed it before,
-        plus `other_open_lines`: the other open requests that no reason names. The case's page shows the same lines
-        while the switch is on.
+        plus `other_open_lines`: for each other case that is not closed and that no reason names, "another open
+        request from this member: case #N" while it is open (not sent, confirmed or closed), or "another request from
+        this member was already sent (confirmed): case #N" once finished. The second wording appears only on a
+        retirement or a termination (`drafts_for`), so a recompute or an election, which follows a sent statement by
+        nature and is never ready, carries no line. The case's page shows the same lines while the switch is on.
       - With the switch off, `/queue` runs version 3.1's code unchanged, and so does the case page.
     - **`tests/test_queue_split.py`**: each condition is tested alone on a case that is otherwise ready. With the switch
       off, the page is compared with main's rendering of the same cases, copied out apart from the desk. Showing the
       page writes nothing and changes no reconciliation, and approval runs the path it ran. Also tested: a ready
-      case, then the same member's second request; a failed case, an unescaped sender, and the cases
-      the page lists after an approval.
+      case, then the same member's second request, open and then sent; the other case in each state; a recompute and
+      an election after a sent statement, with no line; a failed case, an unescaped sender, and the cases the page
+      lists after an approval.
