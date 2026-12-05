@@ -1662,17 +1662,31 @@ def referrals_page():
     return body
 
 
+def other_open(c):
+    """The member's other cases on the desk that are not closed, as the page finds them now (`history`, the rule
+    check's lookup): a request that arrived after this case was assessed is among them, though no reason names it."""
+    return [h for h in history(c) if h["state"] != "closed"]
+
+
+def other_open_lines(c):
+    """Display only (version 3.2): a line for each other open case of the member that no reason of the case names."""
+    return [f"another open request from this member: case #{h['id']}" for h in other_open(c)
+            if not any(f"case #{h['id']} " in r for r in c.get("reasons") or [])]
+
+
 def ready_to_approve(c):
     """Version 3.2, display only: a case in the reviewer's queue that only the plan's final sign-off holds
     (SIGN_OFF_EVERY_CASE on). Its one reason is the sign-off line; its live draft, made on the case as it stands, is
-    "approve"; a statement is drafted; and no read stands that R93 would refuse. Anything else needs a person. It
-    changes no route, state or decision: the reviewer's page and its checks are the same for both sections."""
+    "approve"; a statement is drafted; no read stands that R93 would refuse; and no other case of the member is open
+    now (`other_open`: a later request is seen though the case was assessed before it). Anything else needs a person.
+    It changes no route, state or decision: the reviewer's page and its checks are the same for both sections."""
     if not readings.SIGN_OFF_EVERY_CASE or c.get("state") != "in_review" or c.get("failed"):
         return False
     d = c.get("draft") or {}
     return (c.get("reasons") or []) == [drafts.SIGN_OFF_LINE] and d.get("status") == "proposed" \
         and ((d.get("body") or {}).get("resolution") or {}).get("kind") == "approve" \
-        and d.get("inputs_hash") == drafts.hash_of(drafts.inputs_of(c)) and drafted(c) and not reads_standing(c)
+        and d.get("inputs_hash") == drafts.hash_of(drafts.inputs_of(c)) and drafted(c) and not reads_standing(c) \
+        and not other_open(c)
 
 
 def queue_split_page():
@@ -1684,19 +1698,29 @@ def queue_split_page():
     rest = [c for c in cases if not ready_to_approve(c)]
 
     def figures(c):
+        """The monthly amount and form the approval would enter and mail; a termination's deferred pension is paid
+        from the normal retirement date, as its statement says."""
         k = c.get("calc") or {}
-        return " · ".join(x for x in (f"{money(k['monthly'])} a month" if k.get("monthly") is not None else "",
+        start = f" from {esc(k['normal_retirement_date'])}" if k.get("kind") == "termination" and \
+            k.get("normal_retirement_date") else ""
+        return " · ".join(x for x in (f"{money(k['monthly'])} a month{start}" if k.get("monthly") is not None else "",
                                       f"form {esc(k['form'])}" if k.get("form") else "") if x)
+
+    def note(c):                               # R-D3: the reading model's note, as the case page shows it
+        n = (c.get("extracted") or {}).get("notes")
+        return f"<p>The reading model notes: {esc(str(n))}</p>" if n else ""
     head = ("<h1>Reviewer's queue</h1><p><a href='/'>All cases</a> · <a href='/referrals'>Referrals</a> · "
             "<a href='/waiting'>Waiting for the member</a></p>")
-    ready_html = (f"<h2>Ready to approve ({len(ready)})</h2><p>Only the plan's final sign-off holds these: the draft is "
-                  "\"approve\" and nothing else was found. Open each to approve it.</p>" + ("".join(
+    ready_html = (f"<h2>Ready to approve ({len(ready)})</h2><p>Checked for each: its one reason is the plan's final "
+                  "sign-off; its draft is \"approve\" with a statement; no read waits to be settled; no other request "
+                  "from the member is open. Open each to approve it.</p>" + ("".join(
                       f"<div class='card'><b><a href='/queue/{c['id']}'>Case #{c['id']}</a></b> · "
-                      f"{html.escape(c.get('sender') or '')} · {figures(c)}</div>" for c in ready) or "<p>None.</p>"))
+                      f"{html.escape(c.get('sender') or '')} · {figures(c)}{note(c)}</div>" for c in ready)
+                      or "<p>None.</p>"))
     rest_html = f"<h2>Needs a person ({len(rest)})</h2>" + ("".join(
         f"<div class='card'><b><a href='/queue/{c['id']}'>Case #{c['id']}</a></b> · {html.escape(c.get('sender') or '')}<ul>"
-        + "".join(f"<li>{html.escape(x)}</li>" for x in c.get("reasons") or []) + "</ul></div>" for c in rest)
-        or "<p>Nothing waits.</p>")
+        + "".join(f"<li>{html.escape(x)}</li>" for x in (c.get("reasons") or []) + other_open_lines(c)) + "</ul></div>"
+        for c in rest) or "<p>Nothing waits.</p>")
     return head + ready_html + rest_html
 
 
@@ -1838,7 +1862,9 @@ class H(BaseHTTPRequestHandler):
             if k.get("kind") == "termination" and k.get("second_calculator"):
                 stm += gate_card(c)
             body = (f"<h1>Case #{c['id']}</h1><p><a href='/queue'>Queue</a> · <a href='/'>All cases</a></p>" + stops +
-                    "<div class='card'><b>Why it needs a person</b><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in c["reasons"] or []) + "</ul></div>"
+                    "<div class='card'><b>Why it needs a person</b><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in (c["reasons"] or [])
+                                                                                    + (other_open_lines(c) if readings.SIGN_OFF_EVERY_CASE
+                                                                                       and c["state"] == "in_review" else [])) + "</ul></div>"
                     f"<div class='card'><b>Request ({c['source']}, {html.escape(c['sender'] or '')})</b>"
                     f"<p>{html.escape(received_line(c))}</p>"
                     f"<pre>{html.escape(c['model_text'] or json.dumps(c['form_fields'], ensure_ascii=False, indent=1))}</pre></div>"

@@ -1,7 +1,8 @@
 """The reviewer's queue in two sections (version 3.2, display only): with SIGN_OFF_EVERY_CASE on, "Ready to approve"
 holds the cases that only the plan's final sign-off holds (their one reason is the sign-off line, their live draft is
-"approve", a statement is drafted, no read stands under R93), each with its monthly amount and form; "Needs a person"
-holds every other case with its reasons. With the switch off the page is the one list it was, byte for byte.
+"approve", a statement is drafted, no read stands under R93, and no other case of the member is open now), each with its
+monthly amount and form; "Needs a person" holds every other case with its reasons, and a line for each other open
+request of the member that no reason names (the case's page shows it too). With the switch off the page is the one list it was, byte for byte.
 
 What can fail here:
 - each condition of desk.ready_to_approve, one at a time, on a case that is otherwise ready (a case with any other
@@ -65,6 +66,18 @@ class Queue(tso.Flow):
             self.assess_and_queue(cid)
         return ids
 
+    def case_page(self, cid):
+        h = self.desk.H.__new__(self.desk.H)
+        got = {}
+        h.path = f"/queue/{cid}"
+        h.html = lambda status, title, body: got.update(body=body)
+        h.do_GET()
+        return got["body"]
+
+    def sections(self):
+        ready, rest = self.page().split("<h2>Needs a person")
+        return ready, rest
+
     def dump(self):
         return list(self.desk.db().iterdump())
 
@@ -101,6 +114,74 @@ class Queue(tso.Flow):
         self.assertIn(f"<a href='/queue/{flag}'>Case #{flag}</a>", rest)
         self.assertIn("<li>retirement date 2027-03-15 is not the first of a month (plan 8.2)</li>", rest)
         self.assertIn(f"<li>{html.escape(LINE)}</li>", rest)
+        # the sentence says what was checked, nothing more
+        self.assertIn("Checked for each: its one reason is the plan's final sign-off; its draft is \"approve\" with a "
+                      "statement; no read waits to be settled; no other request from the member is open.", ready)
+        self.assertNotIn("nothing else was found", page)
+        # a termination's deferred pension is paid from the normal retirement date
+        k = self.desk.get(term)["calc"]
+        self.assertIn(f"{self.desk.money(k['monthly'])} a month from {k['normal_retirement_date']}", ready)
+        self.assertNotIn(" a month from ", ready.split(f"Case #{term}<")[0])     # the retirement's row has no date
+
+    def test_a_later_request_from_the_member_takes_a_ready_case_out(self):
+        """Case A ready; then B, the same member's second request, arrives. A leaves "Ready to
+        approve" for "Needs a person", with a line naming B, on the queue and on A's own page; nothing about A changes
+        (display only). B is closed: A is ready again."""
+        with ON:
+            a = self.retirement()
+            self.assess_and_queue(a)
+            self.assertTrue(self.desk.ready_to_approve(self.desk.get(a)))
+            keep = ("state", "route", "reasons", "decision", "calc", "failed")
+            before = {k: self.desk.get(a)[k] for k in keep}
+            b = self.retirement()                                     # the same generated member
+            self.assess_and_queue(b)
+            ready, rest = self.sections()
+            self.assertNotIn(f"Case #{a}<", ready)
+            self.assertIn("Ready to approve (0)", ready)
+            line = f"another open request from this member: case #{b}"
+            card_a = rest.split(f"Case #{a}<")[1].split("</div>")[0]
+            self.assertIn(f"<li>{line}</li>", card_a)
+            card_b = rest.split(f"Case #{b}<")[1].split("</div>")[0]
+            self.assertIn(f"possible duplicate of case #{a} (in_review) for the same member", card_b)
+            self.assertNotIn("another open request", card_b)            # its own reason already names A
+            self.assertIn(f"<li>{line}</li>", self.case_page(a))
+            self.assertEqual({k: self.desk.get(a)[k] for k in keep}, before)
+            con = self.desk.update(b, state="closed")
+            con.commit()
+            self.assertIn(f"Case #{a}<", self.sections()[0])
+        con = self.desk.update(b, state="in_review")
+        con.commit()
+        self.assertNotIn("another open request", self.case_page(a))      # off: the case page is main's
+
+    def test_the_model_note_shows_on_the_ready_row(self):
+        with ON:
+            m = tr.member(records=[])
+            cid = self.looked_up(m, tr.request(m, notes="the member also writes that the date may change to 2027-06-01"))
+            self.assess_and_queue(cid)
+            self.assertTrue(self.desk.ready_to_approve(self.desk.get(cid)))
+            ready = self.sections()[0]
+        self.assertIn("The reading model notes: the member also writes that the date may change to 2027-06-01", ready)
+
+    def test_a_failed_case_is_under_needs_a_person(self):
+        with ON:
+            cid = self.retirement()
+            self.assess_and_queue(cid)
+            con = self.desk.update(cid, failed=1)
+            con.commit()
+            ready, rest = self.sections()
+        self.assertNotIn(f"Case #{cid}<", ready)
+        self.assertIn(f"<a href='/queue/{cid}'>Case #{cid}</a>", rest)
+
+    def test_the_sender_is_escaped_on_a_ready_row(self):
+        with ON:
+            cid = self.retirement()
+            self.assess_and_queue(cid)
+            con = self.desk.update(cid, sender="Eve <script>x</script>@members.example.test")
+            con.commit()
+            self.assertTrue(self.desk.ready_to_approve(self.desk.get(cid)))
+            ready = self.sections()[0]
+        self.assertIn("Eve &lt;script&gt;x&lt;/script&gt;@members.example.test", ready)
+        self.assertNotIn("<script>", ready)
 
     def test_on_nothing_ready(self):
         with ON:
@@ -124,6 +205,10 @@ class Queue(tso.Flow):
             self.out_the_same_path(ret)
             self.assertEqual(self.decide(flag, decision="approve"), 200)         # a flagged case: the same choice as ever
             self.assertEqual(self.desk.get(flag)["state"], "approved")
+            page = self.page()                                                    # only cases in review are listed
+            for cid in (ret, flag):
+                self.assertNotIn(f"Case #{cid}<", page)
+            self.assertIn(f"Case #{term}<", page)
 
     # each condition, one at a time, on a case otherwise ready
     def ready_case(self):
@@ -152,7 +237,8 @@ class Queue(tso.Flow):
         c = self.ready_case()
         d = c["draft"]
         self.check(dict(c, draft=dict(d, body=dict(d["body"], resolution={"kind": "person", "why": []}))), "person")
-        self.check(dict(c, draft=dict(d, body=dict(d["body"], resolution={"kind": "ask", "why": []}))), "ask")
+        for kind in ("ask", "refer", "confirm", "decline"):
+            self.check(dict(c, draft=dict(d, body=dict(d["body"], resolution={"kind": kind, "why": []}))), kind)
         self.check(dict(c, draft=dict(d, status="superseded")), "superseded")
         self.check(dict(c, draft=None), "no draft")
         self.check(dict(c, state="approved"), "not in review")

@@ -119,9 +119,13 @@ date. No person has corrected a read on a live run; a scripted stand-in did once
 is entered in the old system or mailed without a person's approval. Every case goes to the reviewer with the reason
 "the plan keeps a final sign-off", besides any reasons of its own. A case that would have gone straight through is
 drafted "approve", its statement computed and ready. Since version 3.2 the reviewer's queue shows such cases apart,
-under "Ready to approve", each with its monthly amount and form: their one reason is the sign-off line, their draft
-is "approve", and no read stands unsettled. Every other case is under "Needs a person", with its reasons. The split
-only changes what the queue shows. The reviewer opens a case either way, and the same checks apply to the approval.
+under "Ready to approve". Each row shows the monthly amount and the form; a termination's amount reads "from" its
+normal retirement date, and any note the reading model left is shown too. A case is listed there only when all of
+these hold: its one reason is the sign-off line; its draft is "approve"; no read stands unsettled; and no other
+request from the same member is open now. That last condition is checked when the page is shown, so a second request
+that arrives later moves the first case out. Every other case is under "Needs a person", with its reasons. For a case
+whose own reasons do not name another open request from the member, a line naming it ("another open request from
+this member: case #N") is added there and on the case's page. The split only changes what the reviewer sees. The reviewer opens a case either way, and the same checks apply to the approval.
 With the switch off the queue is the single list it was (`tests/test_queue_split.py`). Approving a case drafted "approve" runs the same path as before: the entry in the old
 system, the member's status and its read-back, then the mail. A case with other faults keeps its own draft (ask,
 refer, decline). The desk decides before the robot writes: n8n asks it just before the entry in the old system,
