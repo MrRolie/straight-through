@@ -1,6 +1,6 @@
 """The reviewer's queue in two sections (version 3.2, display only): with SIGN_OFF_EVERY_CASE on, "Ready to approve"
 holds the cases that only the plan's final sign-off holds (their one reason is the sign-off line, their live draft is
-"approve", a statement is drafted, no read stands under R93, and the member has no other case but closed ones), each with its
+"approve", a statement is drafted, no read stands under R93, and no other case under its member number or from its address but closed ones), each with its
 monthly amount and form; "Needs a person" holds every other case with its reasons, and a line for each other case of
 the member that is not closed and that no reason names (the case's page shows it too): "another open request" while
 it is open, "was already sent" (or confirmed) once finished, the latter only on a retirement or a termination. With the switch off the page is the one list it was, byte for byte.
@@ -118,7 +118,8 @@ class Queue(tso.Flow):
         self.assertIn(f"<li>{html.escape(LINE)}</li>", rest)
         # the sentence says what was checked, nothing more
         self.assertIn("Checked for each: its one reason is the plan's final sign-off; its draft is \"approve\" with a "
-                      "statement; no read waits to be settled; the member has no other request on the desk but closed ones.", ready)
+                      "statement; no read waits to be settled; no other case under this member number or from this address, "
+                      "except closed ones.", ready)
         self.assertNotIn("nothing else was found", page)
         # a termination's deferred pension is paid from the normal retirement date
         k = self.desk.get(term)["calc"]
@@ -140,7 +141,7 @@ class Queue(tso.Flow):
             ready, rest = self.sections()
             self.assertNotIn(f"Case #{a}<", ready)
             self.assertIn("Ready to approve (0)", ready)
-            line = f"another open request from this member: case #{b}"
+            line = f"another open request from this member (same member number and address): case #{b}"
             card_a = rest.split(f"Case #{a}<")[1].split("</div>")[0]
             self.assertIn(f"<li>{line}</li>", card_a)
             card_b = rest.split(f"Case #{b}<")[1].split("</div>")[0]
@@ -164,12 +165,12 @@ class Queue(tso.Flow):
             a = self.retirement()
             self.assess_and_queue(a)
             other = self.retirement()                                   # the same member, its state set below
-            for state, line in (("in_review", f"another open request from this member: case #{other}"),
-                                ("entered", f"another open request from this member: case #{other}"),
-                                ("mailing", f"another open request from this member: case #{other}"),
-                                ("waiting_member", f"another open request from this member: case #{other}"),
-                                ("sent", f"another request from this member was already sent: case #{other}"),
-                                ("confirmed", f"another request from this member was already confirmed: case #{other}"),
+            for state, line in (("in_review", f"another open request from this member (same member number and address): case #{other}"),
+                                ("entered", f"another open request from this member (same member number and address): case #{other}"),
+                                ("mailing", f"another open request from this member (same member number and address): case #{other}"),
+                                ("waiting_member", f"another open request from this member (same member number and address): case #{other}"),
+                                ("sent", f"another request from this member (same member number and address) was already sent: case #{other}"),
+                                ("confirmed", f"another request from this member (same member number and address) was already confirmed: case #{other}"),
                                 ("closed", None)):
                 con = self.desk.update(other, state=state)
                 con.commit()
@@ -184,6 +185,84 @@ class Queue(tso.Flow):
                     self.assertIn(f"<li>{line}</li>", page, state)
                 else:
                     self.assertNotIn("another ", card + page.split("Why it needs a person")[1].split("</div>")[0])
+
+    def message(self, sender, state="in_review", failed=0, extracted=None, reasons=None):
+        """A message on the desk with no member to match by number: none stated, or never read."""
+        con = self.desk.db()
+        cur = con.execute(
+            "INSERT INTO cases (request_id, ref, source, sender, subject, text, received, received_from, state, route, "
+            "member, extracted, failed, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (f"r-msg-{sender}-{state}", "ST-MSG", "email", sender, "Re: retirement",
+             "Please withdraw my retirement request; I will keep working.", "2026-12-02", "mailbox", state,
+             "review" if state == "in_review" else None, None, json.dumps(extracted) if extracted else None, failed,
+             "2026-12-02T15:00:00Z", "2026-12-02T15:00:00Z"))
+        if reasons:
+            con.execute("UPDATE cases SET reasons=? WHERE id=?", (json.dumps(reasons), cur.lastrowid))
+        con.commit()
+        return cur.lastrowid
+
+    def linked_out(self, a, b, how):
+        c = self.desk.get(a)
+        self.assertFalse(self.desk.ready_to_approve(c))
+        self.assertEqual([(h["id"], k) for h, k in self.desk.other_linked(c)], [(b, how)])
+        ready, rest = self.sections()
+        self.assertNotIn(f"Case #{a}<", ready)
+        line = f"<li>another open request from this member ({how}): case #{b}</li>"
+        self.assertIn(line, rest.split(f"Case #{a}<")[1].split("</div>")[0])
+        self.assertIn(line, self.case_page(a))
+
+    def test_a_later_message_with_no_member_number_from_the_same_address(self):
+        """Linked by address: the member writes again from the same address, stating no number (read as "other"). The
+        first case leaves "Ready to approve" and names the message."""
+        with ON:
+            a = self.retirement()
+            self.assess_and_queue(a)
+            sender = self.desk.get(a)["sender"]
+            self.assertTrue(self.desk.ready_to_approve(self.desk.get(a)))
+            b = self.message(sender.upper(), extracted={"request_type": "other", "member_no": None},
+                             reasons=["neither a retirement nor a termination request (read as 'other')",
+                                      "no member number stated (plan 8.3)", LINE])
+            self.linked_out(a, b, "same address")
+
+    def test_a_later_message_never_read_from_the_same_address(self):
+        """Linked by address: the later message's read failed (received, failed, no fields). It is on no queue, yet the
+        first case leaves "Ready to approve" and names it."""
+        with ON:
+            a = self.retirement()
+            self.assess_and_queue(a)
+            b = self.message(self.desk.get(a)["sender"], state="received", failed=1)
+            self.linked_out(a, b, "same address")
+
+    def test_another_address_with_no_number_cannot_be_linked(self):
+        """The residual the README states: a message from another address that states no number is linked to nothing;
+        it waits under "Needs a person", and the first case stays ready."""
+        with ON:
+            a = self.retirement()
+            self.assess_and_queue(a)
+            b = self.message("someone.else@members.example.test", extracted={"request_type": "other", "member_no": None},
+                             reasons=["no member number stated (plan 8.3)", LINE])
+            self.assertTrue(self.desk.ready_to_approve(self.desk.get(a)))
+            ready, rest = self.sections()
+        self.assertIn(f"Case #{a}<", ready)
+        self.assertIn(f"Case #{b}<", rest)
+
+    def test_linked_by_number_alone(self):
+        """The same member number from another address (a member writing from a new address): linked by number."""
+        with ON:
+            a = self.retirement()
+            self.assess_and_queue(a)
+            b = self.retirement()
+            con = self.desk.update(b, sender="new.address@members.example.test")
+            con.commit()
+            self.assess_and_queue(b)
+            self.linked_out(a, b, "same member number")
+
+    def test_a_closed_message_from_the_address_is_not_linked(self):
+        with ON:
+            a = self.retirement()
+            self.assess_and_queue(a)
+            self.message(self.desk.get(a)["sender"], state="closed")
+            self.assertTrue(self.desk.ready_to_approve(self.desk.get(a)))
 
     def test_a_later_request_sent_keeps_the_first_out(self):
         """A ready; B, the same member's later request, arrives; the reviewer approves B and it runs to sent. A stays
@@ -203,7 +282,7 @@ class Queue(tso.Flow):
             self.assertFalse(self.desk.ready_to_approve(c))
             ready, rest = self.sections()
             self.assertNotIn(f"Case #{a}<", ready)
-            line = f"<li>another request from this member was already sent: case #{b}</li>"
+            line = f"<li>another request from this member (same member number and address) was already sent: case #{b}</li>"
             self.assertIn(line, rest.split(f"Case #{a}<")[1].split("</div>")[0])
             self.assertIn(line, self.case_page(a))
             self.assertEqual(self.decide(a, decision="accept", draft_hash=c["draft"]["hash"]), 200)   # a person may
@@ -364,7 +443,7 @@ class AfterASentStatement(unittest.TestCase):
             self.assertNotIn("another open request", self.case_page(rid))
             con = self.desk.update(oid, state="mailing")              # the statement not yet out: it is open
             con.commit()
-            self.assertIn(f"another open request from this member: case #{oid}", self.page())
+            self.assertIn(f"another open request from this member (same member number): case #{oid}", self.page())
 
 
 if __name__ == "__main__":
